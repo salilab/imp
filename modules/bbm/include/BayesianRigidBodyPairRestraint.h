@@ -1,0 +1,96 @@
+/**
+ *  \file IMP/bbm/BayesianRigidBodyPairRestraint.h
+ *  \brief Bayesian restraint on the 7D interface vector between two rigid bodies.
+ *
+ *  Copyright 2007-2021 IMP Inventors. All rights reserved.
+ *
+ */
+
+#ifndef IMPBBM_BAYESIAN_RIGID_BODY_PAIR_RESTRAINT_H
+#define IMPBBM_BAYESIAN_RIGID_BODY_PAIR_RESTRAINT_H
+
+#include <IMP/bbm/bbm_config.h>
+#include <IMP/algebra.h>
+#include <IMP/bbm/KabschRigidInterface3D.h>
+#include <boost/math/special_functions/bessel.hpp>
+
+IMPBBM_BEGIN_NAMESPACE
+
+#define EPS 1e-9
+
+#define BESSEL_I_XMIN 0.1
+#define BESSEL_I_XMAX 750.0
+
+
+class IMPBBMEXPORT BayesianRigidBodyPairRestraint : public Restraint {    
+    public:
+        BayesianRigidBodyPairRestraint(Model *m,
+            const bbm::KabschRigidInterface3D &iface,
+            const Floats &weights,
+            const algebra::Vector4Ds &mu_q,
+            const double &kappa,
+            const algebra::Vector3Ds &mu_t,
+            const Floats &sigma,
+            std::string name="BayesianRigidBodyPairRestraint_%1%");
+
+        virtual double unprotected_evaluate(IMP::DerivativeAccumulator *accum) const IMP_OVERRIDE;
+    
+        virtual IMP::ModelObjectsTemp do_get_inputs() const;
+
+        IMP_OBJECT_METHODS(BayesianRigidBodyPairRestraint);
+    
+    private:
+        bbm::KabschRigidInterface3D iface_;
+        Floats w_; 
+        algebra::Vector4Ds mu_q_;
+        double kappa_;
+        algebra::Vector3Ds mu_t_;
+        Floats sigma_;
+        
+        unsigned int num_components_; 
+        double logconst_;
+
+        double get_distance_measure(
+            const algebra::Transformation3D tr,
+            const unsigned int i) const;
+};
+        
+
+// calculate log safely by accounting for 0 or small -ve input
+IMPBBMEXPORT double safe_log(double x) {
+    return std::log(std::max(EPS, x));
+}
+
+/** calculate the log of modified bessel function of first kind
+*  with order = 1, taking care of very small or very large argument
+*  i.e. I(1,x) with safeguards for x->0 or x->inf 
+*/
+
+IMPBBMEXPORT double safe_log_bessel_i(const double x) {
+    if (x <= BESSEL_I_XMIN) {
+        return safe_log(x) - std::log(2.0);
+    
+    } else if (BESSEL_I_XMIN < x && x < BESSEL_I_XMAX) {
+        return safe_log(boost::math::cyl_bessel_i(1, x));
+    
+    } else {
+
+        // n = 3 term Hankel expansion:
+        // taken from https://dlmf.nist.gov/10.41
+        double hankel_sum = 1.0 
+                            + 0.375/x
+                            - 0.1171875/(x*x);
+                            // + 0.1025390625/(x*x*x)
+                            // - 0.144195556640625/(x*x*x*x)
+        
+        double result = -0.5 * std::log(2*algebra::PI) 
+                        + x - 0.5 * safe_log(x)
+                        + safe_log(hankel_sum);
+
+        return result;
+    }
+}
+
+IMPBBM_END_NAMESPACE
+
+#endif /* IMPBBM_BAYESIAN_RIGID_BODY_PAIR_RESTRAINT_H */

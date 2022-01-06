@@ -1,0 +1,16 @@
+**pyc
+**__pycache__
+**.ipynb
+**.vscode
+**.DS_Store
+**Files.cmake
+include/CMakeLists.txt
+src/CMakeLists.txt
+pyext/CMakeLists.txt
+test/CMakeLists.txt
+bin/CMakeLists.txt
+ModuleBuild.cmake
+utility
+benchmark
+examples
+
