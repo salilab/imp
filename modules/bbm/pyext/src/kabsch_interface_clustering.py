@@ -40,7 +40,7 @@ SIGMA_MAX = 100.0
 
 
 def _get_pose_distance_components_numpy(pose1, pose2):
-    dq = 1 - abs(np.dot(pose1[:4], pose2[:4]))
+    dq = max(EPS, 1 - abs(np.dot(pose1[:4], pose2[:4])))
     dt = np.linalg.norm(pose1[4:]-pose2[4:])
     return dq, dt
 

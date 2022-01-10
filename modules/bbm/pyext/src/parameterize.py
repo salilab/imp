@@ -48,13 +48,14 @@ def parse_args():
     parser.add_argument("-i", "--init", default="dbscan",
         help="Clustering method for initial parameter estimates.")
 
-    parser.add_argument("-nc", "--num_components", default=1,
+    parser.add_argument("-nc", "--num_components", type=int, default=1,
         help="Number of mixture components for kmeans init.")
 
     parser.add_argument("-e", "--eps", type=float, default=DBSCAN_EPS,
         help="Cluster threshold for dbscan init.")
 
-    parser.add_argument("-s", "--min_samples", type=int, default=DBSCAN_MIN_SAMPLES,
+    parser.add_argument("-s", "--min_samples", type=int,       
+        default=DBSCAN_MIN_SAMPLES,
         help="Min. number of samples for dbscan init.")
 
     parser.add_argument("-lr", "--learning_rate", type=float, default=LR,
@@ -92,7 +93,7 @@ def main():
     # build mixture model with requested initialization
     if args.init == "kmeans":
         mm = kifc.GaussianVonMisesFisherMixture(args.num_components)
-        _ = mm.init_kmeans()
+        _ = mm.init_kmeans(data=poses)
 
     elif args.init == "dbscan":
         mm = kifc.GaussianVonMisesFisherMixture()
