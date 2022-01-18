@@ -70,6 +70,9 @@ def parse_args():
     parser.add_argument("-ms", "--num_m_steps", type=int, default=NUM_M_STEPS,
         help="Number of M-steps per EM iteration.")
 
+    parser.add_argument("-es", "--early_stop", action="store_true",
+        help="Stop as soon as convergence criteria is achieved.")
+
     return parser.parse_args()
 
 
@@ -114,7 +117,8 @@ def main():
 
     gem.run(maxiter=args.num_steps,
             M_steps=args.num_m_steps,
-            tol=CONV_TOL)
+            tol=CONV_TOL,
+            early_stop=args.early_stop)
 
     # config
     config_file = os.path.join(outdir, "config.json")

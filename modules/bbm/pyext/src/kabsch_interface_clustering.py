@@ -424,9 +424,10 @@ class GeneralizedExpectationMaximization:
         # trainig history recorder
         self.log_prob_history = [self.model.get_log_prob(self.data)]
         
-    def run(self, maxiter=100, M_steps=1, tol=TOL):
+    def run(self, maxiter=100, M_steps=1, tol=TOL, early_stop=True):
         self._config.update(
-            {"maxiter": maxiter, "M_steps": M_steps, "tol": tol}
+            {"maxiter": maxiter, "M_steps": M_steps, 
+            "tol": tol, "early_stop": early_stop}
         )
         
         is_converged = False
@@ -454,7 +455,7 @@ class GeneralizedExpectationMaximization:
             dlogp = logp - self.log_prob_history[-1]
             if -self._config["check_tol"] <=  dlogp <= tol:
                 is_converged = True
-                break
+                if early_stop: break
             self.log_prob_history.append(logp)
         
         if is_converged:
