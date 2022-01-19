@@ -9,8 +9,7 @@ This module contains restraints based on binary binding modes between two subuni
 # Dependencies
 This module requires the [tensorflow_probability](https://www.tensorflow.org/probability) and [tensorflow_riemopt](https://github.com/master/tensorflow-riemopt) libraries for parameterizing 7D interface descriptors. <br>
 
-# imp_bbm {#imp_bbm}
-
+# imp_bbm: Binary binding mode distribution parameterization {#imp_bbm}
 
 <br>
 

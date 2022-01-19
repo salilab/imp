@@ -1,3 +1,4 @@
+#!/usr/bin/env python
 import os
 import numpy as np
 import matplotlib ; matplotlib.use("Agg")
@@ -82,8 +83,8 @@ class KabschPoints:
             idx_m = self._get_diameter_indices(surf_coords, center, -axisvec)
             indices.extend([idx_p, idx_m])
         
-        return indices
-        
+        py_int_cast_indices = [i.item() for i in indices]
+        return py_int_cast_indices
 
     def _get_diameter_indices(self, coords, center, axis_vector):
         dist = []

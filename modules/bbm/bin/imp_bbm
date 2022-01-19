@@ -1,5 +1,4 @@
-#!/home/tsanyal/mysoftware/miniconda3/bin/python
-
+#!/usr/bin/env python
 import IMP
 
 SHORT_HELP_STR = "Parameterize bayesian rigid body restraint"
