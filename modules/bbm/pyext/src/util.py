@@ -83,9 +83,9 @@ class KabschPoints:
             idx_m = self._get_diameter_indices(surf_coords, center, -axisvec)
             indices.extend([idx_p, idx_m])
         
-        #py_int_cast_indices = [i.item() for i in indices]
-        #return py_int_cast_indices
-        return np.array(indices, int)
+        # this keeps consistency between IMP versions <=2.16.0
+        py_int_cast_indices = [i.item() for i in indices]
+        return py_int_cast_indices
 
     def _get_diameter_indices(self, coords, center, axis_vector):
         dist = []
