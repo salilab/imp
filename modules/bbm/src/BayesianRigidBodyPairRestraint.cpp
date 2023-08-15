@@ -39,7 +39,7 @@ BayesianRigidBodyPairRestraint::BayesianRigidBodyPairRestraint(
 
 
 double BayesianRigidBodyPairRestraint::unprotected_evaluate(
-    IMP::DerivativeAccumulator *accum) const {
+    IMP::DerivativeAccumulator *) const {
     
     // get interface pose transform
     algebra::Transformation3D tr = iface_.get_pose_transform();

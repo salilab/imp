@@ -24,7 +24,7 @@ RigidBodyPairRestraint::RigidBodyPairRestraint(
 
 
 double RigidBodyPairRestraint::unprotected_evaluate(
-    IMP::DerivativeAccumulator *accum) const {
+    IMP::DerivativeAccumulator *) const {
     
     algebra::Transformation3D tr = iface_.get_pose_transform();
 

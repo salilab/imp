@@ -33,11 +33,11 @@ void KabschRigidInterface3D::set_reference(
     ref_coords_0_ = coords_0;
     ref_coords_1_ = coords_1;
       
-    for (int i=0; i < ref_coords_0_.size(); ++i) {
+    for (size_t i=0; i < ref_coords_0_.size(); ++i) {
         ref_indices_0_.push_back(i);
     }
 
-    for (int i=0; i < ref_coords_1_.size(); ++i) {
+    for (size_t i=0; i < ref_coords_1_.size(); ++i) {
         ref_indices_1_.push_back(i);
     }
 

@@ -35,7 +35,7 @@ class IMPBBMEXPORT BayesianRigidBodyPairRestraint : public Restraint {
 
         virtual double unprotected_evaluate(IMP::DerivativeAccumulator *accum) const override;
     
-        virtual IMP::ModelObjectsTemp do_get_inputs() const;
+        virtual IMP::ModelObjectsTemp do_get_inputs() const override;
 
         IMP_OBJECT_METHODS(BayesianRigidBodyPairRestraint);
     
@@ -57,7 +57,7 @@ class IMPBBMEXPORT BayesianRigidBodyPairRestraint : public Restraint {
         
 
 // calculate log safely by accounting for 0 or small -ve input
-IMPBBMEXPORT double safe_log(double x) {
+inline double safe_log(double x) {
     return std::log(std::max(EPS, x));
 }
 
@@ -66,7 +66,7 @@ IMPBBMEXPORT double safe_log(double x) {
 *  i.e. I(1,x) with safeguards for x->0 or x->inf 
 */
 
-IMPBBMEXPORT double safe_log_bessel_i(const double x) {
+inline double safe_log_bessel_i(const double x) {
     if (x <= BESSEL_I_XMIN) {
         return safe_log(x) - std::log(2.0);
     

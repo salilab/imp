@@ -26,7 +26,7 @@ class IMPBBMEXPORT RigidBodyPairRestraint : public Restraint {
 
         virtual double unprotected_evaluate(IMP::DerivativeAccumulator *accum) const override;
     
-        virtual IMP::ModelObjectsTemp do_get_inputs() const;
+        virtual IMP::ModelObjectsTemp do_get_inputs() const override;
 
         IMP_OBJECT_METHODS(RigidBodyPairRestraint);
     
