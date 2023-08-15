@@ -24,7 +24,7 @@ class IMPBBMEXPORT RigidBodyPairRestraint : public Restraint {
                 const double &kappa_t, 
                 std::string name="RigidBodyPairRestraint_%1%");
 
-        virtual double unprotected_evaluate(IMP::DerivativeAccumulator *accum) const IMP_OVERRIDE;
+        virtual double unprotected_evaluate(IMP::DerivativeAccumulator *accum) const override;
     
         virtual IMP::ModelObjectsTemp do_get_inputs() const;
 

@@ -33,7 +33,7 @@ class IMPBBMEXPORT BayesianRigidBodyPairRestraint : public Restraint {
             const Floats &sigma,
             std::string name="BayesianRigidBodyPairRestraint_%1%");
 
-        virtual double unprotected_evaluate(IMP::DerivativeAccumulator *accum) const IMP_OVERRIDE;
+        virtual double unprotected_evaluate(IMP::DerivativeAccumulator *accum) const override;
     
         virtual IMP::ModelObjectsTemp do_get_inputs() const;
 
