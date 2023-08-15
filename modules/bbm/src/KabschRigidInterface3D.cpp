@@ -14,12 +14,12 @@ KabschRigidInterface3D::KabschRigidInterface3D(Model *m,
     const ParticleIndexes &ps0, const ParticleIndexes &ps1) 
     : ps0_(ps0), ps1_(ps1) {
     
-    IMP_FOREACH(ParticleIndex p, ps0_) {
+    for (ParticleIndex p : ps0_) {
         xyzs0_.push_back(IMP::core::XYZ(m, p)) ;
     }
 
 
-    IMP_FOREACH(ParticleIndex p, ps1_) {
+    for (ParticleIndex p : ps1_) {
         xyzs1_.push_back(IMP::core::XYZ(m, p)) ;
     }
 }
@@ -81,7 +81,7 @@ algebra::Transformation3D KabschRigidInterface3D::get_pose_transform() const {
     
     // get effective coordinates of rigid body 0
     algebra::Vector3Ds eff_coords_0;
-    IMP_FOREACH(IMP::core::XYZ p, eff_xyzs0_) {
+    for (IMP::core::XYZ p : eff_xyzs0_) {
         eff_coords_0.push_back(p.get_coordinates());
     }
     
@@ -92,7 +92,7 @@ algebra::Transformation3D KabschRigidInterface3D::get_pose_transform() const {
 
     // apply above transform to effective particles of rigid body 1
     algebra::Vector3Ds transformed_eff_coords_1;
-    IMP_FOREACH(IMP::core::XYZ p, eff_xyzs1_) {
+    for (IMP::core::XYZ p : eff_xyzs1_) {
         transformed_eff_coords_1.push_back(tr_align * p.get_coordinates());
     }
 
@@ -109,7 +109,7 @@ const algebra::Vector3Ds &coords) {
 
     // get center
     algebra::Vector3D center (0,0,0);
-    IMP_FOREACH(algebra::Vector3D c, coords) {
+    for (algebra::Vector3D c : coords) {
         center += c;
     }
     center /= coords.size();

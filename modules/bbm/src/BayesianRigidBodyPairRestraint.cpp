@@ -28,7 +28,7 @@ BayesianRigidBodyPairRestraint::BayesianRigidBodyPairRestraint(
     num_components_ = weights.size();
 
     double logabsdet = 0.0;
-    IMP_FOREACH(const double s, sigma_) {
+    for (const double s : sigma_) {
         logabsdet += safe_log(s);
     }
     
@@ -89,11 +89,11 @@ ModelObjectsTemp BayesianRigidBodyPairRestraint::do_get_inputs() const {
     ParticleIndexes ps1 = iface_.get_particles(1);
     
     ModelObjectsTemp ret;
-    IMP_FOREACH(ParticleIndex p, ps0) {
+    for (ParticleIndex p : ps0) {
         ret.push_back(get_model()->get_particle(p));
     }
 
-    IMP_FOREACH(ParticleIndex p, ps1) {
+    for (ParticleIndex p : ps1) {
         ret.push_back(get_model()->get_particle(p));
     }
     

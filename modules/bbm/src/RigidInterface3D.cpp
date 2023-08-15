@@ -13,12 +13,12 @@ RigidInterface3D::RigidInterface3D(Model *m,
     const ParticleIndexes &ps0, const ParticleIndexes &ps1) 
     : ps0_(ps0), ps1_(ps1) {
     
-    IMP_FOREACH(ParticleIndex p, ps0_) {
+    for (ParticleIndex p : ps0_) {
         xyzs0_.push_back(IMP::core::XYZ(m, p)) ;
     }
 
 
-    IMP_FOREACH(ParticleIndex p, ps1_) {
+    for (ParticleIndex p : ps1_) {
         xyzs1_.push_back(IMP::core::XYZ(m, p)) ;
     }
 }
@@ -34,13 +34,13 @@ algebra::Transformation3D RigidInterface3D::get_pose_transform() const {
     
     // get coordinates rigid body 1
     algebra::Vector3Ds coords_0;
-    IMP_FOREACH(IMP::core::XYZ xyz, xyzs0_) {
+    for (IMP::core::XYZ xyz : xyzs0_) {
         coords_0.push_back(xyz.get_coordinates());
     }
 
     // get coordinates of rigid body 1
     algebra::Vector3Ds coords_1;
-    IMP_FOREACH(IMP::core::XYZ xyz, xyzs1_) {
+    for (IMP::core::XYZ xyz : xyzs1_) {
         coords_1.push_back(xyz.get_coordinates());
     }
 
