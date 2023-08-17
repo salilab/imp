@@ -6,6 +6,7 @@ from IMP.pmi.restraints import RestraintBase
 import IMP.bbm
 import IMP.bbm.util as util
 
+
 class RigidBodyPairRestraint(RestraintBase):
     def __init__(self, root_hier, subunits, param_file,
                  kappa_r=1.0, kappa_t=1.0, weight=1.0, label=None):
@@ -14,7 +15,7 @@ class RigidBodyPairRestraint(RestraintBase):
 
         # load param file
         params = util.load_parameters(param_file)
-        
+
         # process subunit names
         assert len(subunits) == 2
 
@@ -30,20 +31,20 @@ class RigidBodyPairRestraint(RestraintBase):
         # create interface object
         ps = util.get_particles_from_hierarchy(root_hier, subunits)
         iface = IMP.bbm.KabschRigidInterface3D(self.model, *ps)
-        
+
         # set reference for interface object
         iface.set_reference(*params["reference"]["coords"],
                             *params["reference"]["indices"])
-            
+
         # target pose transform
         tr0 = params["tr0"]
-        
+
         # create the restraint
         r = IMP.bbm.RigidBodyPairRestraint(self.model, iface, tr0,
-                                            kappa_r, kappa_t, name)
-        
+                                           kappa_r, kappa_t, name)
+
         self.rs.add_restraint(r)
-    
+
     def get_output(self):
         output = {}
         score = self.evaluate()
@@ -57,13 +58,13 @@ class RigidBodyPairRestraint(RestraintBase):
 
 class BayesianRigidBodyPairRestraint(RestraintBase):
     def __init__(self, root_hier, subunits, param_file,
-                weight=1.0, label=None):
-        
+                 weight=1.0, label=None):
+
         self._include_in_rmf = True
 
         # load param file
         params = util.load_parameters(param_file)
-        
+
         # process subunit names
         assert len(subunits) == 2
 
@@ -83,17 +84,17 @@ class BayesianRigidBodyPairRestraint(RestraintBase):
         # set reference for interface object
         iface.set_reference(*params["reference"]["coords"],
                             *params["reference"]["indices"])
-            
+
         # mixture model parameters
         mm_args = (params["weights"], params["mu_q"], params["kappa"],
-                params["mu_t"], params["sigma"])
+                   params["mu_t"], params["sigma"])
 
         # create the restraint
         r = IMP.bbm.BayesianRigidBodyPairRestraint(self.model, iface,
-                                                    *mm_args, name)
-        
+                                                   *mm_args, name)
+
         self.rs.add_restraint(r)
-    
+
     def get_output(self):
         output = {}
         score = self.evaluate()
@@ -103,5 +104,3 @@ class BayesianRigidBodyPairRestraint(RestraintBase):
 
     def __repr__(self):
         return "BayesianRigidBodyPairRestraint_%s" % self.label
-
-    
