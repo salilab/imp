@@ -18,11 +18,11 @@ TF_DTYPE = np.float32
 def is_equal_pose_transform(tr1, tr2, atol=1e-5):
     q1 = tr1.get_rotation().get_quaternion()
     t1 = tr1.get_translation()
-    pose1 = [*q1, *t1]
+    pose1 = list(q1) + list(t1)
 
     q2 = tr2.get_rotation().get_quaternion()
     t2 = tr2.get_translation()
-    pose2 = [*q2, *t2]
+    pose2 = list(q2) + list(t2)
 
     return all([np.isclose(a, b, atol=atol)
                 for (a, b) in zip(pose1, pose2)])

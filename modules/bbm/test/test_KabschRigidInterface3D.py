@@ -62,7 +62,7 @@ class Tests(IMP.test.TestCase):
             kiface.set_reference(ref_coords_0, ref_coords_1)
         
         tr_cpp = kiface.get_pose_transform()
-        tr_py = _get_pose_transform(*ps, ref_coords_0, ref_coords_1,
+        tr_py = _get_pose_transform(ps[0], ps[1], ref_coords_0, ref_coords_1,
                                     indices_0, indices_1)
         
         assert util.is_equal_pose_transform(tr_cpp, tr_py, atol=1e-3)
