@@ -12,6 +12,7 @@
 #include <IMP/bbm/bbm_config.h>
 #include <IMP/algebra.h>
 #include <IMP/bbm/RigidInterface3D.h>
+#include <IMP/bbm/KabschRigidInterface3D.h>
 
 IMPBBM_BEGIN_NAMESPACE
 
