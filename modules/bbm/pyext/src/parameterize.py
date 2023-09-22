@@ -8,175 +8,209 @@ import numpy as np
 # but for now, here's a fix for pesky missing error messages from tensorflow
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
 
-import IMP
-import IMP.bbm.util
-import IMP.bbm.kabsch_interface_clustering as kifc
-from IMP import ArgumentParser
+import IMP.bbm.interface_cluster as ifc
+from IMP.bbm.restraints import GaussianVMFMixtureParameters
 
-# tolerances
+# dbscan params
+DBSCAN_EPS = 0.1
+DBSCAN_MIN_SAMPLES = 5
+
+# expectation maximixation params
+LR = 1e-4
+LRQ = 1e-4
+N_STEPS = 10000
+N_M_STEPS = 10
 CONV_TOL = 1e-6
 CHECK_TOL = 1e-3
 
-# input parameter defaults
-DBSCAN_EPS = 0.1
-DBSCAN_MIN_SAMPLES = 5
-LR = 1e-4
-LR_Q = 1e-4
-NUM_STEPS = 10000
-NUM_M_STEPS = 10
+# default distribution spreads
+DEFAULT_KAPPA = 1.0
+DEFAULT_SIGMA = 4.0  # angstrom
 
 
-__doc__ = "Parameterize Gaussian-von-Mises-Fisher mixture model from an ensemble of poses of a binary complex made of rigid subunits."
+def params_from_given_binding_modes(
+    pdb_files, out_prefix,
+    chains=("A", "B"),
+    
+    weights=[],
+    
+    kappa=DEFAULT_KAPPA,
+    sigma=DEFAULT_SIGMA,
+    **kwargs
+):
+    """
+    Get parameters for the restraint when discrete binding modes are
+    described by individual pdb files, one pdb file per mode.
+    
+    Args:
+        pdb_files (list): List of pdb files, one for each binding mode. The
+        first pdb file is always chosen for generating reference coords
+        and reference points.
+        
+        out_prefix_file (str): Prefix for output files.
+        
+        chains (tuple, optional): List of chains in each PDB file. These names
+        must be same across all supplied pdb files. Defaults to ("A", "B")
+        
+        weights (list, optional): Weights for each mixture component. Defaults
+        to empty list, in which case each component is given equal weight.
+        
+        kappa (float, optional): Isotropic concentration for all the VMF
+        components. Larger value indicates more drift from the mean
+        direction. Defaults to 1.0.
+        
+        sigma (float or list, optional): Std. dev for the Gaussian components.
+        If a single value is provided, then all mixture components will
+        have this same std. dev.
+        
+        kwargs (dict): Any other kwargs are used in constructing reference
+        points when extracting 7D poses.
+    """
+    
+    n_components = len(pdb_files)
+    
+    if not weights:
+        weights = np.ones(n_components) / n_components
+    
+    if not isinstance(sigma, list):
+        sigma = [sigma] * 3
 
+    posedata = ifc.InterfacePoseEnsemble(chains=chains)
+    poses = posedata.get_pose(pdb_files, **kwargs)
+    refdata = posedata.get_reference_info()
+    
+    mu_q, mu_t = posedata.get_pose_components(poses)
+    
+    gvmf = GaussianVMFMixtureParameters(
+        weights=weights,
+        mu_q=mu_q, kappa=kappa,
+        mu_t=mu_t, sigma=sigma,
+        ref_coords_0=refdata["ref_coords_0"],
+        ref_coords_1=refdata["ref_coords_1"],
+        ref_indices_0=refdata["ref_indices_0"],
+        ref_indices_1=refdata["ref_indices_1"],
+        mle_pose=poses[0]
+    )
+    
+    gvmf.write(out_prefix + "_params.pkl")
+    
+    
+def params_from_inferred_binding_modes(
+    pdb_files, out_prefix,
+    chains=("A", "B"),
+    
+    dbscan_eps=DBSCAN_EPS,
+    dbscan_min_samples=DBSCAN_MIN_SAMPLES,
+    
+    lr=LR, lrq=LRQ, check_tol=CHECK_TOL, conv_tol=CONV_TOL,
+    n_m_steps=N_M_STEPS, n_steps=N_STEPS,
+    
+    **kwargs
+):
+    """
+    Get parameters for the restraint by fitting a Gaussian VMF mixture model
+    of interface poses to a given ensemble of dimeric interfaces.
+    
+    Args:
+        pdb_files (list): List of pdb files, one for each binding mode. The
+        first pdb file is always chosen for generating reference coords
+        and reference points.
+        
+        out_prefix (str): Prefix of output files.
+        
+        dbscan_eps (float, optional): Reachability cutoff for the dbscan
+        algoritm.
+        
+        dbscan_min_samples (int, optional): Min # of samples to be included
+        in a dbscan cluster.
+        
+        lr (float, optional): Learning rate for translational components
+        and mixture weights.
+        
+        lrq (float, optional): Learning rate for rotational components.
+        
+        check_tol (float, optional): If new model log prob becomes less
+        than previous log prob by this much tolerance, record it.
+        
+        conv_tol (float, optional): Target tolerance for convergence,
+        ie difference between current and previous log prob of model.
+        
+        n_m_steps (int, optional): Number of M_steps per training iteration.
+        
+        n_steps (int, optional): Number of training iterations.
+        
+        kwargs (dict): Any other kwargs are used in constructing reference
+        points when extracting 7D poses.
+    """
+    
+    # build pose dataset
+    posedata = ifc.InterfacePoseEnsemble(chains=chains)
+    poses = posedata.get_pose(pdb_files, **kwargs)
+    refdata = posedata.get_reference_info()
 
-def parse_args():
-    parser = ArgumentParser(description=__doc__)
-
-    parser.add_argument(
-        "pdb_dir", default="pdb",
-        help="Directory with alternate PDB files for the binary complex.")
-
-    parser.add_argument(
-        "-r", "--reference_pdb_file",
-        help="Reference binary complex PDB file for aligning interfaces.")
-
-    parser.add_argument(
-        "-o", "--outdir", default="params", help="Output directory.")
-
-    parser.add_argument(
-        "-ca", "--chain_A", default="A", help="Chain id of first subunit.")
-
-    parser.add_argument(
-        "-cb", "--chain_B", default="B", help="Chain id of second subunit.")
-
-    parser.add_argument(
-        "-i", "--init", default="dbscan",
-        help="Clustering method for initial parameter estimates.")
-
-    parser.add_argument(
-        "-nc", "--num_components", type=int, default=1,
-        help="Number of mixture components for kmeans init.")
-
-    parser.add_argument(
-        "-e", "--eps", type=float, default=DBSCAN_EPS,
-        help="Cluster threshold for dbscan init.")
-
-    parser.add_argument(
-        "-s", "--min_samples", type=int,
-        default=DBSCAN_MIN_SAMPLES,
-        help="Min. number of samples for dbscan init.")
-
-    parser.add_argument(
-        "-lr", "--learning_rate", type=float, default=LR,
-        help="Learning rate for all params other than von mises Fisher mean.")
-
-    parser.add_argument(
-        "-lrq", "--learning_rate_q", type=float, default=LR_Q,
-        help="Learning rate for von mises Fisher mean distribution "
-             "of quaternions.")
-
-    parser.add_argument(
-        "-ns", "--num_steps", type=int, default=NUM_STEPS,
-        help="Max. number of EM steps.")
-
-    parser.add_argument(
-        "-ms", "--num_m_steps", type=int, default=NUM_M_STEPS,
-        help="Number of M-steps per EM iteration.")
-
-    parser.add_argument(
-        "-es", "--early_stop", action="store_true",
-        help="Stop as soon as convergence criteria is achieved.")
-
-    return parser.parse_args()
-
-
-def main():
-    # get input
-    args = parse_args()
-
-    # output locations
-    outdir = os.path.abspath(args.outdir)
-    os.makedirs(outdir, exist_ok=True)
-
-    # build dataset (with given reference pdb file)
-    print("\nBuilding dataset...")
-    ds = kifc.Dataset(chains=(args.chain_A, args.chain_B))
-    if args.reference_pdb_file is not None:
-        fn = os.path.abspath(args.reference_pdb_file)
-        if os.path.isfile(fn):
-            ds.set_reference(fn)
-    poses = ds.make_from(os.path.abspath(args.pdb_dir))
-
-    # build mixture model with requested initialization
-    if args.init == "kmeans":
-        mm = kifc.GaussianVonMisesFisherMixture(args.num_components)
-        _ = mm.init_kmeans(data=poses)
-
-    elif args.init == "dbscan":
-        mm = kifc.GaussianVonMisesFisherMixture()
-        _ = mm.init_dbscan(data=poses, eps=args.eps,
-                           min_samples=args.min_samples)
-
-    else:
-        mm = kifc.GaussianVonMisesFisherMixture(args.num_components)
-
+    # build mixture model with dbscan init
+    mm = ifc.GaussianVMFMixtureModel()
+    mm.init_dbscan(
+        data=poses, eps=dbscan_eps, min_samples=dbscan_min_samples
+    )
     mm.build()
 
-    # run maximum likelihood parameter estimation
-    gem = kifc.GeneralizedExpectationMaximization(
-        model=mm, data=poses,
-        lr=args.learning_rate,
-        lrq=args.learning_rate_q,
-        check=True, check_tol=CHECK_TOL)
-
-    gem.run(maxiter=args.num_steps,
-            M_steps=args.num_m_steps,
-            tol=CONV_TOL,
-            early_stop=args.early_stop)
-
-    # config
-    config_file = os.path.join(outdir, "config.json")
+    # max likelihood estimation of gvmf mixture model params
+    gem = ifc.GeneralizedExpectationMaximization(
+        model=mm, data=poses, out_prefix=out_prefix,
+        lr=lr, lrq=lrq, M_steps=n_m_steps,
+        check=True, check_tol=check_tol,
+        early_stop=True, conv_tol=conv_tol
+    )
+    
+    # record the config
+    config_file = out_prefix + "_train_config.json"
     config = gem.get_config()
     config["init_method"] = mm.get_init_method()
     with open(config_file, "w") as of:
         json.dump(config, of, indent=2)
+    
+    # train!
+    gem.run(maxiter=n_steps)
 
-    # training analysis
-    train_out_file = os.path.join(outdir, "training.npz")
-    train_out_fig = os.path.join(outdir, "training.png")
-    logp, scores = IMP.bbm.util.analyze_mixture_model_training(
-        mm, gem, figname=train_out_fig)
-    train_results = {"log_prob_history": np.array(logp), "scores": scores}
-    np.savez_compressed(train_out_file, **train_results)
-
-    # get the pose that produces the highest log probability, i.e. the mode
+    # record the training history
+    gem.plot_training()
+    
+    # get pose the produces highest log probability
     log_probs = mm.get_model().log_prob(poses).numpy()
-    mode = poses[np.argmax(log_probs)]
+    mle_pose = poses[np.argmax(log_probs)]
 
-    # save results
-    results = mm.get_params()
-    results["mode_pose"] = np.array(mode)
-    results["data"] = poses
+    # record the parameters
+    params = mm.get_params()
+    gvmf = GaussianVMFMixtureParameters(
+        weights=params["weights"],
+        mu_q=params["mu_q"], kappa=params["kappa"],
+        mu_t=params["mu_t"], sigma=params["sigma"],
+        ref_coords_0=refdata["ref_coords_0"],
+        ref_coords_1=refdata["ref_coords_1"],
+        ref_indices_0=refdata["ref_indices_0"],
+        ref_indices_1=refdata["ref_indices_1"],
+        mle_pose=mle_pose
+    )
+    
+    gvmf.write(out_prefix + "_params.pkl")
 
-    ref = ds.get_reference()
-    results["ref_coords_0"] = np.array(ref["coords"][0])
-    results["ref_coords_1"] = np.array(ref["coords"][1])
-    results["ref_indices_0"] = np.array(ref["indices"][0], int)
-    results["ref_indices_1"] = np.array(ref["indices"][1], int)
+    # # save the poses for each mixture component
+    # ref_info = ds.get_reference()
+    # components_file = os.path.join(outdir, "components.pdb")
 
-    param_file = os.path.join(outdir, "params.npz")
-    np.savez_compressed(param_file, **results)
-
-    # save the poses for each mixture component
-    ref_info = ds.get_reference()
-    components_file = os.path.join(outdir, "components.pdb")
-
-    IMP.bbm.util.render_mixture_model_modes(
-        param_file=param_file,
-        reference_pdb_file=ref_info["pdb_file"],
-        chains=(args.chain_A, args.chain_B),
-        outfile=components_file)
+    # IMP.bbm.util.render_mixture_model_modes(
+    # param_file=param_file,
+    # reference_pdb_file = ref_info["pdb_file"],
+    # chains=(args.chain_A, args.chain_B),
+    # outfile=components_file)
 
 
-if __name__ == "__main__":
-    main()
+
+
+
+
+
+
+
+

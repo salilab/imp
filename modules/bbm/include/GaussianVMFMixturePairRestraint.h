@@ -1,17 +1,18 @@
 /**
- *  \file IMP/bbm/BayesianRigidBodyPairRestraint.h
- *  \brief Bayesian restraint on the 7D interface vector between two rigid bodies.
+ *  \file IMP/bbm/GaussianVMFMixturePairRestraint.h
+ *  \brief Bayesian restraint on the 7D interface vector between a pair of
+ *  \brief rigid bodies, using a mixture model where each component is a
+ *  \brief product of Gaussian and Von Mises Fisher (VMF) distributions.
  *
  *  Copyright 2007-2021 IMP Inventors. All rights reserved.
  *
  */
-
-#ifndef IMPBBM_BAYESIAN_RIGID_BODY_PAIR_RESTRAINT_H
-#define IMPBBM_BAYESIAN_RIGID_BODY_PAIR_RESTRAINT_H
+#ifndef IMPBBM_GAUSSIAN_VMF_MIXTURE_PAIR_RESTRAINT_H
+#define IMPBBM_GAUSSIAN_VMF_MIXTURE_PAIR_RESTRAINT_H
 
 #include <IMP/bbm/bbm_config.h>
 #include <IMP/algebra.h>
-#include <IMP/bbm/KabschRigidInterface3D.h>
+#include <IMP/bbm/RigidInterface.h>
 #include <boost/math/special_functions/bessel.hpp>
 
 IMPBBM_BEGIN_NAMESPACE
@@ -22,25 +23,25 @@ IMPBBM_BEGIN_NAMESPACE
 #define BESSEL_I_XMAX 750.0
 
 
-class IMPBBMEXPORT BayesianRigidBodyPairRestraint : public Restraint {    
+class IMPBBMEXPORT GaussianVMFMixturePairRestraint : public Restraint {    
     public:
-        BayesianRigidBodyPairRestraint(Model *m,
-            const bbm::KabschRigidInterface3D &iface,
+        GaussianVMFMixturePairRestraint(Model *m,
+            const bbm::RigidInterface &iface,
             const Floats &weights,
             const algebra::Vector4Ds &mu_q,
             const double &kappa,
             const algebra::Vector3Ds &mu_t,
             const Floats &sigma,
-            std::string name="BayesianRigidBodyPairRestraint_%1%");
+            std::string name="GaussianVMFMixturePairRestraint_%1%");
 
         virtual double unprotected_evaluate(IMP::DerivativeAccumulator *accum) const override;
     
         virtual IMP::ModelObjectsTemp do_get_inputs() const override;
 
-        IMP_OBJECT_METHODS(BayesianRigidBodyPairRestraint);
+        IMP_OBJECT_METHODS(GaussianVMFMixturePairRestraint);
     
     private:
-        bbm::KabschRigidInterface3D iface_;
+        bbm::RigidInterface iface_;
         Floats w_; 
         algebra::Vector4Ds mu_q_;
         double kappa_;
@@ -93,4 +94,4 @@ inline double safe_log_bessel_i(const double x) {
 
 IMPBBM_END_NAMESPACE
 
-#endif /* IMPBBM_BAYESIAN_RIGID_BODY_PAIR_RESTRAINT_H */
+#endif /* IMPBBM_GAUSSIAN_VMF_MIXTURE_PAIR_RESTRAINT_H */

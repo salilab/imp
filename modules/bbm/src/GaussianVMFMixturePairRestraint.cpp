@@ -1,19 +1,21 @@
 /**
- *  \file IMP/bbm/BayesianRigidBodyPairRestraint.h
- *  \brief Bayesian restraint on the 7D interface vector between two rigid bodies.
+ *  \file IMP/bbm/GaussianVMFMixturePairRestraint.cpp
+ *  \brief Bayesian restraint on the 7D interface vector between a pair of
+ *  \brief rigid bodies, using a mixture model where each component is a
+ *  \brief product of Gaussian and Von Mises Fisher (VMF) distributions.
  *
  *  Copyright 2007-2021 IMP Inventors. All rights reserved.
  *
  */
 
-#include <IMP/bbm/BayesianRigidBodyPairRestraint.h>
+#include <IMP/bbm/GaussianVMFMixturePairRestraint.h>
 #include <boost/algorithm/clamp.hpp>
 
 IMPBBM_BEGIN_NAMESPACE
 
-BayesianRigidBodyPairRestraint::BayesianRigidBodyPairRestraint(
+GaussianVMFMixturePairRestraint::GaussianVMFMixturePairRestraint(
     Model *m,
-    const bbm::KabschRigidInterface3D &iface,
+    const bbm::RigidInterface &iface,
     const Floats &weights,
     const algebra::Vector4Ds &mu_q,
     const double &kappa,
@@ -38,7 +40,7 @@ BayesianRigidBodyPairRestraint::BayesianRigidBodyPairRestraint(
 }
 
 
-double BayesianRigidBodyPairRestraint::unprotected_evaluate(
+double GaussianVMFMixturePairRestraint::unprotected_evaluate(
     IMP::DerivativeAccumulator *) const {
     
     // get interface pose transform
@@ -65,7 +67,7 @@ double BayesianRigidBodyPairRestraint::unprotected_evaluate(
 }
 
 
-Float BayesianRigidBodyPairRestraint::get_distance_measure(
+Float GaussianVMFMixturePairRestraint::get_distance_measure(
     const algebra::Transformation3D tr, const unsigned int i) const {
 
     // rotation
@@ -84,7 +86,7 @@ Float BayesianRigidBodyPairRestraint::get_distance_measure(
 }
 
 
-ModelObjectsTemp BayesianRigidBodyPairRestraint::do_get_inputs() const {
+ModelObjectsTemp GaussianVMFMixturePairRestraint::do_get_inputs() const {
     ParticleIndexes ps0 = iface_.get_particles(0);
     ParticleIndexes ps1 = iface_.get_particles(1);
     

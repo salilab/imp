@@ -1,19 +1,7 @@
-IMP_SWIG_VALUE(IMP::bbm, RigidInterface3D, RigidInterface3Ds);
-
-IMP_SWIG_VALUE(IMP::bbm, KabschRigidInterface3D, KabschRigidInterface3Ds);
-
-IMP_SWIG_OBJECT(IMP::bbm, RigidBodyPairRestraint, RigidBodyPairRestraints);
+IMP_SWIG_VALUE(IMP::bbm, RigidInterface, RigidInterfaces);
 
 IMP_SWIG_OBJECT(IMP::bbm,
-    BayesianRigidBodyPairRestraint, BayesianRigidBodyPairRestraints);
+    GaussianVMFMixturePairRestraint, GaussianVMFMixturePairRestraints);
 
-%include "IMP/bbm/RigidInterface3D.h"
-%include "IMP/bbm/KabschRigidInterface3D.h"
-%include "IMP/bbm/RigidBodyPairRestraint.h"
-%include "IMP/bbm/BayesianRigidBodyPairRestraint.h"
-
-/* All scripts that can be called from the imp_bbm application */
-%pythoncode %{
-_all_commands = ["parameterize"]
-%}
-
+%include "IMP/bbm/RigidInterface.h"
+%include "IMP/bbm/GaussianVMFMixturePairRestraint.h"

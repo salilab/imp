@@ -1,13 +1,13 @@
 /**
- *  \file IMP/bbm/KabschRigidInterface3d.h
- *  \brief Characterize a 3D interface between two rigid bodies as a 7D vector, 
- *  \brief using Kabsch-Sander min RMSD alignment transforms.
+ *  \file IMP/bbm/RigidInterface.h
+ *  \brief Characterizes the (3D) interface between two rigid bodies
+ *  \brief and aligns an interface with a given reference interface.
  *
  *  Copyright 2007-2021 IMP Inventors. All rights reserved.
  */
 
-#ifndef IMPBBM_KABSCH_RIGID_INTERFACE_3D_H
-#define IMPBBM_KABSCH_RIGID_INTERFACE_3D_H
+#ifndef IMPBBM_RIGID_INTERFACE_H
+#define IMPBBM_RIGID_INTERFACE_H
 
 #include <IMP/bbm/bbm_config.h>
 #include <IMP/algebra.h>
@@ -16,16 +16,16 @@
 
 IMPBBM_BEGIN_NAMESPACE
 
-class IMPBBMEXPORT KabschRigidInterface3D
+class IMPBBMEXPORT RigidInterface
 {
   public:
     // constructors and destructors
-    KabschRigidInterface3D(Model *m, 
+    RigidInterface(Model *m, 
         const ParticleIndexes &ps0, const ParticleIndexes &ps1);
 
-    IMP_CXX11_DEFAULT_COPY_CONSTRUCTOR(KabschRigidInterface3D);
+    IMP_CXX11_DEFAULT_COPY_CONSTRUCTOR(RigidInterface);
 
-    ~KabschRigidInterface3D() {}
+    ~RigidInterface() {}
 
     // set reference coords
     void set_reference(
@@ -58,7 +58,7 @@ class IMPBBMEXPORT KabschRigidInterface3D
     }
 
     // representation
-    IMP_SHOWABLE_INLINE(KabschRigidInterface3D, 
+    IMP_SHOWABLE_INLINE(RigidInterface, 
                         { get_pose_transform().show(out); }
                         );
 
@@ -89,11 +89,11 @@ class IMPBBMEXPORT KabschRigidInterface3D
 
 } ;
 
-IMP_VALUES(KabschRigidInterface3D, KabschRigidInterface3Ds);
+IMP_VALUES(RigidInterface, RigidInterfaces);
 
 IMPBBMEXPORT const algebra::ReferenceFrame3D 
 get_principal_axes_reference_frame(const algebra::Vector3Ds &coords);
 
 
 IMPBBM_END_NAMESPACE
-#endif  /* IMPBBM_KABSCH_RIGID_INTERFACE_3D_H */
+#endif  /* IMPBBM_RIGID_INTERFACE_H */

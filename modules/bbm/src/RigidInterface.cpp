@@ -1,16 +1,16 @@
 /**
- *  \file IMP/bbm/KabschRigidInterface3d.h
- *  \brief Characterize a 3D interface between two rigid bodies as a 7D vector, 
- *  \brief using Kabsch-Sander min RMSD alignment transforms.
+ *  \file IMP/bbm/RigidInterface.cpp
+ *  \brief Characterizes the (3D) interface between two rigid bodies
+ *  \brief and aligns an interface with a given reference interface.
  *
  *  Copyright 2007-2021 IMP Inventors. All rights reserved.
  */
 
-#include <IMP/bbm/KabschRigidInterface3D.h>
+#include <IMP/bbm/RigidInterface.h>
 
 IMPBBM_BEGIN_NAMESPACE
 
-KabschRigidInterface3D::KabschRigidInterface3D(Model *m,
+RigidInterface::RigidInterface(Model *m,
     const ParticleIndexes &ps0, const ParticleIndexes &ps1) 
     : ps0_(ps0), ps1_(ps1) {
     
@@ -26,7 +26,7 @@ KabschRigidInterface3D::KabschRigidInterface3D(Model *m,
 
 
 // set reference coordinates
-void KabschRigidInterface3D::set_reference(
+void RigidInterface::set_reference(
     const algebra::Vector3Ds &coords_0,
     const algebra::Vector3Ds &coords_1) {
       
@@ -51,7 +51,7 @@ void KabschRigidInterface3D::set_reference(
 
 
 // set reference coordinates and reference indices
-void KabschRigidInterface3D::set_reference(
+void RigidInterface::set_reference(
     const algebra::Vector3Ds &coords_0,
     const algebra::Vector3Ds &coords_1,
     const Ints &indices_0,
@@ -77,7 +77,7 @@ void KabschRigidInterface3D::set_reference(
 
 
 // get pose transform: main workhorse function
-algebra::Transformation3D KabschRigidInterface3D::get_pose_transform() const {
+algebra::Transformation3D RigidInterface::get_pose_transform() const {
     
     // get effective coordinates of rigid body 0
     algebra::Vector3Ds eff_coords_0;
