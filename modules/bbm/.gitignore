@@ -8,9 +8,8 @@ include/CMakeLists.txt
 src/CMakeLists.txt
 pyext/CMakeLists.txt
 test/CMakeLists.txt
-bin/CMakeLists.txt
+examples/CMakeLists.txt
 ModuleBuild.cmake
+bin
 utility
 benchmark
-examples
-
