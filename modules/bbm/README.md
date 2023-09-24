@@ -8,7 +8,7 @@
 # Background
 The (B)inary (B)inding (M)ode (bbm) module implements a Bayesian restraint directly on the 6 degrees of freedom (dofs) between two rigid bodies. So, it can be used to restrain the relative orientation between two rigid bodies to one or more selected conformations. By construction, this is a *pairwise* restraint, ie it can only be applied to a pair of rigid bodies at a time, and higher order assembly of multimers may be achieved through a sum of multiple `bbm` restraints.
 
-The restraint score is written as the (negative log of the) a mixture model that accounts for multiple potential binding modes of a dimer. Each component of this model is formulated as the product of:
+The restraint score is written as (negative log of) a mixture model that accounts for multiple potential binding modes of a dimer. Each component of this model is formulated as the product of:
 - a translational component, given by a 3D Gaussian distribution $\mathcal{N}(\mathbf{t}^k \mid \mathbf{\mu_t}^k, \mathbf{\sigma})$
 - a directional component, given by a 4D Von Mises Fisher (VMF) distribution $\mathrm{vMF}(\mathbf{q}^k \mid \mathbf{\mu_q}^k, \kappa)$
 
@@ -18,7 +18,7 @@ $$
 \mathrm{score} = -w \log \Big[\sum_k \quad \omega^k \mathcal{N}(\mathbf{t} \mid \mathbf{\mu_t}^k, \mathbf{\sigma}) \hspace{5pt} \mathrm{vMF}(\mathbf{q} \mid \mathbf{\mu_q}^k, \kappa) \Big]
 $$
 
-where $\omega^k$ are mixture weights and $w$ is the restraint weight that is useful when adding multiple bbm restraints. Further details can be found in the `doc\bbm_theory.pdf` document.
+where $\omega^k$ are mixture weights and $w$ is the restraint weight that is useful when adding multiple bbm restraints. Further details can be found in the `doc/bbm_theory.pdf` document.
 
 # Parameterization of mixture model
 Prior to using the restraint, the parameters $\mathbf{\mu_t}^k, \mathbf{\mu_q}^k, \mathbf{\sigma}, \kappa$, and the mixture weights $\omega^k$ should be determined:
@@ -52,7 +52,7 @@ parameter.params_from_inferred_binding_modes(
     **kwargs
 )
 ```
-`dbscan_eps, dbscan_min_samples` are passed on to the DBSCAN algorithm (from scikit-learn) to cluster the $(\mathbf{q}, \mathbf{t})$ dofs from the given `pdb_files` and generate initial estimates for the $\mathbf{\mu}, \mathbf{\sigma}, \kappa$ parameters. These initial estimates are then used to construct the distribution using `tensorflow-probability` followed by a max log likelihood (MLE) estimation of the parameters. `lr, lrq` refer to the learning rates for the translational and rotational components, `check_tol, conv_tol` are tolerance values to monitor the convergence process and `n_m_steps, n_steps` control the number of iterations for a generalized expectation maximization algorithm to obtain the MLE estimates (further details in `doc\bbm_theory.pdf`). 
+`dbscan_eps, dbscan_min_samples` are passed on to the DBSCAN algorithm (from scikit-learn) to cluster the $(\mathbf{q}, \mathbf{t})$ dofs from the given `pdb_files` and generate initial estimates for the $\mathbf{\mu}, \mathbf{\sigma}, \kappa$ parameters. These initial estimates are then used to construct the distribution using `tensorflow-probability` followed by a max log likelihood (MLE) estimation of the parameters. `lr, lrq` refer to the learning rates for the translational and rotational components, `check_tol, conv_tol` are tolerance values to monitor the convergence process and `n_m_steps, n_steps` control the number of iterations for a generalized expectation maximization algorithm to obtain the MLE estimates (further details in `doc/bbm_theory.pdf`). 
 
 In both these cases, the params are written out to a python `pickle` file named using the `outprefix` argument. For a continuous ensemble of binding modes, the log prob is also plotted across iterations thus recording the optimization process.
 
