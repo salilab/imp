@@ -17,13 +17,16 @@ do
     esac
 done
 
+# setup environment
 eval "$($CONDA_BINARY shell hook -s bash)"
 $CONDA_BINARY activate $IMP_CONDA_ENV
 
+# input to cmake
 IMP_DIR=$CONDA_PREFIX/lib/cmake/IMP
 SRC_DIR=$(realpath ..)
 mkdir -p $BUILD_DIR ; cd $BUILD_DIR
 
+# prepare build config with cmake
 cmake $SRC_DIR \
     -DCMAKE_CXX_FLAGS="-g" \
     -DIMP_DIR=$IMP_DIR \
@@ -33,6 +36,7 @@ cmake $SRC_DIR \
     -DCMAKE_LIBRARY_PATH=$CONDA_PREFIX/lib \
     -DCMAKE_INSTALL_PREFIX=$CONDA_PREFIX
 
+# run make
 make -j 4
 
 # The following 3-party conflict keeps showing up:
@@ -45,6 +49,9 @@ make -j 4
 # This is not ideal, but trying to downgrade protobuf makes it incompatible 
 # with imp==2.19.0
 # suggestion taken from:  https://stackoverflow.com/questions/71759248/importerror-cannot-import-name-builder-from-google-protobuf-internal
-curl https://raw.githubusercontent.com/protocolbuffers/protobuf/main/python/google/protobuf/internal/builder.py > $CONDA_PREFIX/lib/python3.10/site-packages/google/protobuf/internal/builder.py
-
-
+LEGACY_BUILDER_SRC="https://raw.githubusercontent.com/protocolbuffers/protobuf/main/python/google/protobuf/internal/builder.py"
+LEGACY_BUILDER_TAR=$CONDA_PREFIX/lib/python3.10/site-packages/google/protobuf/internal/builder.py
+if ! [ -f $LEGACY_BUILDER_TAR ]; then
+  echo -e "Building back missing protobuf file from legacy versions"
+  curl $LEGACY_BUILDER_SRC > $LEGACY_BUILDER_TAR
+fi

@@ -3,6 +3,7 @@
 **.ipynb
 **.vscode
 **.DS_Store
+
 **Files.cmake
 include/CMakeLists.txt
 src/CMakeLists.txt
@@ -10,6 +11,13 @@ pyext/CMakeLists.txt
 test/CMakeLists.txt
 examples/CMakeLists.txt
 utility/CMakeLists.txt
+
+examples/*.pkl
+examples/*.png
+examples/*.json
+examples/outputs
+
 ModuleBuild.cmake
+
 bin
 benchmark
