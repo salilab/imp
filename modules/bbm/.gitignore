@@ -9,7 +9,7 @@ src/CMakeLists.txt
 pyext/CMakeLists.txt
 test/CMakeLists.txt
 examples/CMakeLists.txt
+utility/CMakeLists.txt
 ModuleBuild.cmake
 bin
-utility
 benchmark

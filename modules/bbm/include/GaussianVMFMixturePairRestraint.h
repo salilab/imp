@@ -13,7 +13,7 @@
 #include <IMP/bbm/bbm_config.h>
 #include <IMP/algebra.h>
 #include <IMP/bbm/RigidInterface.h>
-#include <boost/math/special_functions/bessel.hpp>
+#include <cmath>
 
 IMPBBM_BEGIN_NAMESPACE
 
@@ -72,11 +72,11 @@ inline double safe_log_bessel_i(const double x) {
         return safe_log(x) - std::log(2.0);
     
     } else if (BESSEL_I_XMIN < x && x < BESSEL_I_XMAX) {
-        return safe_log(boost::math::cyl_bessel_i(1, x));
+        return safe_log(std::cyl_bessel_i(1, x));
     
     } else {
 
-        // n = 3 term Hankel expansion:
+        // n = 0,1,2 terms Hankel expansion:
         // taken from https://dlmf.nist.gov/10.41
         double hankel_sum = 1.0 
                             + 0.375/x

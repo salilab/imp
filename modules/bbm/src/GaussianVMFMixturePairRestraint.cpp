@@ -9,7 +9,6 @@
  */
 
 #include <IMP/bbm/GaussianVMFMixturePairRestraint.h>
-#include <boost/algorithm/clamp.hpp>
 
 IMPBBM_BEGIN_NAMESPACE
 
