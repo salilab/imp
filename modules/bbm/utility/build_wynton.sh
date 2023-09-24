@@ -35,3 +35,16 @@ cmake $SRC_DIR \
 
 make -j 4
 
+# The following 3-party conflict keeps showing up:
+# tensorflow==2.11,  tensorflow-probability==0.19.0, tensorflow-riemopt==latest
+# to solve this in the short term:
+# 1. ensure that python==3.10 is used in the conda env
+
+# 2. Once everything is installed, *manually* add back a legacy python module 
+# into protobuf from an earlier version of protobuf. 
+# This is not ideal, but trying to downgrade protobuf makes it incompatible 
+# with imp==2.19.0
+# suggestion taken from:  https://stackoverflow.com/questions/71759248/importerror-cannot-import-name-builder-from-google-protobuf-internal
+curl https://raw.githubusercontent.com/protocolbuffers/protobuf/main/python/google/protobuf/internal/builder.py > $CONDA_PREFIX/lib/python3.10/site-packages/google/protobuf/internal/builder.py
+
+
