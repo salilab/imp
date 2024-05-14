@@ -181,8 +181,8 @@ class GaussianVMFMixturePairRestraint(RestraintBase):
         Args:
             root_hier: Root hierarchy for the IMP model.
             
-            subunits (tuple): Subunit names of the two rigid bodies to which
-            this restraint is applied.
+            subunits (tuple): Subunit names or sububnits selection of the two rigid bodies to which
+            this restraint is applied. Selection format (residue start, residue end, protein name, chain)
             
             params (IMP.bbm.restraints.GaussianVMFMixtureParameters): Object
             that stores parameters for all components of the mixture model
@@ -200,7 +200,8 @@ class GaussianVMFMixturePairRestraint(RestraintBase):
         
         # validate all params
         params.validate()
-        
+       
+        print(len(subunits))
         # process subunit names
         assert len(subunits) == 2
 
@@ -214,12 +215,36 @@ class GaussianVMFMixturePairRestraint(RestraintBase):
         super().__init__(self.model, name=name, label=label, weight=weight)
 
         # get particles from hierarchy
-        sel_0 = IMP.atom.Selection(root_hier, molecule=subunits[0])
-        ps_0 = [IMP.core.XYZR(p) for p in sel_0.get_selected_particles()]
+        if type(subunits[0]) is tuple:
+            if len(subunits[0]) == 3:
+                copy_num =  0
+            elif len(subunits[0]) == 4:
+                copy_num = subunits[0][3]
+            sel_0 = IMP.atom.Selection(root_hier, 
+                                        molecule=subunits[0][2],
+                                        residue_indexes=range(subunits[0][0],subunits[0][1]+1),
+                                        copy_index=copy_num)
+            ps_0 = [IMP.core.XYZR(p) for p in sel_0.get_selected_particles()]
+        elif type(subunits[0]) is str:
+            sel_0 = IMP.atom.Selection(root_hier, molecule=subunits[0])
+            ps_0 = [IMP.core.XYZR(p) for p in sel_0.get_selected_particles()]
 
-        sel_1 = IMP.atom.Selection(root_hier, molecule=subunits[1])
-        ps_1 = [IMP.core.XYZR(p) for p in sel_1.get_selected_particles()]
+        if type(subunits[1]) is tuple:
+            if len(subunits[1]) == 3:
+                copy_num =  0
+            elif len(subunits[1]) == 4:
+                copy_num = subunits[1][3]
+            sel_1 = IMP.atom.Selection(root_hier,
+                                       molecule=subunits[1][2],
+                                       residue_indexes=range(subunits[1][0],subunits[1][1]+1),
+                                       copy_index=copy_num)
+            ps_1 = [IMP.core.XYZR(p) for p in sel_1.get_selected_particles()]
+        elif type(subunits[1]) is str:
+            sel_1 = IMP.atom.Selection(root_hier, molecule=subunits[1])
+            ps_1 = [IMP.core.XYZR(p) for p in sel_1.get_selected_particles()]
 
+        print('------', len(params.ref_coords_0),len(params.ref_coords_1),len(ps_0), len(ps_1))
+        
         # create interface object
         iface = IMP.bbm.RigidInterface(self.model, ps_0, ps_1)
 
