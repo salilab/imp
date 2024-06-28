@@ -14,6 +14,13 @@ import IMP.pmi.dof
 import IMP.pmi.restraints.stereochemistry
 import IMP.pmi.macros
 
+try:
+    import tensorflow
+except ImportError:
+    print("This example requires tensorflow, which is not available on your "
+          "system. Please install it before trying to run this example.")
+    sys.exit(0)
+
 import IMP.bbm
 from IMP.bbm import parameterize
 
