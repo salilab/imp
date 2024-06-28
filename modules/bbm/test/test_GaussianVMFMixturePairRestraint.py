@@ -5,9 +5,16 @@ import IMP
 import IMP.algebra
 import IMP.test
 
+try:
+    import tensorflow
+except ImportError:
+    tensorflow = None
+
 import IMP.bbm
-import IMP.bbm.interface_cluster as ifc
 import IMP.bbm.restraints
+
+if tensorflow is not None:
+    import IMP.bbm.interface_cluster as ifc
 
 
 # log prob calculated from mixture model with TF Probability
@@ -60,6 +67,7 @@ class Tests(IMP.test.TestCase):
         
         return logprob_cpp, logprob_mm
 
+    @IMP.test.skipIf(tensorflow is None, "Requires tensorflow")
     def test_comparison_and_invariance(self):
         pdb_files = [
             "1gp2_alpha_beta_model_1.pdb",
