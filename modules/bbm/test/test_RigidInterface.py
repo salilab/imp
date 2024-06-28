@@ -6,8 +6,14 @@ import IMP.atom
 import IMP.core
 import IMP.test
 
+try:
+    import tensorflow
+except ImportError:
+    tensorflow = None
+
 import IMP.bbm
-import IMP.bbm.interface_cluster as ifc
+if tensorflow is not None:
+    import IMP.bbm.interface_cluster as ifc
 
 
 # check if two poses are nearly equal
@@ -136,6 +142,7 @@ class Tests(IMP.test.TestCase):
         assert _is_equal_pose_transform(tr1, tr2, atol=1e-3)
     
     
+    @IMP.test.skipIf(tensorflow is None, "Requires tensorflow")
     def test_comparison(self):
         self._compare("1gp2_alpha_beta_model_1.pdb", use_7p=False)
         self._compare("1gp2_alpha_beta_model_1.pdb", use_7p=True)
@@ -144,6 +151,7 @@ class Tests(IMP.test.TestCase):
         self._compare("1gp2_alpha_beta_model_2.pdb", use_7p=True)
     
     
+    @IMP.test.skipIf(tensorflow is None, "Requires tensorflow")
     def test_invariance(self):
         self._test_invariance(use_7p=False)
         self._test_invariance(use_7p=True)
