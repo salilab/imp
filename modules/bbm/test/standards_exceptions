@@ -1,0 +1,4 @@
+value_object_exceptions=[]
+function_name_exceptions=['safe_log', 'safe_log_bessel_i']
+show_exceptions=[]
+spelling_exceptions=[]
