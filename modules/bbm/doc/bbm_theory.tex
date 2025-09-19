@@ -9,10 +9,10 @@
 \usepackage{authblk}
 \usepackage{comment}
 
-\title{\textbf{Supplementary Note: Binary Binding Mode (BBM) Restraint for IMP}\\
+\title{\textbf{Supplementary Note: Binary Binding Mode (BBM) Restraint for IMP
 \vspace{0.5em}
-\large{Related to: \textit{Integrative modeling of multi-component protein complex structures using uncertain network models and binary interface predictions}}}
-
+\large{\\Related to publication: \textit{Integrative modeling of multi-component protein complex structures using uncertain network models and binary interface predictions}}}}
+\author{}
 
 \date{}
 
@@ -27,7 +27,7 @@ This Supplementary Information contains a detailed description of the Binary Bin
 
 \section*{Interface representation}
 \texttt{IMP.bbm} provides a Bayesian restraint that directly works on the 6 degrees of freedom (dofs) characterizing the interface of a dimer. These 6 dofs arise from the 3D translation ($\mathbf{t} = \{t_x, t_y, t_z\}$) and 3D rotation ($\mathbf{q}$) required to align the principal axis of the point cloud formed by the atomic coordinates of one monomer  ($\mathbf{I}_0$) to that of the other. ($\mathbf{I}_1$).  Note that $\mathbf{q}$ is a unit quaternion containing 4 elements, which makes $[\mathbf{q}, \mathbf{t}]$ a 7D vector. However, we still have 6 dofs, since $\mathbf{q}$ is constrained by $||q|| = 1$.  Essentially $\mathbf{q}$ can be written as $\mathbf{q} = q_0 cos \frac{\theta}{2} + q_1 \hat{i} + q_2 \hat{j} + q_3 \hat{k}$  which represents a rotation by $\theta$ around an axis vector given by $\frac{[q_1, q_2, q_3]^T}{1-q_0^2}$ [ref]. We represent a dimeric interface as a 7D \textit{pose}  vector $\mathbf{u} = [\mathbf{q}, \mathbf{t}]$, and compute them from structures using  \texttt{IMP.algebra.Transformation3D} objects. 
-\\[5pt]
+%\\[5pt]
 %
 %\begin{wrapfigure}{r}{0.3\textwidth}
 %    \includegraphics[width=1.2\linewidth]{reference_points.png}
@@ -43,7 +43,7 @@ This Supplementary Information contains a detailed description of the Binary Bin
 \end{figure}
 
 \noindent We also record \textit{reference points} from the first monomer (selected arbitrarily as the one whose chain id comes first in the PDB file) for each binding mode of the the given interface to align candidate solutions during monte carlo sampling. prior to calculating the restraint score. In other words, every time an interface pose $u$ is constructed, the dimer must be aligned on one of the monomers from the reference structure. Aligning large proteins can be an expensive operations especially if it needs to be done for every restraint evaluation. Instead we pre-compute and use 7 reference points on the monomer which are atoms that are closest to the points of intersection of the principal axes with the protein surface and themselves. 
-\\[5pt]
+%\\[5pt]
 
 
 \section*{Probability model}
@@ -80,7 +80,7 @@ p(\mathbf{u} \mid \mathbf{u_k}) =
 \end{equation}
 
 Here the first term is the 3D Gaussian parameterized by the mean translation (center-to-center vector) $\mathbf{\mu_t}^k$ and the anisotropic std. deviation $\mathbf{\sigma} = [\sigma_x, \sigma_y, \sigma_z]^T$. $|\mathbf{\sigma}|$ denotes the determinant of $\sigma$ in the general multivariable Gaussian case, but here it is simply the absolute value of the product $|\sigma_x \sigma_y \sigma_z|$. The second term is the 4D VMF distribution parameterized by the mean unit quaternion $\mathbf{\mu_q}^k$ and \textit{concentration} parameter $\kappa$ which represents inverse of a std. deviation, ie. a higher concentration produces a sharper distribution. The normalization factor in the denominator for the VMF contains a first order modified Bessel function of the first kind, $I_1(\kappa)$.
-\\[5pt]
+%\\[5pt]
 
 \section*{Numerical implementation}
 Terms not involving the component index $k$ in Eq. \ref{eq:mm_detail} can be combined together and the $\log$ of that expression $\log$ can be pre-computed as $\log \left(\kappa / \left( 2\pi \right)^{3.5} |\mathbf{\sigma}| I_1(\kappa) \right)$, which gives $\log \kappa - \log |\mathbf{\sigma}| - \log I_1(\kappa) - 3.5 \log 2\pi$. All $\log$ operations are made "safe" by accounting for zero or negative argument: 
@@ -135,11 +135,11 @@ The $\log$ of this sum that prevents overflow due to large arguments of the expo
 \end{equation}
 %
 where $\mathbf{d_u}^\mathrm{max} = \max_k \: \mathbf{d_u}^k$
-\\[5pt]
+%\\[5pt]
 
 \section*{Model parameterization}
 If discrete binding modes are supplied, then $\mathbf{\mu_q, \mu_t}$ are known, while $\mathbf{\sigma}, \kappa, \mathbf{\omega}$ have to hand-tuned depending on the problem of interest. However, if instead a continuous ensemble of conformations from all potential binding modes is provided, then we can obtain maximum likelihood estimates (MLEs) of model parameters. 
-\\[5pt]
+%\\[5pt]
 
 \noindent First, the number of mixture modes need to be determined. This is usually done by (DBSCAN) clustering the pose vectors from the given structures.  $\mathbf{\mu_q, \mu_t}$ are determined by the cluster centers. $\mathbf{\sigma}$ is determined as the maximum of $\mathbf{\sigma}$s computed for each cluster. For $\kappa$, we use the well known approximation $\Bar{R} \:\frac{4-\Bar{R}^2}{1-\Bar{R}^2}$, where $\Bar{R} = ||\mathbf{q}||$ , i.e.  the norm along the sample dimension \cite{mardia_1999}. These values are initial estimates within a generalized expectation maximization (GEM) scheme to obtain parameters which maximize the log probability under the mixture model in Eq. \ref{eq:mm} (See \cite{em_algo} for more details).
 \\[5pt]
