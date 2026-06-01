@@ -6,14 +6,8 @@ import IMP.atom
 import IMP.core
 import IMP.test
 
-try:
-    import tensorflow
-except ImportError:
-    tensorflow = None
-
 import IMP.bbm
-if tensorflow is not None:
-    import IMP.bbm.interface_cluster as ifc
+import IMP.bbm.interface_cluster as ifc
 
 
 # check if two poses are nearly equal
@@ -62,7 +56,8 @@ class Tests(IMP.test.TestCase):
         # reference structure
         m_ref, _, ps_ref = ifc.get_particles_from_pdb(
             self.get_input_file_name("1gp2_alpha_beta_model_ref.pdb"),
-            chains=("A", "B"))
+            selection1 = "A",
+            selection2 = "B")
         
         ref_coords_0 = [p.get_coordinates() for p in ps_ref[0]]
         ref_coords_1 = [p.get_coordinates() for p in ps_ref[1]]
@@ -78,7 +73,8 @@ class Tests(IMP.test.TestCase):
         # given structure
         m, _, ps = ifc.get_particles_from_pdb(
             self.get_input_file_name(pdb_file),
-            chains=("A", "B"))
+            selection1 = "A",
+            selection2 = "B")
         
         iface = IMP.bbm.RigidInterface(m, *ps)
         if not use_7p:
@@ -103,17 +99,20 @@ class Tests(IMP.test.TestCase):
         # reference structure
         m_ref, _, ps_ref = ifc.get_particles_from_pdb(
             self.get_input_file_name("1gp2_alpha_beta_model_ref.pdb"),
-            chains=("A", "B"))
+            selection1 = "A",
+            selection2 = "B")
         
         # given model 1
         m1, _, ps1 = ifc.get_particles_from_pdb(
             self.get_input_file_name("1gp2_alpha_beta_model_1.pdb"),
-            chains=("A", "B"))
+            selection1 = "A",
+            selection2 = "B")
         
         # given model 2
         m2, _, ps2 = ifc.get_particles_from_pdb(
             self.get_input_file_name("1gp2_alpha_beta_model_2.pdb"),
-            chains=("A", "B"))
+            selection1 = "A",
+            selection2 = "B")
         
         rp = ifc.ReferencePoints()
         ref_indices_0 = rp(ps_ref[0])
@@ -142,7 +141,6 @@ class Tests(IMP.test.TestCase):
         assert _is_equal_pose_transform(tr1, tr2, atol=1e-3)
     
     
-    @IMP.test.skipIf(tensorflow is None, "Requires tensorflow")
     def test_comparison(self):
         self._compare("1gp2_alpha_beta_model_1.pdb", use_7p=False)
         self._compare("1gp2_alpha_beta_model_1.pdb", use_7p=True)
@@ -151,7 +149,6 @@ class Tests(IMP.test.TestCase):
         self._compare("1gp2_alpha_beta_model_2.pdb", use_7p=True)
     
     
-    @IMP.test.skipIf(tensorflow is None, "Requires tensorflow")
     def test_invariance(self):
         self._test_invariance(use_7p=False)
         self._test_invariance(use_7p=True)

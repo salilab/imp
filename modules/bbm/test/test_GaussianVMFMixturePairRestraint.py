@@ -5,16 +5,9 @@ import IMP
 import IMP.algebra
 import IMP.test
 
-try:
-    import tensorflow
-except ImportError:
-    tensorflow = None
-
 import IMP.bbm
+import IMP.bbm.interface_cluster as ifc
 import IMP.bbm.restraints
-
-if tensorflow is not None:
-    import IMP.bbm.interface_cluster as ifc
 
 
 # log prob calculated from mixture model with TF Probability
@@ -29,7 +22,7 @@ class Tests(IMP.test.TestCase):
         
         # reference structure
         ref_pdb_file = self.get_input_file_name("1gp2_alpha_beta_model_ref.pdb")
-        m_ref, _, ps_ref = ifc.get_particles_from_pdb(ref_pdb_file, ("A", "B"))
+        m_ref, _, ps_ref = ifc.get_particles_from_pdb(ref_pdb_file, "A", "B")
         
         ref_coords_0 = [p.get_coordinates() for p in ps_ref[0]]
         ref_coords_1 = [p.get_coordinates() for p in ps_ref[1]]
@@ -40,7 +33,9 @@ class Tests(IMP.test.TestCase):
         
         # given structure
         m, _, ps = ifc.get_particles_from_pdb(
-            self.get_input_file_name(pdb_file)
+            self.get_input_file_name(pdb_file),
+            selection1 = "A",
+            selection2 = "B"
         )
         
         iface = IMP.bbm.RigidInterface(m, *ps)
@@ -67,7 +62,6 @@ class Tests(IMP.test.TestCase):
         
         return logprob_cpp, logprob_mm
 
-    @IMP.test.skipIf(tensorflow is None, "Requires tensorflow")
     def test_comparison_and_invariance(self):
         pdb_files = [
             "1gp2_alpha_beta_model_1.pdb",

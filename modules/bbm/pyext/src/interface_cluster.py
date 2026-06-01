@@ -16,6 +16,7 @@ parameterized using tensorflow_probability.
 """
 
 import numpy as np
+import os
 
 import IMP
 import IMP.algebra
@@ -55,19 +56,103 @@ KAPPA_MAX = IMP.bbm.BESSEL_I_XMAX
 SIGMA_MIN = 0.1
 SIGMA_MAX = 100.0
 
+def get_particles_from_pdb(pdb_file, 
+                           selection1, 
+                           selection2):
+    """
+    Helper function to extract particles from a PDB or mmCIF file.
 
-# heper function to extract particles from pdb file
-def get_particles_from_pdb(pdb_file, chains=["A", "B"]):
+    Args:
+        pdb_file (str): Path to the structure file (.pdb or .cif).
+        selection1,2: Specifies which atoms to select. Accepts:
+            - str:   A single chain ID, e.g. 'A'
+            - tuple: A residue range + chain, e.g. (1, 100, 'A')
+            - list:  A list of chain IDs e.g. ['A', 'B'],
+                     a list of tuples e.g. [(1,100,'A'), (200,300,'B')],
+                     or a mix of both.
+        selector (IMP.atom.PDBSelector, optional): Atom-level selector passed to
+            read_pdb / read_mmcif. Defaults to CAlphaPDBSelector().
+
+    Returns:
+        tuple: (model, root_hierarchy, particles)
+            - model (IMP.Model)
+            - root_hierarchy (IMP.atom.Hierarchy)
+            - particles (list of IMP.core.XYZR)
+    """
     m = IMP.Model()
-    rh = IMP.atom.read_pdb(pdb_file, m, IMP.atom.CAlphaPDBSelector())
+    if pdb_file.endswith('.cif'):
+        rh = IMP.atom.read_mmcif(pdb_file, m, IMP.atom.CAlphaPDBSelector())
+    elif pdb_file.endswith('.pdb'):
+        rh = IMP.atom.read_pdb(pdb_file, m, IMP.atom.CAlphaPDBSelector())
+    else:
+        raise ValueError(f'The format of {pdb_file} is not supported.')
 
-    sel_0 = IMP.atom.Selection(rh, chain=chains[0])
-    ps_0 = [IMP.core.XYZR(p) for p in sel_0.get_selected_particles()]
+        #raise ValueError(f"Unsupported file format '{ext}' for file: {pdb_file}")
+    #rh = readers[ext](pdb_file, m, selector)
 
-    sel_1 = IMP.atom.Selection(rh, chain=chains[1])
-    ps_1 = [IMP.core.XYZR(p) for p in sel_1.get_selected_particles()]
+    def _particles_from_chain(chain_id):
+        """Extract particles from a single chain ID string."""
+        sel = IMP.atom.Selection(rh, chain=chain_id)
+        ps = [IMP.core.XYZR(p) for p in sel.get_selected_particles()]
+        
+        return ps
 
-    return m, rh, (ps_0, ps_1)
+    def _particles_from_tuple(tup):
+        """Extract particles from a (res_start, res_end, chain_ID) tuple."""
+        sel = IMP.atom.Selection(
+            rh,
+            residue_indexes=range(tup[0], tup[1] + 1, 1),
+            chain=tup[2],
+        )
+        ps =  [IMP.core.XYZR(p) for p in sel.get_selected_particles()]
+        return ps
+
+    def _particles_from_item(item):
+        """ Single item to the appropriate extractor."""
+        if isinstance(item, str):
+            return _particles_from_chain(item)
+        elif isinstance(item, tuple):
+            return _particles_from_tuple(item)
+        else:
+            raise ValueError(
+                f"List items must be a chain ID (str) or a (start, end, chain) tuple. "
+                f"Got: {type(item)}"
+            )
+
+    if isinstance(selection1, str):
+        ps0 = _particles_from_chain(selection1)
+
+    elif isinstance(selection1, tuple):
+        ps0 = _particles_from_tuple(selection1)
+
+    elif isinstance(selection1, list):
+        ps0 = []
+        for item in selection1:
+            ps0.extend(_particles_from_item(item))
+    else:
+        raise ValueError(
+            f"'selection' must be a chain ID (str), a (start, end, chain) tuple, "
+            f"or a list of chain IDs / tuples. Got: {type(selection)}"
+        )
+
+    if isinstance(selection2, str):
+        ps1 = _particles_from_chain(selection2)
+
+    elif isinstance(selection2, tuple):
+        ps1 = _particles_from_tuple(selection2)
+
+    elif isinstance(selection2, list):
+        ps1 = []
+        for item in selection2:
+            ps1.extend(_particles_from_item(item))
+    else:
+        raise ValueError(
+            f"'selection' must be a chain ID (str), a (start, end, chain) tuple, "
+            f"or a list of chain IDs / tuples. Got: {type(selection)}"
+        )
+
+
+    return m, rh, (ps0, ps1)
 
 
 # helper function to get translational and rotational components
@@ -100,33 +185,32 @@ class ReferencePoints:
         from particle coordinates. Reference points correspond to points
         closest to the center and the points of intersection of the three
         'diameters' (principal axes) with the boundary points.
-
+               
         Args:
             sampling_density (float, optional): Sampling density of points
             on the Conolly surface of a point cloud. Defaults to 0.2
-
+            
             probe_radius (float, optional): Radius of the Conolly sampling
             probe. Defaults to 2.0 A
-
+            
             surface_thickness(float, optional): Particles within this distance
             from a nearby Conolly point are considered to be on the surface
             of the point cloud. Defaults to 4.0 A
         """
-
+        
         self.sampling_density = sampling_density
         self.probe_radius = probe_radius
         self.surface_thickness = surface_thickness
 
     def __call__(self, ps):
         indices = []
-
+        
         # get coords of all points in the point cloud
         coords = [p.get_coordinates() for p in ps]
-
         # get principal axes (these form the diameter vectors)
         rf = IMP.bbm.get_principal_axes_reference_frame(coords)
         tr = rf.get_transformation_to()
-
+        
         # get index of point closest to center
         center = tr.get_translation()
         idx = np.argmin([(c - center).get_squared_magnitude()
@@ -136,7 +220,7 @@ class ReferencePoints:
         # get boundary of the point cloud (ie 'surface' points)
         surf_indices = self._get_surface_point_indices(ps)
         surf_coords = [coords[i] for i in surf_indices]
-
+        
         rot = tr.get_rotation()
         rotmat = np.array([rot.get_rotation_matrix_row(i) for i in range(3)])
         for k in range(3):
@@ -144,7 +228,7 @@ class ReferencePoints:
             idx_p = self._get_diameter_indices(surf_coords, center, axisvec)
             idx_m = self._get_diameter_indices(surf_coords, center, -axisvec)
             indices.extend([idx_p, idx_m])
-
+        
         # py_int_cast_indices = [i.item() for i in indices]
         # return py_int_cast_indices
         return [int(i) for i in indices]
@@ -166,9 +250,9 @@ class ReferencePoints:
         csplist = IMP.algebra.get_connolly_surface(
             spheres, self.sampling_density, self.probe_radius
         )
-
+        
         connolly_points = [p.get_surface_point() for p in csplist]
-
+    
         indices = set()
         nn = IMP.algebra.NearestNeighbor3D(connolly_points)
         for i, c in enumerate(centers):
@@ -179,45 +263,48 @@ class ReferencePoints:
 
 
 class InterfacePoseEnsemble:
-    def __init__(self, chains=("A", "B")):
+    def __init__(self, selection1="A", selection2="B"):
         """
         Build 7D interface vectors from PDB files. Each 7D vector is called
         a 'pose' and the dataset of all poses can be used for clustering
         and restraint parameterization.
-
+        
         Args:
-            chains (tuple, optional): Name of chains. Any and all PDB files
-            supplied for pose extraction must have chains of these names.
+            @param selection1 Chain ID or selection tuple to read
+            @param selection2 Chain ID or selection tuple to read
+                              tuple (residue1, residue2, chain_ID)
+      
             Any other chains will be ignored. Defaults to ["A", "B"].
         """
-
-        assert len(chains) == 2
-        self.chains = chains
-
+        
+        #assert len(selection) == 2
+        self.selection1 = selection1
+        self.selection2 = selection2
+        
         self.pdb_files = []
         self._ref_pdb_file = None
-
+        
         self._ref_coords_0 = None
         self._ref_coords_1 = None
-
+        
         self._ref_indices_0 = None
         self._ref_indices_1 = None
-
+         
     def get_pose(self, pdb_files, **kwargs):
         """
         Extract poses (7D vectors) from a given list of pdb files.
-
+        
         Args:
             pdb_files (list): List of pdb files.
 
             kwargs (dict): Any additional kwargs are related to constructing
-            reference points and will be passed to
+            reference points and will be passed to 
             _set_reference private method.
-
+            
         Returns:
             (numpy ndarray): 2D array of poses of size n_files X 7.
         """
-
+        
         self.pdb_files = pdb_files
 
         # reference coords and indices
@@ -230,46 +317,46 @@ class InterfacePoseEnsemble:
     def get_pose_components(self, poses, do_unit_quaternion=True):
         """
         Decompose a set of 7D poses into 3D translations and 4D quaternions.
-
+        
         Args:
             poses (numpy ndarray): 2D array of poses.
-
+            
             do_unit_quaternion (bool, optional): If true, output quaternions
             are normalized. Defaults to True.
 
         Returns:
             (tuple): (array of quaternions, array of translations)
         """
-
+        
         t = poses[:, 4:]
         q = poses[:, :4]
         if do_unit_quaternion:
             q /= np.linalg.norm(q, axis=1).reshape(-1, 1)
 
         return q, t
-
+        
     def set_reference(self, ref_pdb_file=None):
         """
         Set / update the reference pdb file used for alignments prior
         to mixuture model parameterization.
-
+         
         Args:
-            ref_pdb_file (str, optional): Reference pdb file. Must have at
+            ref_pdb_file (str, optional): Reference pdb file. Must have at 
             least two chains of the same name as in self.chains
         """
-
+        
         if ref_pdb_file is not None:
             self._ref_pdb_file = ref_pdb_file
-
+    
     def get_reference_info(self):
         """
         Get information about reference pdb file and coords.
-
+        
         Returns:
             (dict): Dict containing reference pdb file, reference coords
             of both rigid bodies, and indices of reference points.
         """
-
+        
         out = {
             "ref_pdb_file": self._ref_pdb_file,
             "ref_coords_0": self._ref_coords_0,
@@ -284,8 +371,12 @@ class InterfacePoseEnsemble:
             self._ref_pdb_file = self.pdb_files[0]
 
         m, _, ps = get_particles_from_pdb(
-            self._ref_pdb_file, self.chains
+            self._ref_pdb_file, self.selection1, 
+            self.selection2
         )
+
+        coords0 = [p.get_coordinates() for p in ps[0]]
+        coords1 = [p.get_coordinates() for p in ps[1]]
         self._ref_coords_0 = [p.get_coordinates() for p in ps[0]]
         self._ref_coords_1 = [p.get_coordinates() for p in ps[1]]
 
@@ -293,19 +384,20 @@ class InterfacePoseEnsemble:
             k: v for k, v in kwargs.items() if k in
             ["sampling_density", "probe_radius", "surface_thickness"]
         }
-
+        
         rp = ReferencePoints(**rp_kwargs)
         self._ref_indices_0 = rp(ps[0])
         self._ref_indices_1 = rp(ps[1])
 
     def _get_pose(self, pdb_file):
-        m, _, ps = get_particles_from_pdb(pdb_file, self.chains)
+        m, _, ps = get_particles_from_pdb(pdb_file, 
+                self.selection1, self.selection2)
         iface = IMP.bbm.RigidInterface(m, ps[0], ps[1])
         iface.set_reference(
             self._ref_coords_0, self._ref_coords_1,
             self._ref_indices_0, self._ref_indices_1
         )
-
+        
         tr = iface.get_pose_transform()
         q = tr.get_rotation().get_quaternion()
         t = tr.get_translation()
@@ -318,7 +410,7 @@ class GaussianVMFMixtureModel(tf.Module):
         Tensorflow module describing a mixture model where each component
         is a product of 3D Gaussian with diagonal std dev. and a isotropic
         4D VonMisesFisher (VMF) distribution.
-
+        
         Args:
             n_components (int, optional): Number of components
             of the mixture model. Defaults to 1.
@@ -326,59 +418,59 @@ class GaussianVMFMixtureModel(tf.Module):
         self.n_components = n_components
         self._init_method = ""
         self._initialized = False
-
+        
     def init_random(self):
         """
         Initialize the G-VMF parameters randomly.
         """
-
+        
         print("\nRandom initialization")
         params = {}
 
         # weights
         params["weights"] = np.ones(self.n_components) / self.n_components
-
+        
         # rotation
         params["mu_q"] = np.array([
             x / np.linalg.norm(x)
             for x in np.random.random((self.n_components, 4))])
         params["kappa"] = np.random.random()
-
+        
         # translation
         params["mu_t"] = np.random.random((self.n_components, 3))
         params["sigma"] = np.random.random(3)
-
+        
         self._init_method = "random"
         self.init_dict(params)
-
+    
     def init_kmeans(self, data, **kwargs):
         """
         Initialize the parameters using kmeans clustering on the intitial data
         (as extracted from a InterfacePoseEnsemble object)
-
+        
         Args:
             data (numpy ndarray): 2D array containing interface poses.
-
+            
             kwargs (dict): Any other kwargs will be passed on to the KMeans
             API from sklearn.cluster
         """
-
+        
         print("\nKMeans initialization")
         params = {}
-
+        
         # weights
         params["weights"] = np.ones(self.n_components) / self.n_components
-
+        
         # K-Means clustering of rotation
         q = data[:, :4]
         km_q = KMeans(n_clusters=self.n_components, **kwargs).fit(q)
-
+        
         km_q_sizes, _ = self._get_clustering_statistics(km_q)
         for i, s in enumerate(km_q_sizes):
             frac = 100 * s / len(data)
             msg = f"quaternion cluster {i}, size {s}, fraction {frac}"
             print(msg)
-
+        
         params["mu_q"] = np.array(
             [x / np.linalg.norm(x) for x in km_q.cluster_centers_]
         )
@@ -390,8 +482,7 @@ class GaussianVMFMixtureModel(tf.Module):
 
         for i in range(self.n_components):
             x = np.array(km_q_clustered_data[i])
-            # kappa_q approximation:
-            # https://en.wikipedia.org/wiki/Von_Mises-Fisher_distribution
+            # kappa_q approximation: https://en.wikipedia.org/wiki/Von_Mises%E2%80%93Fisher_distribution
             Rbar = np.linalg.norm(np.mean(x, axis=0))
             kappas[i] = Rbar * (4 - Rbar**2) / (1 - Rbar**2)
         params["kappa"] = np.min(kappas)
@@ -417,22 +508,22 @@ class GaussianVMFMixtureModel(tf.Module):
             x = np.array(km_t_clustered_data[i])
             sigmas[i] = np.std(x, axis=0, ddof=1)
         params["sigma"] = np.max(sigmas, axis=0)
-
+        
         self._init_method = "kmeans"
         self.init_dict(params)
-
+    
     def init_dbscan(self, data, **kwargs):
         """
         Initialize the parameters using dbscan clustering on the intitial data
         (as extracted from a InterfacePoseEnsemble object)
-
+        
         Args:
             data (numpy ndarray): 2D array containing interface poses.
-
+            
             kwargs (dict): Any other kwargs will be passed on to the DBScan
             API from sklearn.cluster
         """
-
+        
         print("\nDBScan initialization")
         params = {}
 
@@ -441,13 +532,13 @@ class GaussianVMFMixtureModel(tf.Module):
         n = data.shape[0]
         dt_mat = np.zeros([n, n])
         dq_mat = np.zeros([n, n])
-
+        
         for i in range(n - 1):
             for j in range(i + 1, n):
                 dq, dt = _get_pose_distance_components_numpy(data[i], data[j])
                 dt_mat[i, j] = dt
                 dt_mat[j, i] = dt
-
+                
                 dq_mat[i, j] = dq
                 dq_mat[j, i] = dq
 
@@ -455,16 +546,15 @@ class GaussianVMFMixtureModel(tf.Module):
         w_t = np.mean(dq_mat) / (np.mean(dt_mat) + EPS)
         # w_t = 1.0 / (np.max(dt_mat) + EPS)
         dmat = w_q * dq_mat + w_t * dt_mat
-
+    
         # DBSCAN clustering
         db = DBSCAN(metric="precomputed", **kwargs).fit(dmat)
         sizes, n_outliers = self._get_clustering_statistics(db)
-
+        
         frac = 100 * n_outliers / len(data)
-        msg = (f"DBScan found {len(sizes)} clusters, {n_outliers} outliers "
-               f"[{frac} percent of total data]")
+        msg = f"DBScan found {len(sizes)} clusters, {n_outliers} outliers [{frac} percent of total data]"
         print(msg)
-
+        
         for i, s in enumerate(sizes):
             frac = 100 * s / len(data)
             msg = f"cluster {i}, size {s}, fraction {frac}"
@@ -481,7 +571,7 @@ class GaussianVMFMixtureModel(tf.Module):
         sigmas = np.zeros([n_clusters, 3])
         kappas = np.zeros(n_clusters)
         clustered_data = {i: [] for i in range(n_clusters)}
-
+        
         for ii, i in enumerate(db.labels_):
             if i == -1:
                 continue
@@ -495,8 +585,7 @@ class GaussianVMFMixtureModel(tf.Module):
             x = np.mean(clustered_data[i][:, :4], axis=0)
             mu_q.append(x / np.linalg.norm(x))
             Rbar = np.linalg.norm(x)
-            # kappa_q approximation:
-            # https://en.wikipedia.org/wiki/Von_Mises-Fisher_distribution
+            # kappa_q approximation: https://en.wikipedia.org/wiki/Von_Mises%E2%80%93Fisher_distribution
             kappas[i] = Rbar * (4 - Rbar**2) / (1 - Rbar**2)
 
             # translation
@@ -515,7 +604,7 @@ class GaussianVMFMixtureModel(tf.Module):
     def init_dict(self, pdict):
         if "weights" in pdict:
             self.n_components = len(pdict["weights"])
-
+        
         # clip sigma and kappa values
         pdict["kappa"] = np.clip(pdict["kappa"], KAPPA_MIN, KAPPA_MAX)
         pdict["sigma"] = np.clip(pdict["sigma"], SIGMA_MIN, SIGMA_MAX)
@@ -528,7 +617,7 @@ class GaussianVMFMixtureModel(tf.Module):
             print("\n")
 
         self._to_tf(pdict)
-
+      
     def get_init_method(self):
         return self._init_method
 
@@ -536,28 +625,28 @@ class GaussianVMFMixtureModel(tf.Module):
         """
         Build the GVMF mixture model using tfp primitives.
         """
-
+        
         self._validate()
 
         print("\nBuilding model...")
         # mixture distribution (categorical)
         cat = tfd.Categorical(probs=self.weights)
-
+        
         # components distribution (product of gaussian and vmf)
         vmf = tfd.VonMisesFisher(
             mean_direction=self.mu_q,
             concentration=self.kappa,
             name="vmf"
         )
-
+        
         mvn = tfd.MultivariateNormalDiag(
             loc=self.mu_t,
             scale_diag=self.sigma,
             name="mvn"
         )
-
+        
         comps = tfd.Blockwise([vmf, mvn], name="comps")
-
+        
         # final model
         self._model = tfd.MixtureSameFamily(
             mixture_distribution=cat,
@@ -570,7 +659,7 @@ class GaussianVMFMixtureModel(tf.Module):
         Returns the built tfp distribution object.
         """
         return self._model
-
+    
     def get_params(self):
         out = {}
         out["weights"] = self.weights.numpy()
@@ -579,14 +668,14 @@ class GaussianVMFMixtureModel(tf.Module):
         out["mu_q"] = self.mu_q.numpy()
         out["kappa"] = self.kappa.numpy()
         return out
-
+    
     def sample(self, n):
         return self.get_model().sample(n)
-
+    
     @tf.function
     def get_log_prob(self, x):
         return tf.reduce_sum(self.get_model().log_prob(x))
-
+    
     def _to_tf(self, pdict):
         # weights
         self.weights = tfp.util.TransformedVariable(
@@ -597,7 +686,7 @@ class GaussianVMFMixtureModel(tf.Module):
 
         # rotation
         self.mu_q = tf.Variable(tf.cast(pdict["mu_q"], TF_DTYPE), name="mu_q")
-
+        
         self.kappa = tfp.util.TransformedVariable(tf.cast(
                         pdict["kappa"], TF_DTYPE),
                         name="kappa",
@@ -612,20 +701,17 @@ class GaussianVMFMixtureModel(tf.Module):
             name="sigma",
             bijector=tfb.Softplus()
         )
-
+        
         self._initialized = True
-
+    
     def _validate(self):
         if not self._initialized:
-            raise TypeError(
-                "Model parameters not initialized. Use one of init_random() "
-                "or init_kmeans() or init_dbscan() or init from a dict "
-                "using init_dict()")
-
+            raise TypeError("Model parameters not initialized. Use one of init_random() or init_kmeans() or init_dbscan() or init from a dict using init_dict()")
+        
         # weights
         assert self.weights.shape[0] == self.n_components
         assert np.isclose(sum(self.weights.numpy()), 1.0)
-
+        
         # rotation
         assert self.mu_q.shape[0] == self.n_components
         assert self.mu_q.shape[1] == 4
@@ -633,14 +719,14 @@ class GaussianVMFMixtureModel(tf.Module):
                               np.ones(self.n_components, TF_DTYPE)))
         assert len(self.kappa.shape) == 0
         assert self.kappa.numpy() > 0.0
-
+        
         # translation
         assert self.mu_t.shape[0] == self.n_components
         assert self.mu_t.shape[1] == 3
         assert len(self.sigma.shape) == 1
         assert self.sigma.shape[0] == 3
         assert all(self.sigma.numpy() > 0.0)
-
+    
     def _get_clustering_statistics(self, clustObj):
         labels = clustObj.labels_
         cluster_ids = sorted(set([i for i in labels if i != -1]))
@@ -665,40 +751,39 @@ class GeneralizedExpectationMaximization:
 
         """
         Generalized expectation maximization for the G-VMF mixture model.
-        See here:
-        https://stephens999.github.io/fiveMinuteStats/intro_to_em.html
-
+        See here: https://stephens999.github.io/fiveMinuteStats/intro_to_em.html
+        
         Args:
             model (IMP.bbm.interface_cluster.GaussianVMFMixture) Mixture
             model object created in tfp.
-
-            data (numpy ndarray): 2D Array of poses.
-
+            
+            data (numpy ndarray): 2D Array of poses. 
+            
             out_prefix (str): Prefix for output files.
-
+            
             lr (float, optional): Learning rate for translational components
             and mixture weights.
-
+            
             lrq (float, optional): Learning rate for rotational components
             (optimization on a S3 manifold using tensorflow_riemopt)
-
+            
             M_steps (int, optional): Number of M_steps per training iteration.
-
+            
             check (bool, optional): True to flag cases where model log prob
             decreases. Since this is a gradient ascent process, model log prob
             should always increase.
-
+            
             check_tol (float, optional): If new model log prob becomes less
             than previous log prob by this much tolerance, record this
             if check == True
-
+            
             early_stop (bool, optional): True to break training iteration
             loop if target tolerance is reached.
-
+            
             conv_tol (float, optional): Target tolerance for convergence,
             ie difference between current and previous log prob of model.
         """
-
+        
         # config
         self._config = {
             "lr": lr, "lrq": lrq, "M_steps": M_steps,
@@ -709,7 +794,7 @@ class GeneralizedExpectationMaximization:
         self.model = model
         self.data = tf.cast(data, dtype=TF_DTYPE)
         self.out_prefix = out_prefix
-
+            
         self.vardict = {v.name.split(":0")[0]: v
                         for v in self.model.trainable_variables}
         self._other_vars = [v for vname, v in self.vardict.items()
@@ -719,35 +804,35 @@ class GeneralizedExpectationMaximization:
         S3 = riemopt.manifolds.Sphere()
         riemopt.variable.assign_to_manifold(self.vardict["mu_q"], S3)
         self.opt_S3 = riemopt.optimizers.RiemannianAdam(learning_rate=lrq)
-
+        
         # optimizer for all other variables
         self.opt_other = tf.keras.optimizers.Adam(learning_rate=lr)
-
+        
         # training history recorder
         self.log_prob_history = [self.model.get_log_prob(self.data)]
-
+        
     def run(self, maxiter=100):
         """
         Run the optimizer.
-
+       
         Args:
             maxiter (int, optional): Number of training iterations.
             Defaults to 100.
         """
-
+        
         is_converged = False
-
+        
         conv_tol = self.get_config()["conv_tol"]
         check_tol = self.get_config()["check_tol"]
-
+        
         for i in trange(maxiter):
             # E step
             resp = self.do_one_E_step(self.data)
-
+            
             # M-step(s)
             for _ in range(self.get_config()["M_steps"]):
                 self.do_one_M_step(self.data, resp)
-
+            
             # online update with nearest pose
             # self.update_with_nearest_pose()
 
@@ -759,7 +844,7 @@ class GeneralizedExpectationMaximization:
                 if logp - prev_logp < -check_tol:
                     msg = f"curr={logp.numpy()}, prev={prev_logp.numpy()}"
                     print("log_prob decreasing: " + msg)
-
+            
             # check convergence
             dlogp = logp - self.log_prob_history[-1]
             if -check_tol <= dlogp <= conv_tol:
@@ -767,12 +852,12 @@ class GeneralizedExpectationMaximization:
                 if self.get_config()["early_stop"]:
                     break
             self.log_prob_history.append(logp)
-
+        
         if is_converged:
             print(f"Converged in {i} iterations")
         else:
             print(f"Warning: Not converged after {i} iterations")
-
+        
         self._config["iter"] = i
         self._config["converged"] = is_converged
 
@@ -781,11 +866,11 @@ class GeneralizedExpectationMaximization:
             print(k, ":")
             print(v)
             print("\n")
-
+    
     def get_config(self):
         return self._config
 
-    def update_with_nearest_pose(self):
+    def update_with_nearest_pose(self):        
         nearest_poses = [
             _get_nearest_pose(
                 self.data,
@@ -794,7 +879,7 @@ class GeneralizedExpectationMaximization:
             )
             for i in range(self.model.n_components)
         ]
-
+        
         self.model.mu_q.assign([p[:4] for p in nearest_poses])
         self.model.mu_t.assign([p[4:] for p in nearest_poses])
 
@@ -802,45 +887,45 @@ class GeneralizedExpectationMaximization:
         import matplotlib
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
-
+        
         fig = plt.figure(figsize=(15, 5))
-
+    
         # training
         ax = fig.add_subplot(1, 3, 1)
         ax.plot(self.log_prob_history[1:])
         ax.set_xlabel("iteration #", fontsize=15)
         ax.set_ylabel("logp", fontsize=15)
-
+    
         # scores
         ax = fig.add_subplot(1, 3, 2)
         score = -self.model.get_model().log_prob(self.data).numpy()
         ax.plot(score, color="grey", lw=1.5, marker="o", markersize=6)
         ax.set_xlabel("pose #", fontsize=15)
         ax.set_ylabel("score", fontsize=15)
-
+    
         # score distributions
         ax = fig.add_subplot(1, 3, 3)
         ax.hist(score, color="grey", histtype="step", lw=2)
         ax.set_xlabel("score", fontsize=15)
         ax.set_ylabel("distribution", fontsize=15)
-
+    
         fig.tight_layout()
         fig.savefig(self.out_prefix + "_train.png",
                     dpi=200, bbox_inches="tight")
-
+        
     @tf.function
     def do_one_E_step(self, x):
         resp = tf.nn.softmax(self._get_weighted_logp_of_components(x))
         return tf.stop_gradient(resp)
-
+    
     @tf.function
     def do_one_M_step(self, x, resp):
         with tf.GradientTape(persistent=True) as tape:
             loss = -resp * self.model.get_log_prob(x)
-
+        
         grad_S3 = tape.gradient(loss, [self.vardict["mu_q"]])
-        grad_other = tape.gradient(loss, self._other_vars)
-
+        grad_other = tape.gradient(loss, self._other_vars)   
+        
         self.opt_S3.apply_gradients(zip(grad_S3, [self.vardict["mu_q"]]))
         self.opt_other.apply_gradients(zip(grad_other, self._other_vars))
 
@@ -855,52 +940,56 @@ class GeneralizedExpectationMaximization:
 
 
 def render_mixture_model_modes(
-    ref_pdb_file, out_prefix, params, chains=("A", "B")
+    ref_pdb_file, out_prefix, params, 
+    selection1="A", selection2 = "B"
 ):
     """
     Produce pdb files corresponding to different modes from a
     parameterized G-VMF mixture model.
-
+    
     Args:
-        ref_pdb_file (str): A reference pdb file which will be transformed
+        @param ref_pdb_file (str): A reference pdb file which will be transformed
         according to the 7D dofs from the mixture model.
-
-        out_prefix (str): Prefix of output pdb files.
-
+        
+        @param out_prefix (str): Prefix of output pdb files.
+        
         params (IMP.bbm.restraints.GaussianVMFMixtureParameters): Object
         containing parameters for the restraint.
-
-        chains (tuple, optional): _description_. Defaults to ("A", "B").
-
+        
+        @param selection1 Chain ID or selection tuple to read
+        @param selection2 Chain ID or selection tuple to read
+                              tuple (residue1, residue2, chain_ID)
     """
-
+    
     # get decreasing sort order of weights
     idx = np.argsort(-params.weights)
-
+    
     # read reference file
-    m, rh, ps = get_particles_from_pdb(ref_pdb_file, chains=chains)
+    m, rh, ps = get_particles_from_pdb(ref_pdb_file,
+            selection1=selection1)
 
     # record reference coords of the 7 points
     ref_coords_0_7p = [params.ref_coords_0[i] for i in params.ref_indices_0]
-
+    
+    tmp_pdb_files = []
     for ii, i in enumerate(idx):
         # align one monomer to the reference
-        coords_0_7p = [ps[0][i].get_coordinates()
-                       for i in params.ref_indices_0]
+        coords_0_7p = [ps[0][i].get_coordinates() for i in params.ref_indices_0]
         tr_align = IMP.algebra.get_transformation_aligning_first_to_second(
             coords_0_7p, ref_coords_0_7p
         )
         IMP.atom.transform(rh, tr_align)
-
+                
         # get Transformation3D from pose
         q, t = params.mu_q[i], params.mu_t[i]
         tr_pose = IMP.algebra.Transformation3D(
             IMP.algebra.get_rotation_from_vector4d(q), t
         )
-
+        
         # apply inverse pose transform to the second chain
-        [IMP.core.transform(p, tr_pose.get_inverse()) for p in ps[1]]
-
+        [IMP.core.transform(p, tr_pose.get_inverse()) for p in ps1]
+        
         # write pdb file
         pdb_file = f"{out_prefix}_w={params.weights[i]}.pdb"
         IMP.atom.write_pdb(rh, pdb_file)
+        
