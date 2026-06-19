@@ -55,6 +55,43 @@ KAPPA_MAX = IMP.bbm.BESSEL_I_XMAX
 SIGMA_MIN = 0.1
 SIGMA_MAX = 100.0
 
+def get_particles_from_spec(hier, spec, item_fn):
+    """
+    Dispatch a selection spec (str / tuple / list) to particles by calling
+    item_fn(hier, item) for each item in the spec.
+
+    Args:
+        hier: IMP hierarchy passed through to item_fn.
+
+        spec: Selection specifier. Accepts:
+            - str:   single entity (chain ID or molecule name)
+            - tuple: residue range, e.g. (start, end, name)
+            - list:  any mix of the above
+
+        item_fn (callable): item_fn(hier, item) -> iterable of IMP.Particle
+
+    Returns:
+        list of IMP.Particle
+    """
+    if isinstance(spec, (str, tuple)):
+        return item_fn(hier, spec)
+
+    elif isinstance(spec, list):
+        ps = []
+        for item in spec:
+            if not isinstance(item, (str, tuple)):
+                raise ValueError(
+                    f"List items must be a str or tuple, got {type(item)}"
+                )
+            ps.extend(item_fn(hier, item))
+        return ps
+
+    else:
+        raise ValueError(
+            f"Selection must be a str, tuple, or list of those. Got {type(spec)}"
+        )
+
+
 def get_particles_from_pdb(pdb_file, 
                            selection1, 
                            selection2):
@@ -86,70 +123,18 @@ def get_particles_from_pdb(pdb_file,
     else:
         raise ValueError(f'The format of {pdb_file} is not supported.')
 
-        #raise ValueError(f"Unsupported file format '{ext}' for file: {pdb_file}")
-    #rh = readers[ext](pdb_file, m, selector)
-
-    def _particles_from_chain(chain_id):
-        """Extract particles from a single chain ID string."""
-        sel = IMP.atom.Selection(rh, chain=chain_id)
-        ps = [IMP.core.XYZR(p) for p in sel.get_selected_particles()]
-        
-        return ps
-
-    def _particles_from_tuple(tup):
-        """Extract particles from a (res_start, res_end, chain_ID) tuple."""
-        sel = IMP.atom.Selection(
-            rh,
-            residue_indexes=range(tup[0], tup[1] + 1, 1),
-            chain=tup[2],
-        )
-        ps =  [IMP.core.XYZR(p) for p in sel.get_selected_particles()]
-        return ps
-
-    def _particles_from_item(item):
-        """ Single item to the appropriate extractor."""
+    def _pdb_item_fn(rh, item):
         if isinstance(item, str):
-            return _particles_from_chain(item)
-        elif isinstance(item, tuple):
-            return _particles_from_tuple(item)
-        else:
-            raise ValueError(
-                f"List items must be a chain ID (str) or a (start, end, chain) tuple. "
-                f"Got: {type(item)}"
+            sel = IMP.atom.Selection(rh, chain=item)
+        else:  # tuple: (start, end, chain_id)
+            sel = IMP.atom.Selection(
+                rh, chain=item[2],
+                residue_indexes=range(item[0], item[1] + 1)
             )
+        return sel.get_selected_particles()
 
-    if isinstance(selection1, str):
-        ps0 = _particles_from_chain(selection1)
-
-    elif isinstance(selection1, tuple):
-        ps0 = _particles_from_tuple(selection1)
-
-    elif isinstance(selection1, list):
-        ps0 = []
-        for item in selection1:
-            ps0.extend(_particles_from_item(item))
-    else:
-        raise ValueError(
-            f"'selection' must be a chain ID (str), a (start, end, chain) tuple, "
-            f"or a list of chain IDs / tuples. Got: {type(selection)}"
-        )
-
-    if isinstance(selection2, str):
-        ps1 = _particles_from_chain(selection2)
-
-    elif isinstance(selection2, tuple):
-        ps1 = _particles_from_tuple(selection2)
-
-    elif isinstance(selection2, list):
-        ps1 = []
-        for item in selection2:
-            ps1.extend(_particles_from_item(item))
-    else:
-        raise ValueError(
-            f"'selection' must be a chain ID (str), a (start, end, chain) tuple, "
-            f"or a list of chain IDs / tuples. Got: {type(selection)}"
-        )
-
+    ps0 = [IMP.core.XYZR(p) for p in get_particles_from_spec(rh, selection1, _pdb_item_fn)]
+    ps1 = [IMP.core.XYZR(p) for p in get_particles_from_spec(rh, selection2, _pdb_item_fn)]
 
     return m, rh, (ps0, ps1)
 
