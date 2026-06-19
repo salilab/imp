@@ -81,7 +81,8 @@ else:
 params = IMP.bbm.restraints.GaussianVMFMixtureParameters.from_file("1gp2_gvmf_params.pkl")
 gvmfr = IMP.bbm.restraints.GaussianVMFMixturePairRestraint(
     root_hier=root_hier,
-    subunits=("alpha", "beta"),
+    selection1="alpha"
+    selection2="beta",
     params=params,
     label="gvmf",
     weight=1.0

@@ -3,7 +3,6 @@
 [![](https://img.shields.io/badge/IMP-2.19.0-blue?labelColor=dimgrey)](https://integrativemodeling.org/download.html)
 [![](https://img.shields.io/badge/tensorflow-2.11.0-blue?labelColor=dimgrey)](https://github.com/tensorflow/tensorflow/releases/tag/v2.11.0)
 [![](https://img.shields.io/badge/tensorflow_probability-0.19.0-blue?labelColor=dimgrey)](https://github.com/tensorflow/probability/releases/tag/v0.19.0)
-[![](https://img.shields.io/badge/tensorflow_riemopt-latest-blue?labelColor=dimgrey)](https://github.com/master/tensorflow-riemopt)
 
 # Background
 The (B)inary (B)inding (M)ode (bbm) module implements a Bayesian restraint directly on the 6 degrees of freedom (dofs) between two rigid bodies. So, it can be used to restrain the relative orientation between two rigid bodies to one or more selected conformations. By construction, this is a *pairwise* restraint, ie it can only be applied to a pair of rigid bodies at a time, and higher order assembly of multimers may be achieved through a sum of multiple `bbm` restraints.
@@ -29,7 +28,8 @@ from IMP.bbm.restraints import parameterize
 
 parameterize.params_from_given_binding_modes(
     pdb_files, out_prefix,
-    chains=("A", "B"),
+    selection1="A",
+    selection2="B",
     weights=[0.5, 0.5],
     sigma=[4, 4, 4], 
     kappa=1.0
@@ -43,7 +43,8 @@ from IMP.bbm.restraints import parameterize
 
 parameter.params_from_inferred_binding_modes(
     pdb_files, out_prefix,
-    chains=("A", "B"),
+    selection1="A",
+    selection2="B",
     dbscan_eps=0.1,
     dbscan_min_samples=5,
     lr=0.0001, lrq=0.0001, 
@@ -59,7 +60,7 @@ In both these cases, the params are written out to a python `pickle` file named 
 <img align="right" width="200" height="220" src="doc/reference_points.png"/>
 
 Other than the usual parameters, we also record *reference coordinates* from the first structure in the list of `pdb_files`. 
-This reference structure is used to first align a candidate interface with the referene, by superposing on the first chain (ie whichever appears first in the `chains` tuple) and then calculating the $[\mathbf{q}, \mathbf{t}]$ vector. Since alignments using all the atoms of a monomer can be inefficient while calculating the restraint, 7 heavy atoms nearest to where the principal axes of the point cloud representing the protein intersect the protein surface and each other, are pre-computed prior to parameterization (see figure on the right). All atom coordinates of the reference dimer are recorded in `numpy` arrays and the indices of atoms corresponding to the reference points are recorded and used to locate these atoms. 
+This reference structure is used to first align a candidate interface with the referene, by superposing on the first chain (ie the one given by `selection1`) and then calculating the $[\mathbf{q}, \mathbf{t}]$ vector. Since alignments using all the atoms of a monomer can be inefficient while calculating the restraint, 7 heavy atoms nearest to where the principal axes of the point cloud representing the protein intersect the protein surface and each other, are pre-computed prior to parameterization (see figure on the right). All atom coordinates of the reference dimer are recorded in `numpy` arrays and the indices of atoms corresponding to the reference points are recorded and used to locate these atoms.  
 
 All model parameters and reference information can be compactly passed along using the `IMP.bbm.restraint.restraints.GaussianVMFMixtureParameters` class, which can also load these from saved `pickle` files.
 
@@ -73,24 +74,25 @@ params = IMP.bbm.restraints.GaussianVMFMixtureParameters.from_file("params.pkl")
 
 r = IMP.bbm.restraints.GaussianVMFMixturePairRestraint(
     root_hier=root_hier,
-    subunits=("A", "B"),
+    selection1="A",
+    selection2="B",
     params=params,
     label="gvmf",
     weight=1.0
 )
 ```
-where `subunits` are names of the monomers in the dimer and should use the same names as the PMI topology file. Note that for higher order complexes, the weights $w$ (not the mixture weights $\omega^k$) of different pairwise bbm restraints have to be determined on a case-by-case basis. For instance, if the dimers are derived from AlphaFold, then the weights might be designed so as to reflect the relative uncertainties (PAE values) of the interfaces. 
+where `selection1` and `selection2` are names of the monomers in the dimer and should use the same names as the PMI topology file. Note that for higher order complexes, the weights $w$ (not the mixture weights $\omega^k$) of different pairwise bbm restraints have to be determined on a case-by-case basis. For instance, if the dimers are derived from AlphaFold, then the weights might be designed so as to reflect the relative uncertainties (PAE values) of the interfaces. 
 
 # Examples
 The two types of parameterization (from given binding modes, or inferring binding modes) are covered in the `examples/modeling.py` script which applies the restraint (+ an excluded volume restraint) to the interface of the $\alpha-\beta$ interface of a G-protein trimer (pdb id: [1GP2](https://www.rcsb.org/structure/1GP2)). 100 dummy binding modes were generated using AlphaFold multimer. Running the script without any arguments uses two binding modes that look sufficiently different from each other in the placement of subunit $\beta$, while running with `python modeling.py -i` will use all 100 conformations to first cluster the data into a total of 2 significant clusters (using DBSCAN) and then obtain MLE estimates of a 2 component Gaussian-VMF mixture model. 
 
 # Dependencies
-This module requires the [tensorflow_probability](https://www.tensorflow.org/probability) and [tensorflow_riemopt](https://github.com/master/tensorflow-riemopt) libraries for running the MLE parameterization. However, tensorflow_riemopt has restricted dependencies for tensorflow. To keep these 3 dependencies consistent among each other, use only the versions shown in the badges.
+This module requires the [tensorflow_probability](https://www.tensorflow.org/probability). 
 
 # Info
-_Author(s)_: Tanmoy Sanyal
+_Author(s)_: Tanmoy Sanyal, Ignacia Echeverria
 
-_Maintainer_: ```tanmoy7989```
+_Maintainer_: ```iecheverria```
 
 _License_: None
 
