@@ -96,10 +96,29 @@ algebra::Transformation3D RigidInterface::get_pose_transform() const {
         transformed_eff_coords_1.push_back(tr_align * p.get_coordinates());
     }
 
-    // calculate transform to align effective current coords
-    // with effective reference coords (both for rigid body 1)
-    return algebra::get_transformation_aligning_first_to_second(
-        transformed_eff_coords_1, eff_ref_coords_1_);
+    // rotation: relative orientation of rigid body 1 w.r.t. its reference,
+    // from the effective (reference-point) alignment
+    algebra::Rotation3D rot =
+        algebra::get_transformation_aligning_first_to_second(
+            transformed_eff_coords_1, eff_ref_coords_1_).get_rotation();
+
+    // translation: displacement of the rigid body 1 centroid from its
+    // reference centroid. Using the centroid (rather than the raw alignment
+    // translation) makes the translation independent of the global coordinate
+    // origin and prevents rotations from leaking into the translation term.
+    algebra::Vector3D c_cur(0, 0, 0);
+    for (IMP::core::XYZ p : xyzs1_) {
+        c_cur += tr_align * p.get_coordinates();
+    }
+    c_cur /= (double) xyzs1_.size();
+
+    algebra::Vector3D c_ref(0, 0, 0);
+    for (const algebra::Vector3D &x : ref_coords_1_) {
+        c_ref += x;
+    }
+    c_ref /= (double) ref_coords_1_.size();
+
+    return algebra::Transformation3D(rot, c_cur - c_ref);
 }
 
 

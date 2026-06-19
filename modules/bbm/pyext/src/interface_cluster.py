@@ -411,7 +411,7 @@ class InterfacePoseEnsemble:
         # store the residue sequences used at parameterization so the
         # restraint can verify it is applied to the same selection
         self._seq_0 = get_residue_sequence(ps[0])
-        self._seq_1 = get_residue_sequence(ps[1])q
+        self._seq_1 = get_residue_sequence(ps[1])
 
     def _get_pose(self, pdb_file):
         m, _, ps = get_particles_from_pdb(pdb_file, 
@@ -1013,7 +1013,7 @@ class GeneralizedExpectationMaximization:
         with tf.GradientTape(persistent=True) as tape:
             loss = -resp * self.model.get_log_prob(x)
         
-        grad_S3 = tape.gradient(loss, [self.vardict["mu_q"]])
+        grad_mu_q = tape.gradient(loss, [self.vardict["mu_q"]])
         grad_other = tape.gradient(loss, self._other_vars)   
         
         if self._use_riemopt:
