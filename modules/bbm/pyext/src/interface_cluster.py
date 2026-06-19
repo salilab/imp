@@ -138,6 +138,36 @@ def get_particles_from_pdb(pdb_file,
 
     return m, rh, (ps0, ps1)
 
+def get_residue_sequence(particles):
+    """
+    Return the one-letter residue-type sequence for a list of particles.
+
+    Accepts either raw IMP particles or decorators (e.g. IMP.core.XYZR).
+    Each particle must be (or wrap) a Residue (PMI resolution-1 particle)
+    or a CA Atom (as read from a PDB). Used to verify that the selection a
+    restraint is applied to matches the selection used at parameterization.
+
+    Args:
+        particles (list): List of IMP particles or decorators, in order.
+
+    Returns:
+        str: Concatenated one-letter residue codes, in particle order.
+    """
+    seq = []
+    for p in particles:
+        pi = p.get_particle() if hasattr(p, "get_particle") else p
+        if IMP.atom.Residue.get_is_setup(pi):
+            res = IMP.atom.Residue(pi)
+        elif IMP.atom.Atom.get_is_setup(pi):
+            res = IMP.atom.Residue(IMP.atom.Atom(pi).get_parent())
+        else:
+            raise ValueError(
+                "Cannot determine residue type: particle is neither a "
+                "Residue nor an Atom."
+            )
+        seq.append(IMP.atom.get_one_letter_code(res.get_residue_type()))
+    return "".join(seq)
+
 
 # helper function to get translational and rotational components
 # of the distance between two poses
@@ -273,6 +303,9 @@ class InterfacePoseEnsemble:
         
         self._ref_indices_0 = None
         self._ref_indices_1 = None
+
+        self._seq_0 = None
+        self._seq_1 = None
          
     def get_pose(self, pdb_files, **kwargs):
         """
@@ -346,7 +379,9 @@ class InterfacePoseEnsemble:
             "ref_coords_0": self._ref_coords_0,
             "ref_coords_1": self._ref_coords_1,
             "ref_indices_0": self._ref_indices_0,
-            "ref_indices_1": self._ref_indices_1
+            "ref_indices_1": self._ref_indices_1,
+            "seq_0": self._seq_0,
+            "seq_1": self._seq_1
         }
         return out
 
@@ -372,6 +407,11 @@ class InterfacePoseEnsemble:
         rp = ReferencePoints(**rp_kwargs)
         self._ref_indices_0 = rp(ps[0])
         self._ref_indices_1 = rp(ps[1])
+
+        # store the residue sequences used at parameterization so the
+        # restraint can verify it is applied to the same selection
+        self._seq_0 = get_residue_sequence(ps[0])
+        self._seq_1 = get_residue_sequence(ps[1])q
 
     def _get_pose(self, pdb_file):
         m, _, ps = get_particles_from_pdb(pdb_file, 
