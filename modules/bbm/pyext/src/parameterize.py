@@ -91,6 +91,8 @@ def params_from_given_binding_modes(
         ref_coords_1=refdata["ref_coords_1"],
         ref_indices_0=refdata["ref_indices_0"],
         ref_indices_1=refdata["ref_indices_1"],
+        seq_0=refdata["seq_0"],
+        seq_1=refdata["seq_1"],
         mle_pose=poses[0]
     )
     
@@ -193,6 +195,8 @@ def params_from_inferred_binding_modes(
         ref_coords_1=refdata["ref_coords_1"],
         ref_indices_0=refdata["ref_indices_0"],
         ref_indices_1=refdata["ref_indices_1"],
+        seq_0=refdata["seq_0"],
+        seq_1=refdata["seq_1"],
         mle_pose=mle_pose
     )
     
