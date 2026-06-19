@@ -25,7 +25,6 @@ import IMP.core
 import IMP.bbm
 
 import tensorflow as tf
-import tensorflow_riemopt as riemopt
 import tensorflow_probability as tfp
 
 from tqdm import trange
@@ -739,6 +738,61 @@ class GaussianVMFMixtureModel(tf.Module):
                 n_outliers += 1
         return sizes, n_outliers
 
+class SphericalRiemannianAdam(tf.Module):
+    """
+    Riemannian Adam optimizer for variables constrained to the S^n unit sphere.
+
+    Gradients are projected onto the tangent space at the current point and
+    the variable is retracted back to the sphere after each step via L2
+    normalization. State is stored in tf.Variables so the optimizer is
+    compatible with tf.function.
+
+    Args:
+        learning_rate (float, optional): Step size. Defaults to 1e-3.
+        beta1 (float, optional): First moment decay. Defaults to 0.9.
+        beta2 (float, optional): Second moment decay. Defaults to 0.999.
+        eps (float, optional): Numerical stabilizer. Defaults to 1e-8.
+    """
+
+    def __init__(self, learning_rate=1e-3, beta1=0.9, beta2=0.999, eps=1e-8,
+                 name="SphericalRiemannianAdam"):
+        super().__init__(name=name)
+        self.lr = tf.constant(learning_rate, dtype=TF_DTYPE)
+        self.b1 = tf.constant(beta1, dtype=TF_DTYPE)
+        self.b2 = tf.constant(beta2, dtype=TF_DTYPE)
+        self.eps = tf.constant(eps, dtype=TF_DTYPE)
+        self._t = tf.Variable(0, dtype=tf.int32, trainable=False, name="step")
+        self._m = None
+        self._v = None
+
+    def _init_state(self, x):
+        self._m = tf.Variable(tf.zeros_like(x), trainable=False, name="m")
+        self._v = tf.Variable(tf.zeros_like(x), trainable=False, name="v")
+
+    def apply(self, variable, grad):
+        """
+        Apply one Riemannian Adam step to `variable` using Euclidean `grad`.
+        `variable` is updated in-place.
+        """
+        if self._m is None:
+            self._init_state(variable)
+
+        # project Euclidean gradient onto tangent space of S^n at variable
+        proj = tf.reduce_sum(grad * variable, axis=-1, keepdims=True)
+        g_tan = grad - proj * variable
+
+        self._t.assign_add(1)
+        self._m.assign(self.b1 * self._m + (1.0 - self.b1) * g_tan)
+        self._v.assign(self.b2 * self._v + (1.0 - self.b2) * g_tan * g_tan)
+
+        t_float = tf.cast(self._t, TF_DTYPE)
+        m_hat = self._m / (1.0 - tf.pow(self.b1, t_float))
+        v_hat = self._v / (1.0 - tf.pow(self.b2, t_float))
+
+        update = self.lr * m_hat / (tf.sqrt(v_hat) + self.eps)
+
+        # retract back to sphere via L2 normalization
+        variable.assign(tf.linalg.l2_normalize(variable - update, axis=-1))
 
 class GeneralizedExpectationMaximization:
     def __init__(
@@ -746,7 +800,8 @@ class GeneralizedExpectationMaximization:
         model, data, out_prefix,
         lr=LR, lrq=LRQ, M_steps=1,
         check=False, check_tol=CHECK_TOL,
-        early_stop=True, conv_tol=CONV_TOL
+        early_stop=True, conv_tol=CONV_TOL,
+        use_riemopt=False
     ):
 
         """
@@ -765,7 +820,7 @@ class GeneralizedExpectationMaximization:
             and mixture weights.
             
             lrq (float, optional): Learning rate for rotational components
-            (optimization on a S3 manifold using tensorflow_riemopt)
+            (optimization on a S3 manifold)
             
             M_steps (int, optional): Number of M_steps per training iteration.
             
@@ -782,6 +837,11 @@ class GeneralizedExpectationMaximization:
             
             conv_tol (float, optional): Target tolerance for convergence,
             ie difference between current and previous log prob of model.
+
+            use_riemopt (bool, optional): If True, use tensorflow_riemopt for
+            Riemannian optimization of mu_q instead of the built-in
+            SphericalRiemannianAdam. Requires tensorflow_riemopt to be
+            installed. Defaults to False.
         """
         
         # config
@@ -799,12 +859,17 @@ class GeneralizedExpectationMaximization:
                         for v in self.model.trainable_variables}
         self._other_vars = [v for vname, v in self.vardict.items()
                             if vname != "mu_q"]
-
-        # optimizer on the S3 manifold
-        S3 = riemopt.manifolds.Sphere()
-        riemopt.variable.assign_to_manifold(self.vardict["mu_q"], S3)
-        self.opt_S3 = riemopt.optimizers.RiemannianAdam(learning_rate=lrq)
         
+        self._use_riemopt = use_riemopt
+
+        if use_riemopt:
+            import tensorflow_riemopt as riemopt
+            S3 = riemopt.manifolds.Sphere()
+            riemopt.variable.assign_to_manifold(self.vardict["mu_q"], S3)
+            self.opt_S3 = riemopt.optimizers.RiemannianAdam(learning_rate=lrq)
+        else:
+            self.opt_S3 = SphericalRiemannianAdam(learning_rate=lrq)
+
         # optimizer for all other variables
         self.opt_other = tf.keras.optimizers.Adam(learning_rate=lr)
         
@@ -926,7 +991,11 @@ class GeneralizedExpectationMaximization:
         grad_S3 = tape.gradient(loss, [self.vardict["mu_q"]])
         grad_other = tape.gradient(loss, self._other_vars)   
         
-        self.opt_S3.apply_gradients(zip(grad_S3, [self.vardict["mu_q"]]))
+        if self._use_riemopt:
+            self.opt_S3.apply_gradients(zip(grad_mu_q, [self.vardict["mu_q"]]))
+        else:
+            self.opt_S3.apply(self.vardict["mu_q"], grad_mu_q[0])
+
         self.opt_other.apply_gradients(zip(grad_other, self._other_vars))
 
     @tf.function
