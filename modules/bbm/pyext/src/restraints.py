@@ -6,6 +6,9 @@ import IMP.atom
 import IMP.core
 import IMP.bbm
 from IMP.pmi.restraints import RestraintBase
+from IMP.bbm.interface_cluster import (
+    get_particles_from_spec, get_residue_sequence
+)
 
 # float data type required by tensorflow probability
 TF_DTYPE = np.float32
@@ -17,6 +20,7 @@ PARAM_NAMES = [
     "mu_t", "sigma",
     "ref_coords_0", "ref_coords_1",
     "ref_indices_0", "ref_indices_1",
+    "seq_0", "seq_1",
     "mle_pose"
 ]
 
@@ -29,6 +33,7 @@ class GaussianVMFMixtureParameters:
         mu_t=None, sigma=None,
         ref_coords_0=None, ref_coords_1=None,
         ref_indices_0=None, ref_indices_1=None,
+        seq_0=None, seq_1=None,
         mle_pose=None
     ):
         """
@@ -64,6 +69,13 @@ class GaussianVMFMixtureParameters:
 
             ref_indices_1 (list, optional): List of indices of particle
             coords on rigid body 2 which will be used to calculate alignments.
+
+            seq_0 (str, optional): One-letter residue sequence of the
+            selection used for the 1st rigid body at parameterization. Used
+            to verify the restraint is applied to the same selection.
+
+            seq_1 (str, optional): One-letter residue sequence of the
+            selection used for the 2nd rigid body at parameterization.
 
             mle_pose (1D, optional): 1x7 array corresponding to the
             max likelihood estimate (mle) pose (rotation + translation),
@@ -114,6 +126,14 @@ class GaussianVMFMixtureParameters:
         if ref_indices_1 is not None:
             self._ref_indices_1 = ref_indices_1
             self.ref_indices_1 = ref_indices_1
+
+        if seq_0 is not None:
+            self._seq_0 = seq_0
+            self.seq_0 = seq_0
+
+        if seq_1 is not None:
+            self._seq_1 = seq_1
+            self.seq_1 = seq_1
 
         if mle_pose is not None:
             self._mle_pose = mle_pose
@@ -176,7 +196,7 @@ class GaussianVMFMixtureParameters:
 
 
 class GaussianVMFMixturePairRestraint(RestraintBase):
-    def __init__(self, root_hier, subunits, params,
+    def __init__(self, root_hier, selection1, selection2, params,
                  weight=1.0, label=None):
 
         """
@@ -186,9 +206,12 @@ class GaussianVMFMixturePairRestraint(RestraintBase):
         Args:
             root_hier: Root hierarchy for the IMP model.
 
-            subunits (tuple): Subunit names or sububnits selection of the two
-            rigid bodies to which this restraint is applied. Selection
-            format (residue start, residue end, protein name, chain)
+            selection1, selection2: Specifies particles for each rigid body.
+            Accepts:
+                - str:   molecule name, e.g. 'alpha'
+                - tuple: residue range + molecule, e.g. (1, 100, 'alpha') or
+                         (1, 100, 'alpha', copy_index)
+                - list:  any mix of the above
 
             params (IMP.bbm.restraints.GaussianVMFMixtureParameters): Object
             that stores parameters for all components of the mixture model
@@ -207,10 +230,6 @@ class GaussianVMFMixturePairRestraint(RestraintBase):
         # validate all params
         params.validate()
 
-        print(len(subunits))
-        # process subunit names
-        assert len(subunits) == 2
-
         # set label
         if label is None:
             label = f"{subunits[0]}_{subunits[1]}"
@@ -221,37 +240,38 @@ class GaussianVMFMixturePairRestraint(RestraintBase):
         super().__init__(self.model, name=name, label=label, weight=weight)
 
         # get particles from hierarchy
-        if type(subunits[0]) is tuple:
-            if len(subunits[0]) == 3:
-                copy_num = 0
-            elif len(subunits[0]) == 4:
-                copy_num = subunits[0][3]
-            sel_0 = IMP.atom.Selection(
-                root_hier, molecule=subunits[0][2],
-                residue_indexes=range(subunits[0][0], subunits[0][1]+1),
-                copy_index=copy_num)
-            ps_0 = [IMP.core.XYZR(p) for p in sel_0.get_selected_particles()]
-        elif type(subunits[0]) is str:
-            sel_0 = IMP.atom.Selection(root_hier, molecule=subunits[0])
-            ps_0 = [IMP.core.XYZR(p) for p in sel_0.get_selected_particles()]
+        def _pmi_item_fn(hier, item):
+            if isinstance(item, str):
+                sel = IMP.atom.Selection(hier, molecule=item, resolution = 1)
+            else:  # tuple: (start, end, mol_name) or (start, end, mol_name, copy_index)
+                copy_num = item[3] if len(item) == 4 else 0
+                sel = IMP.atom.Selection(
+                    hier, molecule=item[2],
+                    residue_indexes=range(item[0], item[1] + 1),
+                    copy_index=copy_num,
+                    resolution=1
+                )
+            return sel.get_selected_particles()
+        
+        raw_0 = get_particles_from_spec(root_hier, selection1, _pmi_item_fn)
+        raw_1 = get_particles_from_spec(root_hier, selection2, _pmi_item_fn)
 
-        if type(subunits[1]) is tuple:
-            if len(subunits[1]) == 3:
-                copy_num = 0
-            elif len(subunits[1]) == 4:
-                copy_num = subunits[1][3]
-            sel_1 = IMP.atom.Selection(
-                root_hier, molecule=subunits[1][2],
-                residue_indexes=range(subunits[1][0], subunits[1][1]+1),
-                copy_index=copy_num)
-            ps_1 = [IMP.core.XYZR(p) for p in sel_1.get_selected_particles()]
-        elif type(subunits[1]) is str:
-            sel_1 = IMP.atom.Selection(root_hier, molecule=subunits[1])
-            ps_1 = [IMP.core.XYZR(p) for p in sel_1.get_selected_particles()]
+        # the restraint acts only on rigid-body particles; flexible beads
+        # (e.g. residues missing from the PDB) are excluded
+        raw_0 = [p for p in raw_0 if IMP.core.RigidMember.get_is_setup(p)]
+        raw_1 = [p for p in raw_1 if IMP.core.RigidMember.get_is_setup(p)]
 
-        print('------', len(params.ref_coords_0), len(params.ref_coords_1),
-              len(ps_0), len(ps_1))
+        # verify the selection matches the one used at parameterization;
+        # the positional reference indices are only valid if the residue
+        # sequences are identical
+        self._check_sequence(
+            selection1, raw_0, getattr(params, "seq_0", None), "selection1")
+        self._check_sequence(
+            selection2, raw_1, getattr(params, "seq_1", None), "selection2")
 
+        ps_0 = [IMP.core.XYZR(p) for p in raw_0]
+        ps_1 = [IMP.core.XYZR(p) for p in raw_1]
+        
         # create interface object
         iface = IMP.bbm.RigidInterface(self.model, ps_0, ps_1)
 
@@ -273,6 +293,29 @@ class GaussianVMFMixturePairRestraint(RestraintBase):
 
         self.rs.add_restraint(r)
 
+    def _check_sequence(self, selection, particles, ref_seq, label):
+        """
+        Verify that the residue sequence of the selected rigid-body particles
+        matches the sequence stored at parameterization. Raises ValueError
+        on mismatch or if the parameter file predates sequence storage.
+        """
+        if ref_seq is None:
+            raise ValueError(
+                f"Parameter file has no stored reference sequence for "
+                f"{label}. Re-parameterize with the current version of "
+                f"IMP.bbm to enable sequence validation."
+            )
+
+        sel_seq = get_residue_sequence(particles)
+        if sel_seq != ref_seq:
+            raise ValueError(
+                f"Sequence mismatch for {label} ({selection}). The restraint "
+                f"must be applied to the same residues used during "
+                f"parameterization.\n"
+                f"  selection ({len(sel_seq)} residues): {sel_seq}\n"
+                f"  parameters ({len(ref_seq)} residues): {ref_seq}"
+            )
+
     def get_output(self):
         output = {}
         score = self.evaluate()
@@ -282,3 +325,4 @@ class GaussianVMFMixturePairRestraint(RestraintBase):
 
     def __repr__(self):
         return "GaussianVMFMixturePairRestraint_%s" % self.label
+
