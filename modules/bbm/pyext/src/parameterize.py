@@ -33,7 +33,7 @@ def params_from_given_binding_modes(
     selection1="A",
     selection2="B",
     
-    weights=[],
+    weights=None,
     
     kappa=DEFAULT_KAPPA,
     sigma=DEFAULT_SIGMA,
@@ -62,6 +62,10 @@ def params_from_given_binding_modes(
 
         selection1, selection2: Selection specifiers for the two rigid bodies.
             These are passed to IMP.bbm.interface_cluster.InterfacePoseEnsemble.
+            Defaults assume a two-chain structure with chains "A" and "B".
+            For structures with different chain IDs, residue ranges, or
+            multi-chain rigid bodies, pass selection1 and selection2 explicitly.
+
             For PDB/mmCIF input, each selection may be:
                 - str: a single chain ID, e.g. "A"
                 - tuple: a residue range and chain ID,
@@ -100,7 +104,7 @@ def params_from_given_binding_modes(
     
     n_components = len(pdb_files)
     
-    if not weights:
+    if weights is None:
         weights = np.ones(n_components) / n_components
     
     if not isinstance(sigma, list):
@@ -169,6 +173,10 @@ def params_from_inferred_binding_modes(
 
         selection1, selection2: Selection specifiers for the two rigid bodies.
             These are passed to IMP.bbm.interface_cluster.InterfacePoseEnsemble.
+            Defaults assume a two-chain structure with chains "A" and "B".
+            For structures with different chain IDs, residue ranges, or
+            multi-chain rigid bodies, pass selection1 and selection2 explicitly.
+            
             For PDB/mmCIF input, each selection may be:
                 - str: a single chain ID, e.g. "A"
                 - tuple: a residue range and chain ID,
