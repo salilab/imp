@@ -81,6 +81,16 @@ else:
 
 # create the restraint
 params = IMP.bbm.restraints.GaussianVMFMixtureParameters.from_file("1gp2_gvmf_params.pkl")
+
+records = IMP.bbm.interface_cluster.write_component_pdbs(
+    params=params,
+    ref_pdb_file="data/1gp2-alpha-beta_alphafold_structures/model_0.pdb",
+    out_dir="component_pdbs",
+    selection1="A",
+    selection2="B",
+    order_by="weight",
+)
+
 gvmfr = IMP.bbm.restraints.GaussianVMFMixturePairRestraint(
     root_hier=root_hier,
     selection1="alpha",
@@ -89,6 +99,7 @@ gvmfr = IMP.bbm.restraints.GaussianVMFMixturePairRestraint(
     label="gvmf",
     weight=1.0
 )
+
 
 # --------
 # SAMPLING
