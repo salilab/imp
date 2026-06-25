@@ -82,6 +82,14 @@ else:
 # create the restraint
 params = IMP.bbm.restraints.GaussianVMFMixtureParameters.from_file("1gp2_gvmf_params.pkl")
 
+#-----JSON Serialization for BBM parameters (Optional)
+# params.to_json("1gp2_gvmf_params.json",selection1="A",selection2="B",parameterization_method="given_modes")
+
+# params_json = IMP.bbm.restraints.GaussianVMFMixtureParameters.from_json("1gp2_gvmf_params.json")
+
+# params_json.validate()
+#---------------------------------------------------
+
 records = IMP.bbm.interface_cluster.write_component_pdbs(
     params=params,
     ref_pdb_file="data/1gp2-alpha-beta_alphafold_structures/model_0.pdb",

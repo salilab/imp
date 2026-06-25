@@ -1,5 +1,6 @@
 import pickle
 import numpy as np
+import json
 
 import IMP
 import IMP.atom
@@ -25,6 +26,69 @@ PARAM_NAMES = [
 ]
 
 
+PARAM_FORMAT = "IMP.bbm.GaussianVMFMixtureParameters"
+PARAM_FORMAT_VERSION = 1
+
+
+def _jsonify(value):
+    """
+    Convert numpy scalars/arrays and IMP algebra vectors into JSON-safe
+    Python objects.
+    """
+    if value is None:
+        return None
+
+    if isinstance(value, np.ndarray):
+        return value.tolist()
+
+    if isinstance(value, np.generic):
+        return value.item()
+
+    if isinstance(value, dict):
+        return {k: _jsonify(v) for k, v in value.items()}
+
+    if isinstance(value, (list, tuple)):
+        return [_jsonify(v) for v in value]
+
+    if isinstance(value, (str, int, float, bool)):
+        return value
+
+    # Handles IMP.algebra.Vector3D / Vector4D-like objects.
+    try:
+        return [float(value[i]) for i in range(len(value))]
+    except Exception:
+        pass
+
+    raise TypeError(f"Object of type {type(value)} is not JSON serializable")
+
+
+def _get_imp_version():
+    """
+    Return the IMP version if available. Keep this defensive because IMP
+    version attributes may vary across installations.
+    """
+    for attr in ("__version__", "VERSION"):
+        version = getattr(IMP, attr, None)
+        if version is not None:
+            return str(version)
+
+    try:
+        return str(IMP.get_module_version())
+    except Exception:
+        return None
+
+
+def _get_bbm_version():
+    """
+    Return the IMP.bbm version if available.
+    """
+    for attr in ("__version__", "VERSION"):
+        version = getattr(IMP.bbm, attr, None)
+        if version is not None:
+            return str(version)
+
+    return None
+
 class GaussianVMFMixtureParameters:
     def __init__(
         self,
@@ -34,7 +98,8 @@ class GaussianVMFMixtureParameters:
         ref_coords_0=None, ref_coords_1=None,
         ref_indices_0=None, ref_indices_1=None,
         seq_0=None, seq_1=None,
-        mle_pose=None
+        mle_pose=None,
+        provenance=None,
     ):
         """
         Object that holds distribution parameters for the mixture distibution
@@ -193,6 +258,121 @@ class GaussianVMFMixtureParameters:
         data = {k: self.__getattribute__("_" + k) for k in PARAM_NAMES}
         with open(pkl_file, "wb") as of:
             pickle.dump(data, of)
+
+    def to_dict(self, **metadata):
+        """
+        Return a JSON-serializable dictionary representation of the parameter
+        object.
+
+        Keyword arguments are stored as provenance metadata. Examples include
+        selection1, selection2, parameterization_method, and source_files.
+        """
+        missing = [k for k in PARAM_NAMES if not hasattr(self, "_" + k)]
+        if missing:
+            raise ValueError(
+                "Cannot serialize incomplete GaussianVMFMixtureParameters; "
+                f"missing fields: {missing}"
+            )
+
+        data = {
+            "format": PARAM_FORMAT,
+            "format_version": PARAM_FORMAT_VERSION,
+            "bbm_version": _get_bbm_version(),
+            "imp_version": _get_imp_version(),
+        }
+
+        for key, value in metadata.items():
+            data[key] = _jsonify(value)
+
+        for key in PARAM_NAMES:
+            data[key] = _jsonify(getattr(self, "_" + key))
+
+        return data
+
+    @classmethod
+    def from_dict(cls, data):
+        """
+        Create a GaussianVMFMixtureParameters object from a dictionary.
+
+        The dictionary may contain provenance metadata, but must contain all
+        required parameter fields listed in PARAM_NAMES.
+        """
+        fmt = data.get("format", PARAM_FORMAT)
+        if fmt != PARAM_FORMAT:
+            raise ValueError(
+                f"Unsupported parameter format {fmt!r}; expected "
+                f"{PARAM_FORMAT!r}"
+            )
+
+        version = data.get("format_version", PARAM_FORMAT_VERSION)
+        if version != PARAM_FORMAT_VERSION:
+            raise ValueError(
+                f"Unsupported parameter format_version {version!r}; expected "
+                f"{PARAM_FORMAT_VERSION!r}"
+            )
+
+        missing = [k for k in PARAM_NAMES if k not in data]
+        if missing:
+            raise ValueError(
+                "Parameter dictionary is missing required fields: "
+                f"{missing}"
+            )
+
+        kwargs = {k: data[k] for k in PARAM_NAMES}
+
+        # Convert JSON lists back to numpy arrays where the constructor expects
+        # array-like objects with astype().
+        kwargs["weights"] = np.asarray(kwargs["weights"], dtype=TF_DTYPE)
+        kwargs["mu_q"] = np.asarray(kwargs["mu_q"], dtype=TF_DTYPE)
+        kwargs["kappa"] = float(kwargs["kappa"])
+        kwargs["mu_t"] = np.asarray(kwargs["mu_t"], dtype=TF_DTYPE)
+        kwargs["sigma"] = np.asarray(kwargs["sigma"], dtype=TF_DTYPE)
+
+        kwargs["ref_coords_0"] = np.asarray(
+            kwargs["ref_coords_0"], dtype=TF_DTYPE
+        )
+        kwargs["ref_coords_1"] = np.asarray(
+            kwargs["ref_coords_1"], dtype=TF_DTYPE
+        )
+
+        kwargs["ref_indices_0"] = [
+            int(i) for i in kwargs["ref_indices_0"]
+        ]
+        kwargs["ref_indices_1"] = [
+            int(i) for i in kwargs["ref_indices_1"]
+        ]
+
+        kwargs["mle_pose"] = np.asarray(kwargs["mle_pose"], dtype=TF_DTYPE)
+
+        obj = cls(**kwargs)
+
+        # Preserve provenance without changing the core parameter schema.
+        obj.metadata = {
+            k: v for k, v in data.items()
+            if k not in PARAM_NAMES
+        }
+
+        return obj
+
+    def to_json(self, json_file, **metadata):
+        """
+        Write parameters to a human-readable JSON file.
+
+        This is intended as a reproducible, inspectable companion format to
+        the pickle file. Pickle remains the primary compatibility format.
+        """
+        with open(json_file, "w") as of:
+            json.dump(self.to_dict(**metadata), of, indent=2, sort_keys=True)
+
+    @classmethod
+    def from_json(cls, json_file):
+        """
+        Load parameters from a JSON file written by to_json().
+        """
+        with open(json_file, "r") as of:
+            data = json.load(of)
+
+        return cls.from_dict(data)
 
 
 class GaussianVMFMixturePairRestraint(RestraintBase):

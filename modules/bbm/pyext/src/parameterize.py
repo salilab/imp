@@ -37,6 +37,7 @@ def params_from_given_binding_modes(
     
     kappa=DEFAULT_KAPPA,
     sigma=DEFAULT_SIGMA,
+    write_json=False,
     **kwargs
 ):
 
@@ -132,6 +133,15 @@ def params_from_given_binding_modes(
     )
     
     gvmf.write(out_prefix + "_params.pkl")
+
+    if write_json:
+        gvmf.to_json(
+            out_prefix + "_params.json",
+            selection1=selection1,
+            selection2=selection2,
+            parameterization_method="given_modes",
+            source_files=pdb_files,
+        )
     
     
 def params_from_inferred_binding_modes(
@@ -143,7 +153,7 @@ def params_from_inferred_binding_modes(
     
     lr=LR, lrq=LRQ, check_tol=CHECK_TOL, conv_tol=CONV_TOL,
     n_m_steps=N_M_STEPS, n_steps=N_STEPS,
-    
+    write_json=False,
     **kwargs
 ):
 
@@ -176,7 +186,7 @@ def params_from_inferred_binding_modes(
             Defaults assume a two-chain structure with chains "A" and "B".
             For structures with different chain IDs, residue ranges, or
             multi-chain rigid bodies, pass selection1 and selection2 explicitly.
-            
+
             For PDB/mmCIF input, each selection may be:
                 - str: a single chain ID, e.g. "A"
                 - tuple: a residue range and chain ID,
@@ -282,6 +292,25 @@ def params_from_inferred_binding_modes(
     )
     
     gvmf.write(out_prefix + "_params.pkl")
+
+    if write_json:
+        gvmf.to_json(
+            out_prefix + "_params.json",
+            selection1=selection1,
+            selection2=selection2,
+            parameterization_method="inferred_modes",
+            source_files=pdb_files,
+            dbscan_eps=dbscan_eps,
+            dbscan_min_samples=dbscan_min_samples,
+            lr=lr,
+            lrq=lrq,
+            check_tol=check_tol,
+            conv_tol=conv_tol,
+            n_m_steps=n_m_steps,
+            n_steps=n_steps,
+            converged=gem.get_config().get("converged"),
+            training_iterations=gem.get_config().get("iter"),
+        )
 
     # # save the poses for each mixture component
     # ref_info = ds.get_reference()
