@@ -1053,7 +1053,7 @@ class GeneralizedExpectationMaximization:
 
 def render_mixture_model_modes(
     ref_pdb_file, out_prefix, params, 
-    selection1="A", selection2 = "B"
+    selection1 = "A", selection2 = "B"
 ):
     """
     Produce pdb files corresponding to different modes from a
@@ -1078,7 +1078,7 @@ def render_mixture_model_modes(
     
     # read reference file
     m, rh, ps = get_particles_from_pdb(ref_pdb_file,
-            selection1=selection1)
+            selection1=selection1, selection2=selection2)
 
     # record reference coords of the 7 points
     ref_coords_0_7p = [params.ref_coords_0[i] for i in params.ref_indices_0]
