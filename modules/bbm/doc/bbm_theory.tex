@@ -11,7 +11,7 @@
 
 \title{\textbf{Supplementary Note: Binary Binding Mode (BBM) Restraint for IMP
 \vspace{0.5em}
-\large{\\Related to publication: \textit{Integrative modeling of multi-component protein complex structures using uncertain network models and binary interface predictions}}}}
+\large{\\Related to publication: \textit{Integrative modeling of multi-component protein complex structures using uncertain binary binding modes}}}}
 \author{}
 
 \date{}
@@ -25,8 +25,25 @@
 This Supplementary Information contains a detailed description of the Binary Binding Mode (BBM) restraint used in our integrative modeling framework. We describe the theoretical formulation and numerical implementation of the Binary Binding Mode (BBM) restraint used in the Integrative Modeling Platform (IMP). BBM is a probabilistic, pairwise restraint for modeling rigid-body dimeric interfaces, particularly useful for capturing multimodal binding heterogeneity observed in structure prediction ensembles. The restraint is defined over the 6 degrees of freedom between rigid bodies, modeled via a mixture of translational Gaussians and rotational von Mises-Fisher distributions. This document outlines the mathematical model, reference frame treatment, and implementation details.
 \\[5pt]
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{Figures/bbm_workflow.png}
+\caption{
+Binary Binding Mode (BBM) restraint for integrative modeling of uncertain
+binary interfaces.
+AI-based structure predictions generate alternative binding configurations
+between two proteins. These poses are converted into pose representations,
+clustered into discrete binding modes, and modeled with a probabilistic
+mixture model that estimates mode weights and uncertainties. During
+integrative modeling, the BBM restraint is combined with additional
+experimental restraints, such as crosslinking or cryo-ET, to sample and
+reweight alternative interfaces.
+}
+\label{fig:bbm_workflow}
+\end{figure*}
+
 \section*{Interface representation}
-\texttt{IMP.bbm} provides a Bayesian restraint that directly works on the 6 degrees of freedom (dofs) characterizing the interface of a dimer. These 6 dofs arise from the 3D translation ($\mathbf{t} = \{t_x, t_y, t_z\}$) and 3D rotation ($\mathbf{q}$) required to align the principal axis of the point cloud formed by the atomic coordinates of one monomer  ($\mathbf{I}_0$) to that of the other. ($\mathbf{I}_1$).  Note that $\mathbf{q}$ is a unit quaternion containing 4 elements, which makes $[\mathbf{q}, \mathbf{t}]$ a 7D vector. However, we still have 6 dofs, since $\mathbf{q}$ is constrained by $||q|| = 1$.  Essentially $\mathbf{q}$ can be written as $\mathbf{q} = q_0 cos \frac{\theta}{2} + q_1 \hat{i} + q_2 \hat{j} + q_3 \hat{k}$  which represents a rotation by $\theta$ around an axis vector given by $\frac{[q_1, q_2, q_3]^T}{1-q_0^2}$ [ref]. We represent a dimeric interface as a 7D \textit{pose}  vector $\mathbf{u} = [\mathbf{q}, \mathbf{t}]$, and compute them from structures using  \texttt{IMP.algebra.Transformation3D} objects. 
+\texttt{IMP.bbm} provides a Bayesian restraint that directly works on the 6 degrees of freedom (dofs) characterizing the interface of a dimer. A schematic overview of the BBM workflow is shown in Fig.~\ref{fig:bbm_workflow}. These 6 dofs arise from the 3D translation ($\mathbf{t} = \{t_x, t_y, t_z\}$) and 3D rotation ($\mathbf{q}$) required to align the principal axis of the point cloud formed by the atomic coordinates of one monomer  ($\mathbf{I}_0$) to that of the other. ($\mathbf{I}_1$).  Note that $\mathbf{q}$ is a unit quaternion containing 4 elements, which makes $[\mathbf{q}, \mathbf{t}]$ a 7D vector. However, we still have 6 dofs, since $\mathbf{q}$ is constrained by $||q|| = 1$.  Essentially $\mathbf{q}$ can be written as $\mathbf{q} = q_0 cos \frac{\theta}{2} + q_1 \hat{i} + q_2 \hat{j} + q_3 \hat{k}$  which represents a rotation by $\theta$ around an axis vector given by $\frac{[q_1, q_2, q_3]^T}{1-q_0^2}$ [ref]. We represent a dimeric interface as a 7D \textit{pose}  vector $\mathbf{u} = [\mathbf{q}, \mathbf{t}]$, and compute them from structures using  \texttt{IMP.algebra.Transformation3D} objects. 
 %\\[5pt]
 %
 %\begin{wrapfigure}{r}{0.3\textwidth}
