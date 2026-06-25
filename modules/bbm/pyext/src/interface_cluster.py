@@ -94,18 +94,20 @@ def get_particles_from_spec(hier, spec, item_fn):
 
 def get_particles_from_pdb(pdb_file, 
                            selection1, 
-                           selection2):
+                           selection2,
+                           selector=None):
     """
     Helper function to extract particles from a PDB or mmCIF file.
 
     Args:
         pdb_file (str): Path to the structure file (.pdb or .cif).
-        selection1,2: Specifies which atoms to select. Accepts:
+        selection1, selection2: Specifies which atoms to select. Accepts:
             - str:   A single chain ID, e.g. 'A'
             - tuple: A residue range + chain, e.g. (1, 100, 'A')
             - list:  A list of chain IDs e.g. ['A', 'B'],
-                     a list of tuples e.g. [(1,100,'A'), (200,300,'B')],
-                     or a mix of both.
+                     a list of residue-range tuples e.g. [(1,100,'A'), (200,300,'B')],
+                     or a mix of both. Items are selected in order and concatenated
+                     into one particle list for that rigid body.
         selector (IMP.atom.PDBSelector, optional): Atom-level selector passed to
             read_pdb / read_mmcif. Defaults to CAlphaPDBSelector().
 
@@ -113,28 +115,44 @@ def get_particles_from_pdb(pdb_file,
         tuple: (model, root_hierarchy, particles)
             - model (IMP.Model)
             - root_hierarchy (IMP.atom.Hierarchy)
-            - particles (list of IMP.core.XYZR)
+            - particles: tuple of two lists, (ps0, ps1), where each list
+              contains IMP.core.XYZR decorators.
     """
+    if selector is None:
+        selector = IMP.atom.CAlphaPDBSelector()
+
     m = IMP.Model()
-    if pdb_file.endswith('.cif'):
-        rh = IMP.atom.read_mmcif(pdb_file, m, IMP.atom.CAlphaPDBSelector())
+    if pdb_file.endswith(('.cif', '.mmcif')):
+        rh = IMP.atom.read_mmcif(pdb_file, m, selector)
     elif pdb_file.endswith('.pdb'):
-        rh = IMP.atom.read_pdb(pdb_file, m, IMP.atom.CAlphaPDBSelector())
+        rh = IMP.atom.read_pdb(pdb_file, m, selector)
     else:
         raise ValueError(f'The format of {pdb_file} is not supported.')
 
     def _pdb_item_fn(rh, item):
         if isinstance(item, str):
             sel = IMP.atom.Selection(rh, chain=item)
-        else:  # tuple: (start, end, chain_id)
-            sel = IMP.atom.Selection(
-                rh, chain=item[2],
-                residue_indexes=range(item[0], item[1] + 1)
+        elif isinstance(item, tuple) and len(item) == 3:
+            start, end, chain_id = item
+            sel = IMP.atom.Selection(rh, chain=chain_id,
+                residue_indexes=range(start, end + 1),
+            )
+        else:
+            raise ValueError(
+                "PDB selection items must be either a chain ID string "
+                "or a tuple of the form (start, end, chain_id). "
+                f"Got: {item!r}"
             )
         return sel.get_selected_particles()
 
     ps0 = [IMP.core.XYZR(p) for p in get_particles_from_spec(rh, selection1, _pdb_item_fn)]
     ps1 = [IMP.core.XYZR(p) for p in get_particles_from_spec(rh, selection2, _pdb_item_fn)]
+
+    if not ps0:
+        raise ValueError(f"No particles selected for selection1={selection1!r}")
+
+    if not ps1:
+        raise ValueError(f"No particles selected for selection2={selection2!r}")
 
     return m, rh, (ps0, ps1)
 
