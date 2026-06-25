@@ -257,8 +257,13 @@ class ReferencePoints:
         rotmat = np.array([rot.get_rotation_matrix_row(i) for i in range(3)])
         for k in range(3):
             axisvec = IMP.algebra.Vector3D(*rotmat[:, k])
-            idx_p = self._get_diameter_indices(surf_coords, center, axisvec)
-            idx_m = self._get_diameter_indices(surf_coords, center, -axisvec)
+
+            local_idx_p = self._get_diameter_indices(surf_coords, center, axisvec)
+            local_idx_m = self._get_diameter_indices(surf_coords, center, -axisvec)
+
+            idx_p = surf_indices[local_idx_p]
+            idx_m = surf_indices[local_idx_m]
+
             indices.extend([idx_p, idx_m])
         
         # py_int_cast_indices = [i.item() for i in indices]
