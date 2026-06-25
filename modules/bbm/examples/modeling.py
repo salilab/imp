@@ -62,6 +62,8 @@ if not INFER_BINDING_MODES:
     ]
     IMP.bbm.parameterize.params_from_given_binding_modes(
         pdb_files=pdb_files,
+        selecion1="A",
+        selection2="B",
         out_prefix="1gp2_gvmf",
         weights=[0.5, 0.5],
         kappa=5.0, sigma=1.0
