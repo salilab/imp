@@ -20,11 +20,26 @@ $$
 
 where $\omega^k$ are mixture weights and $w$ is the restraint weight that is useful when adding multiple bbm restraints. Further details can be found in the `doc/bbm_theory.pdf` document.
 
+```markdown
+## BBM workflow overview
+
+BBM converts an ensemble of AI-based binary interface predictions into a probabilistic restraint for integrative modeling. Predicted pairwise binding poses are clustered into one or more binding modes, parameterized as a Gaussian-VMF mixture model, and then used as a pairwise restraint together with other experimental restraints during sampling.
+
+<p align="center">
+  <img src="doc/bbm_workflow.png" width="850" alt="BBM workflow for integrative modeling of uncertain binary interfaces">
+</p>
+
+<p align="center">
+  <b>Figure 1.</b> Binary Binding Mode (BBM) restraint for integrative modeling of uncertain binary interfaces. AI-based structure predictions generate alternative binding configurations between two proteins. These poses are converted into pose representations, clustered into discrete binding modes, and modeled with a probabilistic mixture model that estimates mode weights and uncertainty. During integrative modeling, the BBM restraint is combined with additional experimental restraints such as crosslinking or cryo-ET to sample and reweight alternative interfaces.
+</p>
+```
+
+
 # Parameterization of mixture model
 Prior to using the restraint, the parameters $\mathbf{\mu_t}^k, \mathbf{\mu_q}^k, \mathbf{\sigma}, \kappa$, and the mixture weights $\omega^k$ should be determined:
 
 If the number of binding modes and their conformations are known a-priori then the parameters can be determined by: 
-```
+```python
 from IMP.bbm import parameterize
 
 parameterize.params_from_given_binding_modes(
@@ -43,7 +58,7 @@ Where the number of binding modes would be `len(pdb_files)` and it is assumed th
 
 
 If the number of binding modes are unknown and instead an ensemble of conformations are provided in separate `pdb_files`, the model parameters and mixture weights can be determined using:
-```
+```python
 from IMP.bbm import parameterize
 
 parameterize.params_from_inferred_binding_modes(
@@ -63,7 +78,7 @@ parameterize.params_from_inferred_binding_modes(
 
 In both cases, parameters are written to a Python `pickle` file named `<out_prefix>_params.pkl`. Pickle remains the primary parameter format for backward compatibility. Optionally, a human-readable JSON sidecar can also be written by passing `write_json=True`, producing `<out_prefix>_params.json` with the same parameters plus provenance metadata such as selections, source files, and parameterization method. For a continuous ensemble of binding modes, the log prob is also plotted across iterations thus recording the optimization process.
 
-```
+```python
 parameterize.params_from_given_binding_modes(
     pdb_files=pdb_files,
     out_prefix="1gp2_gvmf",
@@ -81,14 +96,14 @@ parameterize.params_from_given_binding_modes(
 Other than the usual parameters, we also record *reference coordinates* from the first structure in the list of `pdb_files`. 
 This reference structure is used to first align a candidate interface with the reference, by superposing on the first chain (ie the one given by `selection1`) and then calculating the $[\mathbf{q}, \mathbf{t}]$ vector. Since alignments using all the atoms of a monomer can be inefficient while calculating the restraint, 7 reference particles nearest to where the principal axes of the point cloud representing the protein intersect the protein surface and each other, are pre-computed prior to parameterization (see figure on the right). All atom coordinates of the reference dimer are recorded in `numpy` arrays and the indices of atoms corresponding to the reference points are recorded and used to locate these atoms.  
 
-All model parameters and reference information can be compactly passed along using the `IMP.bbm.restraint.GaussianVMFMixtureParameters` class, which can also load these from saved `pickle` files.
+All model parameters and reference information can be compactly passed along using the `IMP.bbm.restraints.GaussianVMFMixtureParameters` class, which can also load these from saved `pickle` files.
 
 
 ## Visualizing mixture components
 
 After parameterization, individual mixture-component structures can be written for inspection or figure generation:
 
-```
+```python
 params = IMP.bbm.restraints.GaussianVMFMixtureParameters.from_file(
     "1gp2_gvmf_params.pkl"
 )
@@ -109,7 +124,7 @@ This writes one PDB per mixture component, ordered by mixture weight by default,
 # Restraints
 This module provides both a (swig-wrapped) C++ restraint `IMP.bbm.GaussianVMFMixturePairRestraint` and its more user-friendly PMI version `IMP.bbm.restraints.GaussianVMFMixturePairRestraint`. For PMI based modeling, it is of course better to use the PMI style restraint. Ideally, one should first run model parameterization and have all parameters stored in a `pickle` file. Then first load the parameters from the file and then create the restraint as:
 
-```
+```python
 import IMP.bbm
 
 params = IMP.bbm.restraints.GaussianVMFMixtureParameters.from_file("params.pkl")
@@ -132,7 +147,7 @@ The two types of parameterization (from given binding modes, or inferring bindin
 This module requires the [tensorflow_probability](https://www.tensorflow.org/probability). 
 
 # Info
-_Author(s)_: Tanmoy Sanyal, Ignacia Echeverria
+_Author(s)_: Tanmoy Sanyal, Ignacia Echeverria, Neelesh Soni
 
 _Maintainer_: ```iecheverria```
 
