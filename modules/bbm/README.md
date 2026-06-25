@@ -106,9 +106,6 @@ IMP.bbm.interface_cluster.write_component_pdbs(
 This writes one PDB per mixture component, ordered by mixture weight by default, along with a `components.csv` manifest.
 
 
-```
-
-
 # Restraints
 This module provides both a (swig-wrapped) C++ restraint `IMP.bbm.GaussianVMFMixturePairRestraint` and its more user-friendly PMI version `IMP.bbm.restraints.GaussianVMFMixturePairRestraint`. For PMI based modeling, it is of course better to use the PMI style restraint. Ideally, one should first run model parameterization and have all parameters stored in a `pickle` file. Then first load the parameters from the file and then create the restraint as:
 
