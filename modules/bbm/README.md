@@ -20,7 +20,7 @@ $$
 
 where $\omega^k$ are mixture weights and $w$ is the restraint weight that is useful when adding multiple bbm restraints. Further details can be found in the `doc/bbm_theory.pdf` document.
 
-```markdown
+
 ## BBM workflow overview
 
 BBM converts an ensemble of AI-based binary interface predictions into a probabilistic restraint for integrative modeling. Predicted pairwise binding poses are clustered into one or more binding modes, parameterized as a Gaussian-VMF mixture model, and then used as a pairwise restraint together with other experimental restraints during sampling.
@@ -32,7 +32,7 @@ BBM converts an ensemble of AI-based binary interface predictions into a probabi
 <p align="center">
   <b>Figure 1.</b> Binary Binding Mode (BBM) restraint for integrative modeling of uncertain binary interfaces. AI-based structure predictions generate alternative binding configurations between two proteins. These poses are converted into pose representations, clustered into discrete binding modes, and modeled with a probabilistic mixture model that estimates mode weights and uncertainty. During integrative modeling, the BBM restraint is combined with additional experimental restraints such as crosslinking or cryo-ET to sample and reweight alternative interfaces.
 </p>
-```
+
 
 
 # Parameterization of mixture model
