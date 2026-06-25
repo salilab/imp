@@ -232,7 +232,7 @@ class GaussianVMFMixturePairRestraint(RestraintBase):
 
         # set label
         if label is None:
-            label = f"{subunits[0]}_{subunits[1]}"
+            label = f"{selection1}_{selection2}"
 
         # init parent class
         self.model = root_hier.get_model()
