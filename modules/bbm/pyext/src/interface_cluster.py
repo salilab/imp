@@ -1104,4 +1104,198 @@ def render_mixture_model_modes(
         # write pdb file
         pdb_file = f"{out_prefix}_w={params.weights[i]}.pdb"
         IMP.atom.write_pdb(rh, pdb_file)
-        
+
+def write_component_pdbs(
+    params,
+    ref_pdb_file,
+    out_dir,
+    selection1="A",
+    selection2="B",
+    order_by="weight",
+):
+    """
+    Write one PDB file per Gaussian-VMF mixture component.
+
+    The output structures show the reference rigid body from `selection1`
+    fixed in the parameterization reference frame, with the rigid body from
+    `selection2` transformed to each mixture-component mean pose.
+
+    Args:
+        params: GaussianVMFMixtureParameters object containing mixture weights,
+            mean quaternions, mean translations, and reference coordinates.
+
+        ref_pdb_file (str): Reference PDB/mmCIF file used as the structural
+            template for writing component models.
+
+        out_dir (str): Directory where component PDB files and components.csv
+            will be written.
+
+        selection1, selection2: Selection specifiers for the two rigid bodies.
+            These follow the same format as get_particles_from_pdb:
+                - str: chain ID, e.g. "A"
+                - tuple: residue range and chain ID, e.g. (1, 100, "A")
+                - list: any mix of chain IDs and residue-range tuples
+
+        order_by (str, optional): Ordering for output components.
+            Accepted values:
+                - "weight": write components in decreasing mixture weight
+                - "index": write components in original mixture index order
+
+            Defaults to "weight".
+
+    Returns:
+        list of dict: One record per written component. The same information
+        is also written to components.csv.
+    """
+    import csv
+
+    os.makedirs(out_dir, exist_ok=True)
+
+    weights = np.asarray(params.weights, dtype=float)
+    n_components = len(weights)
+
+    if len(params.mu_q) != n_components:
+        raise ValueError(
+            "Number of mean quaternions does not match number of weights."
+        )
+
+    if len(params.mu_t) != n_components:
+        raise ValueError(
+            "Number of mean translations does not match number of weights."
+        )
+
+    if order_by == "weight":
+        component_order = np.argsort(-weights)
+    elif order_by == "index":
+        component_order = np.arange(n_components)
+    else:
+        raise ValueError(
+            f"Unsupported order_by={order_by!r}. "
+            "Expected 'weight' or 'index'."
+        )
+
+    def _centroid(coords):
+        c = IMP.algebra.Vector3D(0.0, 0.0, 0.0)
+        for x in coords:
+            c += x
+        c /= float(len(coords))
+        return c
+
+    def _vector_to_list(v, n):
+        return [float(v[i]) for i in range(n)]
+
+    ref_coords_0 = params.ref_coords_0
+    ref_coords_1 = params.ref_coords_1
+    ref_indices_0 = params.ref_indices_0
+
+    ref_coords_0_points = [ref_coords_0[i] for i in ref_indices_0]
+    ref_centroid_1 = _centroid(ref_coords_1)
+
+    records = []
+
+    for out_component_index, mixture_index in enumerate(component_order):
+        weight = float(weights[mixture_index])
+
+        # Reload the reference hierarchy for every component so transforms
+        # from previous components do not accumulate.
+        m, rh, ps = get_particles_from_pdb(
+            ref_pdb_file,
+            selection1,
+            selection2,
+        )
+        ps0, ps1 = ps
+
+        # Align rigid body 0 to the parameterization reference frame using
+        # the same reference-point indices used by the BBM restraint.
+        coords_0_points = [
+            ps0[i].get_coordinates()
+            for i in ref_indices_0
+        ]
+
+        tr_align = IMP.algebra.get_transformation_aligning_first_to_second(
+            coords_0_points,
+            ref_coords_0_points,
+        )
+        IMP.atom.transform(rh, tr_align)
+
+        # After alignment, ps1 coordinates are in the reference frame.
+        # Construct the component mean pose explicitly.
+        #
+        # Important: BBM stores translation as the centroid displacement
+        # c_current - c_reference, not as the affine translation part of the
+        # quaternion alignment transform. Therefore we should not simply apply
+        # Transformation3D(mu_q, mu_t).get_inverse().
+        q = params.mu_q[mixture_index]
+        t = params.mu_t[mixture_index]
+
+        rot_current_to_ref = IMP.algebra.get_rotation_from_vector4d(q)
+        rot_ref_to_current = rot_current_to_ref.get_inverse()
+
+        template_centroid_1 = _centroid(
+            [p.get_coordinates() for p in ps1]
+        )
+        target_centroid_1 = ref_centroid_1 + t
+
+        for p in ps1:
+            x = p.get_coordinates()
+            x_new = (
+                rot_ref_to_current * (x - template_centroid_1)
+                + target_centroid_1
+            )
+            p.set_coordinates(x_new)
+
+        pdb_name = (
+            f"component_{out_component_index:02d}_"
+            f"weight_{weight:.2f}.pdb"
+        )
+        pdb_path = os.path.join(out_dir, pdb_name)
+        IMP.atom.write_pdb(rh, pdb_path)
+
+        mu_q = _vector_to_list(params.mu_q[mixture_index], 4)
+        mu_t = _vector_to_list(params.mu_t[mixture_index], 3)
+        sigma = [float(x) for x in params.sigma]
+
+        record = {
+            "component": out_component_index,
+            "mixture_index": int(mixture_index),
+            "weight": weight,
+            "pdb_file": pdb_name,
+            "mu_q_0": mu_q[0],
+            "mu_q_1": mu_q[1],
+            "mu_q_2": mu_q[2],
+            "mu_q_3": mu_q[3],
+            "mu_t_x": mu_t[0],
+            "mu_t_y": mu_t[1],
+            "mu_t_z": mu_t[2],
+            "kappa": float(params.kappa),
+            "sigma_x": sigma[0],
+            "sigma_y": sigma[1],
+            "sigma_z": sigma[2],
+        }
+        records.append(record)
+
+    csv_path = os.path.join(out_dir, "components.csv")
+    fieldnames = [
+        "component",
+        "mixture_index",
+        "weight",
+        "pdb_file",
+        "mu_q_0",
+        "mu_q_1",
+        "mu_q_2",
+        "mu_q_3",
+        "mu_t_x",
+        "mu_t_y",
+        "mu_t_z",
+        "kappa",
+        "sigma_x",
+        "sigma_y",
+        "sigma_z",
+    ]
+
+    with open(csv_path, "w", newline="") as of:
+        writer = csv.DictWriter(of, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(records)
+
+    return records        
