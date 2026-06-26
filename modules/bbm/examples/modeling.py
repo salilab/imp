@@ -62,11 +62,11 @@ if not INFER_BINDING_MODES:
     ]
     IMP.bbm.parameterize.params_from_given_binding_modes(
         pdb_files=pdb_files,
-        selecion1="A",
+        selection1="A",
         selection2="B",
         out_prefix="1gp2_gvmf",
         weights=[0.5, 0.5],
-        kappa=5.0, sigma=1.0
+        kappa=10.0, sigma=1.0
     )
 else:
     print("Parameterizing restraint from ensemble of binding modes...")
@@ -81,14 +81,33 @@ else:
 
 # create the restraint
 params = IMP.bbm.restraints.GaussianVMFMixtureParameters.from_file("1gp2_gvmf_params.pkl")
+
+#-----JSON Serialization for BBM parameters (Optional)
+# params.to_json("1gp2_gvmf_params.json",selection1="A",selection2="B",parameterization_method="given_modes")
+
+# params_json = IMP.bbm.restraints.GaussianVMFMixtureParameters.from_json("1gp2_gvmf_params.json")
+
+# params_json.validate()
+#---------------------------------------------------
+
+records = IMP.bbm.interface_cluster.write_component_pdbs(
+    params=params,
+    ref_pdb_file="data/1gp2-alpha-beta_alphafold_structures/model_0.pdb",
+    out_dir="component_pdbs",
+    selection1="A",
+    selection2="B",
+    order_by="weight",
+)
+
 gvmfr = IMP.bbm.restraints.GaussianVMFMixturePairRestraint(
     root_hier=root_hier,
     selection1="alpha",
     selection2="beta",
     params=params,
     label="gvmf",
-    weight=1.0
+    weight=10.0
 )
+
 
 # --------
 # SAMPLING
@@ -96,12 +115,12 @@ gvmfr = IMP.bbm.restraints.GaussianVMFMixturePairRestraint(
 # turn off movers for the chain beta (larger rigid body)
 dof.disable_movers(bs.get_molecule("beta"))
 
+alphamol = bs.get_molecule("alpha")
 # shuffle all particles of chain alpha
 IMP.pmi.tools.shuffle_configuration(
-    root_hier,
-    max_translation=30,
+    alphamol,
+    max_translation=100,
     niterations=100,
-    excluded_rigid_bodies=bs.get_molecule("beta")
 )
 
 # add all restraints to the model
@@ -117,8 +136,8 @@ rex = IMP.pmi.macros.ReplicaExchange(
     output_objects=all_restraints,
     write_initial_rmf=True,
 
-    monte_carlo_steps=100,
-    number_of_frames=100,
+    monte_carlo_steps=50,
+    number_of_frames=2000,
     number_of_best_scoring_models=1,
 
     monte_carlo_temperature=1,

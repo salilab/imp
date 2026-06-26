@@ -1,8 +1,9 @@
 # ```IMP.bbm``` #
 
-[![](https://img.shields.io/badge/IMP-2.19.0-blue?labelColor=dimgrey)](https://integrativemodeling.org/download.html)
-[![](https://img.shields.io/badge/tensorflow-2.11.0-blue?labelColor=dimgrey)](https://github.com/tensorflow/tensorflow/releases/tag/v2.11.0)
-[![](https://img.shields.io/badge/tensorflow_probability-0.19.0-blue?labelColor=dimgrey)](https://github.com/tensorflow/probability/releases/tag/v0.19.0)
+[![](https://img.shields.io/badge/IMP-2.24-blue?labelColor=dimgrey)](https://integrativemodeling.org/download.html)
+[![](https://img.shields.io/badge/TensorFlow-2.18-blue?labelColor=dimgrey)](https://github.com/tensorflow/tensorflow/releases/tag/v2.18.0)
+[![](https://img.shields.io/badge/TensorFlow_Probability-0.25.0-blue?labelColor=dimgrey)](https://github.com/tensorflow/probability/releases/tag/v0.25.0)
+
 
 # Background
 The (B)inary (B)inding (M)ode (bbm) module implements a Bayesian restraint directly on the 6 degrees of freedom (dofs) between two rigid bodies. So, it can be used to restrain the relative orientation between two rigid bodies to one or more selected conformations. By construction, this is a *pairwise* restraint, ie it can only be applied to a pair of rigid bodies at a time, and higher order assembly of multimers may be achieved through a sum of multiple `bbm` restraints.
@@ -19,12 +20,27 @@ $$
 
 where $\omega^k$ are mixture weights and $w$ is the restraint weight that is useful when adding multiple bbm restraints. Further details can be found in the `doc/bbm_theory.pdf` document.
 
+
+## BBM workflow overview
+
+BBM converts an ensemble of AI-based binary interface predictions into a probabilistic restraint for integrative modeling. Predicted pairwise binding poses are clustered into one or more binding modes, parameterized as a Gaussian-VMF mixture model, and then used as a pairwise restraint together with other experimental restraints during sampling.
+
+<p align="center">
+  <img src="doc/bbm_workflow.png" width="850" alt="BBM workflow for integrative modeling of uncertain binary interfaces">
+</p>
+
+<p align="center">
+  <b>Figure 1.</b> Binary Binding Mode (BBM) restraint for integrative modeling of uncertain binary interfaces. AI-based structure predictions generate alternative binding configurations between two proteins. These poses are converted into pose representations, clustered into discrete binding modes, and modeled with a probabilistic mixture model that estimates mode weights and uncertainty. During integrative modeling, the BBM restraint is combined with additional experimental restraints such as crosslinking or cryo-ET to sample and reweight alternative interfaces.
+</p>
+
+
+
 # Parameterization of mixture model
 Prior to using the restraint, the parameters $\mathbf{\mu_t}^k, \mathbf{\mu_q}^k, \mathbf{\sigma}, \kappa$, and the mixture weights $\omega^k$ should be determined:
 
 If the number of binding modes and their conformations are known a-priori then the parameters can be determined by: 
-```
-from IMP.bbm.restraints import parameterize
+```python
+from IMP.bbm import parameterize
 
 parameterize.params_from_given_binding_modes(
     pdb_files, out_prefix,
@@ -37,11 +53,15 @@ parameterize.params_from_given_binding_modes(
 ```
 Where the number of binding modes would be `len(pdb_files)` and it is assumed that each pdb file has an alternate conformation of the dimer with component chains named the same way ("A" and "B" by default). The mixture weights, $\mathbf{\sigma}$  and $\kappa$ need to be provided by the user and will usually require some trial and error to tune. Note that $\mathbf{\sigma}$ are measured in angstroms and a higher value means high noise, while $\kappa$ is dimensionless and is technically inverse of a standard deviation since a higher value indicates lower noise. 
 
-If the number of binding modes are unknown and instead an ensemble of conformations are provided in separate `pdb_files`, the model parameters and mixture weights can be determined using:
-```
-from IMP.bbm.restraints import parameterize
 
-parameter.params_from_inferred_binding_modes(
+`selection1` and `selection2` define the two rigid bodies used to extract interface poses. By default, BBM assumes a two-chain PDB/mmCIF file with chains `"A"` and `"B"`. Each selection may be a chain ID, a residue-range tuple such as `(1, 100, "A")`, or a list combining chains and residue ranges, such as `["A", "B"]` or `[(1, 100, "A"), (200, 300, "B")]`. List items are concatenated into one rigid body selection.
+
+
+If the number of binding modes are unknown and instead an ensemble of conformations are provided in separate `pdb_files`, the model parameters and mixture weights can be determined using:
+```python
+from IMP.bbm import parameterize
+
+parameterize.params_from_inferred_binding_modes(
     pdb_files, out_prefix,
     selection1="A",
     selection2="B",
@@ -55,19 +75,56 @@ parameter.params_from_inferred_binding_modes(
 ```
 `dbscan_eps, dbscan_min_samples` are passed on to the DBSCAN algorithm (from scikit-learn) to cluster the $(\mathbf{q}, \mathbf{t})$ dofs from the given `pdb_files` and generate initial estimates for the $\mathbf{\mu}, \mathbf{\sigma}, \kappa$ parameters. These initial estimates are then used to construct the distribution using `tensorflow-probability` followed by a max log likelihood (MLE) estimation of the parameters. `lr, lrq` refer to the learning rates for the translational and rotational components, `check_tol, conv_tol` are tolerance values to monitor the convergence process and `n_m_steps, n_steps` control the number of iterations for a generalized expectation maximization algorithm to obtain the MLE estimates (further details in `doc/bbm_theory.pdf`). 
 
-In both these cases, the params are written out to a python `pickle` file named using the `outprefix` argument. For a continuous ensemble of binding modes, the log prob is also plotted across iterations thus recording the optimization process.
+
+In both cases, parameters are written to a Python `pickle` file named `<out_prefix>_params.pkl`. Pickle remains the primary parameter format for backward compatibility. Optionally, a human-readable JSON sidecar can also be written by passing `write_json=True`, producing `<out_prefix>_params.json` with the same parameters plus provenance metadata such as selections, source files, and parameterization method. For a continuous ensemble of binding modes, the log prob is also plotted across iterations thus recording the optimization process.
+
+```python
+parameterize.params_from_given_binding_modes(
+    pdb_files=pdb_files,
+    out_prefix="1gp2_gvmf",
+    selection1="A",
+    selection2="B",
+    weights=[0.5, 0.5],
+    sigma=1.0,
+    kappa=10.0,
+    write_json=True,
+)
+```
 
 <img align="right" width="200" height="220" src="doc/reference_points.png"/>
 
 Other than the usual parameters, we also record *reference coordinates* from the first structure in the list of `pdb_files`. 
-This reference structure is used to first align a candidate interface with the referene, by superposing on the first chain (ie the one given by `selection1`) and then calculating the $[\mathbf{q}, \mathbf{t}]$ vector. Since alignments using all the atoms of a monomer can be inefficient while calculating the restraint, 7 heavy atoms nearest to where the principal axes of the point cloud representing the protein intersect the protein surface and each other, are pre-computed prior to parameterization (see figure on the right). All atom coordinates of the reference dimer are recorded in `numpy` arrays and the indices of atoms corresponding to the reference points are recorded and used to locate these atoms.  
+This reference structure is used to first align a candidate interface with the reference, by superposing on the first chain (ie the one given by `selection1`) and then calculating the $[\mathbf{q}, \mathbf{t}]$ vector. Since alignments using all the atoms of a monomer can be inefficient while calculating the restraint, 7 reference particles nearest to where the principal axes of the point cloud representing the protein intersect the protein surface and each other, are pre-computed prior to parameterization (see figure on the right). All atom coordinates of the reference dimer are recorded in `numpy` arrays and the indices of atoms corresponding to the reference points are recorded and used to locate these atoms.  
 
-All model parameters and reference information can be compactly passed along using the `IMP.bbm.restraint.restraints.GaussianVMFMixtureParameters` class, which can also load these from saved `pickle` files.
+All model parameters and reference information can be compactly passed along using the `IMP.bbm.restraints.GaussianVMFMixtureParameters` class, which can also load these from saved `pickle` files.
+
+
+## Visualizing mixture components
+
+After parameterization, individual mixture-component structures can be written for inspection or figure generation:
+
+```python
+params = IMP.bbm.restraints.GaussianVMFMixtureParameters.from_file(
+    "1gp2_gvmf_params.pkl"
+)
+
+IMP.bbm.interface_cluster.write_component_pdbs(
+    params=params,
+    ref_pdb_file="data/1gp2-alpha-beta_alphafold_structures/model_0.pdb",
+    out_dir="component_pdbs",
+    selection1="A",
+    selection2="B",
+    order_by="weight",
+)
+```
+
+This writes one PDB per mixture component, ordered by mixture weight by default, along with a `components.csv` manifest.
+
 
 # Restraints
 This module provides both a (swig-wrapped) C++ restraint `IMP.bbm.GaussianVMFMixturePairRestraint` and its more user-friendly PMI version `IMP.bbm.restraints.GaussianVMFMixturePairRestraint`. For PMI based modeling, it is of course better to use the PMI style restraint. Ideally, one should first run model parameterization and have all parameters stored in a `pickle` file. Then first load the parameters from the file and then create the restraint as:
 
-```
+```python
 import IMP.bbm
 
 params = IMP.bbm.restraints.GaussianVMFMixtureParameters.from_file("params.pkl")
@@ -90,7 +147,7 @@ The two types of parameterization (from given binding modes, or inferring bindin
 This module requires the [tensorflow_probability](https://www.tensorflow.org/probability). 
 
 # Info
-_Author(s)_: Tanmoy Sanyal, Ignacia Echeverria
+_Author(s)_: Tanmoy Sanyal, Ignacia Echeverria, Neelesh Soni
 
 _Maintainer_: ```iecheverria```
 

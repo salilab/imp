@@ -33,51 +33,87 @@ def params_from_given_binding_modes(
     selection1="A",
     selection2="B",
     
-    weights=[],
+    weights=None,
     
     kappa=DEFAULT_KAPPA,
     sigma=DEFAULT_SIGMA,
+    write_json=False,
     **kwargs
 ):
+
     """
-    Get parameters for the restraint when discrete binding modes are
-    described by individual pdb files, one pdb file per mode.
-    
+    Generate BBM restraint parameters from a set of explicitly specified
+    binding modes.
+
+    Each input structure represents one discrete binding mode of the same
+    dimeric interface. The first structure in `pdb_files` is used as the
+    reference structure for storing reference coordinates, reference-point
+    indices, and residue sequences. The pose of each structure is then
+    extracted as a 7D interface vector, consisting of a unit quaternion and
+    a translation vector, and used directly as one Gaussian-VMF mixture
+    component.
+
     Args:
-        pdb_files (list): List of pdb files, one for each binding mode. The
-        first pdb file is always chosen for generating reference coords
-        and reference points.
-        
-        out_prefix_file (str): Prefix for output files.
-        
-        chains (tuple, optional): List of chains in each PDB file. These names
-        must be same across all supplied pdb files. Defaults to ("A", "B")
-        
-        weights (list, optional): Weights for each mixture component. Defaults
-        to empty list, in which case each component is given equal weight.
-        
-        kappa (float, optional): Isotropic concentration for all the VMF
-        components. Larger value indicates more drift from the mean
-        direction. Defaults to 1.0.
-        
-        sigma (float or list, optional): Std. dev for the Gaussian components.
-        If a single value is provided, then all mixture components will
-        have this same std. dev.
-        
-        kwargs (dict): Any other kwargs are used in constructing reference
-        points when extracting 7D poses.
+        pdb_files (list of str): Structure files, one per binding mode.
+            Files may be PDB or mmCIF files. All structures must contain
+            the same two selected rigid bodies with matching residue order.
+
+        out_prefix (str): Prefix for output files. The parameter file is
+            written as <out_prefix>_params.pkl.
+
+        selection1, selection2: Selection specifiers for the two rigid bodies.
+            These are passed to IMP.bbm.interface_cluster.InterfacePoseEnsemble.
+            Defaults assume a two-chain structure with chains "A" and "B".
+            For structures with different chain IDs, residue ranges, or
+            multi-chain rigid bodies, pass selection1 and selection2 explicitly.
+
+            For PDB/mmCIF input, each selection may be:
+                - str: a single chain ID, e.g. "A"
+                - tuple: a residue range and chain ID,
+                  e.g. (1, 100, "A")
+                - list: any mixture of chain IDs and residue-range tuples,
+                  e.g. ["A", "B"] or
+                  [(1, 100, "A"), (200, 300, "B")]
+
+            List items are selected in order and concatenated into one
+            particle list for that rigid body.
+
+        weights (list of float, optional): Mixture weights, one per binding
+            mode. The length must match len(pdb_files). If empty, all
+            binding modes are assigned equal weight.
+
+        kappa (float, optional): Isotropic concentration parameter for the
+            VMF rotational components. Larger values produce a sharper
+            rotational restraint around the mean quaternion. Defaults to
+            DEFAULT_KAPPA.
+
+        sigma (float or list of float, optional): Standard deviation for the
+            Gaussian translational components, in angstroms. If a single
+            float is provided, the same value is used for x, y, and z. If a
+            list is provided, it should contain three values,
+            [sigma_x, sigma_y, sigma_z]. Defaults to DEFAULT_SIGMA.
+
+        **kwargs: Additional keyword arguments passed to reference-point
+            construction when extracting interface poses, such as
+            sampling_density, probe_radius, and
+            surface_thickness.
+
+    Returns:
+        None. Writes a GaussianVMFMixtureParameters pickle file to
+        <out_prefix>_params.pkl.
     """
     
     n_components = len(pdb_files)
     
-    if not weights:
+    if weights is None:
         weights = np.ones(n_components) / n_components
     
     if not isinstance(sigma, list):
         sigma = [sigma] * 3
 
-    posedata = ifc.InterfacePoseEnsemble(selection1 = selection1,
-            selection2 = selection2)
+    posedata = ifc.InterfacePoseEnsemble(
+        selection1 = selection1,
+        selection2 = selection2)
     poses = posedata.get_pose(pdb_files, **kwargs)
     refdata = posedata.get_reference_info()
     
@@ -97,6 +133,15 @@ def params_from_given_binding_modes(
     )
     
     gvmf.write(out_prefix + "_params.pkl")
+
+    if write_json:
+        gvmf.to_json(
+            out_prefix + "_params.json",
+            selection1=selection1,
+            selection2=selection2,
+            parameterization_method="given_modes",
+            source_files=pdb_files,
+        )
     
     
 def params_from_inferred_binding_modes(
@@ -108,48 +153,94 @@ def params_from_inferred_binding_modes(
     
     lr=LR, lrq=LRQ, check_tol=CHECK_TOL, conv_tol=CONV_TOL,
     n_m_steps=N_M_STEPS, n_steps=N_STEPS,
-    
+    write_json=False,
     **kwargs
 ):
+
     """
-    Get parameters for the restraint by fitting a Gaussian VMF mixture model
-    of interface poses to a given ensemble of dimeric interfaces.
-    
+    Infer BBM restraint parameters from an ensemble of dimeric interface
+    structures.
+
+    This function extracts 7D interface poses from an ensemble of structures,
+    clusters the poses with DBSCAN to initialize a Gaussian-VMF mixture model,
+    and then refines the model parameters by generalized expectation
+    maximization. The first structure in `pdb_files` is used as the reference
+    structure for storing reference coordinates, reference-point indices, and
+    residue sequences.
+
     Args:
-        pdb_files (list): List of pdb files, one for each binding mode. The
-        first pdb file is always chosen for generating reference coords
-        and reference points.
-        
-        out_prefix (str): Prefix of output files.
-        
-        dbscan_eps (float, optional): Reachability cutoff for the dbscan
-        algoritm.
-        
-        dbscan_min_samples (int, optional): Min # of samples to be included
-        in a dbscan cluster.
-        
-        lr (float, optional): Learning rate for translational components
-        and mixture weights.
-        
-        lrq (float, optional): Learning rate for rotational components.
-        
-        check_tol (float, optional): If new model log prob becomes less
-        than previous log prob by this much tolerance, record it.
-        
-        conv_tol (float, optional): Target tolerance for convergence,
-        ie difference between current and previous log prob of model.
-        
-        n_m_steps (int, optional): Number of M_steps per training iteration.
-        
-        n_steps (int, optional): Number of training iterations.
-        
-        kwargs (dict): Any other kwargs are used in constructing reference
-        points when extracting 7D poses.
+        pdb_files (list of str): Structure files representing an ensemble of
+            candidate dimeric interfaces. Files may be PDB or mmCIF files.
+            All structures must contain the same two selected rigid bodies
+            with matching residue order.
+
+        out_prefix (str): Prefix for output files. This function writes:
+                - <out_prefix>_params.pkl with the final restraint
+                  parameters
+                - <out_prefix>_train_config.json with the training
+                  configuration
+                - <out_prefix>_train.png with the training diagnostics
+
+        selection1, selection2: Selection specifiers for the two rigid bodies.
+            These are passed to IMP.bbm.interface_cluster.InterfacePoseEnsemble.
+            Defaults assume a two-chain structure with chains "A" and "B".
+            For structures with different chain IDs, residue ranges, or
+            multi-chain rigid bodies, pass selection1 and selection2 explicitly.
+
+            For PDB/mmCIF input, each selection may be:
+                - str: a single chain ID, e.g. "A"
+                - tuple: a residue range and chain ID,
+                  e.g. (1, 100, "A")
+                - list: any mixture of chain IDs and residue-range tuples,
+                  e.g. ["A", "B"] or
+                  [(1, 100, "A"), (200, 300, "B")]
+
+            List items are selected in order and concatenated into one
+            particle list for that rigid body.
+
+        dbscan_eps (float, optional): Neighborhood distance cutoff passed to
+            DBSCAN during mixture-component initialization. Defaults to
+            DBSCAN_EPS.
+
+        dbscan_min_samples (int, optional): Minimum number of samples required
+            to form a DBSCAN core point. Defaults to DBSCAN_MIN_SAMPLES.
+
+        lr (float, optional): Learning rate for translational parameters,
+            mixture weights, and other unconstrained variables during
+            generalized expectation maximization. Defaults to LR.
+
+        lrq (float, optional): Learning rate for rotational mean quaternions.
+            Quaternion means are optimized on the unit sphere. Defaults to
+            LRQ.
+
+        check_tol (float, optional): Tolerance used to report decreases in
+            model log probability during training. Defaults to CHECK_TOL.
+
+        conv_tol (float, optional): Convergence tolerance for the change in
+            model log probability between training iterations. Defaults to
+            CONV_TOL.
+
+        n_m_steps (int, optional): Number of M-step updates performed per
+            E-step during generalized expectation maximization. Defaults to
+            N_M_STEPS.
+
+        n_steps (int, optional): Maximum number of training iterations.
+            Defaults to N_STEPS.
+
+        **kwargs: Additional keyword arguments passed to reference-point
+            construction when extracting interface poses, such as
+            sampling_density, probe_radius, and
+            surface_thickness.
+
+    Returns:
+        None. Writes the fitted GaussianVMFMixtureParameters pickle file
+        and training diagnostics using out_prefix.
     """
-    
+
     # build pose dataset
-    posedata = ifc.InterfacePoseEnsemble(selection1 = selection1, 
-            selection2 = selection2)
+    posedata = ifc.InterfacePoseEnsemble(
+        selection1 = selection1, 
+        selection2 = selection2)
     poses = posedata.get_pose(pdb_files, **kwargs)
     refdata = posedata.get_reference_info()
 
@@ -201,6 +292,25 @@ def params_from_inferred_binding_modes(
     )
     
     gvmf.write(out_prefix + "_params.pkl")
+
+    if write_json:
+        gvmf.to_json(
+            out_prefix + "_params.json",
+            selection1=selection1,
+            selection2=selection2,
+            parameterization_method="inferred_modes",
+            source_files=pdb_files,
+            dbscan_eps=dbscan_eps,
+            dbscan_min_samples=dbscan_min_samples,
+            lr=lr,
+            lrq=lrq,
+            check_tol=check_tol,
+            conv_tol=conv_tol,
+            n_m_steps=n_m_steps,
+            n_steps=n_steps,
+            converged=gem.get_config().get("converged"),
+            training_iterations=gem.get_config().get("iter"),
+        )
 
     # # save the poses for each mixture component
     # ref_info = ds.get_reference()
