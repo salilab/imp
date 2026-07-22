@@ -27,7 +27,12 @@ import IMP.bbm
 import tensorflow as tf
 import tensorflow_probability as tfp
 
-from tqdm import trange
+# Fall back to regular 'range' if tqdm smart progress meter is not available
+try:
+    from tqdm import trange
+except ImportError:
+    trange = range
+
 from sklearn.cluster import KMeans, DBSCAN
 
 
