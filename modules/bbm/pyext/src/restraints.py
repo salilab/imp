@@ -6,10 +6,8 @@ import IMP
 import IMP.atom
 import IMP.core
 import IMP.bbm
-from IMP.pmi.restraints import RestraintBase
-from IMP.bbm.interface_cluster import (
-    get_particles_from_spec, get_residue_sequence
-)
+import IMP.pmi.restraints 
+import IMP.bbm.interface_cluster
 
 # float data type required by tensorflow probability
 TF_DTYPE = np.float32
@@ -22,13 +20,12 @@ PARAM_NAMES = [
     "ref_coords_0", "ref_coords_1",
     "ref_indices_0", "ref_indices_1",
     "seq_0", "seq_1",
+    "resolution",
+    "bead_layout_0", "bead_layout_1",
     "mle_pose"
 ]
 
-
 PARAM_FORMAT = "IMP.bbm.GaussianVMFMixtureParameters"
-PARAM_FORMAT_VERSION = 1
-
 
 def _jsonify(value):
     """
@@ -89,6 +86,16 @@ def _get_bbm_version():
 
     return None
 
+def _as_bead_layout(layout):
+    """
+    Get bead layout into a list of [start, end] integer pairs so that 
+    layouts from JSON compare to the computed ones.
+    """
+    if layout is None:
+        return None
+
+    return [[int(start), int(end)] for start, end in layout]
+
 class GaussianVMFMixtureParameters:
     def __init__(
         self,
@@ -98,6 +105,8 @@ class GaussianVMFMixtureParameters:
         ref_coords_0=None, ref_coords_1=None,
         ref_indices_0=None, ref_indices_1=None,
         seq_0=None, seq_1=None,
+        resolution=IMP.bbm.interface_cluster.DEFAULT_RESOLUTION,
+        bead_layout_0=None, bead_layout_1=None,
         mle_pose=None,
         provenance=None,
     ):
@@ -141,6 +150,16 @@ class GaussianVMFMixtureParameters:
 
             seq_1 (str, optional): One-letter residue sequence of the
             selection used for the 2nd rigid body at parameterization.
+
+            resolution (int, optional): Number of residues per bead used at
+            parameterization. All coordinates and indices above refer to
+            beads at this resolution, so the restraint must be applied at
+            the same resolution. Defaults to 1 residue per bead.
+
+            bead_layout_0,1 (list, optional): How the residues of the 1st,2nd
+            rigid body were grouped into beads, as one [start, end] residue
+            index range per bead, relative to its first residue. Used to
+            verify that the restraint acts on the same beads.
 
             mle_pose (1D, optional): 1x7 array corresponding to the
             max likelihood estimate (mle) pose (rotation + translation),
@@ -200,6 +219,16 @@ class GaussianVMFMixtureParameters:
             self._seq_1 = seq_1
             self.seq_1 = seq_1
 
+        # Always set
+        self._resolution = int(resolution)
+        self.resolution = self._resolution
+
+        self._bead_layout_0 = _as_bead_layout(bead_layout_0)
+        self.bead_layout_0 = self._bead_layout_0
+
+        self._bead_layout_1 = _as_bead_layout(bead_layout_1)
+        self.bead_layout_1 = self._bead_layout_1
+
         if mle_pose is not None:
             self._mle_pose = mle_pose
             rot = IMP.algebra.get_rotation_from_vector4d(mle_pose[:4])
@@ -227,6 +256,18 @@ class GaussianVMFMixtureParameters:
         assert all(len(x) == 3 for x in self.mu_t)
         assert len(self.sigma) == 3
         assert all(x > 0.0 for x in self.sigma)
+
+        # resolution
+        assert self.resolution >= 1
+
+        # bead layouts, one entry per bead of the corresponding rigid body
+        for layout, coords in (
+            (self.bead_layout_0, self.ref_coords_0),
+            (self.bead_layout_1, self.ref_coords_1),
+        ):
+            if layout is not None:
+                assert len(layout) == len(coords)
+                assert all(len(x) == 2 for x in layout)
 
         # mle pose
         if isinstance(self._mle_pose, np.ndarray):
@@ -276,7 +317,6 @@ class GaussianVMFMixtureParameters:
 
         data = {
             "format": PARAM_FORMAT,
-            "format_version": PARAM_FORMAT_VERSION,
             "bbm_version": _get_bbm_version(),
             "imp_version": _get_imp_version(),
         }
@@ -304,13 +344,6 @@ class GaussianVMFMixtureParameters:
                 f"{PARAM_FORMAT!r}"
             )
 
-        version = data.get("format_version", PARAM_FORMAT_VERSION)
-        if version != PARAM_FORMAT_VERSION:
-            raise ValueError(
-                f"Unsupported parameter format_version {version!r}; expected "
-                f"{PARAM_FORMAT_VERSION!r}"
-            )
-
         missing = [k for k in PARAM_NAMES if k not in data]
         if missing:
             raise ValueError(
@@ -319,6 +352,7 @@ class GaussianVMFMixtureParameters:
             )
 
         kwargs = {k: data[k] for k in PARAM_NAMES}
+        kwargs["resolution"] = int(kwargs["resolution"])
 
         # Convert JSON lists back to numpy arrays where the constructor expects
         # array-like objects with astype().
@@ -376,8 +410,9 @@ class GaussianVMFMixtureParameters:
 
 
 class GaussianVMFMixturePairRestraint(RestraintBase):
-    def __init__(self, root_hier, selection1, selection2, params,
-                 weight=1.0, label=None):
+    def __init__(self, root_hier, selection1, selection2, 
+                 resolution=IMP.bbm.interface_cluster.DEFAULT_RESOLUTION,
+                 params, weight=1.0, label=None):
 
         """
         PMI restraint that implements a Gaussian-VMF product mixture model
@@ -392,6 +427,11 @@ class GaussianVMFMixturePairRestraint(RestraintBase):
                 - tuple: residue range + molecule, e.g. (1, 100, 'alpha') or
                          (1, 100, 'alpha', copy_index)
                 - list:  any mix of the above
+
+            resolution (int, optional): Number of residues per bead the
+            restraint acts on. Must match the resolution the parameters were
+            derived at, and the representation must have been built at that
+            resolution. Defaults to 1 residue per bead.
 
             params (IMP.bbm.restraints.GaussianVMFMixtureParameters): Object
             that stores parameters for all components of the mixture model
@@ -410,6 +450,10 @@ class GaussianVMFMixturePairRestraint(RestraintBase):
         # validate all params
         params.validate()
 
+        # Validate that beads were obtained at same resolution
+        self._check_resolution(resolution, params)
+        self.resolution = int(resolution)
+
         # set label
         if label is None:
             label = f"{selection1}_{selection2}"
@@ -422,33 +466,41 @@ class GaussianVMFMixturePairRestraint(RestraintBase):
         # get particles from hierarchy
         def _pmi_item_fn(hier, item):
             if isinstance(item, str):
-                sel = IMP.atom.Selection(hier, molecule=item, resolution = 1)
+                sel = IMP.atom.Selection(hier, molecule=item,
+                                         resolution = self.resolution)
             else:  # tuple: (start, end, mol_name) or (start, end, mol_name, copy_index)
                 copy_num = item[3] if len(item) == 4 else 0
                 sel = IMP.atom.Selection(
                     hier, molecule=item[2],
                     residue_indexes=range(item[0], item[1] + 1),
                     copy_index=copy_num,
-                    resolution=1
+                    resolution=self.resolution
                 )
             return sel.get_selected_particles()
-        
-        raw_0 = get_particles_from_spec(root_hier, selection1, _pmi_item_fn)
-        raw_1 = get_particles_from_spec(root_hier, selection2, _pmi_item_fn)
 
-        # the restraint acts only on rigid-body particles; flexible beads
-        # (e.g. residues missing from the PDB) are excluded
+    
+        raw_0 = IMP.bbm.interface_cluster.get_particles_from_spec(
+            root_hier, selection1, _pmi_item_fn)
+        raw_1 = IMP.bbm.interface_cluster.get_particles_from_spec(
+            root_hier, selection2, _pmi_item_fn)
+
+        # Restraint acts only on rigid-body particles
         raw_0 = [p for p in raw_0 if IMP.core.RigidMember.get_is_setup(p)]
         raw_1 = [p for p in raw_1 if IMP.core.RigidMember.get_is_setup(p)]
 
-        # verify the selection matches the one used at parameterization;
-        # the positional reference indices are only valid if the residue
-        # sequences are identical
+        # Check the selection matches the one used at parameterization
         self._check_sequence(
             selection1, raw_0, getattr(params, "seq_0", None), "selection1")
         self._check_sequence(
             selection2, raw_1, getattr(params, "seq_1", None), "selection2")
 
+        # Check that structures are coarse-grained to the same resolution and
+        # in the same way
+        self._check_bead_layout(
+            selection1, raw_0, params.bead_layout_0, "selection1")
+        self._check_bead_layout(
+            selection2, raw_1, params.bead_layout_1, "selection2")
+        
         ps_0 = [IMP.core.XYZR(p) for p in raw_0]
         ps_1 = [IMP.core.XYZR(p) for p in raw_1]
         
@@ -473,6 +525,51 @@ class GaussianVMFMixturePairRestraint(RestraintBase):
 
         self.rs.add_restraint(r)
 
+    def _check_resolution(self, resolution, params):
+        """
+        Check that the restraint is applied at the resolution the
+        parameters were derived at. Raises ValueError on mismatch.
+        """
+        resolution = IMP.bbm.interface_cluster.check_resolution(resolution)
+
+        # parameter files written before resolutions were supported describe
+        # one residue per bead
+        if resolution != params.resolution:
+            raise ValueError(
+                f"The restraint is being applied at {resolution} residue(s) "
+                f"per bead, but its parameters were derived at "
+                f"{params.resolution} residue(s) per bead. The reference "
+                "coordinates and reference-point indices describe beads, so "
+                "they only apply at the resolution they were derived at. "
+                f"Either pass resolution={params.resolution} to the restraint, "
+                f"or re-parameterize at {resolution} residue(s) per bead."
+            )
+
+    def _check_bead_layout(self, selection, particles, ref_layout, label):
+        """
+        Check that the selected particles group residues into beads the
+        same way as at parameterization. Raises ValueError on mismatch, or
+        if the parameter file does not include bead-layout information.
+        """
+        if ref_layout is None:
+            raise ValueError(
+                f"Parameter file has no stored bead layout for {label}. "
+                f"Re-parameterize with the current version of IMP.bbm to "
+                f"enable bead-layout validation."
+            )
+
+        sel_layout = IMP.bbm.interface_cluster.get_bead_layout(particles)
+        if sel_layout != ref_layout:
+            raise ValueError(
+                f"Bead layout mismatch for {label} ({selection}) at "
+                f"{self.resolution} residue(s) per bead. The restraint must "
+                f"act on the same beads used during parameterization.\n"
+                f"  selection ({len(sel_layout)} beads): "
+                f"{IMP.bbm.interface_cluster.format_bead_layout(sel_layout)}\n"
+                f"  parameters ({len(ref_layout)} beads): "
+                f"{IMP.bbm.interface_cluster.format_bead_layout(ref_layout)}"
+            )
+
     def _check_sequence(self, selection, particles, ref_seq, label):
         """
         Verify that the residue sequence of the selected rigid-body particles
@@ -486,7 +583,7 @@ class GaussianVMFMixturePairRestraint(RestraintBase):
                 f"IMP.bbm to enable sequence validation."
             )
 
-        sel_seq = get_residue_sequence(particles)
+        sel_seq = IMP.bbm.interface_cluster.get_residue_sequence(particles)
         if sel_seq != ref_seq:
             raise ValueError(
                 f"Sequence mismatch for {label} ({selection}). The restraint "

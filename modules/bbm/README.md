@@ -57,6 +57,22 @@ Where the number of binding modes would be `len(pdb_files)` and it is assumed th
 `selection1` and `selection2` define the two rigid bodies used to extract interface poses. By default, BBM assumes a two-chain PDB/mmCIF file with chains `"A"` and `"B"`. Each selection may be a chain ID, a residue-range tuple such as `(1, 100, "A")`, or a list combining chains and residue ranges, such as `["A", "B"]` or `[(1, 100, "A"), (200, 300, "B")]`. List items are concatenated into one rigid body selection.
 
 
+`resolution` defines the number of residues per bead. The default of `1` means that each residue is represented by a single bead. To restraint a coarse-grained represetation, pass the same bead size representation:
+
+```python
+parameterize.params_from_given_binding_modes(
+    pdb_files, out_prefix,
+    selection1="A",
+    selection2="B",
+    resolution=10,
+    weights=[0.5, 0.5],
+    sigma=[4, 4, 4],
+    kappa=1.0
+)
+```
+
+At resolutions coarser than `1`, the residues of each selection are grouped into beads with `IMP.atom.create_simplified_along_backbone`, applied to each continuous stretch of residues separately, exactly as `IMP.pmi` builds coarse-grained representations. The resolution is stored in the parameter file, and the restraint must be applied at the same one. Applying it at a different resolution raises an error, as does a selection whose residues get grouped into beads differently (for instance a residue range that starts partway into a bead), in the same way a mismatched residue sequence already does.
+
 If the number of binding modes are unknown and instead an ensemble of conformations are provided in separate `pdb_files`, the model parameters and mixture weights can be determined using:
 ```python
 from IMP.bbm import parameterize
@@ -133,6 +149,7 @@ r = IMP.bbm.restraints.GaussianVMFMixturePairRestraint(
     root_hier=root_hier,
     selection1="A",
     selection2="B",
+    resolution=1,
     params=params,
     label="gvmf",
     weight=1.0

@@ -60,6 +60,13 @@ KAPPA_MAX = IMP.bbm.BESSEL_I_XMAX
 SIGMA_MIN = 0.1
 SIGMA_MAX = 100.0
 
+# default number of residues per bead for parametrization
+DEFAULT_RESOLUTION = 1
+
+# Ridid bodies should have at least 7 bead for proper
+# alignments
+_MIN_BEADS = 7
+
 def get_particles_from_spec(hier, spec, item_fn):
     """
     Dispatch a selection spec (str / tuple / list) to particles by calling
@@ -96,11 +103,163 @@ def get_particles_from_spec(hier, spec, item_fn):
             f"Selection must be a str, tuple, or list of those. Got {type(spec)}"
         )
 
+def _select_residues(hier, **kwargs):
+    """
+    Select exactly one residue per amino acid or nucleotide, by picking the
+    CA (protein) or P (nucleic acid).
+
+    Same as IMP.pmi.topology.system_tools.get_structure, so that the
+    residues coarse grained here are the same ones IMP.pmi would coarse
+    grain when building a representation from the same file.
+
+    @param hier IMP hierarchy to select from.
+    @param kwargs (dict) Any other kwargs are passed on to IMP.atom.Selection,
+        e.g. chain or residue_indexes.
+
+    @return list of IMP.atom.Residue.
+    """
+    ps = IMP.atom.Selection(
+        hier, atom_type=IMP.atom.AT_P, **kwargs).get_selected_particles()
+
+    if not ps:
+        # also select CA atoms in modified residues (such as MSE)
+        sel = (
+            IMP.atom.Selection(hier, atom_type=IMP.atom.AT_CA, **kwargs)
+            | IMP.atom.Selection(hier, residue_type=IMP.atom.MSE,
+                                 atom_type=_AT_HET_CA, **kwargs)
+        )
+        ps = sel.get_selected_particles()
+
+    residues = [IMP.atom.Residue(IMP.atom.Atom(p).get_parent()) for p in ps]
+    return sorted(residues, key=lambda r: r.get_index())
+
+def _get_continuous_segments(residues):
+    """Split residues into runs of consecutive residue indexes
+
+       IMP.pmi coarse grains each continuous stretch of structured residues
+       separately.
+
+       @param residues List of IMP.atom.Residue
+       @return list of list of IMP.atom.Residue
+    """
+    segments = []
+    current = []
+    prev_idx = None
+
+    for res in residues:
+        idx = res.get_index()
+        if prev_idx is not None and idx != prev_idx + 1:
+            segments.append(current)
+            current = []
+        current.append(res)
+        prev_idx = idx
+
+    if current:
+        segments.append(current)
+
+    return segments
+
+def build_beads_from_residues(model, residues, resolution):
+    """Coarse grain residues into beads of a given number of residues each
+
+       Beads are built with IMP.atom.create_simplified_along_backbone,
+       applied to each continuous segment of residues separately. This is
+       exactly what IMP.pmi does when a representation is added at a bead
+       resolution greater than 1, so the beads produced here match the ones
+       the restraint will act on in a PMI system built from the same
+       structure.
+
+       @param model Model that owns the residues, and that will own the
+              newly created bead particles
+       @param residues List of IMP.atom.Residue to coarse grain, in
+              ascending residue index order
+       @param resolution Number of residues per bead. Must be > 1; one
+              residue per bead is handled by the residue particles
+              themselves
+       @return list of IMP.atom.Hierarchy, one per bead, in residue index
+               order. Each bead is an IMP.atom.Fragment carrying the residue
+               indexes it spans, and is decorated with IMP.core.XYZR and
+               IMP.atom.Mass. Beads stay parented to a Chain carrying the
+               residue sequence they cover, so get_residue_sequence can
+               resolve their residue types
+    """
+    beads = []
+
+    for segment in _get_continuous_segments(residues):
+        # create_simplified_along_backbone works on a Chain, so hand it
+        # clones of the residues on a throwaway chain
+        tempc = IMP.atom.Chain.setup_particle(IMP.Particle(model), "X")
+        for res in segment:
+            tempc.add_child(
+                IMP.atom.create_clone(IMP.atom.Hierarchy(res.get_particle()))
+            )
+
+        simplified = IMP.atom.create_simplified_along_backbone(
+            tempc, resolution)
+
+        # a bead carries only the indexes of the residues it covers, so
+        # record the sequence of this segment on the chain the beads hang
+        # from. This is where IMP.pmi keeps it too, and it is what lets the
+        # residue types behind a bead be recovered later.
+        chain = IMP.atom.Chain(simplified.get_particle())
+        chain.set_sequence(
+            "".join(IMP.atom.get_one_letter_code(r.get_residue_type())
+                    for r in segment)
+        )
+        chain.set_sequence_offset(segment[0].get_index() - 1)
+
+        beads.extend(simplified.get_children())
+
+        IMP.atom.destroy(tempc)
+
+    return beads
+
+def _get_pdb_selection_kwargs(item):
+    """Translate one item of a PDB selection spec into Selection keywords
+       @param item A chain ID string, or a (start, end, chain_id) tuple
+       @return dict of keyword arguments for IMP.atom.Selection
+    """
+    if isinstance(item, str):
+        return {"chain": item}
+
+    if isinstance(item, tuple) and len(item) == 3:
+        start, end, chain_id = item
+        return {
+            "chain": chain_id,
+            "residue_indexes": range(start, end + 1),
+        }
+
+    raise ValueError(
+        "PDB selection items must be either a chain ID string "
+        "or a tuple of the form (start, end, chain_id). "
+        f"Got: {item!r}"
+    )
+
+
+def get_atoms_from_spec(hier, spec):
+    """Return the atoms of a hierarchy matching a PDB selection spec
+
+       Coarse grained beads are separate particles that stand for a group of
+       residues, so moving a bead does not move the atoms it was built from.
+       This gives access to those atoms, eg to write out a structure that
+       has been posed at the bead level.
+
+       @param hier IMP hierarchy to select from
+       @param spec Selection specifier, in the same form accepted by
+              get_particles_from_pdb
+       @return list of IMP.Particle
+    """
+    def _item_fn(h, item):
+        return IMP.atom.Selection(
+            h, **_get_pdb_selection_kwargs(item)).get_selected_particles()
+
+    return get_particles_from_spec(hier, spec, _item_fn)
 
 def get_particles_from_pdb(pdb_file, 
                            selection1, 
                            selection2,
-                           selector=None):
+                           selector=None,
+                           resolution=DEFAULT_RESOLUTION):
     """
     Helper function to extract particles from a PDB or mmCIF file.
 
@@ -123,8 +282,14 @@ def get_particles_from_pdb(pdb_file,
             - particles: tuple of two lists, (ps0, ps1), where each list
               contains IMP.core.XYZR decorators.
     """
+    resolution = check_resolution(resolution)
+
     if selector is None:
-        selector = IMP.atom.CAlphaPDBSelector()
+        if resolution == 1:
+            selector = IMP.atom.CAlphaPDBSelector()
+        else:
+            # beads are placed from all atoms of their residues, as in IMP.pmi
+            selector = IMP.atom.get_default_pdb_selector()
 
     m = IMP.Model()
     if pdb_file.endswith(('.cif', '.mmcif')):
@@ -135,20 +300,17 @@ def get_particles_from_pdb(pdb_file,
         raise ValueError(f'The format of {pdb_file} is not supported.')
 
     def _pdb_item_fn(rh, item):
-        if isinstance(item, str):
-            sel = IMP.atom.Selection(rh, chain=item)
-        elif isinstance(item, tuple) and len(item) == 3:
-            start, end, chain_id = item
-            sel = IMP.atom.Selection(rh, chain=chain_id,
-                residue_indexes=range(start, end + 1),
-            )
-        else:
-            raise ValueError(
-                "PDB selection items must be either a chain ID string "
-                "or a tuple of the form (start, end, chain_id). "
-                f"Got: {item!r}"
-            )
-        return sel.get_selected_particles()
+        sel_kwargs = _get_pdb_selection_kwargs(item)
+
+        if resolution == 1:
+            return IMP.atom.Selection(
+                rh, **sel_kwargs).get_selected_particles()
+
+        # coarse grain each selection item on its own, so that beads never
+        # span two chains or two disjoint residue ranges
+        residues = _select_residues(rh, **sel_kwargs)
+        return [b.get_particle()
+            for b in build_beads_from_residues(m, residues, resolution)]
 
     ps0 = [IMP.core.XYZR(p) for p in get_particles_from_spec(rh, selection1, _pdb_item_fn)]
     ps1 = [IMP.core.XYZR(p) for p in get_particles_from_spec(rh, selection2, _pdb_item_fn)]
@@ -160,6 +322,111 @@ def get_particles_from_pdb(pdb_file,
         raise ValueError(f"No particles selected for selection2={selection2!r}")
 
     return m, rh, (ps0, ps1)
+
+def check_resolution(resolution):
+    """Validate a resolution (number of residues per bead)
+       @param resolution The requested number of residues per bead
+       @return the resolution as an int
+    """
+    if (isinstance(resolution, bool)
+            or not isinstance(resolution, (int, np.integer))):
+        raise ValueError(
+            f"resolution must be an integer number of residues per bead, "
+            f"got {resolution!r}"
+        )
+
+    resolution = int(resolution)
+    if resolution < 1:
+        raise ValueError(
+            f"resolution must be at least 1 residue per bead, got {resolution}"
+        )
+
+    return resolution
+
+def get_bead_residue_indexes(particles):
+    """Return the residue indexes spanned by each bead, one list per bead
+
+       Accepts either raw IMP particles or decorators (eg IMP.core.XYZR).
+       Each particle must be (or wrap) a Fragment (a coarse grained bead
+       covering several residues), a Residue (one residue per bead), or a CA
+       Atom (as read from a PDB at resolution 1).
+
+       @param particles List of IMP particles or decorators, in order
+       @return list of list of int, the residue indexes covered by each
+               bead, in particle order
+    """
+    out = []
+    for p in particles:
+        pi = p.get_particle() if hasattr(p, "get_particle") else p
+        if IMP.atom.Fragment.get_is_setup(pi):
+            idx = [int(i)
+                   for i in IMP.atom.Fragment(pi).get_residue_indexes()]
+        elif IMP.atom.Residue.get_is_setup(pi):
+            idx = [int(IMP.atom.Residue(pi).get_index())]
+        elif IMP.atom.Atom.get_is_setup(pi):
+            res = IMP.atom.Residue(IMP.atom.Atom(pi).get_parent())
+            idx = [int(res.get_index())]
+        else:
+            raise ValueError(
+                "Cannot determine the residues of a bead: particle is "
+                "neither a Fragment, a Residue, nor an Atom."
+            )
+
+        if not idx:
+            raise ValueError(
+                f"Bead {pi.get_name()!r} covers no residues."
+            )
+
+        out.append(idx)
+
+    return out
+
+def get_bead_layout(particles):
+    """Describe how residues are grouped into beads
+
+       Returns the number of residues in each bead, in particle order.
+
+       - 1 residue per bead:   [1, 1, 1, ..., 1]
+       - 10 residues per bead: [10, 10, ..., 10, 3]
+
+       Only the sizes are recorded, never the residue indexes themselves, so
+       the layout does not depend on how the residues are numbered. This is
+       required when PMI pdb_offset is used.
+
+       Knowing the resolution is not enough on its own: a selection that
+       starts partway into a bead, or one broken by a gap in the structure,
+       groups the same residues into different beads at the same resolution.
+       Since the reference point indices index into the bead list, that has
+       to be caught.
+
+       @param particles List of IMP particles or decorators, in order
+       @return list of [int, int], the inclusive residue index range of each
+               bead, relative to the first residue of the first bead
+    """
+
+    return [len(idx) for idx in get_bead_residue_indexes(particles)]
+
+def format_bead_layout(layout, max_beads=6):
+    """Render a bead layout as a short human readable string, for messages
+
+       Ranges are shown as start-end, and long layouts are elided.
+
+       @param layout Bead layout, as returned by get_bead_layout
+       @param max_beads Number of beads to show before eliding. Defaults
+              to 6
+       @return str, eg "0-9|10-19|20-29|...|340-349"
+    """
+    runs = []
+    for size in layout:
+        if runs and runs[-1][1] == size:
+            runs[-1][0] += 1
+        else:
+            runs.append([1, size]) 
+
+    parts = [f"{count}x{size}" for count, size in runs]
+    if len(parts) > max_runs:
+        parts = parts[:max_runs - 1] + ["..."] + parts[-1:]
+    return ", ".join(parts)
 
 def get_residue_sequence(particles):
     """
@@ -179,17 +446,80 @@ def get_residue_sequence(particles):
     seq = []
     for p in particles:
         pi = p.get_particle() if hasattr(p, "get_particle") else p
-        if IMP.atom.Residue.get_is_setup(pi):
+        if IMP.atom.Fragment.get_is_setup(pi):
+            seq.append(_get_fragment_sequence(IMP.atom.Fragment(pi)))
+            continue
+        elif IMP.atom.Residue.get_is_setup(pi):
             res = IMP.atom.Residue(pi)
         elif IMP.atom.Atom.get_is_setup(pi):
             res = IMP.atom.Residue(IMP.atom.Atom(pi).get_parent())
         else:
             raise ValueError(
                 "Cannot determine residue type: particle is neither a "
-                "Residue nor an Atom."
+                "Fragment, Residue, nor an Atom."
             )
         seq.append(IMP.atom.get_one_letter_code(res.get_residue_type()))
     return "".join(seq)
+
+def _get_fragment_sequence(frag):
+    """Return the one-letter residue codes a coarse grained bead covers
+
+       A bead stores only the indexes of its residues, so the residue types
+       are read off the sequence of the nearest enclosing chain. Both
+       IMP.pmi and build_beads_from_residues put the sequence there.
+
+       @param frag The bead, an IMP.atom.Fragment
+       @return str, one-letter residue codes in residue index order
+    """
+    indexes = sorted(int(i) for i in frag.get_residue_indexes())
+    if not indexes:
+        raise ValueError(
+            f"Bead {frag.get_particle().get_name()!r} covers no residues."
+        )
+
+    chain = _get_enclosing_chain(frag)
+    if chain is None:
+        raise ValueError(
+            f"Bead {frag.get_particle().get_name()!r} does not belong to a "
+            "chain, so the residues behind it cannot be identified."
+        )
+
+    sequence = chain.get_sequence()
+    offset = chain.get_sequence_offset()
+    if not sequence:
+        raise ValueError(
+            f"Chain {chain.get_id()!r} has no sequence, so the residues "
+            f"behind bead {frag.get_particle().get_name()!r} cannot be "
+            "identified."
+        )
+
+    codes = []
+    for i in indexes:
+        j = i - offset - 1
+        if j < 0 or j >= len(sequence):
+            raise ValueError(
+                f"Residue {i} of bead "
+                f"{frag.get_particle().get_name()!r} falls outside the "
+                f"sequence of chain {chain.get_id()!r} "
+                f"({len(sequence)} residues, offset {offset})."
+            )
+        codes.append(sequence[j])
+
+    return "".join(codes)
+
+
+def _get_enclosing_chain(dec):
+    """Return the nearest IMP.atom.Chain above a particle in the hierarchy
+       @param dec Decorator to walk up from
+       @return the enclosing IMP.atom.Chain, or None if there is none
+    """
+    node = IMP.atom.Hierarchy(dec.get_particle())
+    while node:
+        pi = node.get_particle()
+        if IMP.atom.Chain.get_is_setup(pi):
+            return IMP.atom.Chain(pi)
+        node = node.get_parent()
+    return None
 
 
 # helper function to get translational and rotational components
@@ -214,7 +544,7 @@ def _get_nearest_pose(poses, mu_q, mu_t, idx=0):
 
 class ReferencePoints:
     def __init__(
-        self, sampling_density=0.2, probe_radius=2.0, surface_thickness=4.0
+        self, sampling_density=0.2, probe_radius=2.0, surface_thickness=2.0
     ):
         """
         Estimates reference coordinates from a point cloud, that are useful
@@ -232,7 +562,7 @@ class ReferencePoints:
             
             surface_thickness(float, optional): Particles within this distance
             from a nearby Conolly point are considered to be on the surface
-            of the point cloud. Defaults to 4.0 A
+            of the point cloud. Defaults to 2.0 A
         """
         
         self.sampling_density = sampling_density
@@ -241,6 +571,16 @@ class ReferencePoints:
 
     def __call__(self, ps):
         indices = []
+
+        # Coarse-grained RB need to have at least 7 beads
+        if len(ps) < _MIN_BEADS:
+            warnings.warn(
+                f"Only {len(ps)} beads in this rigid body, fewer than the "
+                f"{_MIN_BEADS} reference points used for alignment. Some "
+                "reference points will coincide and the resulting pose may "
+                "be poorly defined. Consider a finer resolution.",
+                RuntimeWarning
+            )
         
         # get coords of all points in the point cloud
         coords = [p.get_coordinates() for p in ps]
@@ -283,10 +623,11 @@ class ReferencePoints:
         return np.argmax(dist)
 
     def _get_surface_point_indices(self, ps):
-        spheres, centers = [], []
+        spheres, centers, radii = [], [], []
         for p in ps:
             c, r = p.get_coordinates(), p.get_radius()
             centers.append(c)
+            radii.append(r)
             spheres.append(IMP.algebra.Sphere3D(c, r))
 
         csplist = IMP.algebra.get_connolly_surface(
@@ -297,15 +638,18 @@ class ReferencePoints:
     
         indices = set()
         nn = IMP.algebra.NearestNeighbor3D(connolly_points)
-        for i, c in enumerate(centers):
-            if len(nn.get_in_ball(c, self.surface_thickness)):
+        for i, (c, r) in enumerate(zip(centers, radii)):
+            # an exposed particle carries Conolly points on its own surface,
+            # so the search ball is measured out from there
+            if len(nn.get_in_ball(c, r + self.surface_thickness)):
                 indices |= {i}
 
         return sorted(indices)
 
 
 class InterfacePoseEnsemble:
-    def __init__(self, selection1="A", selection2="B"):
+    def __init__(self, selection1="A", selection2="B",
+                 resolution=DEFAULT_RESOLUTION):
         """
         Build 7D interface vectors from PDB files. Each 7D vector is called
         a 'pose' and the dataset of all poses can be used for clustering
@@ -322,6 +666,7 @@ class InterfacePoseEnsemble:
         #assert len(selection) == 2
         self.selection1 = selection1
         self.selection2 = selection2
+        self.resolution = check_resolution(resolution)
         
         self.pdb_files = []
         self._ref_pdb_file = None
@@ -334,6 +679,9 @@ class InterfacePoseEnsemble:
 
         self._seq_0 = None
         self._seq_1 = None
+
+        self._bead_layout_0 = None
+        self._bead_layout_1 = None
          
     def get_pose(self, pdb_files, **kwargs):
         """
@@ -409,7 +757,10 @@ class InterfacePoseEnsemble:
             "ref_indices_0": self._ref_indices_0,
             "ref_indices_1": self._ref_indices_1,
             "seq_0": self._seq_0,
-            "seq_1": self._seq_1
+            "seq_1": self._seq_1,
+            "resolution": self.resolution,
+            "bead_layout_0": self._bead_layout_0,
+            "bead_layout_1": self._bead_layout_1
         }
         return out
 
@@ -419,7 +770,7 @@ class InterfacePoseEnsemble:
 
         m, _, ps = get_particles_from_pdb(
             self._ref_pdb_file, self.selection1, 
-            self.selection2
+            self.selection2, resolution=self.resolution
         )
 
         coords0 = [p.get_coordinates() for p in ps[0]]
@@ -436,14 +787,19 @@ class InterfacePoseEnsemble:
         self._ref_indices_0 = rp(ps[0])
         self._ref_indices_1 = rp(ps[1])
 
-        # store the residue sequences used at parameterization so the
+        # Store the residue sequences used at parameterization so the
         # restraint can verify it is applied to the same selection
         self._seq_0 = get_residue_sequence(ps[0])
         self._seq_1 = get_residue_sequence(ps[1])
 
+        # Store how residues are grouped into beads
+        self._bead_layout_0 = get_bead_layout(ps[0])
+        self._bead_layout_1 = get_bead_layout(ps[1])
+
     def _get_pose(self, pdb_file):
-        m, _, ps = get_particles_from_pdb(pdb_file, 
-                self.selection1, self.selection2)
+        m, _, ps = get_particles_from_pdb(
+            pdb_file, self.selection1, self.selection2,
+            resolution=self.resolution)
         iface = IMP.bbm.RigidInterface(m, ps[0], ps[1])
         iface.set_reference(
             self._ref_coords_0, self._ref_coords_1,
@@ -1122,6 +1478,7 @@ def write_component_pdbs(
     selection1="A",
     selection2="B",
     order_by="weight",
+    resolution=DEFAULT_RESOLUTION,
 ):
     """
     Write one PDB file per Gaussian-VMF mixture component.
@@ -1146,6 +1503,9 @@ def write_component_pdbs(
                 - tuple: residue range and chain ID, e.g. (1, 100, "A")
                 - list: any mix of chain IDs and residue-range tuples
 
+        resolution: Number of residues per bead. Must match the
+              resolution used during parametrization.
+
         order_by (str, optional): Ordering for output components.
             Accepted values:
                 - "weight": write components in decreasing mixture weight
@@ -1158,6 +1518,17 @@ def write_component_pdbs(
         is also written to components.csv.
     """
     import csv
+
+    resolution = check_resolution(resolution)
+
+    if resolution != params.resolution:
+        raise ValueError(
+            f"Requested resolution ({resolution} residues per bead) does not "
+            f"match the resolution the parameters were derived at "
+            f"({params.resolution} residues per bead). The stored "
+            "reference-point indices index into the bead list, so they are "
+            "only meaningful at the resolution they were derived at."
+        )
 
     os.makedirs(out_dir, exist_ok=True)
 
@@ -1212,6 +1583,7 @@ def write_component_pdbs(
             ref_pdb_file,
             selection1,
             selection2,
+            resolution=resolution,
         )
         ps0, ps1 = ps
 
@@ -1227,6 +1599,11 @@ def write_component_pdbs(
             ref_coords_0_points,
         )
         IMP.atom.transform(rh, tr_align)
+
+        # Transform coarse-grained beads 
+        if resolution > 1:
+            for p in ps0 + ps1:
+                IMP.core.transform(IMP.core.XYZ(p), tr_align)
 
         # After alignment, ps1 coordinates are in the reference frame.
         # Construct the component mean pose explicitly.
@@ -1246,13 +1623,20 @@ def write_component_pdbs(
         )
         target_centroid_1 = ref_centroid_1 + t
 
-        for p in ps1:
-            x = p.get_coordinates()
-            x_new = (
-                rot_ref_to_current * (x - template_centroid_1)
-                + target_centroid_1
-            )
-            p.set_coordinates(x_new)
+        # x_new = R * (x - c_template) + c_target, as a rigid transform so it
+        # can be applied to the beads and to the atoms behind them alike
+        tr_pose = IMP.algebra.Transformation3D(
+             rot_ref_to_current,
+             target_centroid_1 - rot_ref_to_current * template_centroid_1)
+ 
+        posed = [p.get_particle() for p in ps1]
+        if resolution > 1:
+            # the beads are what carries the pose, but the atoms are what
+            # gets written out, so move both
+            posed += get_atoms_from_spec(rh, selection2)
+
+        for p in posed:
+            IMP.core.transform(IMP.core.XYZ(p), tr_pose)
 
         pdb_name = (
             f"component_{out_component_index:02d}_"

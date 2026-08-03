@@ -32,9 +32,8 @@ def params_from_given_binding_modes(
     pdb_files, out_prefix,
     selection1="A",
     selection2="B",
-    
+    resolution=1,
     weights=None,
-    
     kappa=DEFAULT_KAPPA,
     sigma=DEFAULT_SIGMA,
     write_json=False,
@@ -78,6 +77,14 @@ def params_from_given_binding_modes(
             List items are selected in order and concatenated into one
             particle list for that rigid body.
 
+        resolution (int, optional): Number of residues per bead. At the
+             default of 1 each residue is its own bead. At coarser
+             resolutions the residues of each selection are grouped into
+             beads the same way IMP.pmi builds a coarse-grained
+             representation, and the interface poses are computed from those
+             beads. The resolution is stored with the parameters, and the
+             restraint must be applied at the same resolution.
+
         weights (list of float, optional): Mixture weights, one per binding
             mode. The length must match len(pdb_files). If empty, all
             binding modes are assigned equal weight.
@@ -112,8 +119,9 @@ def params_from_given_binding_modes(
         sigma = [sigma] * 3
 
     posedata = ifc.InterfacePoseEnsemble(
-        selection1 = selection1,
-        selection2 = selection2)
+        selection1=selection1,
+        selection2=selection2,
+        resolution=resolution)
     poses = posedata.get_pose(pdb_files, **kwargs)
     refdata = posedata.get_reference_info()
     
@@ -129,6 +137,9 @@ def params_from_given_binding_modes(
         ref_indices_1=refdata["ref_indices_1"],
         seq_0=refdata["seq_0"],
         seq_1=refdata["seq_1"],
+        resolution=refdata["resolution"],
+        bead_layout_0=refdata["bead_layout_0"],
+        bead_layout_1=refdata["bead_layout_1"],
         mle_pose=poses[0]
     )
     
@@ -139,6 +150,7 @@ def params_from_given_binding_modes(
             out_prefix + "_params.json",
             selection1=selection1,
             selection2=selection2,
+            resolution=resolution,
             parameterization_method="given_modes",
             source_files=pdb_files,
         )
@@ -146,11 +158,11 @@ def params_from_given_binding_modes(
     
 def params_from_inferred_binding_modes(
     pdb_files, out_prefix,
-    selection1 = "A",
-    selection2 = "B",
+    selection1="A",
+    selection2="B",
+    resolution=1, 
     dbscan_eps=DBSCAN_EPS,
     dbscan_min_samples=DBSCAN_MIN_SAMPLES,
-    
     lr=LR, lrq=LRQ, check_tol=CHECK_TOL, conv_tol=CONV_TOL,
     n_m_steps=N_M_STEPS, n_steps=N_STEPS,
     write_json=False,
@@ -198,6 +210,14 @@ def params_from_inferred_binding_modes(
             List items are selected in order and concatenated into one
             particle list for that rigid body.
 
+        resolution (int, optional): Number of residues per bead. At the
+            default of 1 each residue is its own bead. At coarser
+            resolutions the residues of each selection are grouped into
+            beads the same way IMP.pmi builds a coarse-grained
+            representation, and the interface poses are computed from those
+            beads. The resolution is stored with the parameters, and the
+            restraint must be applied at the same resolution.
+
         dbscan_eps (float, optional): Neighborhood distance cutoff passed to
             DBSCAN during mixture-component initialization. Defaults to
             DBSCAN_EPS.
@@ -239,8 +259,9 @@ def params_from_inferred_binding_modes(
 
     # build pose dataset
     posedata = ifc.InterfacePoseEnsemble(
-        selection1 = selection1, 
-        selection2 = selection2)
+        selection1=selection1, 
+        selection2=selection2,
+        resolution=resolution)
     poses = posedata.get_pose(pdb_files, **kwargs)
     refdata = posedata.get_reference_info()
 
@@ -288,6 +309,9 @@ def params_from_inferred_binding_modes(
         ref_indices_1=refdata["ref_indices_1"],
         seq_0=refdata["seq_0"],
         seq_1=refdata["seq_1"],
+        resolution=refdata["resolution"],
+        bead_layout_0=refdata["bead_layout_0"],
+        bead_layout_1=refdata["bead_layout_1"],
         mle_pose=mle_pose
     )
     
