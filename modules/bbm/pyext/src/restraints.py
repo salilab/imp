@@ -1,3 +1,7 @@
+""" @namespace IMP.bbm.restraints
+Restraint to handle binary binding modes
+"""
+
 import pickle
 import numpy as np
 import json
