@@ -1,3 +1,5 @@
+""" @namespace IMP.bbm.restraints """
+
 import pickle
 import numpy as np
 import json
@@ -412,7 +414,7 @@ class GaussianVMFMixtureParameters:
 class GaussianVMFMixturePairRestraint(RestraintBase):
     def __init__(self, root_hier, selection1, selection2, 
                  resolution=IMP.bbm.interface_cluster.DEFAULT_RESOLUTION,
-                 params, weight=1.0, label=None):
+                 weight=1.0, label=None):
 
         """
         PMI restraint that implements a Gaussian-VMF product mixture model
@@ -432,13 +434,6 @@ class GaussianVMFMixturePairRestraint(RestraintBase):
             restraint acts on. Must match the resolution the parameters were
             derived at, and the representation must have been built at that
             resolution. Defaults to 1 residue per bead.
-
-            params (IMP.bbm.restraints.GaussianVMFMixtureParameters): Object
-            that stores parameters for all components of the mixture model
-            underlying this restraint. Note that these parameters should have
-            been obtained before using either
-            - the protocol in IMP.bbm.interface_cluster
-            - the script parameterize.py
 
             weight (float, optional): Weight for this restraint. Defaults to 1.
 

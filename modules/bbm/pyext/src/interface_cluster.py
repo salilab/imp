@@ -1,4 +1,4 @@
-"""
+""" @namespace IMP.bbm.interface_cluster
 This module uses tensorflow probability (tfp) to parameterize a product mixture
 distribution P(t, q | mu_q, kappa, mu_t, sigma, w) that describes the
 probability of a dimeric protein-protein interface between two monomers

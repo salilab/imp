@@ -1,4 +1,6 @@
-#!/usr/bin/env python
+""" @namespace IMP.bbm.parametrize
+Parametrize binary binding modes
+"""
 
 import os
 import json
