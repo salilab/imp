@@ -17,6 +17,7 @@ parameterized using tensorflow_probability.
 
 import numpy as np
 import os
+import warnings
 
 import IMP
 import IMP.algebra
@@ -66,6 +67,10 @@ DEFAULT_RESOLUTION = 1
 # Ridid bodies should have at least 7 bead for proper
 # alignments
 _MIN_BEADS = 7
+
+# IMP doesn't statically define an atom type for CA atoms in modified residues
+# (HETATM records), so add it here (same workaround as IMP.pmi)
+_AT_HET_CA = IMP.atom.AtomType("HET: CA ")
 
 def get_particles_from_spec(hier, spec, item_fn):
     """
@@ -406,15 +411,14 @@ def get_bead_layout(particles):
 
     return [len(idx) for idx in get_bead_residue_indexes(particles)]
 
-def format_bead_layout(layout, max_beads=6):
+def format_bead_layout(layout, max_runs=6):
     """Render a bead layout as a short human readable string, for messages
 
        Ranges are shown as start-end, and long layouts are elided.
 
        @param layout Bead layout, as returned by get_bead_layout
-       @param max_beads Number of beads to show before eliding. Defaults
-              to 6
-       @return str, eg "0-9|10-19|20-29|...|340-349"
+       @param max_runs Number of runs to show before eliding. Defaults to 6
+       @return str, eg "78x10, 1x2, 4x10, 1x9"
     """
     runs = []
     for size in layout:
@@ -1465,7 +1469,7 @@ def render_mixture_model_modes(
         )
         
         # apply inverse pose transform to the second chain
-        [IMP.core.transform(p, tr_pose.get_inverse()) for p in ps1]
+        [IMP.core.transform(p, tr_pose.get_inverse()) for p in ps[1]]
         
         # write pdb file
         pdb_file = f"{out_prefix}_w={params.weights[i]}.pdb"
