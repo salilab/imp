@@ -111,7 +111,7 @@ class Tests(IMP.test.TestCase):
             ref_indices_0, ref_indices_1
         )
         
-        assert _is_equal_pose_transform(tr_cpp, tr_py, atol=1e-3)
+        assert _is_equal_pose_transform(tr_cpp, tr_py, atol=1e-9)
     
     
     def _test_invariance(self, use_7p=True):
