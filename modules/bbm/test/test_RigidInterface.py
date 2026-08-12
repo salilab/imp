@@ -25,6 +25,10 @@ def _is_equal_pose_transform(tr1, tr2, atol=1e-5):
 
 
 # verbatim Python copy of the C++ dof calculator
+# i.e. RigidInterface::get_pose_transform() in src/RigidInterface.cpp
+# Keep the two in step: the translation is taken from the centroids, not
+# from the alignment transform, so that it is independent of the global
+# coordinate origin
 def _get_pose_transform(
     ps_0, ps_1, 
     ref_coords_0, ref_coords_1,
@@ -34,7 +38,7 @@ def _get_pose_transform(
     coords_0 = [p.get_coordinates() for p in ps_0]
     coords_1 = [p.get_coordinates() for p in ps_1]
     
-    # get reference alignment
+    # calculate transform to align effective current coords
     tr_align = IMP.algebra.get_transformation_aligning_first_to_second(
         [coords_0[i] for i in ref_indices_0],
         [ref_coords_0[i] for i in ref_indices_0])
@@ -42,13 +46,28 @@ def _get_pose_transform(
     # align effective particles
     transformed_coords_1 = []
     for i in ref_indices_1:
-        #IMP.core.transform(ps1[i], tr_align)
-        transformed_coords_1.append(tr_align * ps_1[i].get_coordinates())
-    
-    # get the pose transform
-    return IMP.algebra.get_transformation_aligning_first_to_second(
+        transformed_coords_1.append(tr_align * coords_1[i])
+
+    # rotation: relative orientation of rigid body 1 w.r.t. its reference,
+    # from the effective (reference-point) alignment
+    rot = IMP.algebra.get_transformation_aligning_first_to_second(
         transformed_coords_1,
-        [ref_coords_1[i] for i in ref_indices_1])
+        [ref_coords_1[i] for i in ref_indices_1]).get_rotation()
+
+    # translation: displacement of the rigid body 1 centroid from its
+    # reference centroid. Note this runs over *all* particles of rigid
+    # body 1, not just the effective (reference-point) ones.
+    c_cur = IMP.algebra.Vector3D(0, 0, 0)
+    for c in coords_1:
+        c_cur = c_cur + tr_align * c
+    c_cur = c_cur / len(coords_1)
+
+    c_ref = IMP.algebra.Vector3D(0, 0, 0)
+    for c in ref_coords_1:
+        c_ref = c_ref + c
+    c_ref = c_ref / len(ref_coords_1)
+
+    return IMP.algebra.Transformation3D(rot, c_cur - c_ref)
 
 
 class Tests(IMP.test.TestCase):
