@@ -4,7 +4,7 @@
  *  \brief rigid bodies, using a mixture model where each component is a
  *  \brief product of Gaussian and Von Mises Fisher (VMF) distributions.
  *
- *  Copyright 2007-2021 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -98,6 +98,11 @@ ModelObjectsTemp GaussianVMFMixturePairRestraint::do_get_inputs() const {
         ret.push_back(get_model()->get_particle(p));
     }
     
+    // rigid-bodies are part of the input:
+    for (ParticleIndex p : iface_.get_rigid_bodies()) {
+        ret.push_back(get_model()->get_particle(p));
+    }
+
     return ret;
 }
 

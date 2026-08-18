@@ -3,7 +3,7 @@
  *  \brief Characterizes the (3D) interface between two rigid bodies
  *  \brief and aligns an interface with a given reference interface.
  *
- *  Copyright 2007-2021 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPBBM_RIGID_INTERFACE_H
@@ -13,6 +13,7 @@
 #include <IMP/algebra.h>
 #include <IMP/core/XYZ.h>
 #include <Eigen/Dense>
+#include <IMP/core/rigid_bodies.h>
 
 IMPBBM_BEGIN_NAMESPACE
 
@@ -65,6 +66,16 @@ class IMPBBMEXPORT RigidInterface
     // workhorse function
     algebra::Transformation3D get_pose_transform() const; 
 
+    // rigid bodies; get reference frame directly instead than
+    // membrane coordinates
+    ParticleIndexes get_rigid_bodies() const {
+      ParticleIndexes ret;
+      if (use_rb_) {
+        ret.push_back(rb0_);
+        ret.push_back(rb1_);
+      }
+      return ret;
+    }
   
   private:
     // inputs
@@ -87,6 +98,16 @@ class IMPBBMEXPORT RigidInterface
     algebra::Vector3Ds eff_ref_coords_0_;
     algebra::Vector3Ds eff_ref_coords_1_;
 
+    // store reference
+    algebra::Vector3D c_ref_;
+
+    bool use_rb_;
+    ParticleIndex rb0_, rb1_;
+    algebra::Transformation3D A_;     // Kabsch(local_0 -> eff_ref_coords_0_)
+    algebra::Transformation3D B_;     // Kabsch(local_1 -> eff_ref_coords_1_)
+    algebra::Vector3D cen_local_1_;   // centroid of body 1 internal coords
+
+    void setup_cache();
 } ;
 
 IMP_VALUES(RigidInterface, RigidInterfaces);

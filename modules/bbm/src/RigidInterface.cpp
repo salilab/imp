@@ -3,16 +3,92 @@
  *  \brief Characterizes the (3D) interface between two rigid bodies
  *  \brief and aligns an interface with a given reference interface.
  *
- *  Copyright 2007-2021 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <IMP/bbm/RigidInterface.h>
 
 IMPBBM_BEGIN_NAMESPACE
 
+namespace {
+
+// true if every particle is a rigid member of the same rigid body
+bool get_single_rigid_body(Model *m, const ParticleIndexes &ps,
+                           ParticleIndex &rb) {
+    if (ps.empty()) return false;
+
+    for (unsigned int i = 0; i < ps.size(); ++i) {
+        if (!IMP::core::RigidMember::get_is_setup(m, ps[i])) return false;
+
+        ParticleIndex this_rb = IMP::core::RigidMember(m, ps[i])
+                                    .get_rigid_body().get_particle_index();
+        if (i == 0) {
+            rb = this_rb;
+        } else if (this_rb != rb) {
+            return false;
+        }
+    }
+    return true;
+}
+}
+
+/* Precompute everything in get_pose_transform() that does not depend on the
+   current configuration.
+*/
+
+void RigidInterface::setup_cache() {
+    // Cache the centroid of ref_coords_1_.
+    //   c_cur         core::XYZ decorators reading the current
+    //                 model state. Moves with the rigid body,
+    //                 and is recomputed on every call.
+    //   c_ref_        algebra::Vector3Ds of plain values
+    //                 copied in by set_reference() from the
+    //                 parameterization.
+
+    c_ref_ = algebra::Vector3D(0, 0, 0);
+    for (const algebra::Vector3D &x : ref_coords_1_) {
+        c_ref_ += x;
+    }
+    if (!ref_coords_1_.empty()) {
+        c_ref_ /= (double) ref_coords_1_.size();
+    }
+
+    use_rb_ = false;
+    if (xyzs0_.empty() || xyzs1_.empty()) return;
+    if (eff_xyzs0_.empty() || eff_xyzs1_.empty()) return;
+
+    Model *m = xyzs0_[0].get_model();
+    if (!get_single_rigid_body(m, ps0_, rb0_)) return;
+    if (!get_single_rigid_body(m, ps1_, rb1_)) return;
+
+    algebra::Vector3Ds loc0, loc1;
+    for (const IMP::core::XYZ &p : eff_xyzs0_) {
+        loc0.push_back(IMP::core::RigidMember(m, p.get_particle_index())
+                           .get_internal_coordinates());
+    }
+    for (const IMP::core::XYZ &p : eff_xyzs1_) {
+        loc1.push_back(IMP::core::RigidMember(m, p.get_particle_index())
+                           .get_internal_coordinates());
+    }
+
+    A_ = algebra::get_transformation_aligning_first_to_second(
+             loc0, eff_ref_coords_0_);
+    B_ = algebra::get_transformation_aligning_first_to_second(
+             loc1, eff_ref_coords_1_);
+
+    cen_local_1_ = algebra::Vector3D(0, 0, 0);
+    for (const IMP::core::XYZ &p : xyzs1_) {
+        cen_local_1_ += IMP::core::RigidMember(m, p.get_particle_index())
+                            .get_internal_coordinates();
+    }
+    cen_local_1_ /= (double) xyzs1_.size();
+
+    use_rb_ = true;
+}
+
 RigidInterface::RigidInterface(Model *m,
     const ParticleIndexes &ps0, const ParticleIndexes &ps1) 
-    : ps0_(ps0), ps1_(ps1) {
+    : ps0_(ps0), ps1_(ps1), c_ref_(0, 0, 0), use_rb_(false) {
     
     for (ParticleIndex p : ps0_) {
         xyzs0_.push_back(IMP::core::XYZ(m, p)) ;
@@ -47,6 +123,7 @@ void RigidInterface::set_reference(
     eff_ref_coords_1_ = coords_1;
     eff_xyzs1_ = xyzs1_;
 
+    setup_cache();
 }
 
 
@@ -73,12 +150,38 @@ void RigidInterface::set_reference(
         eff_ref_coords_1_.push_back(coords_1.at(*it));
         eff_xyzs1_.push_back(xyzs1_.at(*it));
     }
+
+    setup_cache();
 }
 
 
 // get pose transform: main workhorse function
 algebra::Transformation3D RigidInterface::get_pose_transform() const {
     
+    // Since we have two rigid bodies he alognments below are cached
+    // with the reference frames
+
+    if (use_rb_) {
+        Model *m = xyzs0_[0].get_model();
+
+        algebra::Transformation3D rf0 = IMP::core::RigidBody(m, rb0_)
+            .get_reference_frame().get_transformation_to();
+        algebra::Transformation3D rf1 = IMP::core::RigidBody(m, rb1_)
+            .get_reference_frame().get_transformation_to();
+
+        algebra::Transformation3D tr_align = A_ * rf0.get_inverse();
+
+        algebra::Rotation3D rot =
+            (B_ * (tr_align * rf1).get_inverse()).get_rotation();
+
+        // the centroid is affine in the coordinates, so it can be carried
+        // through the transforms instead of accumulated per particle
+        algebra::Vector3D c_cur = tr_align * (rf1 * cen_local_1_);
+    
+        return algebra::Transformation3D(rot, c_cur - c_ref_);
+    }
+
+    // Not sure when it might not be Rbs, leaving the code just in case
     // get effective coordinates of rigid body 0
     algebra::Vector3Ds eff_coords_0;
     for (IMP::core::XYZ p : eff_xyzs0_) {
@@ -112,13 +215,8 @@ algebra::Transformation3D RigidInterface::get_pose_transform() const {
     }
     c_cur /= (double) xyzs1_.size();
 
-    algebra::Vector3D c_ref(0, 0, 0);
-    for (const algebra::Vector3D &x : ref_coords_1_) {
-        c_ref += x;
-    }
-    c_ref /= (double) ref_coords_1_.size();
-
-    return algebra::Transformation3D(rot, c_cur - c_ref);
+    // c_ref_ is the centroid of ref_coords_1_, cached
+    return algebra::Transformation3D(rot, c_cur - c_ref_);
 }
 
 
