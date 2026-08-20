@@ -4,7 +4,7 @@
  *  \brief rigid bodies, using a mixture model where each component is a
  *  \brief product of Gaussian and Von Mises Fisher (VMF) distributions.
  *
- *  Copyright 2007-2021 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #ifndef IMPBBM_GAUSSIAN_VMF_MIXTURE_PAIR_RESTRAINT_H
@@ -25,6 +25,7 @@ IMPBBM_BEGIN_NAMESPACE
 
 class IMPBBMEXPORT GaussianVMFMixturePairRestraint : public Restraint {    
     public:
+        //! Pair restraint, no ambiguity. 
         GaussianVMFMixturePairRestraint(Model *m,
             const bbm::RigidInterface &iface,
             const Floats &weights,
@@ -34,14 +35,37 @@ class IMPBBMEXPORT GaussianVMFMixturePairRestraint : public Restraint {
             const Floats &sigma,
             std::string name="GaussianVMFMixturePairRestraint_%1%");
 
+        //! Pair restraint, with ambiguity. 
+        GaussianVMFMixturePairRestraint(Model *m,
+            const bbm::RigidInterfaces &ifaces,
+            const Floats &pair_priors,
+            const Floats &weights,
+            const algebra::Vector4Ds &mu_q,
+            const double &kappa,
+            const algebra::Vector3Ds &mu_t,
+            const Floats &sigma,
+            double beta=1.0,
+            std::string name="GaussianVMFMixturePairRestraint_%1%");
+
         virtual double unprotected_evaluate(IMP::DerivativeAccumulator *accum) const override;
     
         virtual IMP::ModelObjectsTemp do_get_inputs() const override;
 
+        //! Number of candidate copy pairs 
+        unsigned int get_number_of_copy_pairs() const {
+          return ifaces_.size();
+        }
+
+        //! Posterior probability of each copy pair being a
+        //! protein-protein interaction
+        Floats get_copy_pair_probabilities() const;
+
         IMP_OBJECT_METHODS(GaussianVMFMixturePairRestraint);
     
     private:
-        bbm::RigidInterface iface_;
+        bbm::RigidInterfaces ifaces_;
+        Floats log_pi_;
+        double beta_;
         Floats w_; 
         algebra::Vector4Ds mu_q_;
         double kappa_;
@@ -51,9 +75,17 @@ class IMPBBMEXPORT GaussianVMFMixturePairRestraint : public Restraint {
         unsigned int num_components_; 
         double logconst_;
 
+        void init(const Floats &pair_priors);
+
         double get_distance_measure(
             const algebra::Transformation3D tr,
             const unsigned int i) const;
+
+        //! Log-likelihood of one copy pair, marginalized over the binding
+        //! modes
+        double get_log_likelihood(const bbm::RigidInterface &iface) const;
+
+        Floats get_weighted_log_terms() const;
 };
         
 

@@ -5,6 +5,8 @@ Restraint to handle binary binding modes
 import pickle
 import numpy as np
 import json
+import itertools
+import warnings
 
 import IMP
 import IMP.atom
@@ -12,6 +14,7 @@ import IMP.core
 import IMP.bbm
 import IMP.bbm.interface_cluster
 import IMP.pmi.restraints
+import IMP.pmi.tools
 
 # float data type required by tensorflow probability
 TF_DTYPE = np.float32
@@ -66,7 +69,7 @@ def _jsonify(value):
 
 def _get_imp_version():
     """
-    Return the IMP version if available. Keep this defensive because IMP
+    Return the IMP version if available. IMP
     version attributes may vary across installations.
     """
     for attr in ("__version__", "VERSION"):
@@ -425,16 +428,15 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
     def __init__(
             self, root_hier, selection1, selection2, params,
             weight=1.0, label=None,
-            resolution=IMP.bbm.interface_cluster.DEFAULT_RESOLUTION):
+            resolution=IMP.bbm.interface_cluster.DEFAULT_RESOLUTION,
+            ambiguity="explicit", beta=1.0):
 
-        """
-        PMI restraint that implements a Gaussian-VMF product mixture model
+        """ PMI restraint that implements a Gaussian-VMF product mixture model
         for the degrees of freedom between two rigid bodies.
 
-        Args:
-            root_hier: Root hierarchy for the IMP model.
+        @param root_hier Root hierarchy for the IMP model.
 
-            selection1, selection2: Specifies particles for each rigid body.
+        @param selection1, selection2 Specifies particles for each rigid body.
             Accepts:
                 - str:   molecule name, e.g. 'alpha'
                 - tuple: residue range + molecule, e.g. (1, 100, 'alpha') or
@@ -448,14 +450,20 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
             - the protocol in IMP.bbm.interface_cluster
             - the script parameterize.py
 
-            weight (float, optional): Weight for this restraint. Defaults to 1.
+        @param weight Weight for this restraint. 
 
-            label (str): Restraint label that is used in RMF and stat files.
+        @param label Restraint label that is used in RMF and stat files.
 
-            resolution (int, optional): Number of residues per bead the
-            restraint acts on. Must match the resolution the parameters were
+        @param resolution Number of residues per bead the
+            restraint is applied. Must match the resolution the parameters were
             derived at, and the representation must have been built at that
             resolution. Defaults to 1 residue per bead.
+
+        @param ambiguity "explicit" (default) when copies are in the 
+            selection, "single" when one copy of each species is restrainted,
+            and "all" when the restraint is applied once per copy 
+
+        @param beta 
         """
 
         self._include_in_rmf = True
@@ -478,72 +486,286 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
         name = "GaussianVMFMixturePairRestraint_%s" % label
         super().__init__(self.model, name=name, label=label, weight=weight)
 
-        # get particles from hierarchy
-        def _pmi_item_fn(hier, item):
-            if isinstance(item, str):
-                sel = IMP.atom.Selection(hier, molecule=item,
-                                         resolution=self.resolution)
-            else:
-                # tuple: (start, end, mol_name) or
-                # (start, end, mol_name, copy_index)
-                copy_num = item[3] if len(item) == 4 else 0
-                sel = IMP.atom.Selection(
-                    hier, molecule=item[2],
-                    residue_indexes=range(item[0], item[1] + 1),
-                    copy_index=copy_num,
-                    resolution=self.resolution
-                )
-            return sel.get_selected_particles()
+        if ambiguity not in ("explicit", "single", "all"):
+            raise ValueError(
+                f"Unknown ambiguity {ambiguity!r}; expected \"explicit\", "
+                f"\"single\" or \"all\""
+            )
+        self.ambiguity = ambiguity
+        self.beta = float(beta)
 
-        raw_0 = IMP.bbm.interface_cluster.get_particles_from_spec(
-            root_hier, selection1, _pmi_item_fn)
-        raw_1 = IMP.bbm.interface_cluster.get_particles_from_spec(
-            root_hier, selection2, _pmi_item_fn)
+        # number of copies of each molecule 
+        n_copies = {name: len(mols) for name, mols in
+                    IMP.pmi.tools.get_molecules_dictionary(
+                        root_hier).items()}
 
-        # the restraint acts only on rigid-body particles; flexible beads
-        # (e.g. residues missing from the PDB) are excluded
-        raw_0 = [p for p in raw_0 if IMP.core.RigidMember.get_is_setup(p)]
-        raw_1 = [p for p in raw_1 if IMP.core.RigidMember.get_is_setup(p)]
+        if ambiguity == "explicit":
+            for spec, label in ((selection1, "selection1"),
+                                (selection2, "selection2")):
+                for item in (spec if isinstance(spec, list) else [spec]):
+                    name = item if isinstance(item, str) else item[2]
+                    named = not isinstance(item, str) and len(item) == 4
+                    if n_copies.get(name, 1) > 1 and not named:
+                        raise ValueError(
+                            f"Molecule '{name}' has {n_copies[name]} copies "
+                            f"but {label} especify one. Name the copy as "
+                            f"(start, end, '{name}', copy_index), or pass "
+                            f"ambiguity=\"single\" or \"all\" to treat the "
+                            f"copies as indistinguishable."
+                        )
 
-        # verify the selection matches the one used at parameterization;
-        # the positional reference indices are only valid if the residue
-        # sequences are identical
-        self._check_sequence(
-            selection1, raw_0, getattr(params, "seq_0", None), "selection1")
-        self._check_sequence(
-            selection2, raw_1, getattr(params, "seq_1", None), "selection2")
+            copies_0, selections_0 = [None], [selection1]
+            copies_1, selections_1 = [None], [selection2]
 
-        # and that those residues are grouped into beads the same way, which
-        # a matching resolution alone does not guarantee: a selection that
-        # starts partway into a bead is coarse grained differently
-        self._check_bead_layout(
-            selection1, raw_0, params.bead_layout_0, "selection1")
-        self._check_bead_layout(
-            selection2, raw_1, params.bead_layout_1, "selection2")
-
-        ps_0 = [IMP.core.XYZR(p) for p in raw_0]
-        ps_1 = [IMP.core.XYZR(p) for p in raw_1]
+        else:
+            copies_0, selections_0 = self._expand_copies(
+                root_hier, selection1, n_copies, "selection1")
+            copies_1, selections_1 = self._expand_copies(
+                root_hier, selection2, n_copies, "selection2")
         
-        # create interface object
-        iface = IMP.bbm.RigidInterface(self.model, ps_0, ps_1)
+        # get particles from hierarchy
+        # get particles from hierarchy
+        raw_0 = [IMP.bbm.interface_cluster.get_particles_from_spec(
+                     root_hier, sel, self._pmi_item_fn)
+                 for sel in selections_0]
+        raw_1 = [IMP.bbm.interface_cluster.get_particles_from_spec(
+                     root_hier, sel, self._pmi_item_fn)
+                 for sel in selections_1]
 
-        # set reference for interface object
-        iface.set_reference(
-            params.ref_coords_0, params.ref_coords_1,
-            params.ref_indices_0, params.ref_indices_1
-        )
+        # The restraint acts only on rigid-body particles. Flexible beads
+        # (e.g. residues missing from the PDB) are excluded
+        raw_0 = [[p for p in ps if IMP.core.RigidMember.get_is_setup(p)]
+                 for ps in raw_0]
+        raw_1 = [[p for p in ps if IMP.core.RigidMember.get_is_setup(p)]
+                 for ps in raw_1]
 
-        # create the restraint
-        r = IMP.bbm.GaussianVMFMixturePairRestraint(
-            self.model,
-            iface,
-            params.weights,
-            params.mu_q, params.kappa,
-            params.mu_t, params.sigma,
-            name
-        )
+        # verify the selection matches the one used at parameterization.
+        # The sequences and beads layout need to be identical
+        for c, ps in zip(copies_0, raw_0):
+            tag = "selection1" if c is None else f"selection1 copy {c}"
+            self._check_sequence(
+                selection1, ps, getattr(params, "seq_0", None), tag)
+            self._check_bead_layout(
+                selection1, ps, params.bead_layout_0, tag)
 
-        self.rs.add_restraint(r)
+        for c, ps in zip(copies_1, raw_1):
+            tag = "selection2" if c is None else f"selection2 copy {c}"
+            self._check_sequence(
+                selection2, ps, getattr(params, "seq_1", None), tag)
+            self._check_bead_layout(
+                selection2, ps, params.bead_layout_1, tag)
+
+        ps_0 = [[IMP.core.XYZR(p) for p in ps] for ps in raw_0]
+        ps_1 = [[IMP.core.XYZR(p) for p in ps] for ps in raw_1]
+
+        # Get pairs. Important: the restraint is not symmetric
+        # since it aligns onto ref_coords_0.
+        self.copy_pairs = []
+        ifaces = []
+        for (a, psa), (b, psb) in itertools.product(zip(copies_0, ps_0),
+                                                    zip(copies_1, ps_1)):
+            # skip itself
+            if [p.get_particle_index() for p in psa] == \
+                    [p.get_particle_index() for p in psb]:
+                continue
+            self.copy_pairs.append((a, b))
+
+            # create interface object
+            iface = IMP.bbm.RigidInterface(self.model, psa, psb)
+
+            # set reference for interface object. The same reference
+            # serves every copy: they are identical, only the particle
+            # lists differ
+            iface.set_reference(
+                params.ref_coords_0, params.ref_coords_1,
+                params.ref_indices_0, params.ref_indices_1
+            )
+            ifaces.append(iface)
+
+        if len(ifaces)==0:
+            raise ValueError(
+                f"No candidate copy pairs for {selection1} / {selection2}. "
+                f"A restraint of a species with itself needs at least two "
+                f"copies."
+            )
+        
+        # how the pairs are grouped decides how many interfaces are driven:
+        # one group is satisfied by whichever pair fits best, one group per
+        # copy makes each of those copies find a partner of its own
+        self.pair_groups = self._group_pairs(selection1, selection2,
+                                             copies_0, copies_1)
+
+        # create the restraint, one per group
+        self._restraints = []
+        for key, members in self.pair_groups:
+            r = IMP.bbm.GaussianVMFMixturePairRestraint(
+                self.model,
+                [ifaces[i] for i in members],
+                [1.0 / len(members)] * len(members),
+                params.weights,
+                params.mu_q, params.kappa,
+                params.mu_t, params.sigma,
+                self.beta,
+                name if key is None else f"{name}_copy{key}"   
+            )
+
+            self._restraints.append(r)
+            self.rs.add_restraint(r)
+
+    def _pmi_item_fn(self, hier, item):
+        """
+        Select the particles of one item of a selection specification.
+        """
+        if isinstance(item, str):
+            sel = IMP.atom.Selection(hier, molecule=item,
+                                     resolution=self.resolution)
+        else:
+            # tuple: (start, end, mol_name) or
+            # (start, end, mol_name, copy_index)
+            copy_num = item[3] if len(item) == 4 else 0
+            sel = IMP.atom.Selection(
+                hier, molecule=item[2],
+                residue_indexes=range(item[0], item[1] + 1),
+                copy_index=copy_num,
+                resolution=self.resolution
+            )
+        return sel.get_selected_particles()
+
+    def _expand_copies(self, root_hier, spec, n_copies, label):
+        """One selection per copy when applying ambiguity
+
+        Returns (copy indexes, selections). Each selection is the original
+        one with the copy index written into it. Molecules selected by name 
+        only are converted into selections with a residue range
+        """
+        items = spec if isinstance(spec, list) else [spec]
+
+        counts = {n_copies.get(item if isinstance(item, str) else item[2], 1)
+                  for item in items}
+        if len(counts) > 1:
+            raise ValueError(
+                f"{label} spans molecules with different numbers of copies "
+                f"{sorted(counts)}, so they cannot be enumerated as one "
+                f"type. Name the copies in the selection and use "
+                f"ambiguity=\"explicit\"."
+            )
+
+        copies = list(range(counts.pop()))
+        selections = []
+        for c in copies:
+            expanded = []
+            for item in items:
+                if isinstance(item, str):
+                    lo, hi = self._get_residue_range(root_hier, item)
+                    expanded.append((lo, hi, item, c))
+                else:
+                    expanded.append((item[0], item[1], item[2], c))
+            selections.append(
+                expanded if isinstance(spec, list) else expanded[0])
+
+        return copies, selections
+
+    @staticmethod
+    def _get_residue_range(root_hier, molecule):
+        """First and last residue index of a molecule"""
+        idxs = []
+        for p in IMP.atom.Selection(
+                root_hier, molecule=molecule,
+                resolution=1).get_selected_particles():
+            if IMP.atom.Residue.get_is_setup(p):
+                idxs.append(IMP.atom.Residue(p).get_index())
+            elif IMP.atom.Fragment.get_is_setup(p):
+                idxs.extend(IMP.atom.Fragment(p).get_residue_indexes())
+
+        if not idxs:
+            raise ValueError(f"No residues found for molecule {molecule}")
+        return min(idxs), max(idxs)
+
+    def _group_pairs(self, selection1, selection2, cidx_0, cidx_1):
+        """Split the enumerated pairs into independently scored groups
+
+        Returns a list of (key, [pair indexes]). A single group with key
+        None is the plain marginal: any one pair satisfies the restraint.
+        One group per copy makes that copy find a partner of its own, so
+        the restraint is driven once for each.
+        """
+        if self.ambiguity in ("explicit", "single"):
+            return [(None, list(range(len(self.copy_pairs))))]
+
+        names_0 = self._get_molecule_names(selection1)
+        names_1 = self._get_molecule_names(selection2)
+
+        if sorted(names_0) == sorted(names_1):
+            # A species with itself. Saturating a role rather than a copy
+            # would be wrong: with ordered pairs a chain leaves its last
+            # member without a side-0 partner, so requiring one closes the
+            # chain into a ring. The requirement is that each copy appears
+            # somewhere, in either role.
+            keys = sorted(set(cidx_0) | set(cidx_1))
+            groups = [
+                (k, [i for i, (a, b) in enumerate(self.copy_pairs)
+                     if a == k or b == k])
+                for k in keys
+            ]
+        else:
+            # Saturate the species with fewer copies: it is the one that can
+            # be fully engaged. Saturating the more abundant side instead
+            # would demand more interfaces than there are partners to go
+            # round. Ties resolve to side 0, which is arbitrary but gives
+            # the same number of groups either way.
+            side = 0 if len(cidx_0) <= len(cidx_1) else 1
+            keys = cidx_0 if side == 0 else cidx_1
+            groups = [
+                (k, [i for i, pair in enumerate(self.copy_pairs)
+                     if pair[side] == k])
+                for k in keys
+            ]
+
+        return [(k, m) for k, m in groups if m]
+
+    @staticmethod
+    def _get_molecule_names(spec):
+        """Molecule names referred to by a selection specification"""
+        items = spec if isinstance(spec, list) else [spec]
+        names = []
+        for item in items:
+            names.append(item if isinstance(item, str) else item[2])
+        return names
+
+    def get_copy_pair_probabilities(self):
+        """Posterior probability of each copy pair being the contacting one
+
+        Shows which pair the restraint applied to.
+
+        Returns a list of (group_key, [(copy_pair, probability), ...]).
+        There is one group under ambiguity "explicit" and "single",
+        whose probabilities sum to 1. Under "all" there is one group
+        per copy of the saturating species, each summing to 1 on its own,
+        because each is scored independently.
+        """
+        out = []
+        for (key, members), r in zip(self.pair_groups, self._restraints):
+            probs = list(r.get_copy_pair_probabilities())
+            out.append((key, [(self.copy_pairs[i], p)
+                              for i, p in zip(members, probs)]))
+        return out
+
+    def get_best_copy_pairs(self):
+        """The most probable copy pair of each group, with its probability
+
+        Returns a list of (group_key, copy_pair, probability).
+        """
+        return [(key, *max(pairs, key=lambda x: x[1]))
+                for key, pairs in self.get_copy_pair_probabilities()]
+
+    def get_number_of_interfaces(self):
+        """How many interfaces of this type the restraint drives
+
+        One under "explicit" and "single". Under "all" it is the number of
+        copies of the saturating species, i.e. the count set by whichever
+        species has fewer copies.
+        """
+        return len(self.pair_groups)
 
     def _check_resolution(self, resolution, params):
         """
@@ -594,10 +816,9 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
             )
 
     def _check_sequence(self, selection, particles, ref_seq, label):
-        """
-        Verify that the residue sequence of the selected rigid-body particles
-        matches the sequence stored at parameterization. Raises ValueError
-        on mismatch or if the parameter file predates sequence storage.
+        """ Verify that the residue sequence of the selected rigid-body 
+        particles matches the sequence stored at parameterization file.
+        Raises ValueError on mismatch or if the parameter is missing
         """
         if ref_seq is None:
             raise ValueError(
@@ -621,6 +842,18 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
         score = self.evaluate()
         output["_TotalScore"] = str(score)
         output["GaussianVMFMixturePairScore_" + self.label] = str(score)
+
+        # With exchangeable copies the score does not say which pair it
+        # came from, so record the most probable one per driven interface.
+        # Nothing is added when there is only one candidate, which keeps
+        # the stat file of a non-ambiguous run exactly as it was.
+        if len(self.copy_pairs) > 1:
+            for key, pair, prob in self.get_best_copy_pairs():
+                tag = self.label if key is None else f"{self.label}_{key}"
+                output["GaussianVMFMixturePairBestCopy_" + tag] = str(pair)
+                output["GaussianVMFMixturePairBestCopyProb_" + tag] = \
+                    str(prob)
+                
         return output
 
     def __repr__(self):

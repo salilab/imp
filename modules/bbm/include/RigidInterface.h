@@ -21,6 +21,11 @@ class IMPBBMEXPORT RigidInterface
 {
   public:
     // constructors and destructors
+
+    /** Empty interface. Required because IMP_VALUES puts RigidInterface in
+        an IMP::Vector, which needs a default constructor. */
+    RigidInterface() : c_ref_(0, 0, 0), use_rb_(false) {}
+
     RigidInterface(Model *m, 
         const ParticleIndexes &ps0, const ParticleIndexes &ps1);
 

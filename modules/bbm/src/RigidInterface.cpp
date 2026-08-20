@@ -158,7 +158,7 @@ void RigidInterface::set_reference(
 // get pose transform: main workhorse function
 algebra::Transformation3D RigidInterface::get_pose_transform() const {
     
-    // Since we have two rigid bodies he alognments below are cached
+    // Since we have two rigid bodies the alignments below are cached
     // with the reference frames
 
     if (use_rb_) {
