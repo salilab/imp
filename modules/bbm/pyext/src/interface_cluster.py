@@ -37,6 +37,17 @@ except ImportError:
 from sklearn.cluster import KMeans, DBSCAN
 
 
+def _patch_tfp_numpy():
+    """tensorflow_probability 0.9 does not provide the .numpy() method
+       which we rely on, so patch it in"""
+    if not hasattr(tfp.python.util.TransformedVariable, 'numpy'):
+        def patched_numpy(self):
+            return np.asarray(self.__array__())
+        tfp.python.util.TransformedVariable.numpy = patched_numpy
+
+_patch_tfp_numpy()
+
+
 tfd = tfp.distributions
 tfb = tfp.bijectors
 
