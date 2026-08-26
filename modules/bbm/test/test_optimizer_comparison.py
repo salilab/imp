@@ -16,6 +16,12 @@ import glob
 import copy
 import numpy as np
 import tensorflow as tf
+import IMP.test
+try:
+    import tensorflow_riemopt
+except ImportError:
+    tensorflow_riemopt = None
+
 
 SEED = 42
 np.random.seed(SEED)
@@ -79,7 +85,7 @@ def _check(label, condition, msg=""):
     return condition
 
 
-def main():
+def main_comparison():
     OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                        "output_comparison")
     os.makedirs(OUT, exist_ok=True)
@@ -183,6 +189,13 @@ def main():
     return all(results)
 
 
+class Tests(IMP.test.TestCase):
+    @IMP.test.skipIf(tensorflow_riemopt is None, "No tensorflow_riemopt")
+    def test_comparison(self):
+        """Compare optimization with and without tensorflow_riemopt"""
+        success = main_comparison()
+        self.assertTrue(success)
+
+
 if __name__ == "__main__":
-    success = main()
-    raise SystemExit(0 if success else 1)
+    IMP.test.main()
