@@ -161,7 +161,9 @@ where `selection1` and `selection2` are names of the monomers in the dimer and s
 The two types of parameterization (from given binding modes, or inferring binding modes) are covered in the `examples/modeling.py` script which applies the restraint (+ an excluded volume restraint) to the interface of the $\alpha-\beta$ interface of a G-protein trimer (pdb id: [1GP2](https://www.rcsb.org/structure/1GP2)). 100 dummy binding modes were generated using AlphaFold multimer. Running the script without any arguments uses two binding modes that look sufficiently different from each other in the placement of subunit $\beta$, while running with `python modeling.py -i` will use all 100 conformations to first cluster the data into a total of 2 significant clusters (using DBSCAN) and then obtain MLE estimates of a 2 component Gaussian-VMF mixture model. 
 
 # Dependencies
-This module requires the [tensorflow_probability](https://www.tensorflow.org/probability). 
+This module requires the [tensorflow_probability](https://www.tensorflow.org/probability)
+package, version 0.9 or later, which in turn requires
+[tensorflow](https://www.tensorflow.org/) version 2.1 or later.
 
 # Info
 _Author(s)_: Tanmoy Sanyal, Ignacia Echeverria, Neelesh Soni
