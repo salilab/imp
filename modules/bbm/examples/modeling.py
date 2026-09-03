@@ -25,8 +25,8 @@ import IMP.bbm
 from IMP.bbm import parameterize
 
 INFER_BINDING_MODES = "-i" in sys.argv
-DATA_DIR = "data"
-AF_PDB_DIR = "data/1gp2-alpha-beta_alphafold_structures"
+DATA_DIR = IMP.bbm.get_example_path("data")
+AF_PDB_DIR = os.path.join(DATA_DIR, "1gp2-alpha-beta_alphafold_structures")
 
 # --------------
 # REPRESENTATION
@@ -92,7 +92,7 @@ params = IMP.bbm.restraints.GaussianVMFMixtureParameters.from_file("1gp2_gvmf_pa
 
 records = IMP.bbm.interface_cluster.write_component_pdbs(
     params=params,
-    ref_pdb_file="data/1gp2-alpha-beta_alphafold_structures/model_0.pdb",
+    ref_pdb_file=os.path.join(AF_PDB_DIR, "model_0.pdb"),
     out_dir="component_pdbs",
     selection1="A",
     selection2="B",
