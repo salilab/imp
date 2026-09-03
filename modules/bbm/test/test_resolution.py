@@ -93,8 +93,7 @@ class Tests(IMP.test.TestCase):
         """Renumbering residues must not change the bead layout
 
            IMP.pmi renumbers structures if pdb_offset is used.
-	   Test the same residues are carried independent of
-           numbering."""
+           Test the same residues are carried independent of numbering."""
         pdb_file = "1gp2_alpha_beta_model_ref.pdb"
 
         m, _, ps = self._read(pdb_file, resolution=RESOLUTION)
@@ -132,7 +131,7 @@ class Tests(IMP.test.TestCase):
             self.assertAlmostEqual(abs(p[0][0]), 1.0, delta=1e-4)
             self.assertAlmostEqual(np.linalg.norm(p[0][4:]), 0.0, delta=1e-3)
 
-        # Second structure lands 
+        # Second structure lands
         dq, dt = ifc._get_pose_distance_components_numpy(
             poses[1][1], poses[RESOLUTION][1])
         self.assertLess(dq, 1e-2)

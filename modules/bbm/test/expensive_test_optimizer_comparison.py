@@ -126,7 +126,7 @@ def main_comparison():
 
     lp_default = mm_default.get_log_prob(poses_tf).numpy()
     lp_legacy = mm_legacy.get_log_prob(poses_tf).numpy()
-    print(f"\nFinal total log probabilities:")
+    print("\nFinal total log probabilities:")
     print(f"  Default (SphericalRiemannianAdam) : {lp_default:.4f}")
     print(f"  Legacy  (tensorflow_riemopt)      : {lp_legacy:.4f}")
 

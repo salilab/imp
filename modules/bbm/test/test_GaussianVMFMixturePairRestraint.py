@@ -1,4 +1,3 @@
-import copy
 import numpy as np
 import tensorflow as tf
 import os
@@ -17,19 +16,20 @@ import IMP.bbm.restraints
 # for the pose transforms of input files in the data dir
 # the entire TF calculation was using np.float32 so that should be maintained
 # when performing the test.
-# These are absolute values that were last regenerated when the pose 
+# These are absolute values that were last regenerated when the pose
 # translation moved from the alignment transform to the difference of centroids.
 TF_LOG_PROBS = [-18.570402145385742, -18.564451217651367]
-IMPL_ATOL = 1e-4 
+IMPL_ATOL = 1e-4
 
 # Models 1 and 2 are different structures of the same complex, so their
 # scores agree only to the precision of the prediction (~6e-3 here). This
 # tolerance is physical, not numerical: do not tighten it to round-off.
 INVARIANCE_ATOL = 5e-2
 
+
 class Tests(IMP.test.TestCase):
     def _get_reference(self):
-    
+
         ref = self.get_input_file_name("1gp2_alpha_beta_model_ref.pdb")
         m_ref, _, ps_ref = ifc.get_particles_from_pdb(ref, "A", "B")
         self._ref_model = m_ref
@@ -112,7 +112,7 @@ class Tests(IMP.test.TestCase):
     def test_scores_match_stored_values(self):
         """This test would fail if get_pose_transform()
            starts returning a different pose"""
-        
+
         for idx, pdb in enumerate(("1gp2_alpha_beta_model_1.pdb",
                                    "1gp2_alpha_beta_model_2.pdb")):
             cpp = self._cpp_log_prob(pdb)
@@ -127,6 +127,6 @@ class Tests(IMP.test.TestCase):
         s2 = self._cpp_log_prob("1gp2_alpha_beta_model_2.pdb")
         self.assertAlmostEqual(float(s1), float(s2), delta=INVARIANCE_ATOL,
                                msg="%.6f vs %.6f" % (s1, s2))
-    
+
 if __name__ == '__main__':
     IMP.test.main()

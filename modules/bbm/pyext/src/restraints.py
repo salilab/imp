@@ -6,7 +6,6 @@ import pickle
 import numpy as np
 import json
 import itertools
-import warnings
 
 import IMP
 import IMP.atom
@@ -450,7 +449,7 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
             - the protocol in IMP.bbm.interface_cluster
             - the script parameterize.py
 
-        @param weight Weight for this restraint. 
+        @param weight Weight for this restraint.
 
         @param label Restraint label that is used in RMF and stat files.
 
@@ -459,11 +458,11 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
             derived at, and the representation must have been built at that
             resolution. Defaults to 1 residue per bead.
 
-        @param ambiguity "explicit" (default) when copies are in the 
+        @param ambiguity "explicit" (default) when copies are in the
             selection, "single" when one copy of each species is restrainted,
-            and "all" when the restraint is applied once per copy 
+            and "all" when the restraint is applied once per copy
 
-        @param beta 
+        @param beta
         """
 
         self._include_in_rmf = True
@@ -494,7 +493,7 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
         self.ambiguity = ambiguity
         self.beta = float(beta)
 
-        # number of copies of each molecule 
+        # number of copies of each molecule
         n_copies = {name: len(mols) for name, mols in
                     IMP.pmi.tools.get_molecules_dictionary(
                         root_hier).items()}
@@ -522,7 +521,7 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
                 root_hier, selection1, n_copies, "selection1")
             copies_1, selections_1 = self._expand_copies(
                 root_hier, selection2, n_copies, "selection2")
-        
+
         # get particles from hierarchy
         # get particles from hierarchy
         raw_0 = [IMP.bbm.interface_cluster.get_particles_from_spec(
@@ -582,13 +581,13 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
             )
             ifaces.append(iface)
 
-        if len(ifaces)==0:
+        if len(ifaces) == 0:
             raise ValueError(
                 f"No candidate copy pairs for {selection1} / {selection2}. "
                 f"A restraint of a species with itself needs at least two "
                 f"copies."
             )
-        
+
         # how the pairs are grouped decides how many interfaces are driven:
         # one group is satisfied by whichever pair fits best, one group per
         # copy makes each of those copies find a partner of its own
@@ -606,7 +605,7 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
                 params.mu_q, params.kappa,
                 params.mu_t, params.sigma,
                 self.beta,
-                name if key is None else f"{name}_copy{key}"   
+                name if key is None else f"{name}_copy{key}"
             )
 
             self._restraints.append(r)
@@ -635,7 +634,7 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
         """One selection per copy when applying ambiguity
 
         Returns (copy indexes, selections). Each selection is the original
-        one with the copy index written into it. Molecules selected by name 
+        one with the copy index written into it. Molecules selected by name
         only are converted into selections with a residue range
         """
         items = spec if isinstance(spec, list) else [spec]
@@ -816,7 +815,7 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
             )
 
     def _check_sequence(self, selection, particles, ref_seq, label):
-        """ Verify that the residue sequence of the selected rigid-body 
+        """ Verify that the residue sequence of the selected rigid-body
         particles matches the sequence stored at parameterization file.
         Raises ValueError on mismatch or if the parameter is missing
         """
@@ -853,9 +852,8 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
                 output["GaussianVMFMixturePairBestCopy_" + tag] = str(pair)
                 output["GaussianVMFMixturePairBestCopyProb_" + tag] = \
                     str(prob)
-                
+
         return output
 
     def __repr__(self):
         return "GaussianVMFMixturePairRestraint_%s" % self.label
-

@@ -7,6 +7,7 @@ except ImportError:
 import IMP.test
 import IMP.bbm
 
+
 class Tests(IMP.test.TestCase):
     def _test(self, x):
         cpp_result = IMP.bbm.safe_log_bessel_i(x)
