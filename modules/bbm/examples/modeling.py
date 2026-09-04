@@ -24,6 +24,12 @@ except ImportError:
 import IMP.bbm
 from IMP.bbm import parameterize
 
+IMP.setup_from_argv(sys.argv, "Protein complex structure modeling")
+if IMP.get_check_level() >= IMP.USAGE_AND_INTERNAL:
+    print("This example is too slow to test in debug mode - run without")
+    print("internal tests enabled")
+    sys.exit(0)
+
 INFER_BINDING_MODES = "-i" in sys.argv
 DATA_DIR = IMP.bbm.get_example_path("data")
 AF_PDB_DIR = os.path.join(DATA_DIR, "1gp2-alpha-beta_alphafold_structures")
