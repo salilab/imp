@@ -10,8 +10,8 @@ import numpy as np
 # but for now, here's a fix for pesky missing error messages from tensorflow
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
 
-import IMP.bbm.interface_cluster as ifc
-from IMP.bbm.restraints import GaussianVMFMixtureParameters
+import IMP.bbm.interface_cluster as ifc  # noqa: E402
+from IMP.bbm.restraints import GaussianVMFMixtureParameters  # noqa: E402
 
 # dbscan params
 DBSCAN_EPS = 0.1
@@ -63,10 +63,12 @@ def params_from_given_binding_modes(
             written as <out_prefix>_params.pkl.
 
         selection1, selection2: Selection specifiers for the two rigid bodies.
-            These are passed to IMP.bbm.interface_cluster.InterfacePoseEnsemble.
+            These are passed to
+            IMP.bbm.interface_cluster.InterfacePoseEnsemble.
             Defaults assume a two-chain structure with chains "A" and "B".
             For structures with different chain IDs, residue ranges, or
-            multi-chain rigid bodies, pass selection1 and selection2 explicitly.
+            multi-chain rigid bodies, pass selection1 and selection2
+            explicitly.
 
             For PDB/mmCIF input, each selection may be:
                 - str: a single chain ID, e.g. "A"
@@ -111,12 +113,12 @@ def params_from_given_binding_modes(
         None. Writes a GaussianVMFMixtureParameters pickle file to
         <out_prefix>_params.pkl.
     """
-    
+
     n_components = len(pdb_files)
-    
+
     if weights is None:
         weights = np.ones(n_components) / n_components
-    
+
     if not isinstance(sigma, list):
         sigma = [sigma] * 3
 
@@ -126,9 +128,9 @@ def params_from_given_binding_modes(
         resolution=resolution)
     poses = posedata.get_pose(pdb_files, **kwargs)
     refdata = posedata.get_reference_info()
-    
+
     mu_q, mu_t = posedata.get_pose_components(poses)
-    
+
     gvmf = GaussianVMFMixtureParameters(
         weights=weights,
         mu_q=mu_q, kappa=kappa,
@@ -144,7 +146,7 @@ def params_from_given_binding_modes(
         bead_layout_1=refdata["bead_layout_1"],
         mle_pose=poses[0]
     )
-    
+
     gvmf.write(out_prefix + "_params.pkl")
 
     if write_json:
@@ -156,13 +158,13 @@ def params_from_given_binding_modes(
             parameterization_method="given_modes",
             source_files=pdb_files,
         )
-    
-    
+
+
 def params_from_inferred_binding_modes(
     pdb_files, out_prefix,
     selection1="A",
     selection2="B",
-    resolution=1, 
+    resolution=1,
     dbscan_eps=DBSCAN_EPS,
     dbscan_min_samples=DBSCAN_MIN_SAMPLES,
     lr=LR, lrq=LRQ, check_tol=CHECK_TOL, conv_tol=CONV_TOL,
@@ -196,10 +198,12 @@ def params_from_inferred_binding_modes(
                 - <out_prefix>_train.png with the training diagnostics
 
         selection1, selection2: Selection specifiers for the two rigid bodies.
-            These are passed to IMP.bbm.interface_cluster.InterfacePoseEnsemble.
+            These are passed to
+            IMP.bbm.interface_cluster.InterfacePoseEnsemble.
             Defaults assume a two-chain structure with chains "A" and "B".
             For structures with different chain IDs, residue ranges, or
-            multi-chain rigid bodies, pass selection1 and selection2 explicitly.
+            multi-chain rigid bodies, pass selection1 and selection2
+            explicitly.
 
             For PDB/mmCIF input, each selection may be:
                 - str: a single chain ID, e.g. "A"
@@ -261,7 +265,7 @@ def params_from_inferred_binding_modes(
 
     # build pose dataset
     posedata = ifc.InterfacePoseEnsemble(
-        selection1=selection1, 
+        selection1=selection1,
         selection2=selection2,
         resolution=resolution)
     poses = posedata.get_pose(pdb_files, **kwargs)
@@ -281,20 +285,20 @@ def params_from_inferred_binding_modes(
         check=True, check_tol=check_tol,
         early_stop=True, conv_tol=conv_tol
     )
-    
+
     # record the config
     config_file = out_prefix + "_train_config.json"
     config = gem.get_config()
     config["init_method"] = mm.get_init_method()
     with open(config_file, "w") as of:
         json.dump(config, of, indent=2)
-    
+
     # train!
     gem.run(maxiter=n_steps)
 
     # record the training history
     gem.plot_training()
-    
+
     # get pose the produces highest log probability
     log_probs = mm.get_model().log_prob(poses).numpy()
     mle_pose = poses[np.argmax(log_probs)]
@@ -316,7 +320,7 @@ def params_from_inferred_binding_modes(
         bead_layout_1=refdata["bead_layout_1"],
         mle_pose=mle_pose
     )
-    
+
     gvmf.write(out_prefix + "_params.pkl")
 
     if write_json:
@@ -347,13 +351,3 @@ def params_from_inferred_binding_modes(
     # reference_pdb_file = ref_info["pdb_file"],
     # chains=(args.chain_A, args.chain_B),
     # outfile=components_file)
-
-
-
-
-
-
-
-
-
-
