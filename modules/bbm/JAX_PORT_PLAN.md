@@ -901,8 +901,8 @@ Checklist:
 - [x] Phase 2: getters + SWIG; standards test passes
 - [x] Phase 2: `test_getters.py` incl. NumPy pose and score oracles
 - [x] Phase 2 committed (7bc044f)
-- [ ] Phase 3: `_jax_util.py`, `IMP_bbm.jax.i`, `swig.i-in` include; `import IMP.bbm` works without JAX
-- [ ] Phase 3 committed
+- [x] Phase 3: `_jax_util.py`, `IMP_bbm.jax.i`, `swig.i-in` include; `import IMP.bbm` works without JAX (checked with sys.modules["jax"]=None)
+- [x] Phase 3 committed
 - [ ] Phase 4: `test_jax.py` (float32), `test_jax_x64.py`
 - [ ] Phase 4: float32 error near `P_TIGHT` mode measured and reported: _
 - [ ] Phase 4 committed

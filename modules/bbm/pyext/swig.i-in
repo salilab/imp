@@ -5,3 +5,4 @@ IMP_SWIG_OBJECT(IMP::bbm,
 
 %include "IMP/bbm/RigidInterface.h"
 %include "IMP/bbm/GaussianVMFMixturePairRestraint.h"
+%include "IMP_bbm.jax.i"
