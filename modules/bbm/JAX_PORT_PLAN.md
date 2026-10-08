@@ -903,9 +903,9 @@ Checklist:
 - [x] Phase 2 committed (7bc044f)
 - [x] Phase 3: `_jax_util.py`, `IMP_bbm.jax.i`, `swig.i-in` include; `import IMP.bbm` works without JAX (checked with sys.modules["jax"]=None)
 - [x] Phase 3 committed
-- [ ] Phase 4: `test_jax.py` (float32), `test_jax_x64.py`
-- [ ] Phase 4: float32 error near `P_TIGHT` mode measured and reported: _
-- [ ] Phase 4 committed
+- [x] Phase 4: `expensive_test_jax.py` (float32, 15 tests), `expensive_test_jax_x64.py` (14 tests); shared bodies in `bbm_jaxtests.py`. Named expensive_ because each takes 16-18 s on CPU, ~30-40 s on GPU (JIT compiles), over the 15 s MEDIUM timeout
+- [x] Phase 4: float32 error near the mode measured: max 4.2e-4 absolute (GPU), 2.9e-4 (CPU), over P_MM/P_TIGHT/P_ZEROW/P_SMALLK/P_BIGK centred on the model_1 pose (well under the 1e-2 stop threshold)
+- [x] Phase 4 committed
 - [ ] Phase 5: `test_pmi_jax.py`
 - [ ] Phase 5 committed
 - [ ] Phase 6: benchmark table reported to user
@@ -921,10 +921,13 @@ Tolerances chosen (test → tolerance → observed max error → reason):
 - `test_rigid_body_path` stored TFP scores → 1e-4 abs → (same as the existing test; float32 TFP reference).
 - `test_restraint_ambiguity` group-score closed form → 1e-10 rel; NumPy re-computation → 1e-12 rel → 0 observed for single pairs.
 - `test_incremental` MC energy vs re-score → 1e-9 rel.
+- JAX float32: random poses 2e-5 rel (obs 4.4e-6); near mode 2e-3 abs (obs 4.2e-4; estimate from coordinate rounding x Gaussian slope ~2e-4); pose q 2e-6 (obs 2.2e-7), t 2e-4 A (obs 2.6e-5). Sign-ambiguous poses skipped for |q0| < 1e-3.
+- JAX float64: random 1e-10 rel (obs 1e-14); near mode 1e-8 abs (obs 6.8e-13); pose q 1e-10 (obs 4.4e-16), t 1e-8 A (obs 4.3e-14); gradient vs C++ central difference (h = 1e-5) 1e-5 rel. |q0| < 1e-6 skipped.
 
 Findings / surprises to report to the user:
 
 - The working tree has an uncommitted change to `pyext/src/restraints.py` (user's): a copy with no rigid members now falls back to *all* its particles instead of being filtered to rigid members. Such an interface takes the C++ fallback path, so the JAX port will raise `NotImplementedError` for it.
 - `RigidInterface::set_reference` appends to `eff_*` and `ref_indices_*` without clearing them, so calling it twice on one interface accumulates. Not hit by current code; not fixed (out of scope).
 - No conda env has both TF and JAX (see above).
+- JAX on this machine defaults to the GPU. Two JAX processes at once (ctest -j) fail with "Failed to initialize BLAS support" because each preallocates GPU memory; the JAX test files set XLA_PYTHON_CLIENT_PREALLOCATE=false (setdefault). XLA's GPU autotuner also prints "Results do not match the reference" warnings for some matrix kernels during MC; results still match C++.
 - The IMP test runner collects every `.py` in `test/`, so `bbm_testutil.py` shows up as a (trivially passing) test.
