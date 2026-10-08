@@ -908,7 +908,10 @@ Checklist:
 - [x] Phase 4 committed
 - [x] Phase 5: `expensive_test_pmi_jax.py` (wrapper RestraintSet JAX == C++ for explicit/single/all x weight 1/10; ReplicaExchange(use_jax=True) with EV + BBM runs, stat file has the BBM score, C++ == JAX afterwards). Optional callable get_output (§11.1 item 3) not done: needs the user's OK
 - [x] Phase 5 committed
-- [ ] Phase 6: benchmark table reported to user
+- [x] Phase 6: benchmark table reported to user (2026-10-08). Script kept in the session scratchpad (not committed; ask user about utility/bench_jax.py). Hardware: Intel Xeon w7-3455 (48 CPUs), NVIDIA RTX A4000 16 GB; JAX 0.6.0 float32; IMP develop-bf4cc9f52d; BBM Release build.
+  - One evaluation (C++ `r.evaluate(False)` vs `jax.jit(score)`; excludes compile 0.2-0.7 s): 1 / 6 / 36 copy pairs: C++ 4.8 / 14 / 67 us; JAX CPU 7.5 / 22 / 54 us; JAX GPU 42 / 54 / 81 us. jit(grad) CPU 74-87 us, GPU 91-98 us (C++ has no gradient).
+  - Per MC step, 2 copies each of 1gp2 alpha/beta at CA level (1386 beads, 4 rigid bodies, 4 BBM copy pairs), excluded volume via ClosePairContainer + SoftSphere (C++) / all pairs (JAX): C++ EV+BBM 0.83 ms (score_moved does not help: 0.85 ms); JAX CPU 0.38 ms; JAX GPU 0.22 ms. BBM alone: C++ 0.009 ms, JAX CPU 0.067 ms, GPU 0.14 ms (JAX per-step overhead).
+  - Scaling (EV + BBM, ms/step, C++ / JAX CPU / JAX GPU): 1386 beads 0.77 / 0.38 / 0.23; 2772: 1.70 / 1.00 / 0.53; 5544: 3.10 / 6.29 / 1.50; 8316: 4.25 / 14.5 / 2.90. JAX-CPU loses above ~3-4k beads (all-pairs EV, O(N^2)); JAX-GPU still ahead at 8.3k beads but the gap closes.
 - [ ] Phase 7: README + `@param beta` docstring
 - [ ] Phase 7 committed
 - [ ] Asked user about pushing / PR
