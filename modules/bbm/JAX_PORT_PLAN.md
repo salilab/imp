@@ -906,8 +906,8 @@ Checklist:
 - [x] Phase 4: `expensive_test_jax.py` (float32, 15 tests), `expensive_test_jax_x64.py` (14 tests); shared bodies in `bbm_jaxtests.py`. Named expensive_ because each takes 16-18 s on CPU, ~30-40 s on GPU (JIT compiles), over the 15 s MEDIUM timeout
 - [x] Phase 4: float32 error near the mode measured: max 4.2e-4 absolute (GPU), 2.9e-4 (CPU), over P_MM/P_TIGHT/P_ZEROW/P_SMALLK/P_BIGK centred on the model_1 pose (well under the 1e-2 stop threshold)
 - [x] Phase 4 committed
-- [ ] Phase 5: `test_pmi_jax.py`
-- [ ] Phase 5 committed
+- [x] Phase 5: `expensive_test_pmi_jax.py` (wrapper RestraintSet JAX == C++ for explicit/single/all x weight 1/10; ReplicaExchange(use_jax=True) with EV + BBM runs, stat file has the BBM score, C++ == JAX afterwards). Optional callable get_output (§11.1 item 3) not done: needs the user's OK
+- [x] Phase 5 committed
 - [ ] Phase 6: benchmark table reported to user
 - [ ] Phase 7: README + `@param beta` docstring
 - [ ] Phase 7 committed
