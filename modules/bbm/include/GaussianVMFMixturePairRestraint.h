@@ -60,6 +60,33 @@ class IMPBBMEXPORT GaussianVMFMixturePairRestraint : public Restraint {
         //! protein-protein interaction
         Floats get_copy_pair_probabilities() const;
 
+        //! Copy-pair interfaces scored by this restraint
+        bbm::RigidInterfaces get_interfaces() const { return ifaces_; }
+
+        //! Log of the prior of each copy pair
+        Floats get_log_priors() const { return log_pi_; }
+
+        //! Inverse temperature of the reduction over copy pairs
+        double get_beta() const { return beta_; }
+
+        //! Mixture component weights
+        Floats get_component_weights() const { return w_; }
+
+        //! Mean quaternion of each component
+        algebra::Vector4Ds get_mu_q() const { return mu_q_; }
+
+        //! Concentration shared by all components
+        double get_kappa() const { return kappa_; }
+
+        //! Mean translation of each component
+        algebra::Vector3Ds get_mu_t() const { return mu_t_; }
+
+        //! Standard deviations of the translation (one per axis)
+        Floats get_sigma() const { return sigma_; }
+
+        //! Log of the normalization constant of the density
+        double get_log_constant() const { return logconst_; }
+
         IMP_OBJECT_METHODS(GaussianVMFMixturePairRestraint);
     
     private:
