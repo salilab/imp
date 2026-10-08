@@ -875,6 +875,9 @@ Commit: `Document JAX support for BBM`.
 
 Environment and commands:
 
+- **Current env (from 2026-10-08, user's request): `bbm_jax`** = clone of `impjax` (same 189 pip packages) + tensorflow 2.21.0, tensorflow-probability 0.25.0, tf_keras 2.21.0 (`pip check` clean; only change vs impjax: h5py 3.16 -> 3.14, required by TF). IMP `bf4cc9f52d` rebuilt from a fresh clone in `~/git/imp_bbm_jax/{src,build}` and installed into the env (`conda activate bbm_jax` first, so conda's compiler flags apply; `-DCMAKE_INSTALL_LIBDIR=lib`; `-DIMP_DISABLED_MODULES=npctransport:spatiotemporal`). Same module set as impjax. BBM build: `build-release/` (`conda activate bbm_jax; cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DIMP_DIR=$CONDA_PREFIX/lib/cmake/IMP -DCMAKE_PREFIX_PATH=$CONDA_PREFIX -DPython3_EXECUTABLE=$CONDA_PREFIX/bin/python`). Run tests: `conda activate bbm_jax; cd build-release && ctest` or `./setup_environment.sh python ../test/X.py`. Baseline in bbm_jax: all pass except `test_GaussianVMFMixturePairRestraint.py` (pre-existing: passes, ~9 s, over the 5 s CHEAP ctest timeout) and the stray `best.scores.rex.py`.
+- Earlier (Phase 0) notes below refer to `impjax`.
+
 - IMP build used: the `impjax` conda env's own IMP, version `develop-bf4cc9f52d` (same commit this plan was written against), usage checks on (`IMP.get_check_level() == IMP.USAGE`). The user's old `build/` uses `imp/2.25.0` (= `/salilab/diva1/home/imp/main/20260731-300a00b2a5`) with the `bbm` env; `imp/last_ok_build` points to `develop/20261008-ef7183ce54` (not used).
 - JAX version / x64 default: jax 0.6.0 in `impjax`, `jax_enable_x64 = False`. `impjax` has **no TensorFlow**; `bbm` env has TF 2.21 but **no JAX**.
 - Build dir and configure command: `build-release/` (untracked), configured with
@@ -891,13 +894,13 @@ Checklist:
 - [x] Phase 1: `bbm_testutil.py` fixtures (+ CA-reading equivalence test, in `test_pmi_wrapper.py::ReferenceIndexTests`, needs TF)
 - [x] Phase 1: `test_rigid_body_path.py` (8 tests)
 - [x] Phase 1: `test_restraint_ambiguity.py` (10 tests)
-- [x] Phase 1: `test_pmi_wrapper.py` (10 tests; run in `bbm` env, skipped in `impjax`)
+- [x] Phase 1: `medium_test_pmi_wrapper.py` (10 tests; renamed from test_ because with TF it takes ~9 s, over the 5 s CHEAP timeout)
 - [x] Phase 1: `test_incremental.py` (2 tests)
-- [ ] Phase 1 committed (waiting for the user: no commits/branch without their OK)
-- [ ] Phase 2: getter names confirmed with user (or defaults kept)
-- [ ] Phase 2: getters + SWIG; standards test passes
-- [ ] Phase 2: `test_getters.py` incl. NumPy pose and score oracles
-- [ ] Phase 2 committed
+- [x] Phase 1 committed (c16d5bf, branch jax_bbm)
+- [x] Phase 2: getter names confirmed with user (defaults kept)
+- [x] Phase 2: getters + SWIG; standards test passes
+- [x] Phase 2: `test_getters.py` incl. NumPy pose and score oracles
+- [x] Phase 2 committed (7bc044f)
 - [ ] Phase 3: `_jax_util.py`, `IMP_bbm.jax.i`, `swig.i-in` include; `import IMP.bbm` works without JAX
 - [ ] Phase 3 committed
 - [ ] Phase 4: `test_jax.py` (float32), `test_jax_x64.py`
