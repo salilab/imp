@@ -524,20 +524,40 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
                 root_hier, selection2, n_copies, "selection2")
 
         # get particles from hierarchy
-        # get particles from hierarchy
-        raw_0 = [IMP.bbm.interface_cluster.get_particles_from_spec(
-                     root_hier, sel, self._pmi_item_fn)
-                 for sel in selections_0]
-        raw_1 = [IMP.bbm.interface_cluster.get_particles_from_spec(
-                     root_hier, sel, self._pmi_item_fn)
-                 for sel in selections_1]
+        raw_all_0 = [IMP.bbm.interface_cluster.get_particles_from_spec(
+                         root_hier, sel, self._pmi_item_fn)
+                     for sel in selections_0]
+        raw_all_1 = [IMP.bbm.interface_cluster.get_particles_from_spec(
+                         root_hier, sel, self._pmi_item_fn)
+                     for sel in selections_1]
 
-        # The restraint acts only on rigid-body particles. Flexible beads
-        # (e.g. residues missing from the PDB) are excluded
-        raw_0 = [[p for p in ps if IMP.core.RigidMember.get_is_setup(p)]
-                 for ps in raw_0]
-        raw_1 = [[p for p in ps if IMP.core.RigidMember.get_is_setup(p)]
-                 for ps in raw_1]
+        # Prefer rigid-body members when present, but do not silently drop a
+        # copy to an empty selection if it currently has no rigid members.
+        # This keeps ambiguity="all" usable across all copies and yields
+        # sequence/layout checks against the intended residues.
+        raw_0 = []
+        for c, ps in zip(copies_0, raw_all_0):
+            rigid = [p for p in ps if IMP.core.RigidMember.get_is_setup(p)]
+            chosen = rigid if rigid else ps
+            if not chosen:
+                tag = "selection1" if c is None else f"selection1 copy {c}"
+                raise ValueError(
+                    f"No particles selected for {tag} ({selection1}) at "
+                    f"resolution {self.resolution}."
+                )
+            raw_0.append(chosen)
+
+        raw_1 = []
+        for c, ps in zip(copies_1, raw_all_1):
+            rigid = [p for p in ps if IMP.core.RigidMember.get_is_setup(p)]
+            chosen = rigid if rigid else ps
+            if not chosen:
+                tag = "selection2" if c is None else f"selection2 copy {c}"
+                raise ValueError(
+                    f"No particles selected for {tag} ({selection2}) at "
+                    f"resolution {self.resolution}."
+                )
+            raw_1.append(chosen)
 
         # verify the selection matches the one used at parameterization.
         # The sequences and beads layout need to be identical
