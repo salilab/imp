@@ -908,13 +908,16 @@ Checklist:
 - [x] Phase 4 committed
 - [x] Phase 5: `expensive_test_pmi_jax.py` (wrapper RestraintSet JAX == C++ for explicit/single/all x weight 1/10; ReplicaExchange(use_jax=True) with EV + BBM runs, stat file has the BBM score, C++ == JAX afterwards). Optional callable get_output (§11.1 item 3) not done: needs the user's OK
 - [x] Phase 5 committed
-- [x] Phase 6: benchmark table reported to user (2026-10-08). Script kept in the session scratchpad (not committed; ask user about utility/bench_jax.py). Hardware: Intel Xeon w7-3455 (48 CPUs), NVIDIA RTX A4000 16 GB; JAX 0.6.0 float32; IMP develop-bf4cc9f52d; BBM Release build.
+- [x] Phase 6: benchmark table reported to user (2026-10-08). Script NOT committed (user's decision); kept at `~/git/bbm_jax_bench/bench_jax.py` (modes eval|mc|scale; run from build-release with setup_environment.sh in bbm_jax). Hardware: Intel Xeon w7-3455 (48 CPUs), NVIDIA RTX A4000 16 GB; JAX 0.6.0 float32; IMP develop-bf4cc9f52d; BBM Release build.
   - One evaluation (C++ `r.evaluate(False)` vs `jax.jit(score)`; excludes compile 0.2-0.7 s): 1 / 6 / 36 copy pairs: C++ 4.8 / 14 / 67 us; JAX CPU 7.5 / 22 / 54 us; JAX GPU 42 / 54 / 81 us. jit(grad) CPU 74-87 us, GPU 91-98 us (C++ has no gradient).
   - Per MC step, 2 copies each of 1gp2 alpha/beta at CA level (1386 beads, 4 rigid bodies, 4 BBM copy pairs), excluded volume via ClosePairContainer + SoftSphere (C++) / all pairs (JAX): C++ EV+BBM 0.83 ms (score_moved does not help: 0.85 ms); JAX CPU 0.38 ms; JAX GPU 0.22 ms. BBM alone: C++ 0.009 ms, JAX CPU 0.067 ms, GPU 0.14 ms (JAX per-step overhead).
   - Scaling (EV + BBM, ms/step, C++ / JAX CPU / JAX GPU): 1386 beads 0.77 / 0.38 / 0.23; 2772: 1.70 / 1.00 / 0.53; 5544: 3.10 / 6.29 / 1.50; 8316: 4.25 / 14.5 / 2.90. JAX-CPU loses above ~3-4k beads (all-pairs EV, O(N^2)); JAX-GPU still ahead at 8.3k beads but the gap closes.
 - [x] Phase 7: README "JAX support" section + `@param beta` docstring (only that hunk staged; the user's uncommitted restraints.py edits left unstaged)
 - [x] Phase 7 committed
-- [ ] Asked user about pushing / PR
+- [x] Asked user about pushing / PR: not requested as of 2026-10-08. Do NOT push or open a PR unless the user asks.
+- [x] LaTeX explainer (user's request, last step): `~/git/bbm_jax_docs/bbm_jax_port.pdf` (+ `.tex`, template `.tex.in`, `make_tex.py` inserts code verbatim from the jax_bbm branch; rebuild with `python3 make_tex.py && pdflatex bbm_jax_port.tex` twice). Outside the repo, not committed.
+
+State at hand-off (2026-10-08): all phases 0-7 done and committed on `jax_bbm` (c16d5bf..f29847f + this log update). Full ctest in bbm_jax: everything passes except the two pre-existing failures (test_GaussianVMFMixturePairRestraint.py 5 s CHEAP timeout; stray examples/outputs/best.scores.rex.py). Skipped by decision: optional callable `get_output` (§11.1 item 3). User's uncommitted `pyext/src/restraints.py` edit is still unstaged — never stage it.
 
 Tolerances chosen (test → tolerance → observed max error → reason):
 
