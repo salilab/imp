@@ -157,6 +157,21 @@ r = IMP.bbm.restraints.GaussianVMFMixturePairRestraint(
 ```
 where `selection1` and `selection2` are names of the monomers in the dimer and should use the same names as the PMI topology file. Note that for higher order complexes, the weights $w$ (not the mixture weights $\omega^k$) of different pairwise bbm restraints have to be determined on a case-by-case basis. For instance, if the dimers are derived from AlphaFold, then the weights might be designed so as to reflect the relative uncertainties (PAE values) of the interfaces. 
 
+## JAX support
+The C++ restraint has a [JAX](https://docs.jax.dev/) implementation, so a scoring function that contains it can be run by IMP's JAX machinery, for example `IMP.pmi.macros.ReplicaExchange(..., use_jax=True)`, and differentiated with `jax.grad` (the C++ restraint has no derivatives). It needs a recent IMP with JAX support and the `jax` package; `import IMP.bbm` works without JAX.
+
+- **Supported:** copy pairs between two rigid bodies (what PMI builds when each molecule is a rigid body), all `ambiguity` modes, any `beta`, and the restraint and PMI weights. The PMI wrapper needs no change.
+- **Not supported:** a copy pair whose selection is not exactly one rigid body on each side (e.g. flexible beads, or a selection spanning two rigid bodies). Asking for its JAX version raises `NotImplementedError`.
+- **Precision:** JAX uses float32 unless told otherwise. Against the C++ restraint, the measured error near the mode of production-like parameters ($\kappa \approx 427$, $\sigma \approx 0.1$ Å) was at most $4 \times 10^{-4}$ in the score; in float64 the two agree to $\sim 10^{-12}$. To use float64, call `jax.config.update("jax_enable_x64", True)` before anything else uses JAX.
+- **Speed:** under JAX, excluded volume (`IMP.container.ClosePairContainer`) scores *all* pairs of beads, so its cost grows with the square of the number of beads. In one test (Xeon w7-3455, RTX A4000) a Monte Carlo step with excluded volume and BBM took 0.77 / 0.38 / 0.23 ms (C++ / JAX on CPU / JAX on GPU) with 1386 beads, but 4.2 / 14.5 / 2.9 ms with 8316 beads. Measure on your own system before switching.
+
+```python
+r = IMP.bbm.GaussianVMFMixturePairRestraint(m, iface, weights, mu_q, kappa, mu_t, sigma)
+print(r.evaluate(False), r._evaluate_jax())   # C++ and JAX scores
+
+rex = IMP.pmi.macros.ReplicaExchange(m, root_hier=root_hier, ..., use_jax=True)
+```
+
 # Examples
 The two types of parameterization (from given binding modes, or inferring binding modes) are covered in the `examples/modeling.py` script which applies the restraint (+ an excluded volume restraint) to the interface of the $\alpha-\beta$ interface of a G-protein trimer (pdb id: [1GP2](https://www.rcsb.org/structure/1GP2)). 100 dummy binding modes were generated using AlphaFold multimer. Running the script without any arguments uses two binding modes that look sufficiently different from each other in the placement of subunit $\beta$, while running with `python modeling.py -i` will use all 100 conformations to first cluster the data into a total of 2 significant clusters (using DBSCAN) and then obtain MLE estimates of a 2 component Gaussian-VMF mixture model. 
 

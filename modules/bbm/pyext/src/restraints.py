@@ -462,7 +462,8 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
             selection, "single" when one copy of each species is restrainted,
             and "all" when the restraint is applied once per copy
 
-        @param beta
+        @param beta Inverse temperature of the soft-OR over copy pairs: 1
+            gives the mixture marginal; large values approach a hard max.
         """
 
         self._include_in_rmf = True
