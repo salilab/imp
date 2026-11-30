@@ -306,7 +306,20 @@ inline Vector<VectorD<D>> get_vertices(const BoundingBoxD<D> &bb) {
     return ret;
   }
   if (D == -1) {
-    IMP_NOT_IMPLEMENTED;
+    unsigned int dim = bb.get_dimension();
+    IMP_USAGE_CHECK(dim < 32, "Too many dimensions: " << dim);
+    Vector<VectorD<D>> ret;
+    // Same order as for fixed D: the last coordinate varies fastest
+    for (unsigned int m = 0; m < (1U << dim); ++m) {
+      VectorD<D> cur = bb.get_corner_0();
+      for (unsigned int j = 0; j < dim; ++j) {
+        if (m & (1U << (dim - 1 - j))) {
+          cur[j] = bb.get_corner_1()[j];
+        }
+      }
+      ret.push_back(cur);
+    }
+    return ret;
   }
   VectorD<internal::DMinus1<D>::D> c0, c1;
   for (int i = 0; i < D - 1; ++i) {

@@ -1,7 +1,7 @@
 /**
  *  \file output_helpers.h
  *  \brief manipulation of text, and Interconversion between text and numbers
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 
 #ifndef IMPALGEBRA_INTERNAL_GRID_INTERPOLATION_H
@@ -21,18 +21,18 @@ double get_interpolation_value(const GridD<D, Storage, Value, Embedding> &g,
   BoundingBoxD<D> bb(bblb, bbub);
   Vector<VectorD<D>> vertices = get_vertices(bb);
   Floats values(vertices.size());
-  // suppress incorrect warning
-  VectorD<D> lb = get_zero_vector_d<D>();
+  // value is overwritten below; initialize to suppress a warning
+  VectorD<D> lb = pt;
   for (unsigned int i = 0; i < vertices.size(); ++i) {
     GridIndexD<D> index = g.get_nearest_index(vertices[i]);
     values[i] = g[index];
     if (i == 0) lb = g.get_center(index);
   }
   VectorD<D> fraction(pt - lb);
-  for (unsigned int i = 0; i < D; ++i) {
+  for (unsigned int i = 0; i < pt.get_dimension(); ++i) {
     fraction[i] /= g.get_unit_cell()[i];
   }
-  for (unsigned int i = 0; i < D; ++i) {
+  for (unsigned int i = 0; i < pt.get_dimension(); ++i) {
     const unsigned int hsize = values.size() / 2;
     for (unsigned int j = 0; j < hsize; ++j) {
       values[j] =
