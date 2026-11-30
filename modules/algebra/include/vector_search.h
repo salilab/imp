@@ -154,7 +154,10 @@ class NearestNeighborD : public IMP::Object {
     set_was_used(true);
     Ints ret;
     data_.fill_nearest_neighbors(data_.get_point(i), distance, eps_, ret);
-    return Ints(++ret.begin(), ret.end());
+    // Results are not sorted by distance, so remove point i wherever it is
+    ret.erase(std::remove(ret.begin(), ret.end(), static_cast<int>(i)),
+              ret.end());
+    return ret;
   }
   //! Find all points within the provided distance.
   Ints get_in_ball(const VectorD<D> &pt, double distance) const {

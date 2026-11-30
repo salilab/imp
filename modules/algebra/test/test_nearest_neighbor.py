@@ -91,6 +91,14 @@ class Tests(IMP.test.TestCase):
         self.assertEqual(sorted(nn.get_nearest_neighbors(q, 6)),
                          [0, 1, 2, 3])
 
+    def test_in_ball_index(self):
+        """Check points within a distance of a given point"""
+        nn = IMP.algebra.NearestNeighbor3D(self.get_line_points())
+        self.assertEqual(sorted(nn.get_in_ball(2, 1.5)), [0, 3])
+        self.assertEqual(sorted(nn.get_in_ball(0, 2.5)), [2, 3])
+        self.assertEqual(list(nn.get_in_ball(1, 1.0)), [])
+        self.assertEqual(list(nn.get_in_ball(0, 0.0)), [])
+
     def test_object_info(self):
         """Test object get_type_name() and get_version_info()"""
         v1 = IMP.algebra.Vector3D(1, 2, 3)
