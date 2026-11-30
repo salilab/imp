@@ -1,7 +1,7 @@
 /**
  *  \file IMP/algebra/vector_search.h   \brief Functions to search over vectors.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -26,6 +26,7 @@
 #endif
 #include "internal/linear_knn.h"
 #include <fstream>
+#include <algorithm>
 
 #ifdef IMP_ALGEBRA_USE_ANN
 #define IMP_KNN_DATA internal::ANNData
@@ -141,9 +142,11 @@ class NearestNeighborD : public IMP::Object {
       query_log_ << v << " " << k << std::endl;
     }
 #endif
-    Ints ret(k + 1);
+    Ints ret(k);
     data_.fill_nearest_neighbors(v, k, eps_, ret);
-    return Ints(++ret.begin(), ret.end());
+    // v need not be one of the points, so keep all neighbors found
+    ret.resize(std::min(k, data_.get_number_of_points()));
+    return ret;
   }
   //! Find all points within the provided distance.
   Ints get_in_ball(unsigned int i, double distance) const {
