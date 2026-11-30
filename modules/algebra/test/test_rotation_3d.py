@@ -106,6 +106,17 @@ class Tests(IMP.test.TestCase):
         r = IMP.algebra.get_random_rotation_3d(center, 0.1)
         self.assertLess(IMP.algebra.get_distance(center, r), 0.1)
 
+    def test_get_random_radius(self):
+        """Check get_random_rotation_3d() samples the whole radius"""
+        center = IMP.algebra.get_random_rotation_3d()
+        ds = [IMP.algebra.get_distance(
+                  center, IMP.algebra.get_random_rotation_3d(center, 0.5))
+              for _ in range(50)]
+        self.assertLess(max(ds), 0.5)
+        # About 60% of samples should be further than 0.25 away; if
+        # the radius were wrongly squared, none would be
+        self.assertGreater(max(ds), 0.25)
+
     def test_axis_rotation(self):
         """Check random rotations about axis"""
         for ii in range(1, 10):

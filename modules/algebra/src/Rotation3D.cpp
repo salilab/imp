@@ -232,10 +232,10 @@ Rotation3Ds get_uniform_cover_rotations_3d(unsigned int n) {
 
 Rotation3D get_random_rotation_3d(const Rotation3D &center, double distance) {
   unsigned int count = 0;
-  double d2 = get_squared(distance);
   while (count < 10000) {
     Rotation3D rr = get_random_rotation_3d();
-    if (get_distance(center, rr) < d2) {
+    // get_distance() is in the same units as distance; don't square it
+    if (get_distance(center, rr) < distance) {
       return rr;
     }
     ++count;
