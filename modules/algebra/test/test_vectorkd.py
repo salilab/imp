@@ -130,6 +130,15 @@ class Tests(IMP.test.TestCase):
             self.assertEqual(prod[i], expected_prod[i])
             self.assertEqual(v1[i], expected_prod[i])
 
+    def test_grid_interior_cover(self):
+        """Check grid interior cover of a KD bounding box"""
+        bb = IMP.algebra.BoundingBoxKD(IMP.algebra.VectorKD([0., 0.]),
+                                       IMP.algebra.VectorKD([2., 3.]))
+        pts = IMP.algebra.get_grid_interior_cover_by_spacing(bb, 1.0)
+        got = sorted((round(p[0], 6), round(p[1], 6)) for p in pts)
+        self.assertEqual(got, [(x + .5, y + .5) for x in range(2)
+                               for y in range(3)])
+
     def test_pickle(self):
         """Test (un-)pickle of VectorKD"""
         v1 = IMP.algebra.VectorKD([3.0, 6.0, 9.0, 12.0])

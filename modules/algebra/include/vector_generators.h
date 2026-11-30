@@ -194,7 +194,7 @@ Vector<VectorD<D>> get_grid_interior_cover_by_spacing(
       start[i] = bb.get_corner_0()[i] + spacing[i] * .5;
     }
   }
-  Ints cur(D, 0);
+  Ints cur(dim, 0);
   Vector<VectorD<D>> ret;
   do {
     ret.push_back(start + get_elementwise_product(cur, spacing));
