@@ -45,5 +45,16 @@ int main(int argc, char *argv[]) {
                                   ExtendedGridIndexD<4>(12, 12, 12, 12))
                        .size(), 0U);
   }
+  {
+    // Index ranges on a 2D sparse grid; the upper bound is inclusive
+    typedef SparseGridStorageD<2, int, UnboundedGridRangeD<2>> Sparse2D;
+    typedef ExtendedGridIndexD<2> EI;
+    Sparse2D s(0);
+    s.add_voxel(EI(1, 1), 5);
+    IMP_TEST_EQUAL(s.get_indexes(EI(1, 1), EI(1, 1)).size(), 1U);
+    IMP_TEST_EQUAL(s.get_indexes(EI(0, 0), EI(2, 2)).size(), 1U);
+    IMP_TEST_EQUAL(s.get_indexes(EI(2, 2), EI(3, 3)).size(), 0U);
+    IMP_TEST_EQUAL(s.get_indexes(EI(2, 2), EI(1, 1)).size(), 0U);
+  }
   return EXIT_SUCCESS;
 }

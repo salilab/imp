@@ -321,11 +321,11 @@ class SparseGridStorageD : public Base {
 #endif
   IndexIterator indexes_begin(const ExtendedGridIndexD<D> &lb,
                               const ExtendedGridIndexD<D> &ub) const {
-    ExtendedGridIndexD<D> eub = ub.get_offset(1, 1, 1);
-    if (lb == ub) {
+    // ub is inclusive, so lb == ub is a range containing one voxel
+    ExtendedGridIndexD<D> eub = ub.get_uniform_offset(1);
+    if (!internal::get_is_non_empty(lb, eub)) {
       return IndexIterator();
     } else {
-      IMP_INTERNAL_CHECK(internal::get_is_non_empty(lb, eub), "empty range");
       return IndexIterator(lb, eub, ItHelper(this));
     }
   }
