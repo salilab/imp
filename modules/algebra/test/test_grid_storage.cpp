@@ -1,12 +1,13 @@
 /**
  *  \file test_grid.cpp   \brief A class to represent a voxel grid.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <IMP/algebra/standard_grids.h>
 #include <IMP/algebra/vector_generators.h>
 #include <IMP/flags.h>
+#include <IMP/test/test_macros.h>
 #include <algorithm>
 
 using namespace IMP::algebra;
@@ -28,6 +29,21 @@ int main(int argc, char *argv[]) {
     }
     std::cout << ids.size() << std::endl;
     IMP_INTERNAL_CHECK(ids.size() == 2 * 3 * 4 * 5, "Sizes don't match");
+  }
+  {
+    // Ranges that miss a non-3D bounded grid should be empty (and not
+    // build a 3D index for the empty result)
+    BoundedGridRangeD<2> r2(IMP::Ints(2, 4));
+    IMP_TEST_EQUAL(r2.get_indexes(ExtendedGridIndexD<2>(10, 10),
+                                  ExtendedGridIndexD<2>(12, 12)).size(), 0U);
+    IMP_TEST_EQUAL(r2.get_indexes(ExtendedGridIndexD<2>(-5, -5),
+                                  ExtendedGridIndexD<2>(-2, -2)).size(), 0U);
+    IMP_TEST_EQUAL(r2.get_indexes(ExtendedGridIndexD<2>(1, 1),
+                                  ExtendedGridIndexD<2>(2, 3)).size(), 6U);
+    BoundedGridRangeD<4> r4(IMP::Ints(4, 4));
+    IMP_TEST_EQUAL(r4.get_indexes(ExtendedGridIndexD<4>(10, 10, 10, 10),
+                                  ExtendedGridIndexD<4>(12, 12, 12, 12))
+                       .size(), 0U);
   }
   return EXIT_SUCCESS;
 }

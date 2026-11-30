@@ -1,7 +1,7 @@
 /**
  *  \file output_helpers.h
  *  \brief manipulation of text, and Interconversion between text and numbers
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 
 #ifndef IMPALGEBRA_INTERNAL_GRID_INTERNAL_H
@@ -134,15 +134,16 @@ inline EI snap(const EI &v, ED d) {
   return EI(is.begin(), is.end());
 }
 template <class EI>
-inline std::pair<EI, EI> empty_range() {
-  return std::make_pair(EI(0, 0, 0), EI(0, 0, 0));
+inline std::pair<EI, EI> empty_range(unsigned int dim) {
+  EI zero(typename EI::Filled(), dim, 0);
+  return std::make_pair(zero, zero);
 }
 
 template <class EI, class ED>
 inline std::pair<EI, EI> intersect(EI l, EI u, ED d) {
   for (unsigned int i = 0; i < l.get_dimension(); ++i) {
-    if (u[i] <= 0) return empty_range<EI>();
-    if (l[i] >= d[i]) return empty_range<EI>();
+    if (u[i] <= 0) return empty_range<EI>(l.get_dimension());
+    if (l[i] >= d[i]) return empty_range<EI>(l.get_dimension());
   }
   return std::make_pair(snap<EI>(l, d), snap<EI>(u, d));
 }
