@@ -321,11 +321,30 @@ class LogEmbeddingD {
     ExtendedGridIndexD<D> ret(typename ExtendedGridIndexD<D>::Uninitialized(),
                               origin_.get_dimension());
     for (unsigned int i = 0; i < get_dimension(); ++i) {
-      double d = o[i] - origin_[i];
-      // cache everything
-      double fi = d / unit_cell_[i];
-      double li = std::log(fi) / std::log(base_[i]);
-      ret.access_data().get_data()[i] = static_cast<int>(std::floor(li));
+      double fi = (o[i] - origin_[i]) / unit_cell_[i];
+      double li;
+      if (base_[i] == 1) {
+        li = fi;
+      } else {
+        // Invert get_coordinates(), where fi = (b^index - 1) / (b - 1)
+        double arg = 1.0 + fi * (base_[i] - 1.0);
+        if (arg > 0) {
+          li = std::log(arg) / std::log(base_[i]);
+        } else {
+          // Beyond the asymptote of the axis: index is -inf for b > 1,
+          // +inf for b < 1
+          li = (base_[i] > 1 ? -1. : 1.)
+               * std::numeric_limits<double>::infinity();
+        }
+      }
+      // Clamp to the range of int, as casting out-of-range values is UB
+      li = std::floor(li);
+      if (li < std::numeric_limits<int>::min()) {
+        li = std::numeric_limits<int>::min();
+      } else if (li > std::numeric_limits<int>::max()) {
+        li = std::numeric_limits<int>::max();
+      }
+      ret.access_data().get_data()[i] = static_cast<int>(li);
     }
     return ret;
   }

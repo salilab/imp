@@ -56,6 +56,28 @@ class Tests(IMP.test.TestCase):
             center = eb.get_center(gi)
             print(center)
 
+    def test_extended_index_round_trip(self):
+        """Test that log embedding maps voxel centers back to their index"""
+        V = IMP.algebra.Vector3D
+        for base in (V(2, 2, 2), V(1, 2, 0.5), V(1, 1, 1), V(1.5, 3, 0.8)):
+            eb = IMP.algebra.LogEmbedding3D(V(1, -2, 3), V(0.5, 1, 2), base)
+            for i in range(10):
+                ei = IMP.algebra.ExtendedGridIndex3D(i, i, i)
+                back = eb.get_extended_index(eb.get_center(ei))
+                self.assertEqual([back[j] for j in range(3)], [i, i, i])
+
+    def test_extended_index_far_below_origin(self):
+        """Test log embedding index of points beyond the axis limit"""
+        V = IMP.algebra.Vector3D
+        eb = IMP.algebra.LogEmbedding3D(V(0, 0, 0), V(1, 1, 1),
+                                        V(2, 2, 0.5))
+        # x: below the b>1 asymptote (origin - cell/(b-1)) -> very negative
+        # z: past the b<1 asymptote (origin + cell/(1-b)) -> very positive
+        ei = eb.get_extended_index(V(-100, 0.5, 100))
+        self.assertLess(ei[0], -1000)
+        self.assertEqual(ei[1], 0)
+        self.assertGreater(ei[2], 1000)
+
     def test_default_embedding_pickle(self):
         """Test (un-)pickle of DefaultEmbedding3D"""
         e1 = IMP.algebra.DefaultEmbedding3D(IMP.algebra.Vector3D(1, 2, 3),
