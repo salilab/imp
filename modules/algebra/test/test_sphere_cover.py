@@ -27,6 +27,20 @@ class Tests(IMP.test.TestCase):
         self.assertAlmostEqual((sampled_centroid - center).get_magnitude(), 0,
                                delta=4 * radius / numpts ** .5)
 
+    def test_get_uniform_surface_cover_few_points(self):
+        """Check uniform cover with fewer points than 2*dimension"""
+        for dim, Sphere, Vector in (
+                (4, IMP.algebra.Sphere4D, IMP.algebra.Vector4D),
+                (5, IMP.algebra.Sphere5D, IMP.algebra.Vector5D)):
+            center = Vector(*range(dim))
+            for n in range(1, 2 * dim + 2):
+                pts = IMP.algebra.get_uniform_surface_cover(
+                    Sphere(center, 2.0), n)
+                self.assertEqual(len(pts), n)
+                for p in pts:
+                    self.assertAlmostEqual(
+                        IMP.algebra.get_distance(p, center), 2.0, delta=1e-6)
+
     def test_get_uniform_surface_cover_not_on_000(self):
         """Check uniform cover when the center is not on (0,0,0)"""
         # IMP.random_number_generator.seed(1)

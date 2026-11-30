@@ -156,7 +156,9 @@ inline Vector<VectorD<D>> native_uniform_cover_unit_sphere(
     unsigned int d, unsigned int n, bool ALL) {
   static_assert(D != 3, "VectorD wrong size");
   Vector<VectorD<D>> ret(n);
-  for (unsigned int i = 0; i < std::min(d, n / (ALL ? 2 : 1)); ++i) {
+  // Use basis vectors (and their negations, if ALL) first...
+  unsigned int nbasis = std::min(d, n / (ALL ? 2 : 1));
+  for (unsigned int i = 0; i < nbasis; ++i) {
     VectorD<D> v = get_basis_vector_kd(d, i);
     if (ALL) {
       ret[2 * i] = v;
@@ -165,7 +167,8 @@ inline Vector<VectorD<D>> native_uniform_cover_unit_sphere(
       ret[i] = v;
     }
   }
-  for (unsigned int i = (ALL ? 2 * d : d); i < n; ++i) {
+  // ...then fill the remaining slots with random points
+  for (unsigned int i = (ALL ? 2 * nbasis : nbasis); i < n; ++i) {
     VectorD<D> v = internal::get_random_vector_on(get_unit_sphere_kd(d));
     if (!ALL && v[d - 1] <= 0) v = -v;
     ret[i] = v;
