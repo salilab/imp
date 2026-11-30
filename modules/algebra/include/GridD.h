@@ -361,7 +361,7 @@ class GridD : public StorageT,
       const {
     ExtendedGridIndexD<D> lb = get_extended_index(bb.get_corner_0());
     ExtendedGridIndexD<D> ub = get_extended_index(bb.get_corner_1());
-    ExtendedGridIndexD<D> eub = ub.get_offset(1, 1, 1);
+    ExtendedGridIndexD<D> eub = ub.get_uniform_offset(1);
     return ExtendedIndexIterator(lb, eub);
   }
   ExtendedIndexIterator extended_indexes_end(const BoundingBoxD<D> &) const {

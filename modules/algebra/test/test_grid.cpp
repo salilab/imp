@@ -7,6 +7,7 @@
 #include <IMP/algebra/standard_grids.h>
 #include <IMP/algebra/vector_generators.h>
 #include <IMP/flags.h>
+#include <IMP/test/test_macros.h>
 #include <algorithm>
 
 using namespace IMP::algebra;
@@ -39,10 +40,24 @@ bool test_marked(const Grid &g, BoundingBox3D bb) {
   }
   return true;
 }
+
+// Extended index ranges on a 2D grid; the upper corner is inclusive
+void test_extended_indexes_2d() {
+  typedef GridD<2, DenseGridStorageD<2, int>, int> Grid2D;
+  Grid2D g(1.0, BoundingBox2D(Vector2D(0., 0.), Vector2D(4., 4.)), 0);
+  BoundingBox2D qbb(Vector2D(-0.5, 1.5), Vector2D(1.5, 2.5));
+  unsigned int n = 0;
+  for (Grid2D::ExtendedIndex ei : g.get_extended_indexes(qbb)) {
+    IMP_TEST_TRUE(ei[0] >= -1 && ei[0] <= 1 && ei[1] >= 1 && ei[1] <= 2);
+    ++n;
+  }
+  IMP_TEST_EQUAL(n, 6U);
+}
 }
 
 int main(int argc, char *argv[]) {
   IMP::setup_from_argv(argc, argv, "Test grid");
+  test_extended_indexes_2d();
   BoundingBox3D bb(Vector3D(0, 0, 0), Vector3D(100, 100, 100));
   BoundingBox3D gbb(get_random_vector_in(bb));
   gbb += get_random_vector_in(bb);
