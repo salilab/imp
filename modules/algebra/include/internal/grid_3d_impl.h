@@ -18,8 +18,10 @@ void compute_voxel(
     const Vector3D &v, int *ivox, Vector3D &remainder) {
   // std::cout << "getting " << v << std::endl;
   for (unsigned int i = 0; i < 3; ++i) {
+    // Voxel values are located at voxel centers, so measure from the
+    // center of the first voxel, not from the grid corner
     double fvox = (v[i] - g.get_bounding_box().get_corner_0()[i]) *
-                  g.get_inverse_unit_cell()[i];
+                  g.get_inverse_unit_cell()[i] - .5;
     ivox[i] = static_cast<int>(std::floor(fvox));
     // std::cout << "setting ivox " << i << " to "
     // << ivox[i] << " for " << fvox << std::endl;
