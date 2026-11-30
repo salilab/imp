@@ -36,5 +36,25 @@ class Tests(IMP.test.TestCase):
         self.assertEqual(552, len(rots))
 
 
+    def test_euler_sampling_counts(self):
+        """Check number of Euler samples for awkward step sizes"""
+        def expected(deg):
+            # phi_steps phis; theta over [0, 180] inclusive with one psi at
+            # each pole, else ~360 * sin(theta) / deg psis
+            phi_steps = int(360. / deg + 0.499 + 0.5)
+            theta_steps = int(180. / deg + 0.499 + 0.5)
+            dtheta = 180. / theta_steps
+            n = 2
+            for j in range(1, theta_steps):
+                n += max(1, int(360. * math.sin(math.radians(j * dtheta))
+                                / deg + 0.5))
+            return phi_steps * n
+        # Accumulating floating point steps used to add or drop samples
+        # for these step sizes
+        for deg in (7, 10, 11, 13, 17):
+            rots = IMP.algebra.get_uniformly_sampled_rotations(
+                math.radians(deg))
+            self.assertEqual(len(rots), expected(deg))
+
 if __name__ == '__main__':
     IMP.test.main()
