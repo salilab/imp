@@ -263,11 +263,14 @@ inline Vector2Ds uniform_cover_sphere(unsigned int N, const Vector2D &center,
                                       double r, bool ALL) {
   Vector2Ds ret(N);
   for (unsigned int i = 0; i < N; ++i) {
+    // Angle from the +y axis, in radians
     double f;
     if (ALL) {
-      f = static_cast<double>(i) / (N + 1);
+      // Evenly spaced around the whole circle
+      f = 2. * PI * static_cast<double>(i) / N;
     } else {
-      f = static_cast<double>(i) / (2 * N + 2);
+      // Evenly spaced over the upper half (y >= center), in (-pi/2, pi/2)
+      f = PI * ((static_cast<double>(i) + .5) / N - .5);
     }
     ret[i] = center + r * Vector2D(sin(f), cos(f));
   }
