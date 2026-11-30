@@ -56,5 +56,24 @@ int main(int argc, char *argv[]) {
     IMP_TEST_EQUAL(s.get_indexes(EI(2, 2), EI(3, 3)).size(), 0U);
     IMP_TEST_EQUAL(s.get_indexes(EI(2, 2), EI(1, 1)).size(), 0U);
   }
+  {
+    // Each voxel of a dense runtime-dimension grid has its own storage
+    typedef DenseGridStorageD<-1, int> DenseKD;
+    int counts[] = {3, 4, 2};
+    DenseKD d(IMP::Ints(counts, counts + 3), 0);
+    IMP::Vector<GridIndexD<-1>> all = d.get_all_indexes();
+    IMP_TEST_EQUAL(all.size(), 24U);
+    for (const GridIndexD<-1> &gi : all) {
+      d[gi] = gi[0] + 10 * gi[1] + 100 * gi[2];
+    }
+    for (const GridIndexD<-1> &gi : all) {
+      IMP_TEST_EQUAL(d[gi], gi[0] + 10 * gi[1] + 100 * gi[2]);
+    }
+    // Layout should match that of fixed-dimension grids (x fastest)
+    int ijk[] = {2, 1, 1};
+    GridIndexD<-1> gi(ijk, ijk + 3);
+    IMP_TEST_EQUAL(d.get_raw_data()[2 + 3 * 1 + 3 * 4 * 1], 112);
+    IMP_TEST_EQUAL(d[gi], 112);
+  }
   return EXIT_SUCCESS;
 }

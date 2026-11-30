@@ -44,7 +44,8 @@ class DenseGridStorageD : public BoundedGridRangeD<D> {
   template <class I>
   unsigned int index(const I &i) const {
     unsigned int ii = 0;
-    for (int d = D - 1; d >= 0; --d) {
+    // Use the index's dimension, as D is -1 for runtime-dimension grids
+    for (int d = static_cast<int>(i.get_dimension()) - 1; d >= 0; --d) {
       unsigned int cur = i[d];
       for (int ld = d - 1; ld >= 0; --ld) {
         cur *= BoundedGridRangeD<D>::get_number_of_voxels(ld);
