@@ -131,7 +131,17 @@ class NearestNeighborD : public IMP::Object {
 #endif
     Ints ret(k + 1);
     data_.fill_nearest_neighbors(data_.get_point(i), k + 1, eps_, ret);
-    return Ints(++ret.begin(), ret.end());
+    // Fewer than k+1 neighbors are found if there are not enough points
+    ret.resize(std::min(k + 1, data_.get_number_of_points()));
+    // Point i is usually first, but need not be if other points coincide
+    // with it; if it was not found at all, drop the farthest neighbor
+    Ints::iterator it = std::find(ret.begin(), ret.end(), static_cast<int>(i));
+    if (it != ret.end()) {
+      ret.erase(it);
+    } else if (ret.size() > k) {
+      ret.pop_back();
+    }
+    return ret;
   }
   Ints get_nearest_neighbors(const algebra::VectorD<D> &v,
                              unsigned int k) const {

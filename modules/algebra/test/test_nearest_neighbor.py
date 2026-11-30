@@ -99,6 +99,15 @@ class Tests(IMP.test.TestCase):
         self.assertEqual(list(nn.get_in_ball(1, 1.0)), [])
         self.assertEqual(list(nn.get_in_ball(0, 0.0)), [])
 
+    def test_nn_query_index(self):
+        """Check k nearest neighbors of a given point"""
+        nn = IMP.algebra.NearestNeighbor3D(self.get_line_points())
+        self.assertEqual(list(nn.get_nearest_neighbors(3, 1)), [2])
+        self.assertEqual(sorted(nn.get_nearest_neighbors(3, 2)), [0, 2])
+        # Asking for more neighbors than there are returns all other points
+        self.assertEqual(sorted(nn.get_nearest_neighbors(0, 5)), [1, 2, 3])
+        self.assertEqual(sorted(nn.get_nearest_neighbors(1, 3)), [0, 2, 3])
+
     def test_object_info(self):
         """Test object get_type_name() and get_version_info()"""
         v1 = IMP.algebra.Vector3D(1, 2, 3)
