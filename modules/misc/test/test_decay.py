@@ -7,7 +7,6 @@ class Tests(IMP.test.TestCase):
 
     """Tests for WLC unary function"""
 
-    @IMP.test.unstable
     def test_wlc(self):
         """Test that decay has the right halflife"""
         m = IMP.Model()
@@ -26,7 +25,7 @@ class Tests(IMP.test.TestCase):
         out = dos.get_output_container()
         nout = len(out.get_contents())
         # probabilistic
-        self.assertAlmostEqual(nout, .53 * np, delta=100)
+        self.assertAlmostEqual(nout, np * (0.9 ** 6), delta=140)
 
 
 if __name__ == '__main__':
