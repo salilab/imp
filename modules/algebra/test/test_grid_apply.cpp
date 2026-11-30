@@ -1,7 +1,7 @@
 /**
  *  \file test_grid.cpp   \brief A class to represent a voxel grid.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <IMP/algebra/standard_grids.h>
@@ -59,6 +59,16 @@ int main(int argc, char *argv[]) {
     }
     Accum out = g.apply(Accum());
     IMP_TEST_EQUAL(out.sum_, 5000);
+  }
+  {
+    // Dense grid with runtime dimension; apply should visit every voxel
+    // and pass the voxel center
+    typedef GridD<-1, DenseGridStorageD<-1, int>, int> GridKD;
+    BoundingBoxKD bb(VectorKD(IMP::Floats(2, 0.)),
+                     VectorKD(IMP::Floats(2, 3.)));
+    GridKD g(1., bb, 1);
+    Accum out = g.apply(Accum());
+    IMP_TEST_EQUAL(out.sum_, 9);
   }
   return EXIT_SUCCESS;
 }

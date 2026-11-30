@@ -1,7 +1,7 @@
 /**
  *  \file output_helpers.h
  *  \brief manipulation of text, and Interconversion between text and numbers
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 
 #ifndef IMPALGEBRA_INTERNAL_GRID_APPLY_H
@@ -56,7 +56,7 @@ struct GridApplier<Functor, Grid, -2> {
                               typename Grid::Vector &center, Functor &f) {
     int *data = index.access_data().get_data();
     for (data[D] = lb[D]; data[D] < ub[D]; ++data[D]) {
-      center[D] = corner[D] + cell[D] * data[D];
+      center[D] = corner[D] + cell[D] * (data[D] + .5);
       if (D == 0) {
         f(g, index, center);
       } else {

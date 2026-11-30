@@ -162,8 +162,12 @@ class DenseGridStorageD : public BoundedGridRangeD<D> {
     typename Grid::ExtendedIndex ub(BoundedGridRangeD<D>::get_end_index());
     typename Grid::Vector corner = g.get_bounding_box().get_corner_0();
     typename Grid::Vector cell = g.get_unit_cell();
-    typename Grid::Index cur;
-    typename Grid::Vector center;
+    // Size the index and center to the grid's dimension (this matters
+    // for runtime-dimension grids, where default construction gives
+    // zero-length storage)
+    typename Grid::Index cur(typename Grid::Index::Uninitialized(),
+                             g.get_dimension());
+    typename Grid::Vector center = corner;
     internal::GridApplier<Functor, Grid, D - 1>::apply(g, lb, ub, corner, cell,
                                                        cur, center, f);
     return f;
