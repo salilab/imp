@@ -370,7 +370,7 @@ class SparseGridStorageD : public Base {
     ExtendedGridIndexD<D> ret(reti.begin(), reti.end());
     for (const auto &it : data_) {
       for (unsigned int i = 0; i < ret.get_dimension(); ++i) {
-        ret.access_data().get_data()[i] = std::min(ret[i], it.first[i]);
+        ret.access_data().get_data()[i] = std::max(ret[i], it.first[i]);
       }
     }
     return ret;
