@@ -35,7 +35,6 @@ class Tests(IMP.test.TestCase):
         print("number of rots", len(rots))
         self.assertEqual(552, len(rots))
 
-
     def test_euler_sampling_counts(self):
         """Check number of Euler samples for awkward step sizes"""
         def expected(deg):
@@ -55,6 +54,7 @@ class Tests(IMP.test.TestCase):
             rots = IMP.algebra.get_uniformly_sampled_rotations(
                 math.radians(deg))
             self.assertEqual(len(rots), expected(deg))
+
 
 if __name__ == '__main__':
     IMP.test.main()
