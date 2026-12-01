@@ -1,8 +1,8 @@
 /**
- *  \file ExponentialNumber.h
+ *  \file IMP/internal/ExponentialNumber.h
  *  \brief Classes to add compile time exponents to numbers.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

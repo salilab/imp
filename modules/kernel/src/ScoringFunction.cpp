@@ -1,8 +1,8 @@
 /**
- *  \file Model.cpp \brief Storage of a model, its restraints,
- *                         constraints and particles.
+ *  \file ScoringFunction.cpp
+ *  \brief Represents a scoring function on the model.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

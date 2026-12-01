@@ -1,7 +1,8 @@
 /**
- *  \file Vector.h    \brief A bounds checked vector.
+ *  \file IMP/internal/Vector.h
+ *  \brief Helper functions for a bounds checked vector.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

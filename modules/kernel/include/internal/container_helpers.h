@@ -1,8 +1,8 @@
 /**
- *  \file container_helpers.h
+ *  \file IMP/internal/container_helpers.h
  *  \brief Internal helpers for container classes.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

@@ -1,7 +1,8 @@
 /**
- *  \file Constraint.cpp \brief Shared score state.
+ *  \file Constraint.cpp
+ *  \brief A base class for constraints.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

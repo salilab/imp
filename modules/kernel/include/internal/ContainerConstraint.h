@@ -1,5 +1,5 @@
 /**
- *  \file ContainerConstraint.h
+ *  \file IMP/internal/ContainerConstraint.h
  *  \brief Templated and more efficient constraint implementation.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.

@@ -1,8 +1,8 @@
 /**
- *  \file IMP/kernel/internal/UnifiedAllocator.h
+ *  \file IMP/internal/UnifiedAllocator.h
  *  \brief Allocator that uses CUDA unified memory
  *
- *  Copyright 2007-2024 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

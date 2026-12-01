@@ -1,8 +1,8 @@
 /**
- *  \file nothing.cpp
- *  \brief nothing
+ *  \file has_debug_vector.cpp
+ *  \brief Check if the compiler provides <debug/vector>.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

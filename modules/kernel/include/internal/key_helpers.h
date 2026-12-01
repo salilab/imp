@@ -1,8 +1,8 @@
 /**
- *  \file key_helpers.h    \brief helpers for declaring keys
+ *  \file IMP/internal/key_helpers.h    \brief helpers for declaring keys
  *  such as classes KeyData, KeyTable and method get_key_data()
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

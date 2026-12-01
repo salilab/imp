@@ -1,6 +1,6 @@
 /**
  *  \file IMP/Configuration.h
- *  \brief Store a set of configurations of the model.
+ *  \brief Store a single configuration of the model.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

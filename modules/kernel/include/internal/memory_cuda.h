@@ -1,8 +1,8 @@
 /**
- *  \file IMP/kernel/internal/memory_cuda.h
+ *  \file IMP/internal/memory_cuda.h
  *  \brief CUDA memory allocation functions
  *
- *  Copyright 2007-2024 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

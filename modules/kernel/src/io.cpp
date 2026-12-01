@@ -1,8 +1,8 @@
 /**
- *  \file file.cpp
- *  \brief Get directories used by IMP.
+ *  \file io.cpp
+ *  \brief Write/read the state of the particles to/from a buffer in memory.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

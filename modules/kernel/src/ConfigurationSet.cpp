@@ -1,9 +1,8 @@
 /**
- *  \file ConfiguratioNSet.cpp
- *  \brief Storage of a model, its restraints,
- *                         constraints and particles.
+ *  \file ConfigurationSet.cpp
+ *  \brief Store a set of configurations of the model.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

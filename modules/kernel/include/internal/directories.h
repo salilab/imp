@@ -1,8 +1,8 @@
 /**
- *  \file directories.h
+ *  \file IMP/internal/directories.h
  *  \brief Get directories used by IMP.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

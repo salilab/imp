@@ -1,7 +1,8 @@
 /**
- *  \file Log.cpp   \brief Logging and error reporting support.
+ *  \file WarningContext.cpp
+ *  \brief Group warnings so they can be output together.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

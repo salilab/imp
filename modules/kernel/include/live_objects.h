@@ -1,8 +1,8 @@
 /**
  *  \file IMP/live_objects.h
- *  \brief A shared base class to help in debugging and things.
+ *  \brief Functions to track and report live (possibly leaked) IMP Objects.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

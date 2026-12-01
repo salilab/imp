@@ -1,7 +1,8 @@
 /**
- *  \file ModelObject.cpp  \brief Single variable function.
+ *  \file ModelObject.cpp
+ *  \brief Base class for objects in a Model that depend on other objects.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <IMP/ModelObject.h>

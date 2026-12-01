@@ -1,7 +1,8 @@
 /**
- *  \file Unit.h     \brief Classes to help with converting between units.
+ *  \file IMP/internal/Unit.h
+ *  \brief Classes to help with converting between units.
  *
- *  Copyright 2007-2024 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

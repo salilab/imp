@@ -1,7 +1,8 @@
 /**
- *  \file static.cpp   \brief all static data for module.
+ *  \file internal/swig_base.cpp
+ *  \brief Functions for use in swig wrappers.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

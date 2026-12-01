@@ -1,7 +1,8 @@
 /**
- *  \file Restraint.cpp   \brief Abstract base class for all restraints.
+ *  \file Decorator.cpp
+ *  \brief The base class for decorators and undecorators.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

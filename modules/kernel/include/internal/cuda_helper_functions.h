@@ -1,8 +1,8 @@
 /**
- *  \file IMP/kernel/internal/cuda_helper_functions.h
+ *  \file IMP/internal/cuda_helper_functions.h
  *  \brief CUDA helper functions, e.g. for error handling.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

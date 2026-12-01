@@ -1,7 +1,6 @@
 /**
  *  \file Configuration.cpp
- *  \brief Storage of a model, its restraints,
- *                         constraints and particles.
+ *  \brief Store a single configuration of the model.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

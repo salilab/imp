@@ -1,5 +1,6 @@
 /**
- *  \file AttributeTable.h    \brief Keys to cache lookup of attribute strings.
+ *  \file IMP/internal/AttributeTable.h
+ *  \brief Storage of particle attributes in the Model.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

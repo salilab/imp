@@ -1,8 +1,8 @@
 /**
- *  \file IMP/RAII.h    \brief Basic types used by IMP.
- *  \brief Temporarily change something; undo the change when object destroyed
+ *  \file IMP/RAII.h
+ *  \brief Temporarily change something; undo the change when object destroyed.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

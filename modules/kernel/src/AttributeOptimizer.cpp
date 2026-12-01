@@ -1,7 +1,8 @@
 /**
- *  \file Optimizer.cpp   \brief Base class for all optimizers.
+ *  \file AttributeOptimizer.cpp
+ *  \brief Base class for optimizers that act on individual attributes.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

@@ -1,7 +1,8 @@
 /**
- *  \file IndexingIterator.h   \brief A class to represent a voxel grid.
+ *  \file IMP/internal/IndexingIterator.h
+ *  \brief A random-access iterator that accesses a container by index.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
