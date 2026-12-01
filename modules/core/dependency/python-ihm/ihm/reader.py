@@ -517,6 +517,10 @@ class SystemReader:
         #: Mapping from ID to :class:`ihm.Assembly` objects
         self.assemblies = IDMapper(self.system.orphan_assemblies, ihm.Assembly)
 
+        #: Mapping from ID to :class:`ihm.AssemblyClass` objects
+        self.assembly_classes = IDMapper(self.system.assembly_classes,
+                                         ihm.AssemblyClass)
+
         #: Mapping from ID to :class:`ihm.AsymUnitRange`
         #: or :class:`ihm.EntityRange` objects
         self.ranges = RangeIDMapper()
@@ -617,6 +621,18 @@ class SystemReader:
             self.system.restraints, ihm.restraint.DerivedDistanceRestraint,
             *(None,) * 4)
 
+        #: Mapping from ID to :class:`ihm.restraint.DerivedAngleRestraint`
+        #: objects
+        self.angle_restraints = IDMapper(
+            self.system.restraints, ihm.restraint.DerivedAngleRestraint,
+            *(None,) * 5)
+
+        #: Mapping from ID to :class:`ihm.restraint.DerivedDihedralRestraint`
+        #: objects
+        self.dihedral_restraints = IDMapper(
+            self.system.restraints, ihm.restraint.DerivedDihedralRestraint,
+            *(None,) * 6)
+
         #: Mapping from ID to :class:`ihm.restraint.HDXRestraint` objects
         self.hdx_restraints = IDMapper(
             self.system.restraints, ihm.restraint.HDXRestraint,
@@ -637,6 +653,16 @@ class SystemReader:
         #: Mapping from ID to :class:`ihm.restraint.RestraintGroup` of
         #: :class:`ihm.restraint.DerivedDistanceRestraint` objects
         self.dist_restraint_groups = IDMapper(
+            self.system.restraint_groups, ihm.restraint.RestraintGroup)
+
+        #: Mapping from ID to :class:`ihm.restraint.RestraintGroup` of
+        #: :class:`ihm.restraint.DerivedAngleRestraint` objects
+        self.angle_restraint_groups = IDMapper(
+            self.system.restraint_groups, ihm.restraint.RestraintGroup)
+
+        #: Mapping from ID to :class:`ihm.restraint.RestraintGroup` of
+        #: :class:`ihm.restraint.DerivedDihedralRestraint` objects
+        self.dihedral_restraint_groups = IDMapper(
             self.system.restraint_groups, ihm.restraint.RestraintGroup)
 
         #: Mapping from ID to :class:`ihm.restraint.RestraintGroup` of
@@ -1607,6 +1633,24 @@ class _AssemblyDetailsHandler(Handler):
             return comp
 
 
+class _AssemblyClassHandler(Handler):
+    category = '_ihm_struct_assembly_class'
+
+    def __call__(self, id, name, type, description):
+        c = self.sysr.assembly_classes.get_by_id(id)
+        c.name, c.type = name, type
+        c.description = description
+
+
+class _AssemblyClassLinkHandler(Handler):
+    category = '_ihm_struct_assembly_class_link'
+
+    def __call__(self, class_id, assembly_id):
+        c = self.sysr.assembly_classes.get_by_id(class_id)
+        a = self.sysr.assemblies.get_by_id(assembly_id)
+        c.append(a)
+
+
 class _LocalFiles(ihm.location.Repository):
     """Placeholder for files stored locally"""
     reference_provider = None
@@ -2433,7 +2477,7 @@ class _AtomSiteHandler(Handler):
                  b_iso_or_equiv: float, label_seq_id: int, label_atom_id,
                  type_symbol, cartn_x: float, cartn_y: float, cartn_z: float,
                  occupancy: float, group_pdb, auth_seq_id, pdbx_pdb_ins_code,
-                 auth_asym_id, label_comp_id, label_alt_id):
+                 auth_asym_id, label_comp_id, label_alt_id, auth_atom_id):
         # seq_id can be None for non-polymers (HETATM)
         seq_id = label_seq_id
         # todo: handle fields other than those output by us
@@ -2464,7 +2508,8 @@ class _AtomSiteHandler(Handler):
             asym_unit=asym, seq_id=our_seq_id, atom_id=label_atom_id,
             type_symbol=type_symbol, x=cartn_x, y=cartn_y,
             z=cartn_z, het=het, biso=b_iso_or_equiv,
-            occupancy=occupancy, alt_id=label_alt_id)
+            occupancy=occupancy, alt_id=label_alt_id,
+            auth_atom_id=auth_atom_id)
         model.add_atom(a)
 
         # Note any residues that have different seq_id and auth_seq_id
@@ -2522,10 +2567,11 @@ class _StartingModelSeqDifHandler(Handler):
     category = '_ihm_starting_model_seq_dif'
 
     def __call__(self, starting_model_id, db_seq_id: int, seq_id: int,
-                 db_comp_id, details):
+                 db_comp_id, db_entity_id, details):
         model = self.sysr.starting_models.get_by_id(starting_model_id)
         sd = ihm.startmodel.SeqDif(db_seq_id=db_seq_id, seq_id=seq_id,
                                    db_comp_id=db_comp_id,
+                                   db_entity_id=db_entity_id,
                                    details=details)
         model.add_seq_dif(sd)
 
@@ -2687,6 +2733,65 @@ class _DerivedDistanceRestraintHandler(Handler):
         r.probability = probability
         r.mic_value = mic_value
         r.random_exclusion_fraction = random_exclusion_fraction
+
+
+class _DerivedAngleRestraintHandler(Handler):
+    category = '_ihm_derived_angle_restraint'
+    _cond_map = {'ALL': True, 'ANY': False, None: None,
+                 ihm.unknown: ihm.unknown}
+
+    def __call__(self, id, group_id, dataset_list_id, feature_id_1,
+                 feature_id_2, feature_id_3, restraint_type,
+                 group_conditionality, probability: float,
+                 angle_lower_limit: float, angle_upper_limit: float,
+                 angle_lower_limit_esd: float,
+                 angle_upper_limit_esd: float,
+                 angle_threshold_mean: float,
+                 angle_threshold_esd: float):
+        r = self.sysr.angle_restraints.get_by_id(id)
+        if group_id is not None:
+            rg = self.sysr.angle_restraint_groups.get_by_id(group_id)
+            rg.append(r)
+        r.dataset = self.sysr.datasets.get_by_id_or_none(dataset_list_id)
+        r.feature1 = self.sysr.features.get_by_id(feature_id_1)
+        r.feature2 = self.sysr.features.get_by_id(feature_id_2)
+        r.feature3 = self.sysr.features.get_by_id(feature_id_3)
+        r.angle = _handle_distance[restraint_type](
+            angle_lower_limit, angle_upper_limit,
+            angle_lower_limit_esd, angle_upper_limit_esd,
+            angle_threshold_mean, angle_threshold_esd)
+        r.restrain_all = self._cond_map[group_conditionality]
+        r.probability = probability
+
+
+class _DerivedDihedralRestraintHandler(Handler):
+    category = '_ihm_derived_dihedral_restraint'
+    _cond_map = {'ALL': True, 'ANY': False, None: None,
+                 ihm.unknown: ihm.unknown}
+
+    def __call__(self, id, group_id, dataset_list_id, feature_id_1,
+                 feature_id_2, feature_id_3, feature_id_4, restraint_type,
+                 group_conditionality, probability: float,
+                 dihedral_lower_limit: float, dihedral_upper_limit: float,
+                 dihedral_lower_limit_esd: float,
+                 dihedral_upper_limit_esd: float,
+                 dihedral_threshold_mean: float,
+                 dihedral_threshold_esd: float):
+        r = self.sysr.dihedral_restraints.get_by_id(id)
+        if group_id is not None:
+            rg = self.sysr.dihedral_restraint_groups.get_by_id(group_id)
+            rg.append(r)
+        r.dataset = self.sysr.datasets.get_by_id_or_none(dataset_list_id)
+        r.feature1 = self.sysr.features.get_by_id(feature_id_1)
+        r.feature2 = self.sysr.features.get_by_id(feature_id_2)
+        r.feature3 = self.sysr.features.get_by_id(feature_id_3)
+        r.feature4 = self.sysr.features.get_by_id(feature_id_4)
+        r.dihedral = _handle_distance[restraint_type](
+            dihedral_lower_limit, dihedral_upper_limit,
+            dihedral_lower_limit_esd, dihedral_upper_limit_esd,
+            dihedral_threshold_mean, dihedral_threshold_esd)
+        r.restrain_all = self._cond_map[group_conditionality]
+        r.probability = probability
 
 
 class _HDXRestraintHandler(Handler):
@@ -4225,7 +4330,8 @@ class IHMVariant(Variant):
         _StructRefHandler, _StructRefSeqHandler, _StructRefSeqDifHandler,
         _EntityPolyHandler, _EntityPolySeqHandler, _EntityNonPolyHandler,
         _EntityPolySegmentHandler, _StructAsymHandler, _AssemblyDetailsHandler,
-        _AssemblyHandler, _ExtRefHandler, _ExtFileHandler, _DatasetListHandler,
+        _AssemblyHandler, _AssemblyClassHandler, _AssemblyClassLinkHandler,
+        _ExtRefHandler, _ExtFileHandler, _DatasetListHandler,
         _DatasetGroupHandler, _DatasetGroupLinkHandler, _DatasetExtRefHandler,
         _DatasetDBRefHandler, _DataTransformationHandler,
         _RelatedDatasetsHandler, _ModelRepresentationHandler,
@@ -4242,7 +4348,8 @@ class IHMVariant(Variant):
         _PolyResidueFeatureHandler, _PolyAtomFeatureHandler,
         _InterfaceResidueFeatureHandler,
         _NonPolyFeatureHandler, _PseudoSiteFeatureHandler, _PseudoSiteHandler,
-        _DerivedDistanceRestraintHandler, _HDXRestraintHandler,
+        _DerivedDistanceRestraintHandler, _DerivedAngleRestraintHandler,
+        _DerivedDihedralRestraintHandler, _HDXRestraintHandler,
         _PredictedContactRestraintHandler,
         _HydroxylRadicalRestraintHandler, _EPRRestraintHandler,
         _CenterHandler, _TransformationHandler, _GeometricObjectHandler,

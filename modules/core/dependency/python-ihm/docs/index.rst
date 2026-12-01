@@ -47,6 +47,7 @@ API Reference:
    dumper
    reader
    dictionary
+   data_rules
    flr
    multi_state_scheme
 

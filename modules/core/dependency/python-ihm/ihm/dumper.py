@@ -1224,6 +1224,25 @@ class _AssemblyDumper(_AssemblyDumperBase):
                         entity_poly_segment_id=comp._range_id)
 
 
+class _AssemblyClassDumper(Dumper):
+    def finalize(self, system):
+        # Assign IDs to classes
+        for nc, c in enumerate(system.assembly_classes):
+            c._id = nc + 1
+
+    def dump(self, system, writer):
+        with writer.loop("_ihm_struct_assembly_class",
+                         ["id", "name", "type", "description"]) as lp:
+            for c in system.assembly_classes:
+                lp.write(id=c._id, name=c.name, type=c.type,
+                         description=c.description)
+        with writer.loop("_ihm_struct_assembly_class_link",
+                         ["class_id", "assembly_id"]) as lp:
+            for c in system.assembly_classes:
+                for a in c:
+                    lp.write(class_id=c._id, assembly_id=a._id)
+
+
 class _ExternalReferenceDumper(Dumper):
     """Output information on externally referenced files
        (i.e. anything that refers to a Location that isn't
@@ -1615,7 +1634,7 @@ class _StartingModelDumper(Dumper):
                 "_ihm_starting_model_seq_dif",
                 ["id", "entity_id", "asym_id",
                  "seq_id", "comp_id", "starting_model_id",
-                 "db_asym_id", "db_seq_id", "db_comp_id",
+                 "db_asym_id", "db_seq_id", "db_comp_id", "db_entity_id",
                  "details"]) as lp:
             for model in self._starting_models_by_id:
                 for sd in model.get_seq_dif():
@@ -1627,6 +1646,7 @@ class _StartingModelDumper(Dumper):
                         seq_id=sd.seq_id, comp_id=comp.id,
                         db_asym_id=model.asym_id, db_seq_id=sd.db_seq_id,
                         db_comp_id=sd.db_comp_id, starting_model_id=model._id,
+                        db_entity_id=sd.db_entity_id,
                         details=sd.details)
 
 
@@ -1990,7 +2010,8 @@ class _ModelDumperBase(Dumper):
               "label_alt_id", "label_comp_id", "label_seq_id", "auth_seq_id",
               "pdbx_PDB_ins_code", "label_asym_id", "Cartn_x", "Cartn_y",
               "Cartn_z", "occupancy", "label_entity_id", "auth_asym_id",
-              "auth_comp_id", "B_iso_or_equiv", "pdbx_PDB_model_num"]
+              "auth_comp_id", "auth_atom_id", "B_iso_or_equiv",
+              "pdbx_PDB_model_num"]
         if add_ihm:
             it.append("ihm_model_id")
         with writer.loop("_atom_site", it) as lp:
@@ -2017,6 +2038,7 @@ class _ModelDumperBase(Dumper):
                              label_asym_id=atom.asym_unit._id,
                              label_entity_id=atom.asym_unit.entity._id,
                              label_seq_id=label_seq_id,
+                             auth_atom_id=atom.auth_atom_id or atom.atom_id,
                              auth_seq_id=auth_seq_id, auth_comp_id=comp.id,
                              pdbx_PDB_ins_code=ins or ihm.unknown,
                              auth_asym_id=atom.asym_unit.strand_id,
@@ -2869,6 +2891,79 @@ class _DerivedDistanceRestraintDumper(Dumper):
                              r.distance.distance_threshold_esd),
                          probability=r.probability, mic_value=r.mic_value,
                          random_exclusion_fraction=r.random_exclusion_fraction,
+                         group_conditionality=condmap[r.restrain_all],
+                         dataset_list_id=r.dataset._id if r.dataset else None)
+
+
+class _DerivedAngleRestraintDumper(Dumper):
+    def finalize(self, system):
+        (self._restraints_by_id,
+         self._group_for_id) = _finalize_restraints_and_groups(
+            system, restraint.DerivedAngleRestraint)
+
+    def dump(self, system, writer):
+        condmap = {True: 'ALL', False: 'ANY', None: None,
+                   ihm.unknown: ihm.unknown}
+        with writer.loop("_ihm_derived_angle_restraint",
+                         ["id", "group_id", "feature_id_1", "feature_id_2",
+                          "feature_id_3", "restraint_type",
+                          "angle_lower_limit", "angle_upper_limit",
+                          "angle_lower_limit_esd", "angle_upper_limit_esd",
+                          "angle_threshold_mean", "angle_threshold_esd",
+                          "probability", "group_conditionality",
+                          "dataset_list_id"]) as lp:
+            for r in self._restraints_by_id:
+                lp.write(id=r._id,
+                         group_id=self._group_for_id.get(r._id, None),
+                         feature_id_1=r.feature1._id,
+                         feature_id_2=r.feature2._id,
+                         feature_id_3=r.feature3._id,
+                         restraint_type=r.angle.restraint_type,
+                         angle_lower_limit=r.angle.lower_limit,
+                         angle_upper_limit=r.angle.upper_limit,
+                         angle_lower_limit_esd=r.angle.lower_limit_esd,
+                         angle_upper_limit_esd=r.angle.upper_limit_esd,
+                         angle_threshold_mean=r.angle.threshold_mean,
+                         angle_threshold_esd=r.angle.threshold_esd,
+                         probability=r.probability,
+                         group_conditionality=condmap[r.restrain_all],
+                         dataset_list_id=r.dataset._id if r.dataset else None)
+
+
+class _DerivedDihedralRestraintDumper(Dumper):
+    def finalize(self, system):
+        (self._restraints_by_id,
+         self._group_for_id) = _finalize_restraints_and_groups(
+            system, restraint.DerivedDihedralRestraint)
+
+    def dump(self, system, writer):
+        condmap = {True: 'ALL', False: 'ANY', None: None,
+                   ihm.unknown: ihm.unknown}
+        with writer.loop("_ihm_derived_dihedral_restraint",
+                         ["id", "group_id", "feature_id_1", "feature_id_2",
+                          "feature_id_3", "feature_id_4", "restraint_type",
+                          "dihedral_lower_limit", "dihedral_upper_limit",
+                          "dihedral_lower_limit_esd",
+                          "dihedral_upper_limit_esd",
+                          "dihedral_threshold_mean", "dihedral_threshold_esd",
+                          "probability", "group_conditionality",
+                          "dataset_list_id"]) as lp:
+            for r in self._restraints_by_id:
+                d = r.dihedral
+                lp.write(id=r._id,
+                         group_id=self._group_for_id.get(r._id, None),
+                         feature_id_1=r.feature1._id,
+                         feature_id_2=r.feature2._id,
+                         feature_id_3=r.feature3._id,
+                         feature_id_4=r.feature4._id,
+                         restraint_type=d.restraint_type,
+                         dihedral_lower_limit=d.lower_limit,
+                         dihedral_upper_limit=d.upper_limit,
+                         dihedral_lower_limit_esd=d.lower_limit_esd,
+                         dihedral_upper_limit_esd=d.upper_limit_esd,
+                         dihedral_threshold_mean=d.threshold_mean,
+                         dihedral_threshold_esd=d.threshold_esd,
+                         probability=r.probability,
                          group_conditionality=condmap[r.restrain_all],
                          dataset_list_id=r.dataset._id if r.dataset else None)
 
@@ -4302,11 +4397,13 @@ class IHMVariant(Variant):
         _EntityPolySegmentDumper, _EntityBranchListDumper, _EntityBranchDumper,
         _StructAsymDumper, _IHMPolySeqSchemeDumper,
         _NonPolySchemeDumper, _BranchSchemeDumper, _BranchDescriptorDumper,
-        _BranchLinkDumper, _AssemblyDumper, _ExternalReferenceDumper,
+        _BranchLinkDumper, _AssemblyDumper, _AssemblyClassDumper,
+        _ExternalReferenceDumper,
         _DatasetDumper, _ModelRepresentationDumper, _StartingModelDumper,
         _ProtocolDumper, _PostProcessDumper, _PseudoSiteDumper,
         _GeometricObjectDumper, _FeatureDumper, _CrossLinkDumper,
         _GeometricRestraintDumper, _DerivedDistanceRestraintDumper,
+        _DerivedAngleRestraintDumper, _DerivedDihedralRestraintDumper,
         _HDXRestraintDumper, _HydroxylRadicalRestraintDumper,
         _PredictedContactRestraintDumper, _EM3DDumper, _EM2DDumper, _SASDumper,
         _ProbeDumper, _EPRDumper,

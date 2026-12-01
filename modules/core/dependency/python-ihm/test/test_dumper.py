@@ -1756,6 +1756,56 @@ _ihm_struct_assembly_details.entity_poly_segment_id
 #
 """)
 
+    def test_assembly_class(self):
+        """Test AssemblyClassDumper"""
+        system = ihm.System()
+        e1 = ihm.Entity('ACG', description='foo')
+        e2 = ihm.Entity('AW', description='baz')
+        a1 = ihm.AsymUnit(e1)
+        a2 = ihm.AsymUnit(e1)
+        a3 = ihm.AsymUnit(e2)
+        system.entities.extend((e1, e2))
+        system.asym_units.extend((a1, a2, a3))
+
+        asmb1 = ihm.Assembly([a1, a2(2, 3)])
+        asmb2 = ihm.Assembly([a1, a2])
+        cls1 = ihm.AssemblyClass(
+            [asmb1], name="class1", type="Structural Hierarchy",
+            description="desc1")
+        cls2 = ihm.AssemblyClass(
+            [asmb1, asmb2], name="class2", type="Functional",
+            description="desc2")
+        cls3 = ihm.AssemblyClass(
+            [asmb2], name="class3")
+        system.assembly_classes.extend((cls1, cls2, cls3))
+
+        asmb1._id = 1
+        asmb2._id = 2
+
+        dumper = ihm.dumper._AssemblyClassDumper()
+        dumper.finalize(system)
+        out = _get_dumper_output(dumper, system)
+        self.assertEqual(out, """#
+loop_
+_ihm_struct_assembly_class.id
+_ihm_struct_assembly_class.name
+_ihm_struct_assembly_class.type
+_ihm_struct_assembly_class.description
+1 class1 'Structural Hierarchy' desc1
+2 class2 Functional desc2
+3 class3 Other .
+#
+#
+loop_
+_ihm_struct_assembly_class_link.class_id
+_ihm_struct_assembly_class_link.assembly_id
+1 1
+2 1
+2 2
+3 2
+#
+""")
+
     def test_external_reference_dumper(self):
         """Test ExternalReferenceDumper"""
         system = ihm.System()
@@ -2203,8 +2253,11 @@ _ihm_model_representation_details.description
 
             def get_seq_dif(self):
                 return [ihm.startmodel.MSESeqDif(db_seq_id=5, seq_id=7),
+                        ihm.startmodel.MSESeqDif(db_seq_id=4, seq_id=6,
+                                                 db_entity_id=99),
                         ihm.startmodel.SeqDif(db_seq_id=6, seq_id=8,
                                               db_comp_id='LEU',
+                                              db_entity_id=98,
                                               details='LEU -> GLY')]
 
         system = ihm.System()
@@ -2355,11 +2408,14 @@ _ihm_starting_model_seq_dif.starting_model_id
 _ihm_starting_model_seq_dif.db_asym_id
 _ihm_starting_model_seq_dif.db_seq_id
 _ihm_starting_model_seq_dif.db_comp_id
+_ihm_starting_model_seq_dif.db_entity_id
 _ihm_starting_model_seq_dif.details
-1 42 99 7 MET 1 A 5 MSE 'Conversion of modified residue MSE to MET'
-2 42 99 8 GLY 1 A 6 LEU 'LEU -> GLY'
-3 42 99 7 MET 2 A 5 MSE 'Conversion of modified residue MSE to MET'
-4 42 99 8 GLY 2 A 6 LEU 'LEU -> GLY'
+1 42 99 7 MET 1 A 5 MSE . 'Conversion of modified residue MSE to MET'
+2 42 99 6 ALA 1 A 4 MSE 99 'Conversion of modified residue MSE to MET'
+3 42 99 8 GLY 1 A 6 LEU 98 'LEU -> GLY'
+4 42 99 7 MET 2 A 5 MSE . 'Conversion of modified residue MSE to MET'
+5 42 99 6 ALA 2 A 4 MSE 99 'Conversion of modified residue MSE to MET'
+6 42 99 8 GLY 2 A 6 LEU 98 'LEU -> GLY'
 #
 """)
 
@@ -3072,7 +3128,8 @@ _ihm_sphere_obj_site.model_id
                                        het=True),
                         ihm.model.Atom(asym_unit=asym, seq_id=2, atom_id='N',
                                        type_symbol='N', x=4.0, y=5.0, z=6.0,
-                                       biso=42.0, occupancy=0.2, alt_id='A')]
+                                       biso=42.0, occupancy=0.2, alt_id='A',
+                                       auth_atom_id='N2')]
 
         dumper = ihm.dumper._ModelDumper()
         dumper.finalize(system)  # assign model/group IDs
@@ -3120,12 +3177,13 @@ _atom_site.occupancy
 _atom_site.label_entity_id
 _atom_site.auth_asym_id
 _atom_site.auth_comp_id
+_atom_site.auth_atom_id
 _atom_site.B_iso_or_equiv
 _atom_site.pdbx_PDB_model_num
 _atom_site.ihm_model_id
-ATOM 1 C C . ALA 1 1 ? X 1.000 2.000 3.000 . 9 X ALA . 1 1
-HETATM 2 C CA . ALA 1 1 ? X 10.000 20.000 30.000 . 9 X ALA . 1 1
-ATOM 3 N N A CYS 2 2 ? X 4.000 5.000 6.000 0.200 9 X CYS 42.000 1 1
+ATOM 1 C C . ALA 1 1 ? X 1.000 2.000 3.000 . 9 X ALA C . 1 1
+HETATM 2 C CA . ALA 1 1 ? X 10.000 20.000 30.000 . 9 X ALA CA . 1 1
+ATOM 3 N N A CYS 2 2 ? X 4.000 5.000 6.000 0.200 9 X CYS N2 42.000 1 1
 #
 #
 loop_
@@ -3144,19 +3202,19 @@ N
         asym.auth_seq_id_map = -1
         out = _get_dumper_output(dumper, system)
         self.assertEqual(
-            out.split('\n')[44:47:2],
-            ["ATOM 1 C C . ALA 1 0 ? X 1.000 2.000 3.000 . 9 X ALA . 1 1",
+            out.split('\n')[45:48:2],
+            ["ATOM 1 C C . ALA 1 0 ? X 1.000 2.000 3.000 . 9 X ALA C . 1 1",
              "ATOM 3 N N A CYS 2 1 ? X 4.000 5.000 6.000 "
-             "0.200 9 X CYS 42.000 1 1"])
+             "0.200 9 X CYS N2 42.000 1 1"])
 
         # With auth_seq_id map
         asym.auth_seq_id_map = {1: 42, 2: 99}
         out = _get_dumper_output(dumper, system)
         self.assertEqual(
-            out.split('\n')[44:47:2],
-            ["ATOM 1 C C . ALA 1 42 ? X 1.000 2.000 3.000 . 9 X ALA . 1 1",
+            out.split('\n')[45:48:2],
+            ["ATOM 1 C C . ALA 1 42 ? X 1.000 2.000 3.000 . 9 X ALA C . 1 1",
              "ATOM 3 N N A CYS 2 99 ? X 4.000 5.000 6.000 "
-             "0.200 9 X CYS 42.000 1 1"])
+             "0.200 9 X CYS N2 42.000 1 1"])
 
         # With duplicate atom IDs (atoms[0] is already 'C')
         model._atoms[1].atom_id = 'C'
@@ -3208,10 +3266,10 @@ N
 
         out = _get_dumper_output(dumper, system)
         self.assertEqual(
-            out.split('\n')[44:47],
-            ['HETATM 1 O O . HOH . 42 ? X 1.000 2.000 3.000 . 9 X HOH . 1 1',
-             'HETATM 2 O O . HOH . 99 ? X 4.000 5.000 6.000 . 9 X HOH . 1 1',
-             'HETATM 3 O O . HOH . 3 ? X 7.000 8.000 9.000 . 9 X HOH . 1 1'])
+            out.split('\n')[45:48],
+            ['HETATM 1 O O . HOH . 42 ? X 1.000 2.000 3.000 . 9 X HOH O . 1 1',
+             'HETATM 2 O O . HOH . 99 ? X 4.000 5.000 6.000 . 9 X HOH O . 1 1',
+             'HETATM 3 O O . HOH . 3 ? X 7.000 8.000 9.000 . 9 X HOH O . 1 1'])
 
     def test_not_modeled_residue_range_dumper(self):
         """Test NotModeledResidueRangeDumper"""
@@ -4617,6 +4675,147 @@ _ihm_derived_distance_restraint.dataset_list_id
         dumper = ihm.dumper._DerivedDistanceRestraintDumper()
         # r1 cannot be in multiple groups (rg1 and rg2)
         self.assertRaises(ValueError, dumper.finalize, system)
+
+    def test_derived_angle_restraint_dumper(self):
+        """Test DerivedAngleRestraintDumper"""
+        class MockObject:
+            pass
+        system = ihm.System()
+
+        feat1 = MockObject()
+        feat1._id = 44
+        feat2 = MockObject()
+        feat2._id = 84
+        feat3 = MockObject()
+        feat3._id = 12
+        dataset = MockObject()
+        dataset._id = 97
+
+        lowang = ihm.restraint.LowerBoundDistanceRestraint(90.0, esd=1.5)
+        unkang = ihm.restraint.DistanceRestraint()
+        harmang = ihm.restraint.HarmonicDistanceRestraint(114.6, esd=1.0)
+        luang = ihm.restraint.LowerUpperBoundDistanceRestraint(
+            100.0, 120.0, 2.0, 3.0)
+        r1 = ihm.restraint.DerivedAngleRestraint(
+            dataset=dataset, feature1=feat1, feature2=feat2, feature3=feat3,
+            angle=lowang, probability=0.8, restrain_all=True)
+        r2 = ihm.restraint.DerivedAngleRestraint(
+            dataset=dataset, feature1=feat1, feature2=feat2, feature3=feat3,
+            angle=luang, probability=0.4, restrain_all=False)
+        r3 = ihm.restraint.DerivedAngleRestraint(
+            dataset=None, feature1=feat1, feature2=feat2, feature3=feat3,
+            angle=unkang)
+        r4 = ihm.restraint.DerivedAngleRestraint(
+            dataset=dataset, feature1=feat1, feature2=feat2, feature3=feat3,
+            angle=harmang, restrain_all=ihm.unknown)
+        rg = ihm.restraint.RestraintGroup((r2, r3))
+        # r2 is in restraints and groups
+        system.restraints.extend((r1, r2, r4))
+        system.restraint_groups.append(rg)
+
+        dumper = ihm.dumper._DerivedAngleRestraintDumper()
+        dumper.finalize(system)  # assign IDs
+
+        out = _get_dumper_output(dumper, system)
+        self.assertEqual(out, """#
+loop_
+_ihm_derived_angle_restraint.id
+_ihm_derived_angle_restraint.group_id
+_ihm_derived_angle_restraint.feature_id_1
+_ihm_derived_angle_restraint.feature_id_2
+_ihm_derived_angle_restraint.feature_id_3
+_ihm_derived_angle_restraint.restraint_type
+_ihm_derived_angle_restraint.angle_lower_limit
+_ihm_derived_angle_restraint.angle_upper_limit
+_ihm_derived_angle_restraint.angle_lower_limit_esd
+_ihm_derived_angle_restraint.angle_upper_limit_esd
+_ihm_derived_angle_restraint.angle_threshold_mean
+_ihm_derived_angle_restraint.angle_threshold_esd
+_ihm_derived_angle_restraint.probability
+_ihm_derived_angle_restraint.group_conditionality
+_ihm_derived_angle_restraint.dataset_list_id
+1 . 44 84 12 'lower bound' 90.000 . 1.500 . . . 0.800 ALL 97
+2 1 44 84 12 'lower and upper bound' 100.000 120.000 2.000 3.000 . . 0.400 ANY
+97
+3 . 44 84 12 harmonic 114.600 114.600 . . 114.600 1.000 . ? 97
+4 1 44 84 12 . . . . . . . . . .
+#
+""")
+
+    def test_derived_angle_restraint_dumper_fail(self):
+        """Test DerivedAngleRestraintDumper multi-group failure"""
+        class MockObject:
+            pass
+        system = ihm.System()
+        feat = MockObject()
+        ang = ihm.restraint.LowerBoundDistanceRestraint(25.0)
+        r1 = ihm.restraint.DerivedAngleRestraint(
+            dataset=None, feature1=feat, feature2=feat, feature3=feat,
+            angle=ang)
+        rg1 = ihm.restraint.RestraintGroup([r1])
+        rg2 = ihm.restraint.RestraintGroup([r1])
+        system.restraint_groups.extend((rg1, rg2))
+
+        dumper = ihm.dumper._DerivedAngleRestraintDumper()
+        # r1 cannot be in multiple groups (rg1 and rg2)
+        self.assertRaises(ValueError, dumper.finalize, system)
+
+    def test_derived_dihedral_restraint_dumper(self):
+        """Test DerivedDihedralRestraintDumper"""
+        class MockObject:
+            pass
+        system = ihm.System()
+
+        feats = []
+        for i in range(4):
+            feat = MockObject()
+            feat._id = 10 + i
+            feats.append(feat)
+        dataset = MockObject()
+        dataset._id = 97
+
+        upang = ihm.restraint.UpperBoundDistanceRestraint(-30.0, esd=1.5)
+        unkang = ihm.restraint.DistanceRestraint()
+        harmang = ihm.restraint.HarmonicDistanceRestraint(-52.7, esd=2.3)
+        r1 = ihm.restraint.DerivedDihedralRestraint(
+            dataset, *feats, dihedral=upang, probability=0.8,
+            restrain_all=True)
+        r2 = ihm.restraint.DerivedDihedralRestraint(
+            dataset, *feats, dihedral=harmang, probability=0.4,
+            restrain_all=False)
+        r3 = ihm.restraint.DerivedDihedralRestraint(
+            None, *feats, dihedral=unkang)
+        rg = ihm.restraint.RestraintGroup((r2, r3))
+        system.restraints.extend((r1, r2))
+        system.restraint_groups.append(rg)
+
+        dumper = ihm.dumper._DerivedDihedralRestraintDumper()
+        dumper.finalize(system)  # assign IDs
+
+        out = _get_dumper_output(dumper, system)
+        self.assertEqual(out, """#
+loop_
+_ihm_derived_dihedral_restraint.id
+_ihm_derived_dihedral_restraint.group_id
+_ihm_derived_dihedral_restraint.feature_id_1
+_ihm_derived_dihedral_restraint.feature_id_2
+_ihm_derived_dihedral_restraint.feature_id_3
+_ihm_derived_dihedral_restraint.feature_id_4
+_ihm_derived_dihedral_restraint.restraint_type
+_ihm_derived_dihedral_restraint.dihedral_lower_limit
+_ihm_derived_dihedral_restraint.dihedral_upper_limit
+_ihm_derived_dihedral_restraint.dihedral_lower_limit_esd
+_ihm_derived_dihedral_restraint.dihedral_upper_limit_esd
+_ihm_derived_dihedral_restraint.dihedral_threshold_mean
+_ihm_derived_dihedral_restraint.dihedral_threshold_esd
+_ihm_derived_dihedral_restraint.probability
+_ihm_derived_dihedral_restraint.group_conditionality
+_ihm_derived_dihedral_restraint.dataset_list_id
+1 . 10 11 12 13 'upper bound' . -30.000 . 1.500 . . 0.800 ALL 97
+2 1 10 11 12 13 harmonic -52.700 -52.700 . . -52.700 2.300 0.400 ANY 97
+3 1 10 11 12 13 . . . . . . . . . .
+#
+""")
 
     def test_hdx_restraint_dumper(self):
         """Test HDXRestraintDumper"""

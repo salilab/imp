@@ -1,3 +1,30 @@
+HEAD
+====
+  - The new :mod:`ihm.data_rules` module can read a set of PDB-IHM
+    data rules (as defined by the ``pdbx_data_rule`` family of
+    categories) and validate mmCIF or BinaryCIF files against them
+    in a given context (e.g. deposition or archive),
+    reporting errors and warnings for any violated rules.
+  - :class:`ihm.dictionary.Dictionary` now also stores all item types
+    defined in the dictionary, and the detail text of enumerated values.
+  - New :class:`ihm.restraint.DerivedAngleRestraint` and
+    :class:`ihm.restraint.DerivedDihedralRestraint` classes allow for
+    restraints on angles and dihedrals between features (mapping to the
+    ``ihm_derived_angle_restraint`` and ``ihm_derived_dihedral_restraint``
+    categories). These use the existing
+    :class:`ihm.restraint.DistanceRestraint` subclasses (e.g.
+    :class:`~ihm.restraint.HarmonicDistanceRestraint`) to describe the
+    restraint, which now also provide generic ``lower_limit``,
+    ``upper_limit``, ``lower_limit_esd``, ``upper_limit_esd``,
+    ``threshold_mean`` and ``threshold_esd`` attributes (the existing
+    ``distance_*`` attributes are aliases for these).
+  - The C-accelerated mmCIF and BinaryCIF readers now store integer values
+    as 64-bit integers, so the full range of BinaryCIF Uint32 values can be
+    read into integer keywords. Bugfix: integers too large to be represented
+    in mmCIF files (or as BinaryCIF strings or floats) now raise a
+    ValueError rather than silently wrapping around (previously, any value
+    outside of the 32-bit signed int range would be read incorrectly).
+
 2.13 - 2026-11-11
 =================
   - The new :attr:`ihm.System.models` gives a flat view of every

@@ -1,12 +1,13 @@
 diff --git a/setup.py b/setup.py
-index 0dcdf66..104bae8 100755
+index e8f53f2..6d9e3af 100755
 --- a/setup.py
 +++ b/setup.py
-@@ -50,7 +50,7 @@ if build_ext:
+@@ -52,8 +52,7 @@ if build_ext:
                       extra_compile_args=cargs,
                       swig_opts=['-keyword', '-nodefaultctor',
                                  '-nodefaultdtor', '-noproxy'],
--                     optional=True,
+-                     # Make mandatory when building wheels with cibuildwheel
+-                     optional=os.environ.get("CIBUILDWHEEL", "0") != "1",
 +                     optional=False,
                       **ext_limited_args)]
  else:

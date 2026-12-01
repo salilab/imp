@@ -1,5 +1,6 @@
 #!/bin/sh
-# Build a Debian package from source
+# Build a Debian source package
+# Any arguments are passed to dpkg-buildpackage (e.g. -us -uc to skip signing)
 
 set -e
 
@@ -21,4 +22,4 @@ if [ "${CODENAME}" = "focal" ]; then
   sed -i -e "s/debhelper-compat (= 13)/debhelper-compat (= 12)/" debian/control
 fi
 
-dpkg-buildpackage -S
+dpkg-buildpackage -S "$@"
