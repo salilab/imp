@@ -502,7 +502,15 @@ _ihm_sphere_obj_site.model_id
         d.finalize(po.system)
         d.dump(po.system, w)
         out = fh.getvalue()
-        self.assertEqual(out, """#
+        # Determine whether we're using a version of python-ihm that
+        # supports auth_atom_id
+        a = ihm.model.Atom(None, None, None, None, 0., 0., 0.)
+        if hasattr(a, 'auth_atom_id'):
+            aa_header = "\n_atom_site.auth_atom_id"
+            aa_val = " CA"
+        else:
+            aa_header = aa_val = ""
+        self.assertEqual(out, f"""#
 loop_
 _ihm_model_list.model_id
 _ihm_model_list.model_name
@@ -542,12 +550,12 @@ _atom_site.Cartn_z
 _atom_site.occupancy
 _atom_site.label_entity_id
 _atom_site.auth_asym_id
-_atom_site.auth_comp_id
+_atom_site.auth_comp_id{aa_header}
 _atom_site.B_iso_or_equiv
 _atom_site.pdbx_PDB_model_num
 _atom_site.ihm_model_id
-ATOM 1 . CA . MET 1 1 ? A -8.986 11.688 -5.817 . 1 A MET . 1 1
-ATOM 2 . CA . GLU 2 2 ? A -8.986 11.688 -5.817 . 1 A GLU . 1 1
+ATOM 1 . CA . MET 1 1 ? A -8.986 11.688 -5.817 . 1 A MET{aa_val} . 1 1
+ATOM 2 . CA . GLU 2 2 ? A -8.986 11.688 -5.817 . 1 A GLU{aa_val} . 1 1
 #
 #
 loop_
@@ -1934,7 +1942,15 @@ _ihm_3dem_restraint.details
         w = ihm.format.CifWriter(fh)
         d.dump_seq_dif(po.system, w)
         out = fh.getvalue()
-        self.assertEqual(out, """#
+        # Determine whether we're using a version of python-ihm that
+        # supports 'ihm_starting_model_seq_dif.db_entity_id`
+        s = ihm.startmodel.SeqDif(None, None, None)
+        if hasattr(s, 'db_entity_id'):
+            sd_header = "\n_ihm_starting_model_seq_dif.db_entity_id"
+            sd_value = " ."
+        else:
+            sd_header = sd_value = ""
+        self.assertEqual(out, f"""#
 loop_
 _ihm_starting_model_seq_dif.id
 _ihm_starting_model_seq_dif.entity_id
@@ -1944,10 +1960,10 @@ _ihm_starting_model_seq_dif.comp_id
 _ihm_starting_model_seq_dif.starting_model_id
 _ihm_starting_model_seq_dif.db_asym_id
 _ihm_starting_model_seq_dif.db_seq_id
-_ihm_starting_model_seq_dif.db_comp_id
+_ihm_starting_model_seq_dif.db_comp_id{sd_header}
 _ihm_starting_model_seq_dif.details
-1 1 A 1 GLU 1 A 1 MET 'Mutation of MET to GLU'
-2 1 A 2 LEU 1 A 2 GLU 'Mutation of GLU to LEU'
+1 1 A 1 GLU 1 A 1 MET{sd_value} 'Mutation of MET to GLU'
+2 1 A 2 LEU 1 A 2 GLU{sd_value} 'Mutation of GLU to LEU'
 #
 """)
 
@@ -1975,7 +1991,15 @@ _ihm_starting_model_seq_dif.details
         d.finalize(s)
         d.dump_seq_dif(s, w)
         out = fh.getvalue()
-        self.assertEqual(out, """#
+        # Determine whether we're using a version of python-ihm that
+        # supports 'ihm_starting_model_seq_dif.db_entity_id`
+        s = ihm.startmodel.SeqDif(None, None, None)
+        if hasattr(s, 'db_entity_id'):
+            sd_header = "\n_ihm_starting_model_seq_dif.db_entity_id"
+            sv = " ."
+        else:
+            sd_header = sv = ""
+        self.assertEqual(out, f"""#
 loop_
 _ihm_starting_model_seq_dif.id
 _ihm_starting_model_seq_dif.entity_id
@@ -1985,9 +2009,9 @@ _ihm_starting_model_seq_dif.comp_id
 _ihm_starting_model_seq_dif.starting_model_id
 _ihm_starting_model_seq_dif.db_asym_id
 _ihm_starting_model_seq_dif.db_seq_id
-_ihm_starting_model_seq_dif.db_comp_id
+_ihm_starting_model_seq_dif.db_comp_id{sd_header}
 _ihm_starting_model_seq_dif.details
-1 4 H 42 MET dummy-m1 X 40 MSE 'Conversion of modified residue MSE to MET'
+1 4 H 42 MET dummy-m1 X 40 MSE{sv} 'Conversion of modified residue MSE to MET'
 #
 """)
 
