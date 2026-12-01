@@ -1,6 +1,7 @@
 /**
- *  \file output_helpers.h
- *  \brief manipulation of text, and Interconversion between text and numbers
+ *  \file IMP/algebra/internal/grid_internal.h
+ *  \brief Internal helpers for grid index ranges and iteration.
+ *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 

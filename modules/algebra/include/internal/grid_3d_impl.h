@@ -1,5 +1,6 @@
 /**
- *  \file grid_3d_impl.h   \brief A class to represent a voxel grid.
+ *  \file IMP/algebra/internal/grid_3d_impl.h
+ *  \brief Helpers for trilinear interpolation on 3D grids.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

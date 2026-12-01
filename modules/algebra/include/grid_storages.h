@@ -1,6 +1,6 @@
 /**
  *  \file IMP/algebra/grid_storages.h
- *  \brief A class to represent a voxel grid.
+ *  \brief Dense and sparse storage of the voxel data in a grid.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

@@ -1,6 +1,7 @@
 /**
- *  \file output_helpers.h
- *  \brief manipulation of text, and Interconversion between text and numbers
+ *  \file IMP/algebra/internal/grid_interpolation.h
+ *  \brief Linear interpolation of values on grids of any dimension.
+ *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 

@@ -1,6 +1,6 @@
 /**
  *  \file vector_generators.cpp
- *  \brief Support for rigid bodies.
+ *  \brief Functions to generate vectors.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

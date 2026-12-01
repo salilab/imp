@@ -1,5 +1,6 @@
 /**
- *  \file test_grid.cpp   \brief A class to represent a voxel grid.
+ *  \file test_grid_apply.cpp
+ *  \brief Test applying functors to every voxel in a grid.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

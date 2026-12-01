@@ -1,5 +1,6 @@
 /**
- *  \file test_grid.cpp   \brief A class to represent a voxel grid.
+ *  \file test_grid_storage.cpp
+ *  \brief Test grid ranges and dense and sparse grid storage.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

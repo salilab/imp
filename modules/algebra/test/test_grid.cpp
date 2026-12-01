@@ -1,5 +1,6 @@
 /**
- *  \file test_grid.cpp   \brief A class to represent a voxel grid.
+ *  \file test_grid.cpp
+ *  \brief Test iteration over voxels and indexes in grids.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

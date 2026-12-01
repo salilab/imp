@@ -1,6 +1,7 @@
 /**
- *  \file output_helpers.h
- *  \brief manipulation of text, and Interconversion between text and numbers
+ *  \file IMP/algebra/internal/grid_apply.h
+ *  \brief Apply a functor to every voxel in a grid.
+ *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 

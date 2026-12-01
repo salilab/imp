@@ -1,6 +1,6 @@
 /**
  *  \file IMP/algebra/grid_embeddings.h
- *  \brief A class to represent a voxel grid.
+ *  \brief Embeddings that map grid indexes to points in space.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

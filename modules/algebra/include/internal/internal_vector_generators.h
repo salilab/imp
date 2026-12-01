@@ -1,6 +1,7 @@
 /**
- *  \file cgal_predicates.h
- *  \brief predicates implemented using CGAL
+ *  \file IMP/algebra/internal/internal_vector_generators.h
+ *  \brief Implementation of random and uniform vector generation.
+ *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
