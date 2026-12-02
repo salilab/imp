@@ -715,6 +715,26 @@ class Tests(unittest.TestCase):
         h = GenericHandler()
         self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
                           d, {'_foo': h})
+        # Columns with no name should be ignored (even if they have a
+        # different size to other columns), and not reported as unknown
+        named = {'name': 'bar',
+                 'data': {'data': b'\x00\x00\x00\x00',
+                          'encoding': [{'kind': 'ByteArray',
+                                        'type': ihm.format_bcif._Int32}]}}
+        unnamed = {'data': {'data': b'\x05\x06',
+                            'encoding': [{'kind': 'ByteArray',
+                                          'type': ihm.format_bcif._Uint8}]}}
+        for cols in ([named, unnamed], [unnamed, named], [unnamed]):
+            d = {'dataBlocks': [{'categories': [{'name': '_foo',
+                                                 'columns': cols}]}]}
+            h = GenericHandler()
+            unknown = []
+            r = ihm.format_bcif.BinaryCifReader(
+                _python_to_msgpack(d), {'_foo': h},
+                unknown_keyword_handler=lambda *args: unknown.append(args))
+            r.read_file()
+            self.assertEqual(h.data, [{'bar': '0'}] if named in cols else [])
+            self.assertEqual(unknown, [])
 
         # Skipped unknown key contains invalid data
         d = make_bcif({'name': 'bar',
@@ -765,6 +785,22 @@ class Tests(unittest.TestCase):
                        'encoding': [{'kind': 'RunLength'},
                                     {'kind': 'ByteArray',
                                      'type': ihm.format_bcif._Uint32}]})
+        h = GenericHandler()
+        self._read_bcif_raw(d, {'_foo': h})
+        self.assertEqual(h.data, [{'bar': '?'}])
+
+        # Mask must not be smaller than the data
+        d = make_bcif({'data': b'',
+                       'encoding': [{'kind': 'ByteArray',
+                                     'type': ihm.format_bcif._Uint8}]})
+        h = GenericHandler()
+        self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
+                          d, {'_foo': h})
+
+        # Mask can be larger than the data; extra elements are ignored
+        d = make_bcif({'data': b'\x02\x00\x01',
+                       'encoding': [{'kind': 'ByteArray',
+                                     'type': ihm.format_bcif._Uint8}]})
         h = GenericHandler()
         self._read_bcif_raw(d, {'_foo': h})
         self.assertEqual(h.data, [{'bar': '?'}])
@@ -1016,9 +1052,27 @@ class Tests(unittest.TestCase):
         self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
                           d, {'_foo': h})
 
+        # Offsets must be non-decreasing (no negative-length strings)
+        d = make_bcif(data=b'\x00\x01', data_type=ihm.format_bcif._Uint8,
+                      offsets=b'\x00\x03\x01',
+                      offsets_type=ihm.format_bcif._Uint8)
+        h = GenericHandler()
+        self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
+                          d, {'_foo': h})
+
         # Offsets cannot be empty
         d = make_bcif(data=b'\x00\x01', data_type=ihm.format_bcif._Uint8,
                       offsets=b'', offsets_type=ihm.format_bcif._Uint8)
+        h = GenericHandler()
+        self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
+                          d, {'_foo': h})
+
+        # String data must be present
+        d = make_bcif(data=b'\x00\x01', data_type=ihm.format_bcif._Uint8,
+                      offsets=b'\x00\x01\x03',
+                      offsets_type=ihm.format_bcif._Uint8)
+        enc = d['dataBlocks'][0]['categories'][0]['columns'][0]['data']
+        del enc['encoding'][0]['stringData']
         h = GenericHandler()
         self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
                           d, {'_foo': h})
@@ -1485,6 +1539,16 @@ class Tests(unittest.TestCase):
         self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
                           d, {'_foo': h})
 
+        # Zero-length columns must also match the size of other columns
+        # (check both orders, since columns are processed in reverse order)
+        for data1, data2 in ((b'', struct.pack('2b', 8, 4)),
+                             (struct.pack('2b', 8, 4), b'')):
+            d = make_bcif(data1=data1, data2=data2,
+                          data_type=ihm.format_bcif._Int8)
+            h = GenericHandler()
+            self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
+                              d, {'_foo': h})
+
     @unittest.skipIf(_format is None, "No C tokenizer")
     def test_read_error(self):
         """Test handling of errors from filelike read()"""
@@ -1620,6 +1684,30 @@ class Tests(unittest.TestCase):
         h = GenericHandler()
         self._read_bcif([Block([cat])], {'_foo': h})
         self.assertEqual(h.data, [{'var1': 'test1'}])
+
+    def test_column_no_name(self):
+        """Check that columns with no name are ignored"""
+        named = {'name': 'bar',
+                 'data': {'data': b'\x00\x00\x00\x00',
+                          'encoding': [{'kind': 'ByteArray',
+                                        'type': ihm.format_bcif._Int32}]},
+                 'mask': None}
+        unnamed = {'data': {'data': b'\x05\x06',
+                            'encoding': [{'kind': 'ByteArray',
+                                          'type': ihm.format_bcif._Uint8}]},
+                   'mask': None}
+        for cols in ([named, unnamed], [unnamed, named], [unnamed]):
+            d = {'dataBlocks': [{'categories': [{'name': '_foo',
+                                                 'columns': cols}]}]}
+            h = GenericHandler()
+            unknown = []
+            sys.modules['msgpack'] = MockMsgPack
+            r = ihm.format_bcif.BinaryCifReader(
+                _python_to_msgpack(d), {'_foo': h},
+                unknown_keyword_handler=lambda *args: unknown.append(args))
+            r.read_file()
+            self.assertEqual(h.data, [{'bar': '0'}] if named in cols else [])
+            self.assertEqual(unknown, [])
 
     def test_unknown_keywords_handled(self):
         """Check that unknown keywords are handled if requested"""

@@ -289,6 +289,9 @@ class BinaryCifReader(ihm.format._Reader):
             key_index[key] = i
         column_indices = []
         for c in category['columns']:
+            # Ignore any column with no name
+            if 'name' not in c:
+                continue
             key_name = c['name'].lower()
             ki = key_index.get(key_name, None)
             if ki is not None:

@@ -2800,6 +2800,10 @@ static bool decode_bcif_string_array(struct bcif_data *d,
     ihm_error_set(err, IHM_ERROR_FILE_FORMAT, "StringArray has no offsets");
     return false;
   }
+  if (!enc->string_data) {
+    ihm_error_set(err, IHM_ERROR_FILE_FORMAT, "StringArray has no stringData");
+    return false;
+  }
   /* Make sure offsets are in range */
   stringsz = strlen(enc->string_data);
   for (i = 0; i < enc->offsets.size; ++i) {
@@ -2808,6 +2812,17 @@ static bool decode_bcif_string_array(struct bcif_data *d,
       ihm_error_set(err, IHM_ERROR_FILE_FORMAT,
                     "StringArray offset %d out of range 0-%d",
                     get_int_data(&enc->offsets, i), stringsz);
+      return false;
+    }
+    /* Offsets must be non-decreasing, otherwise we'd get strings with
+       negative length */
+    if (i > 0 && get_int_data(&enc->offsets, i)
+                 < get_int_data(&enc->offsets, i - 1)) {
+      ihm_error_set(err, IHM_ERROR_FILE_FORMAT,
+                    "StringArray offsets must be non-decreasing; "
+                    "offset %d (%d) is less than offset %d (%d)",
+                    (int)i, get_int_data(&enc->offsets, i), (int)(i - 1),
+                    get_int_data(&enc->offsets, i - 1));
       return false;
     }
   }
@@ -2905,6 +2920,11 @@ static bool check_bcif_columns(struct ihm_reader *reader,
   struct bcif_column *col;
   /* Match columns to ihm_keywords; call back for any unknown */
   for (col = cat->first_column; col; col = col->next) {
+    /* Ignore any column with no name */
+    if (!col->name) {
+      col->keyword = NULL;
+      continue;
+    }
     col->keyword = (struct ihm_keyword *)ihm_mapping_lookup(
                                   ihm_cat->keyword_map, col->name);
     if (!col->keyword && reader->unknown_keyword_callback) {
@@ -2974,6 +2994,16 @@ static bool process_column_mask(struct bcif_column *col,
   if (col->mask_data.type != BCIF_DATA_UINT8) {
     ihm_error_set(err, IHM_ERROR_FILE_FORMAT,
                   "Unsupported column mask data type %d", col->mask_data.type);
+    return false;
+  }
+
+  /* The column data should already have been decoded, so the mask should
+     be at least as large (any extra mask elements are ignored) */
+  if (col->mask_data.size < col->data.size) {
+    ihm_error_set(err, IHM_ERROR_FILE_FORMAT,
+                  "Column mask size (%lu) is smaller than data size (%lu) "
+                  "for keyword %s", (unsigned long)col->mask_data.size,
+                  (unsigned long)col->data.size, col->name);
     return false;
   }
   return true;
@@ -3214,6 +3244,7 @@ static bool process_bcif_category(struct ihm_reader *reader,
 {
   struct bcif_column *col;
   size_t i, n_rows = 0;
+  bool have_n_rows = false;
   if (!ihm_cat) {
     if (reader->unknown_category_callback) {
       (*reader->unknown_category_callback)(
@@ -3230,8 +3261,9 @@ static bool process_bcif_category(struct ihm_reader *reader,
     /* Make buffer for value as a string; should be long enough to
        store any int or double */
     col->str = (char *)ihm_malloc(80);
-    if (n_rows == 0) {
+    if (!have_n_rows) {
       n_rows = col->data.size;
+      have_n_rows = true;
     } else if (col->data.size != n_rows) {
       ihm_error_set(err, IHM_ERROR_FILE_FORMAT,
                     "Column size mismatch %d != %d in category %s",
