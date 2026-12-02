@@ -79,6 +79,21 @@ class Tests(IMP.test.TestCase):
         D = G * np.exp(-(d - s) / 2) * Q1 ** (d - s)
         return G, Rg, d, s, A, Q1, D
 
+    def ensure_valid_s(self, d, pos):
+        """Randomize s if necessary so that numerical second derivatives
+           wrt d (with step < 0.01) can be calculated at pos"""
+        def is_valid(s):
+            # Function is only valid for d>s
+            if s > d - 0.02:
+                return False
+            # Second derivatives wrt d are discontinuous where Q1 == pos, so
+            # make sure that the value of d where this occurs is not close
+            d_cross = s + 2. * (pos * self.Rg.get_nuisance()) ** 2 / (3. - s)
+            return abs(d - d_cross) > 0.01
+
+        while not is_valid(self.s.get_nuisance()):
+            self.s.set_nuisance(np.random.uniform(0.07, min(d, 3) - 0.02))
+
     def get_value(self, q):
         G, Rg, d, s, A, Q1, D = self.get_params()
         if q <= Q1:
@@ -597,8 +612,7 @@ class Tests(IMP.test.TestCase):
                          pos, update=self.mean.update)
         for d in np.linspace(4, 0.1, num=20):
             self.d.set_nuisance(d)
-            if self.s.get_nuisance() > d - 0.02:
-                self.s.set_nuisance(np.random.uniform(0.07, min(d, 3) - 0.02))
+            self.ensure_valid_s(d, pos)
             self.mean.update()
             observed = self.mean.get_second_derivative_vector(pa, pb, [[pos]],
                                                               False)[0][0]
@@ -627,7 +641,6 @@ class Tests(IMP.test.TestCase):
             expected = IMP.test.numerical_derivative(sFunc, s, 0.01)
             self.assertAlmostEqual(expected, observed, delta=1e-3)
 
-    @IMP.test.unstable
     def testHessianNumericdd(self):
         """
         test the Hessian of the function numerically wrt d and d
@@ -642,8 +655,7 @@ class Tests(IMP.test.TestCase):
                          pos, update=self.mean.update)
         for d in np.linspace(4, 0.1, num=20):
             self.d.set_nuisance(d)
-            if self.s.get_nuisance() > d - 0.02:
-                self.s.set_nuisance(np.random.uniform(0.07, min(d, 3) - 0.02))
+            self.ensure_valid_s(d, pos)
             self.mean.update()
             observed = self.mean.get_second_derivative_vector(pa, pb, [[pos]],
                                                               False)[0][0]
