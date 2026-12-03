@@ -4,7 +4,7 @@ This script shows how to simulate residue-protein
 binding contacts inferred from mutagenesis studies.
 This example shows protein A binding to protein B
 through a set of residues predicted to be required
-for binding in mutagensis studies.
+for binding in mutagenesis studies.
 """
 
 import IMP

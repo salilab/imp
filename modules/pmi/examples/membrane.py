@@ -1,7 +1,7 @@
 ## \example pmi/membrane.py
 """
-This script shows how to simulate an a protein using a
-Membrane restraint. This example show 3 ideal helices
+This script shows how to simulate a protein using a
+Membrane restraint. This example shows 3 ideal helices
 that have different segments inside the membrane
 """
 

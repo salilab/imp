@@ -1,5 +1,5 @@
 ## \example pmi/em.py
-"""This script shows how to create DENSITY representations.
+"""This script shows how to create DENSITY representations
 and set up the Gaussian EM restraint.
 
 These representations are useful when you are doing EM fitting with
@@ -8,7 +8,10 @@ rigid bodies.
 Preliminary step: you should convert your EM map to a GMM file
 with the command line utility create_gmm.py
 (located in isd/pyext/src/create_gmm.py):
+
+~~~
 python create_gmm.py emd_1883.mrc 50 emd_1883.gmm50.txt -m emd_1883.gmm50.mrc
+~~~
 """
 
 import IMP
