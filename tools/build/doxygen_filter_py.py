@@ -278,6 +278,24 @@ def convert_example_docstring(lines):
             + lines[end:])
 
 
+def filter_example(lines):
+    """Mark the description that follows an \\example command as a detailed
+       description, and pass everything else through unchanged. Otherwise,
+       doxygen treats the first sentence as a brief description, and shows it
+       twice on the example page."""
+    in_header = False
+    for line in lines:
+        if example_re.match(line):
+            in_header = True
+        elif in_header:
+            m = re.match(r'#\s*(\S.*)', line, re.DOTALL)
+            if m:
+                line = '# \\details ' + m.group(1)
+            # Skip any blank comment lines before the description
+            in_header = line.rstrip() == '#'
+        yield line
+
+
 def parse_file(fname):
     # Exclude non-IMP code
     if '_compat_python' in fname or 'compat_subprocess' in fname:
@@ -286,11 +304,10 @@ def parse_file(fname):
     # (which get symlinked into bin dir)
     if '/bin/' in fname:
         return
-    # Pass examples through otherwise unchanged
     if '/examples/' in fname:
         with open(fname) as fh:
             lines = convert_example_docstring(fh.readlines())
-        for line in lines:
+        for line in filter_example(lines):
             sys.stdout.write(line)
         return
     with open(fname) as fh:
