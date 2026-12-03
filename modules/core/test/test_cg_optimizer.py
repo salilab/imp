@@ -104,6 +104,37 @@ class WoodsFunc(IMP.Restraint):
         return IMP.get_particles(m, self.values.particles)
 
 
+class PlateauFunc(IMP.Restraint):
+
+    """Near-linear slope leading to a minimum at x=-4, with a high,
+       completely flat, plateau beyond x=-10"""
+
+    def __init__(self, model, values):
+        super().__init__(model, "PlateauFunc %1%")
+        self.values = values
+
+    def do_show(self, fh):
+        fh.write("Plateau function")
+
+    def get_version_info(self):
+        return IMP.VersionInfo("IMP authors", "0.1")
+
+    def unprotected_evaluate(self, accum):
+        x, = self.values.get_values()
+        if x < -10.0:
+            e, dx = 10.0, 0.0
+        elif x < -3.0:
+            e, dx = 0.497 * (x + 4.0) ** 2 - 3.488, 0.994 * (x + 4.0)
+        else:
+            e, dx = x + 0.001 * x * x, 1.0 + 0.002 * x
+        if accum:
+            self.values.add_to_derivative([dx], accum)
+        return e
+
+    def do_get_inputs(self):
+        return IMP.get_particles(self.get_model(), self.values.particles)
+
+
 class Tests(IMP.test.TestCase):
 
     def test_no_scoring_function(self):
@@ -130,6 +161,23 @@ class Tests(IMP.test.TestCase):
                                        use_vectord=4)
         self._test_starting_conditions((2.0, 3.0, 8.0, -5.0),
                                        use_vectord=4)
+
+    def test_cg_plateau(self):
+        """Check that CG recovers from a step onto a flat plateau"""
+        model = IMP.Model()
+        ph = FloatValues(model)
+        ph.make_particles([0.0])
+        rsr = PlateauFunc(model, ph)
+        _ = rsr.do_get_inputs()
+        opt = IMP.core.ConjugateGradients(model)
+        opt.set_scoring_function([rsr])
+        # The line search overshoots onto the plateau, where successive trial
+        # points have equal scores and zero derivatives. This should not
+        # result in NaN scores or coordinates.
+        e = opt.optimize(20)
+        x, = ph.get_values()
+        self.assertAlmostEqual(x, -4.0, delta=0.1)
+        self.assertAlmostEqual(e, -3.488, delta=0.01)
 
     def _test_starting_conditions(self, starting_values, use_vectord=None):
         """Test the optimizer with given starting conditions"""

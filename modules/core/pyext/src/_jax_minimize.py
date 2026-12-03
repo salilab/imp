@@ -459,8 +459,10 @@ class _CGJAXInfo(_LocalOptimizerJAXInfo):
             """Decide where to go next, given the score at the trial point"""
             dal = jnp.dot(s.dx, s.search)
             ratio = jnp.abs(dal / s.dg)
-            # The search passed through a local max; reduce alpha and restart
-            passed_max = (s.f > s.minf) & (dal < 0.)
+            # The search passed through a local max, or reached a plateau
+            # (where the cubic interpolation would divide zero by zero);
+            # reduce alpha and restart
+            passed_max = (s.f > s.minf) & (dal <= 0.)
             # Step length criteria met, and line minimum found
             converged = ((s.f <= s.minf + 0.0001 * s.alpha * s.dg)
                          & (ratio <= 0.9)

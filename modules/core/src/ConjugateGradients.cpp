@@ -1,7 +1,7 @@
 /**
  *  \file ConjugateGradients.cpp  \brief Simple conjugate gradients optimizer.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -156,11 +156,12 @@ bool ConjugateGradients::line_search(
       dal += dx[i] * search[i];
     }
 
-    /* TEST WHETHER THE NEW POINT HAS A NEGATIVE SLOPE BUT A HIGHER
+    /* TEST WHETHER THE NEW POINT HAS A NEGATIVE OR ZERO SLOPE BUT A HIGHER
        FUNCTION VALUE THAN ALPHA=0. IF THIS IS THE CASE,THE SEARCH
        HAS PASSED THROUGH A LOCAL MAX AND IS HEADING FOR A DISTANT LOCAL
-       MINIMUM. */
-    if (f > minf && dal < 0.) {
+       MINIMUM, OR HAS REACHED A PLATEAU (WHERE THE CUBIC INTERPOLATION
+       BELOW WOULD DIVIDE ZERO BY ZERO). */
+    if (f > minf && dal <= 0.) {
       /* REDUCE ALPHA AND RESTART THE SEARCH. */
       alpha /= 3.0;
       ap = 0.;

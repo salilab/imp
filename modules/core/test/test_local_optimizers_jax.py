@@ -1,3 +1,4 @@
+import functools
 import IMP
 import IMP.test
 import IMP.core
@@ -22,6 +23,32 @@ class CountingOptimizerState(IMP.OptimizerState):
 
     def _get_jax(self, state_index):
         return None
+
+
+class PlateauRestraint(IMP.Restraint):
+    """Near-linear slope leading to a minimum at x=-4, with a high,
+       completely flat, plateau beyond x=-10. This is the same function
+       as PlateauFunc in test_cg_optimizer.py, but implemented in JAX."""
+
+    def __init__(self, m, p, key):
+        super().__init__(m, "PlateauRestraint%1%")
+        self.p, self.key = p, key
+
+    def do_get_inputs(self):
+        return [self.p]
+
+    def _get_jax(self, space):
+        import jax.numpy as jnp
+
+        def score(jm, pi, name):
+            x = jm[name][pi]
+            return jnp.where(
+                x < -10.0, 10.0,
+                jnp.where(x < -3.0, 0.497 * (x + 4.0) ** 2 - 3.488,
+                          x + 0.001 * x * x))
+        f = functools.partial(score, pi=int(self.p.get_index()),
+                              name=self.key.get_string())
+        return self._wrap_jax(f, keys=[self.key])
 
 
 def setup_chain(n=6, fix_first=True):
@@ -109,6 +136,24 @@ class Tests(IMP.test.TestCase):
         (cpp_score, cpp_coords), (jax_score, jax_coords) = self.run_both(
             make_opt, 10)
         self.assertAlmostEqual(cpp_score, jax_score, delta=1e-2)
+
+    @IMP.test.skipIf(jax is None, "No JAX support")
+    def test_conjugate_gradients_plateau(self):
+        """Test JAX ConjugateGradients recovers from a step onto a plateau"""
+        m = IMP.Model()
+        k = IMP.FloatKey("foo")
+        p = IMP.Particle(m)
+        p.add_attribute(k, 0., True)
+        r = PlateauRestraint(m, p, k)
+        _ = r.do_get_inputs()
+        cg = IMP.core.ConjugateGradients(m)
+        cg.set_scoring_function([r])
+        # The line search overshoots onto the plateau, where successive trial
+        # points have equal scores and zero derivatives. This should not
+        # result in NaN scores or coordinates.
+        score = cg._optimize_jax(20)
+        self.assertAlmostEqual(p.get_value(k), -4.0, delta=0.1)
+        self.assertAlmostEqual(score, -3.488, delta=0.01)
 
     @IMP.test.skipIf(jax is None, "No JAX support")
     def test_fixed_particles(self):
