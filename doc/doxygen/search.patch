@@ -1,6 +1,6 @@
---- orig/doc/manual/search-functions.php	2015-03-25 15:21:02.865060445 -0700
-+++ patched/doc/manual/search-functions.php	2015-03-25 15:21:07.494100039 -0700
-@@ -268,6 +268,7 @@
+--- orig/doc/manual/search_functions.php
++++ patched/doc/manual/search_functions.php
+@@ -249,6 +249,7 @@
    echo "  </div>\n";
    echo "</div>\n";
    echo "<div class=\"searchresults\">\n";
@@ -8,9 +8,9 @@
    echo "<table cellspacing=\"2\">\n";
    $numDocs = sizeof($docs);
    if ($numDocs==0)
---- orig/doc/ref/search-functions.php	2015-03-25 15:21:02.865060445 -0700
-+++ patched/doc/ref/search-functions.php	2015-03-25 15:21:07.494100039 -0700
-@@ -268,6 +268,7 @@
+--- orig/doc/ref/search_functions.php
++++ patched/doc/ref/search_functions.php
+@@ -249,6 +249,7 @@
    echo "  </div>\n";
    echo "</div>\n";
    echo "<div class=\"searchresults\">\n";
