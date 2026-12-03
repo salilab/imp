@@ -55,7 +55,8 @@ class DoxConfigFileGenerator(tools.FileGenerator):
                 "@PROJECT_NAME@", '"IMP Reference Guide"')
             doxygen = doxygen.replace("@PROJECT_BRIEF@",
                                       '"The Integrative Modeling Platform"')
-            doxygen = doxygen.replace("@MAINPAGE@", "mainpage.md")
+            doxygen = doxygen.replace(
+                "@MAINPAGE@", "%s/doc/ref/mainpage.md" % source)
             doxygen = doxygen.replace("@RECURSIVE@", "YES")
             doxygen = doxygen.replace("@HTML_OUTPUT@", "doc/ref/")
             doxygen = doxygen.replace(

@@ -1,4 +1,4 @@
-# Doxyfile 1.8.4
+# Doxyfile 1.18.0
 
 # This file describes the settings to be used by the documentation system
 # doxygen (www.doxygen.org) for a project.
@@ -192,10 +192,10 @@ TAB_SIZE               = 2
 
 # This tag can be used to specify a number of aliases that acts
 # as commands in the documentation. An alias has the form "name=value".
-# For example adding "sideeffect=\par Side Effects:\n" will allow you to
+# For example adding "sideeffect=\par Side Effects:^^" will allow you to
 # put the command \sideeffect (or @sideeffect) in the documentation, which
 # will result in a user-defined paragraph with heading "Side Effects:".
-# You can put \n's in the value part of an alias to insert newlines.
+# You can put ^^ in the value part of an alias to insert a newline.
 
 ALIASES                = "command{1}=\code \1 \endcode" \
                          "salilab{2}=<a href=\"https://salilab.org/\1\">\2</a>" \
@@ -204,17 +204,17 @@ ALIASES                = "command{1}=\code \1 \endcode" \
                          "imp=\p %IMP" \
                          "string{1}=<tt>\1</tt>" \
                          "advancedmethod=\note Familiarity with these methods is not required to use %IMP." \
-                         "advanceddoc=\par Advanced:\n" \
+                         "advanceddoc=\par Advanced:^^" \
                          "usesconstraint=\note The maintenance of the invariant is done by an associated IMP::Constraint. As a result, the state is only guaranteed to be correct either during model evaluation, or immediately following model evaluation before any particles have been changed." \
-                         "implementation{3}=\par Implementers\nDevelopers who wish to implement a \1 should inherit from this class and use the \2() macro to help define the needed functions. \3 provides an example to start from." \
-                         "implementationwithoutexample{2}=\par Implementers\nDevelopers who wish to implement a \1 should inherit from this class and use the \2() macro to help define the needed functions. Lamentably, we do not provide an example." \
+                         "implementation{3}=\par Implementers^^Developers who wish to implement a \1 should inherit from this class and use the \2() macro to help define the needed functions. \3 provides an example to start from." \
+                         "implementationwithoutexample{2}=\par Implementers^^Developers who wish to implement a \1 should inherit from this class and use the \2() macro to help define the needed functions. Lamentably, we do not provide an example." \
                          "warning=\par Warning:" \
                          "inlineimage{2}=\htmlonly <IMG SRC=\"\1\" HEIGHT=\"\2\"> \endhtmlonly" \
                          "genericgeometry=See \ref genericgeometry \"generic geometry\" for more information." \
                          "cgalpredicate=\note This predicates will produce guaranteed correct results if IMP.cgal is available (the results will be unreliable if it is not)." \
                          "unstable{1}=\warning \1 has not been stabilized and is likely to change without notice." \
-                         "untested{1}=\warning \1 has not been well tested yet\n  Use with caution and please report any bugs found." \
-                         "unimplemented{1}=\warning \1 has not been implemented.\n If you want to use it, ask someone to implement it or do it yourself." \
+                         "untested{1}=\warning \1 has not been well tested yet^^  Use with caution and please report any bugs found." \
+                         "unimplemented{1}=\warning \1 has not been implemented.^^ If you want to use it, ask someone to implement it or do it yourself." \
                          "dotgraph{1}=\1" \
                          "deprecated_at{1}=\deprecated As of IMP release \1. See the [IMP Deprecation Policy](@ref deprecation) for more information about deprecation in %IMP."\
                          "geometry=See \ref geometricprimitives \"geometric primitives\" for more information." \
@@ -649,6 +649,11 @@ WARN_IF_DOC_ERROR      = YES
 
 WARN_NO_PARAMDOC       = NO
 
+# If the WARN_IF_INCOMPLETE_DOC tag is set to YES, doxygen will warn about
+# functions where only some of the parameters are documented.
+
+WARN_IF_INCOMPLETE_DOC = NO
+
 # The WARN_FORMAT tag determines the format of the warning messages that
 # doxygen can produce. The string should contain the $file, $line, and $text
 # tags, which will be replaced by the file and line number from which the
@@ -809,6 +814,13 @@ FILTER_SOURCE_PATTERNS =
 
 USE_MDFILE_AS_MAINPAGE = @MAINPAGE@
 
+# If the IMPLICIT_DIR_DOCS tag is set to YES, any README.md file found in
+# subdirectories of the project's root is used as the documentation for that
+# subdirectory, rather than as a regular page. We need tools/README.md to be a
+# regular page, so turn this off.
+
+IMPLICIT_DIR_DOCS      = NO
+
 #---------------------------------------------------------------------------
 # configuration options related to source browsing
 #---------------------------------------------------------------------------
@@ -889,12 +901,6 @@ VERBATIM_HEADERS       = @IS_HTML@
 
 ALPHABETICAL_INDEX     = YES
 
-# If the alphabetical index is enabled (see ALPHABETICAL_INDEX) then
-# the COLS_IN_ALPHA_INDEX tag can be used to specify the number of columns
-# in which this list will be split (can be a number in the range [1..20])
-
-COLS_IN_ALPHA_INDEX    = 5
-
 # In case all classes in a project start with a common prefix, all
 # classes will be put under the same header in the alphabetical index.
 # The IGNORE_PREFIX tag can be used to specify one or more prefixes that
@@ -970,6 +976,13 @@ HTML_EXTRA_STYLESHEET  = @IMP_SOURCE_PATH@/doc/doxygen/salilab-doxygen.css
 
 HTML_EXTRA_FILES       =
 
+# The HTML_COLORSTYLE tag can be used to specify if the generated HTML output
+# should be rendered with a dark or light theme. Our own stylesheet (and that
+# of the IMP website) only provides a light theme, so don't let doxygen pick
+# a dark one based on the user's browser preferences.
+
+HTML_COLORSTYLE        = LIGHT
+
 # The HTML_COLORSTYLE_HUE tag controls the color of the HTML output.
 # Doxygen will adjust the colors in the style sheet and background images
 # according to this color. Hue is specified as an angle on a colorwheel,
@@ -994,6 +1007,24 @@ HTML_COLORSTYLE_SAT    = 100
 # and 100 does not change the gamma.
 
 HTML_COLORSTYLE_GAMMA  = 80
+
+# If the HTML_DYNAMIC_MENUS tag is set to YES then the main index is generated
+# using JavaScript. We use the static tabs instead, as these are styled by our
+# own stylesheet.
+
+HTML_DYNAMIC_MENUS     = NO
+
+# If the HTML_CODE_FOLDING tag is set to YES then classes and functions can be
+# dynamically folded and expanded in the generated HTML source code. This needs
+# extra JavaScript which is not loaded by our custom HTML header.
+
+HTML_CODE_FOLDING      = NO
+
+# If the HTML_COPY_CLIPBOARD tag is set to YES then an icon is shown in the top
+# right corner of code fragments that allows the fragment to be copied. This
+# needs extra JavaScript which is not loaded by our custom HTML header.
+
+HTML_COPY_CLIPBOARD    = NO
 
 # If the HTML_DYNAMIC_SECTIONS tag is set to YES then the generated HTML
 # documentation will contain sections that can be hidden and shown after the
@@ -1209,14 +1240,6 @@ EXT_LINKS_IN_WINDOW    = NO
 
 FORMULA_FONTSIZE       = 10
 
-# Use the FORMULA_TRANPARENT tag to determine whether or not the images
-# generated for formulas are transparent PNGs. Transparent PNGs are
-# not supported properly for IE 6.0, but are supported on all modern browsers.
-# Note that when changing this option you need to delete any form_*.png files
-# in the HTML output before the changes have effect.
-
-FORMULA_TRANSPARENT    = YES
-
 # Enable the USE_MATHJAX option to render LaTeX formulas using MathJax
 # (see http://www.mathjax.org) which uses client side Javascript for the
 # rendering instead of using prerendered bitmaps. Use this if you do not
@@ -1354,7 +1377,7 @@ COMPACT_LATEX          = NO
 # by the printer. Possible values are: a4, letter, legal and
 # executive. If left blank a4 will be used.
 
-PAPER_TYPE             = a4wide
+PAPER_TYPE             = a4
 
 # The EXTRA_PACKAGES tag can be to specify one or more names of LaTeX
 # packages that should be included in the LaTeX output.
@@ -1677,22 +1700,9 @@ EXTERNAL_GROUPS        = NO
 
 EXTERNAL_PAGES         = NO
 
-# The PERL_PATH should be the absolute path and name of the perl script
-# interpreter (i.e. the result of `which perl').
-
-PERL_PATH              = /usr/bin/perl
-
 #---------------------------------------------------------------------------
 # Configuration options related to the dot tool
 #---------------------------------------------------------------------------
-
-# If the CLASS_DIAGRAMS tag is set to YES (the default) Doxygen will
-# generate a inheritance diagram (in HTML, RTF and LaTeX) for classes with base
-# or super classes. Setting the tag to NO turns the diagrams off. Note that
-# this option also works with HAVE_DOT disabled, but it is recommended to
-# install and use dot, since it yields more powerful graphs.
-
-CLASS_DIAGRAMS         = @IS_HTML@
 
 # If set to YES, the inheritance and collaboration graphs will hide
 # inheritance and usage relations if the target is undocumented
@@ -1715,23 +1725,15 @@ HAVE_DOT               = @IS_HTML@
 
 DOT_NUM_THREADS        = 0
 
-# By default doxygen will use the Helvetica font for all dot files that
-# doxygen generates. When you want a differently looking font you can specify
-# the font name using DOT_FONTNAME. You need to make sure dot is able to find
-# the font, which can be done by putting it in a standard location or by setting
-# the DOTFONTPATH environment variable or by setting DOT_FONTPATH to the
-# directory containing the font.
+# DOT_COMMON_ATTR, DOT_EDGE_ATTR and DOT_NODE_ATTR set common attributes for
+# the nodes, edges and labels of subgraphs.
 
-DOT_FONTNAME           = Helvetica
-
-# The DOT_FONTSIZE tag can be used to set the size of the font of dot graphs.
-# The default size is 10pt.
-
-DOT_FONTSIZE           = 9
+DOT_COMMON_ATTR        = "fontname=Helvetica,fontsize=9"
+DOT_EDGE_ATTR          = "labelfontname=Helvetica,labelfontsize=9"
 
 # By default doxygen will tell dot to use the Helvetica font.
-# If you specify a different font using DOT_FONTNAME you can use DOT_FONTPATH to
-# set the path where dot can find it.
+# If you specify a different font using DOT_COMMON_ATTR you can use
+# DOT_FONTPATH to set the path where dot can find it.
 
 DOT_FONTPATH           =
 
@@ -1869,21 +1871,6 @@ DOT_GRAPH_MAX_NODES    = 50
 # DOT_GRAPH_MAX_NODES. Using a depth of 0 means no depth restriction.
 
 MAX_DOT_GRAPH_DEPTH    = 1000
-
-# Set the DOT_TRANSPARENT tag to YES to generate images with a transparent
-# background. This is disabled by default, because dot on Windows does not
-# seem to support this out of the box. Warning: Depending on the platform used,
-# enabling this option may lead to badly anti-aliased labels on the edges of
-# a graph (i.e. they become hard to read).
-
-DOT_TRANSPARENT        = YES
-
-# Set the DOT_MULTI_TARGETS tag to YES allow dot to generate multiple output
-# files in one run (i.e. multiple -o and -T options on the command line). This
-# makes dot run faster, but since only newer versions of dot (>1.8.10)
-# support this, this feature is disabled by default.
-
-DOT_MULTI_TARGETS      = YES
 
 # If the GENERATE_LEGEND tag is set to YES (the default) Doxygen will
 # generate a legend page explaining the meaning of the various boxes and
