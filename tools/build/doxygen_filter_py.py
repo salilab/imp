@@ -16,6 +16,8 @@
 
 import sys
 import ast
+import re
+import textwrap
 
 
 # ast.Constant replaces ast.Num and ast.Str in newer Python (3.8+)
@@ -249,6 +251,33 @@ class OutputPrinter:
         self.last_line_was_comment = lines[-1].startswith('#')
 
 
+example_re = re.compile(r'##\s*[\\@]example\b')
+
+
+def convert_example_docstring(lines):
+    """If the \\example command is immediately followed by a module docstring,
+       convert the docstring to comments, so that doxygen uses it as the
+       description of the example. Line numbering is preserved."""
+    a = ast.parse("".join(lines))
+    if ast.get_docstring(a) is None:
+        return lines
+    node = a.body[0]
+    # Python 3.7 or older does not provide the extent of the docstring
+    if not hasattr(node, 'end_lineno'):
+        return lines
+    start, end = node.lineno - 1, node.end_lineno
+    if start == 0 or not example_re.match(lines[start - 1]):
+        return lines
+    # The first line follows the opening quotes, so is not indented
+    first, newline, rest = node.value.value.partition('\n')
+    doc = [first.strip()]
+    if newline:
+        doc.extend(textwrap.dedent(rest).split('\n'))
+    doc.extend([''] * (end - start - len(doc)))
+    return (lines[:start] + [('# ' + d).rstrip() + '\n' for d in doc]
+            + lines[end:])
+
+
 def parse_file(fname):
     # Exclude non-IMP code
     if '_compat_python' in fname or 'compat_subprocess' in fname:
@@ -257,11 +286,12 @@ def parse_file(fname):
     # (which get symlinked into bin dir)
     if '/bin/' in fname:
         return
-    # Pass examples through unchanged
+    # Pass examples through otherwise unchanged
     if '/examples/' in fname:
         with open(fname) as fh:
-            for line in fh:
-                sys.stdout.write(line)
+            lines = convert_example_docstring(fh.readlines())
+        for line in lines:
+            sys.stdout.write(line)
         return
     with open(fname) as fh:
         lines = fh.readlines()
