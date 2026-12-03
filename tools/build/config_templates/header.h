@@ -26,7 +26,7 @@
 #ifndef %(cppprefix)s_CONFIG_H
 #define %(cppprefix)s_CONFIG_H
 
-#include <IMP/kernel_config.h>
+%(kernel_include)s
 #include <string>
 
 #ifdef _MSC_VER

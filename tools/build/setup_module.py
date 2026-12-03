@@ -93,8 +93,12 @@ using ::IMP::hash_value;
 
 #endif // !defined(SWIG) && !defined(IMP_DOXYGEN)
 """ % data
+        data["kernel_include"] = "#include <IMP/kernel_config.h>"
     else:
         data["showable"] = ""
+        # kernel_config.h must not include itself; this confuses recent
+        # doxygen, which then does not see any of the macros it defines
+        data["kernel_include"] = ""
     cppdefines = []
     if args.defines != "":
         for define in tools.split(args.defines):
