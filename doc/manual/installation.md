@@ -51,7 +51,7 @@ will not build, and some will not function optimally.
 - The [NumPy](https://numpy.org/) library is strongly recommended; if %IMP
   is built with NumPy, many operations that transfer data between C++ and Python
   become more efficient.
-- [Doxygen](https://www.doxygen.nl/) (only exactly version 1.8.6 is supported)
+- [Doxygen](https://www.doxygen.nl/) (1.18.0 or later)
   and [Graphviz](https://www.graphviz.org/): required for building
   documentation.
 - [Modeller](\ref modeller): needed to use the IMP.modeller module.
