@@ -76,14 +76,14 @@ to find the function to use in a stored table.
 
 Such a design requires a reasonable amount of implementation, especially
 once one is interested in accelerating the scoring by only scoring nearby
-pairs. The `PMFRestraint` could use a IMP::core::ClosePairsScoreState
+pairs. The `PMFRestraint` could use a IMP::container::ClosePairContainer
 internally if needed.
 
 # Implementing Scoring as a IMP::PairScore # {#design_score}
 
 One could instead separate the scoring from the pair generation by implementing
 the scoring as an IMP::PairScore. Then the user could specify an
-IMP::core::ClosePairsScoreState when experimenting to see what is the fastest
+IMP::container::ClosePairContainer when experimenting to see what is the fastest
 way to implement things.
 
 As with the restraint solution, the IMP::PairScore would use the

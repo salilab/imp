@@ -15,7 +15,7 @@
 IMPATOM_BEGIN_NAMESPACE
 
 //! A filter for bonds.
-/** This is to be used with a core::ClosePairsScoreState to exclude all
+/** This is to be used with a container::ClosePairContainer to exclude all
     bonded pairs.
     \ingroup bond
     \see Bonded

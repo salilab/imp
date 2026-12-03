@@ -14,7 +14,7 @@
 IMPCORE_BEGIN_NAMESPACE
 
 //! Find all nearby pairs by testing all pairs
-/** \see ClosePairsScoreState
+/** \see container::ClosePairContainer
  */
 class IMPCOREEXPORT QuadraticClosePairsFinder : public ClosePairsFinder {
  public:

@@ -14,7 +14,7 @@
 IMPCORE_BEGIN_NAMESPACE
 
 //! Find all nearby pairs using the algebra::NearestNeighbor code
-/** \see IMP::container::ClosePairsScoreState
+/** \see IMP::container::ClosePairContainer
     \ingroup cgal
 */
 class IMPCOREEXPORT NearestNeighborsClosePairsFinder : public ClosePairsFinder {

@@ -25,7 +25,7 @@ IMPCORE_BEGIN_NAMESPACE
     and the refiners return the geometry for that protein.
 
     Rigid bodies are special cased for efficiency.
-    \see ClosePairsScoreState
+    \see container::ClosePairContainer
  */
 class IMPCOREEXPORT KClosePairsPairScore : public PairScore {
   IMP::PointerMember<Refiner> r_;
@@ -67,7 +67,7 @@ class IMPCOREEXPORT KClosePairsPairScore : public PairScore {
 //! Apply the score to all pairs whose spheres are within a distance threshold.
 /** Rigid bodies are special cased for efficiency.
 
-    \see ClosePairsScoreState
+    \see container::ClosePairContainer
  */
 class IMPCOREEXPORT ClosePairsPairScore : public PairScore {
   IMP::PointerMember<Refiner> r_;

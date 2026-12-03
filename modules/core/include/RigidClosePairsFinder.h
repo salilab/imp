@@ -54,7 +54,7 @@ IMPCORE_BEGIN_NAMESPACE
     \include rigid_collisions.py
 
     \uses{class RigidClosePairsFinder, CGAL}
-    \see ClosePairsScoreState
+    \see container::ClosePairContainer
     \see RigidBody
     \see cover_members()
  */

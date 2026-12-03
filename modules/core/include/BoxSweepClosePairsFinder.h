@@ -19,7 +19,7 @@ IMPCORE_BEGIN_NAMESPACE
     there are are large sets of points.
 
     \requires{class BoxSweepClosePairsFinder, CGAL}
-    \see IMP::container::ClosePairsScoreState
+    \see IMP::container::ClosePairContainer
 */
 class IMPCOREEXPORT BoxSweepClosePairsFinder : public ClosePairsFinder {
  public:
