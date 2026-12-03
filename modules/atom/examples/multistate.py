@@ -1,5 +1,8 @@
 ## \example multistate.py
-#
+# This example shows how to represent multiple states of a system. Two copies
+# of the same protein are added to a single hierarchy, and each is decorated
+# as an IMP::atom::State with a different index. IMP::atom::Selection is then
+# used to find an atom in just one of the states.
 
 import IMP.atom
 import sys
