@@ -71,7 +71,7 @@ One could then have a `PMFRestraint` which loads a PMF file from the
 module data directory (or from a user-specified path). It would
 also take two IMP::atom::Hierarchy decorators, one for the ligand and
 one for the protein and score all pairs over the two. For each pair of atoms,
-it would look at the IMP::atom::Atom::get_type() value and use that
+it would look at the IMP::atom::Atom::get_atom_type() value and use that
 to find the function to use in a stored table.
 
 Such a design requires a reasonable amount of implementation, especially
@@ -87,14 +87,14 @@ IMP::container::ClosePairContainer when experimenting to see what is the fastest
 way to implement things.
 
 As with the restraint solution, the IMP::PairScore would use the
-IMP::atom::Atom::get_type() value to look up the correct function to use.
+IMP::atom::Atom::get_atom_type() value to look up the correct function to use.
 
 If you look around in %IMP for similar pair scores (see IMP::PairScore and the
 inheritance diagram) you see there is a IMP::core::TypedPairScore which
 already does what you need. That is, it takes a pair of particles, looks up
 their types, and then applies a particular IMP::PairScore based on their types.
 IMP::core::TypedPairScore expects an IMP::IntKey to describe the type. The
-appropriate key can be obtained from IMP::atom::Atom::get_type_key().
+appropriate key can be obtained from IMP::atom::Atom::get_atom_type_key().
 
 Then all that needs to be implemented in a function, say
 IMP::hao::create_pair_score_from_pmf() which creates an IMP::core::TypedPairScore,
