@@ -155,6 +155,7 @@ class ModuleDoxFileGenerator(tools.FileGenerator):
             "%s/doc/doxygen/module_layout.xml" % args.source)
         # README.md is already included in the module overview (.dox) file
         template = template.replace("@MAINPAGE@", "")
+        template = template.replace("@HTML_EXTRA_FILES@", "")
         template = template.replace("@INCLUDE_PATH@", "include")
         template = template.replace("@FILE_PATTERNS@",
                                     "*.cpp *.h *.py *.md *.dox")

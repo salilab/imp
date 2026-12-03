@@ -766,7 +766,7 @@ EXAMPLE_RECURSIVE      = YES
 # directories that contain image that are included in the documentation (see
 # the \image command).
 
-IMAGE_PATH             = .
+IMAGE_PATH             = @IMP_SOURCE_PATH@/doc/manual/images
 
 # The INPUT_FILTER tag can be used to specify a program that doxygen should
 # invoke to filter for each input file. Doxygen will invoke the filter program
@@ -974,7 +974,7 @@ HTML_EXTRA_STYLESHEET  = @IMP_SOURCE_PATH@/doc/doxygen/salilab-doxygen.css
 # files. In the HTML_STYLESHEET file, use the file name only. Also note that
 # the files will be copied as-is; there are no commands or markers available.
 
-HTML_EXTRA_FILES       =
+HTML_EXTRA_FILES       = @HTML_EXTRA_FILES@
 
 # The HTML_COLORSTYLE tag can be used to specify if the generated HTML output
 # should be rendered with a dark or light theme. Our own stylesheet (and that
