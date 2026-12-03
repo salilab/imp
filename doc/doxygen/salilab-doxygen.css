@@ -1,4 +1,4 @@
-code {
+code, span.tt {
     background-color: #F7F7F7;
     padding: 2px;
     border-radius: 2px;
@@ -72,8 +72,7 @@ div.tabs {
 }
 
 .tablist li a:hover {
-    background-image: url('tab_a.png');
-    background-repeat:repeat-x;
+    background-color: #283A5D;
     color: #fff;
     text-shadow: 0px 1px 1px rgba(0, 0, 0, 1.0);
 }
