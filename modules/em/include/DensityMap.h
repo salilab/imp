@@ -2,7 +2,7 @@
  *  \file IMP/em/DensityMap.h
  *  \brief Class for handling density maps.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -579,7 +579,12 @@ IMPEMEXPORT DensityMap *get_transformed(DensityMap *input,
 IMPEMEXPORT DensityMap *get_resampled(DensityMap *input, double scaling);
 
 //! Rotate a density map into another map
-/** \param[in] source the map to transform
+/** Any existing contents of the `into` map are replaced. It is resized to
+    cover the same region of space as the source map (but keeps its own
+    spacing). Any density that is transformed outside of this region is lost,
+    and so is not recovered by applying the inverse transformation.
+
+    \param[in] source the map to transform
     \param[in] tr transform the from density map by this transformation
     \param[out] into the map to transform into
     \param[in] calc_rms if true RMS is calculated on the transformed map
