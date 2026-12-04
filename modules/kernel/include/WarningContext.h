@@ -1,8 +1,8 @@
 /**
  *  \file IMP/WarningContext.h
- *  \brief Logging and error reporting support.
+ *  \brief Group warnings so they can be output together.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -24,6 +24,9 @@ struct IMPKERNELEXPORT WarningContext {
   void add_warning(std::string key, std::string warning) const;
   void clear_warnings() const;
   void dump_warnings() const;
+  //! Forget all warnings seen so far, so that they can be output again.
+  /** In Python, this is called at the end of a `with` block. */
+  void reset() const { clear_warnings(); }
   ~WarningContext();
   IMP_SHOWABLE_INLINE(WarningContext, out << data_.size() << " warnings");
 };
@@ -34,6 +37,7 @@ struct IMPKERNELEXPORT WarningContext {
   void add_warning(std::string, std::string) const {}
   void clear_warnings() const {}
   void dump_warnings() const {}
+  void reset() const {}
   void show(std::ostream &) const {}
 };
 #endif

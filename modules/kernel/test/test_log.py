@@ -82,6 +82,28 @@ class Tests(IMP.test.TestCase):
             sio = BytesIO()
             s.show(sio)
 
+    def test_warning_context(self):
+        """Test WarningContext (used as context manager)"""
+        with IMP.SetLogState(IMP.WARNING):
+            if not IMP.get_log_level():
+                self.skipTest("Logging is disabled")
+            with IMP.WarningContext() as w:
+                self.assertIsInstance(w, IMP.WarningContext)
+                w.add_warning("key1", "first warning\n")
+                # Duplicate keys should be ignored
+                w.add_warning("key1", "first warning again\n")
+                w.add_warning("key2", "second warning\n")
+                self.assertEqual(str(w), "2 warnings")
+            # Warnings should be cleared at the end of the block
+            self.assertEqual(str(w), "0 warnings")
+
+    def test_warning_context_exception(self):
+        """Test WarningContext context manager with an exception"""
+        with self.assertRaises(ZeroDivisionError):
+            with IMP.WarningContext() as w:
+                w.add_warning("key1", "first warning\n")
+                raise ZeroDivisionError()
+
 
 if __name__ == '__main__':
     IMP.test.main()
