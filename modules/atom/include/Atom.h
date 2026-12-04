@@ -1,7 +1,7 @@
 /**
  *  \file IMP/atom/Atom.h     \brief Simple atom decorator.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -253,6 +253,7 @@ class IMPATOMEXPORT Atom : public Hierarchy {
            Hierarchy::get_is_setup(m, pi);
   }
 
+  //! Get the type of this atom
   AtomType get_atom_type() const {
     return AtomType(
         get_model()->get_attribute(get_atom_type_key(), get_particle_index()));
@@ -327,6 +328,7 @@ class IMPATOMEXPORT Atom : public Hierarchy {
       use an attribute to search a set of particles.
       @{
    */
+  //! Get the key used to store the type of the atom
   static IntKey get_atom_type_key();
 
   static IntKey get_element_key();

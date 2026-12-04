@@ -330,6 +330,13 @@ class IMPKERNELEXPORT Restraint : public ModelObject {
     return do_create_decomposition();
   }
 
+  //! Add the score and (if requested) derivatives to the accumulator.
+  /** By default this calls unprotected_evaluate(), or
+      unprotected_evaluate_if_good() or unprotected_evaluate_if_below()
+      as appropriate, and adds the returned score to the accumulator.
+      Restraints that create their own OpenMP tasks should override this
+      method instead of unprotected_evaluate().
+   */
   virtual void do_add_score_and_derivatives(ScoreAccumulator sa) const;
 
   virtual void do_add_score_and_derivatives_moved(

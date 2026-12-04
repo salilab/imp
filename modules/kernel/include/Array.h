@@ -2,7 +2,7 @@
  *  \file IMP/Array.h
  *  \brief Classes to handle static sized arrays of things.
  *
- *  Copyright 2007-2024 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -131,6 +131,7 @@ class Array : public Value {
     oss << "\"";
     return oss.str();
   }
+  //! Print the contents of the array to the given stream.
   IMP_SHOWABLE_INLINE(Array, { out << get_name(); });
   typedef typename Storage::iterator iterator;
   iterator begin() { return d_.begin(); }

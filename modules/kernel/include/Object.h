@@ -216,6 +216,7 @@ class IMPKERNELEXPORT Object : public NonCopyable {
        the address of the object instead since objects cannot be copied.
        @{
    */
+  //! Get the (not necessarily unique) name of this object.
   const std::string& get_name() const { return name_; }
   void set_name(std::string name);
   virtual std::string get_type_name() const { return "unknown object type"; }

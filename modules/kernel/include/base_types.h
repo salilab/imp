@@ -1,7 +1,7 @@
 /**
  *  \file IMP/base_types.h    \brief Basic types used by IMP.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -133,6 +133,8 @@ IMP_OBJECTS(ScoringFunction, ScoringFunctions);
 class Container;
 IMP_OBJECTS(Container, Containers);
 class Particle;
+//! A list of reference-counted Particle objects.
+/** In most cases it is more efficient to use ParticleIndexes instead. */
 typedef Vector<Pointer<Particle>> Particles;
 typedef Vector<WeakPointer<Particle>> ParticlesTemp;
 typedef Vector<ParticlesTemp> ParticlesTemps;
@@ -192,11 +194,15 @@ class ParticleIndexTag {};
     Model::get_particle().
 */
 typedef Index<ParticleIndexTag> ParticleIndex;
+//! A list of particles, each identified by its ParticleIndex.
 typedef Vector<ParticleIndex,
                IMP_VECTOR_ALLOCATOR<ParticleIndex>> ParticleIndexes;
 
+//! An ordered pair of particles, each identified by its ParticleIndex.
 typedef Array<2, ParticleIndex> ParticleIndexPair;
+//! An ordered triplet of particles, each identified by its ParticleIndex.
 typedef Array<3, ParticleIndex> ParticleIndexTriplet;
+//! An ordered quad of particles, each identified by its ParticleIndex.
 typedef Array<4, ParticleIndex> ParticleIndexQuad;
 
 IMP_VALUES_UNIFIED(ParticleIndexPair, ParticleIndexPairs);
