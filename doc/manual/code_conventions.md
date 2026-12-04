@@ -44,7 +44,7 @@ developers should be aware that
   individual Python scripts, rather than making each one a command line tool.)
 - Functions which take a parameter which has [units](@ref units) should have the
   unit as part of the function name, for %example
-  IMP::atom::SimulationParameters::set_maximum_time_step_in_femtoseconds().
+  IMP::atom::get_force_in_femto_newtons().
   Remember the Mars orbiter. The exception to this is distance and
   force numbers which should always be in angstroms and
   kcal/mol/angstrom respectively unless otherwise stated.

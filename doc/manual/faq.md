@@ -40,13 +40,13 @@ We suggest that you either
         protein_0= create_protein("my_protein_name")
         protein_1= create_protein("my_protein_name")
 
-* use the `IMP.atom.create_clone()` function to clone a molecular hierarchy.
+* use the [IMP.atom.create_clone()](@ref IMP::atom::Hierarchy::create_clone) function to clone a molecular hierarchy.
 
 # C++ {#faq_cpp}
 
 ## What is the difference between the two functions for adding Particle attributes?
 
-Restraints are not allowed to add/remove/change attributes during restraint evaluation. The reason for this is that the order of evaluation of restraints is not defined and if restraints could change attributes, the score could depend on what order they were evaluated in. However, in certain cases it makes sense to cache computations in the particle so as to avoid having to recompute it next time (or in a different restraint). The (undocumented) method add_cache_attribute() provides a means to do that. The assumptions made are that
+Restraints are not allowed to add/remove/change attributes during restraint evaluation. The reason for this is that the order of evaluation of restraints is not defined and if restraints could change attributes, the score could depend on what order they were evaluated in. However, in certain cases it makes sense to cache computations in the particle so as to avoid having to recompute it next time (or in a different restraint). The IMP::Model::add_cache_attribute() method provides a means to do that. The assumptions made are that
 - any restraint that writes it should write an equivalent value
 - it should get cleared if anything "significant" (a still vague concept) in the particle changes.
 

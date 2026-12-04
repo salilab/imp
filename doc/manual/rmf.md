@@ -30,7 +30,7 @@ that is available as long as the file is open. There is one load and one
 save link class per type of data.
 
 ## Hierarchy ##
-atom::Hierarchy data is stored as RMF::REPRESENTATION nodes in the file.
+IMP::atom::Hierarchy data is stored as RMF::REPRESENTATION nodes in the file.
 
 There is exactly one node in the RMF file per IMP::Particle in the hierarchy.
 The link classes are implemented in terms of a bunch of helper classes,
@@ -43,8 +43,8 @@ handled.
 
 Rigid bodies that are not part of the IMP::atom::Hierarchy are handled by
 
-- at each node in the hierarchy, checking if all core::XYZ particles in the
-  subtree are part of the same rigid body
+- at each node in the hierarchy, checking if all IMP::core::XYZ particles in
+  the subtree are part of the same rigid body
 - if so, pretend that the current particle is the actual rigid body.
 - since this can result in one %IMP rigid body having many corresponding
   nodes in the RMF, a tag (an id integer) is added to such rigid bodies
@@ -74,12 +74,12 @@ Each IMP::Restraint added to the RMF is written as follows:
   are added for each restraint and they are stored recursively.
 - all leaves have the (static) list of RMF nodes that they involve written.
 
-Mapping between the sub-restraints created by create_current_decomposition()
-and RMF nodes is slightly non-trivial. It is done based on the set up input
-particles for each restraint returned by create_current_decomposition().
-For each such restraint, the link first checks in a map if there is already
-a node with that set of inputs, if so, it reuses that. If not, it creates
-a new one.
+Mapping between the sub-restraints created by
+IMP::Restraint::create_current_decomposition() and RMF nodes is slightly
+non-trivial. It is done based on the set up input particles for each restraint
+returned by IMP::Restraint::create_current_decomposition(). For each such
+restraint, the link first checks in a map if there is already a node with that
+set of inputs, if so, it reuses that. If not, it creates a new one.
 
 ## Geometry ##
 Geometry is stored as RMF::SHAPE nodes in the file.
