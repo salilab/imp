@@ -118,8 +118,26 @@ def generate_tests(modules):
 import IMP.test
 import %(module)s
 
-spelling_exceptions = %(spelling_exceptions)s
 python_only = %(python_only)s
+
+
+# Read the module's standards_exceptions file (if any) from the source
+# directory. This is done each time the test is run, so that changes to the
+# file take effect without having to rerun cmake.
+def _read_exceptions():
+    d = {'show_exceptions': [],
+         'function_name_exceptions': [],
+         'value_object_exceptions': [],
+         'spelling_exceptions': []}
+    try:
+        with open(%(exceptions_file)r) as fh:
+            exec(fh.read(), d)
+    except FileNotFoundError:
+        pass
+    return d
+
+
+exceptions = _read_exceptions()
 
 
 class StandardsTest(IMP.test.TestCase):
@@ -127,25 +145,24 @@ class StandardsTest(IMP.test.TestCase):
         "Test that module classes are either values or objects"
         if python_only:
             self.skipTest("this module is Python-only")
-        exceptions = %(value_object_exceptions)s
-        return self.assertValueObjects(%(module)s, exceptions)
+        return self.assertValueObjects(
+            %(module)s, exceptions['value_object_exceptions'])
 
     def test_classes(self):
         "Test that module class names follow the standards"
-        exceptions = %(value_object_exceptions)s
-        return self.assertClassNames(%(module)s, exceptions,
-                                     spelling_exceptions)
+        return self.assertClassNames(
+            %(module)s, exceptions['value_object_exceptions'],
+            exceptions['spelling_exceptions'])
 
     def test_functions(self):
         "Test that module function names follow the standards"
-        exceptions = %(function_name_exceptions)s
-        return self.assertFunctionNames(%(module)s, exceptions,
-                                        spelling_exceptions + ['jax'])
+        return self.assertFunctionNames(
+            %(module)s, exceptions['function_name_exceptions'],
+            exceptions['spelling_exceptions'] + ['jax'])
 
     def test_show(self):
         "Test all objects have show"
-        exceptions = %(show_exceptions)s
-        return self.assertShow(%(module)s, exceptions)
+        return self.assertShow(%(module)s, exceptions['show_exceptions'])
 
 
 if __name__ == '__main__':
@@ -156,32 +173,13 @@ if __name__ == '__main__':
     for module in modules:
         targetdir = os.path.join(target, module.name)
         tools.mkdir(targetdir)
-        exceptions = os.path.join(module.path, "test", "standards_exceptions")
-        d = {'plural_exceptions': [],
-             'show_exceptions': [],
-             'function_name_exceptions': [],
-             'value_object_exceptions': [],
-             'class_name_exceptions': [],
-             'spelling_exceptions': []}
-        try:
-            with open(exceptions, "r") as fh:
-                exec(fh.read(), d)
-        except IOError:
-            pass
+        # Use an absolute path, since tests can be run from any directory
+        exceptions_file = os.path.abspath(
+            os.path.join(module.path, "test", "standards_exceptions"))
         impmodule = "IMP" if module.name == 'kernel' else "IMP." + module.name
-        test = template % ({'module': impmodule,
-                            'plural_exceptions': str(d['plural_exceptions']),
-                            'show_exceptions': str(d['show_exceptions']),
-                            'python_only': 'True' if module.python_only
-                                           else 'False',
-                            'function_name_exceptions':
-                                str(d['function_name_exceptions']),
-                            'value_object_exceptions':
-                                str(d['value_object_exceptions']),
-                            'class_name_exceptions':
-                                str(d['class_name_exceptions']),
-                            'spelling_exceptions':
-                                str(d['spelling_exceptions'])})
+        test = template % {'module': impmodule,
+                           'python_only': bool(module.python_only),
+                           'exceptions_file': exceptions_file}
         gen = tools.PythonFileGenerator()
         gen.write(os.path.join("test", module.name,
                                "medium_test_standards.py"),
