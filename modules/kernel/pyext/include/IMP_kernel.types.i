@@ -975,6 +975,21 @@ IMP_SWIG_OBJECT_SERIALIZE_PICKLE(Namespace, CppName)
 
 
 
+/* Allow RAII classes to be used in Python 'with' statements. For template
+   classes, Name must be that of the C++ template, not of a typedef for
+   an instance of it, as otherwise SWIG will ignore the %extend. */
+%define IMP_SWIG_RAII_CONTEXT_MANAGER(Namespace, Name)
+%extend Namespace::Name {
+  %pythoncode %{
+    def __enter__(self):
+        return self
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.reset()
+        return False
+  %}
+ }
+%enddef
+
 %define IMP_SWIG_RAII_INSTANCE(Namespace, Name, NiceName)
   %typemap(in) Namespace::Name* {
   static_assert($argnum==1, "wrong number of args"); // RAII object Namespace::Name cannot be passed as an argument
@@ -993,15 +1008,6 @@ try {
  }
 %typemap(out) Namespace::Name {
  }
-%extend Namespace::Name {
-  %pythoncode %{
-    def __enter__(self):
-        return self
-    def __exit__(self, exc_type, exc_val, exc_tb):
-        self.reset()
-        return False
-  %}
- }
 %pythoncode %{
   _raii_types.append(#Name)
 %}
@@ -1010,10 +1016,12 @@ try {
 
 %define IMP_SWIG_RAII(Namespace, Name)
 IMP_SWIG_RAII_INSTANCE(Namespace, Name, Name)
+IMP_SWIG_RAII_CONTEXT_MANAGER(Namespace, Name)
 IMP_SWIG_SHOWABLE_VALUE(Namespace, Name);
 %enddef
 
 %define IMP_SWIG_RAII_TEMPLATE(Namespace, Name)
+IMP_SWIG_RAII_CONTEXT_MANAGER(Namespace, Name)
 IMP_SWIG_SHOWABLE_VALUE(Namespace, Name);
 %enddef
 

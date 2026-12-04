@@ -2,7 +2,7 @@
  *  \file IMP/scoped.h
  *  \brief Temporarily set particle attributes.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -71,6 +71,9 @@ class ScopedSetAttribute : public RAII {
   {
     if (pi_ != get_invalid_index<ParticleIndexTag>()) {
       m_->set_attribute(key_, pi_, old_);
+      /* Only restore the old value once, even if reset() is called again
+         (e.g. by the destructor) */
+      pi_ = get_invalid_index<ParticleIndexTag>();
     }
   }, );
 };

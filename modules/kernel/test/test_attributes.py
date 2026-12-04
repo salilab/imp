@@ -386,6 +386,36 @@ class Tests(IMP.test.TestCase):
             self.assertIsInstance(val, numpy.ndarray)
             numpy.testing.assert_allclose(val, [1.,2.,3.,4.,5.,6.])
 
+    def test_scoped_set_float_attribute(self):
+        """Test ScopedSetFloatAttribute as a context manager"""
+        m = IMP.Model()
+        p = IMP.Particle(m)
+        p.add_attribute(xkey, 1.0)
+        with IMP.ScopedSetFloatAttribute(p, xkey, 5.0) as s:
+            self.assertIsInstance(s, IMP.ScopedSetFloatAttribute)
+            self.assertAlmostEqual(p.get_value(xkey), 5.0, delta=1e-6)
+        # Original value should be restored at the end of the block, even
+        # though the object still exists
+        self.assertAlmostEqual(p.get_value(xkey), 1.0, delta=1e-6)
+
+        # Value should not be restored again when the object is destroyed
+        p.set_value(xkey, 9.0)
+        del s
+        self.assertAlmostEqual(p.get_value(xkey), 9.0, delta=1e-6)
+
+    def test_scoped_set_float_attribute_exception(self):
+        """Test ScopedSetFloatAttribute context manager with an exception"""
+        m = IMP.Model()
+        p = IMP.Particle(m)
+        p.add_attribute(xkey, 1.0)
+        with self.assertRaises(ZeroDivisionError):
+            with IMP.ScopedSetFloatAttribute(p, xkey, 5.0) as s:
+                self.assertAlmostEqual(p.get_value(xkey), 5.0, delta=1e-6)
+                raise ZeroDivisionError()
+        # Value should be restored, and the exception propagated
+        self.assertAlmostEqual(p.get_value(xkey), 1.0, delta=1e-6)
+        del s
+
 
 if __name__ == '__main__':
     IMP.test.main()
