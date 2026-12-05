@@ -431,8 +431,7 @@ foreach(mod ${enabled_modules})
   ${IMP_${mod}_TESTS}
   ${IMP_${mod}_BENCHMARKS}
   ${IMP_${mod}_PYTHON}
-  ${IMP_${mod}_EXAMPLES}
-  ${IMP_${mod}_DOC})
+  ${IMP_${mod}_EXAMPLES})
 endforeach(mod)
 
 list(INSERT IMP_PYTHONPATH 0 "${CMAKE_BINARY_DIR}/lib")

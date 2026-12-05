@@ -67,7 +67,7 @@ if(${status} EQUAL 0)
       WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/doxygen/%(name)s/
       COMMENT "Running doxygen on %(name)s")
 
-    add_custom_target("IMP.%(name)s-doc" ALL DEPENDS ${CMAKE_BINARY_DIR}/doxygen/%(name)s/tags)
+    add_custom_target("IMP.%(name)s-doc" DEPENDS ${CMAKE_BINARY_DIR}/doxygen/%(name)s/tags)
     set_property(TARGET "IMP.%(name)s-doc" PROPERTY FOLDER "IMP.%(name)s")
     set(IMP_%(name)s_DOC "IMP.%(name)s-doc" CACHE INTERNAL "" FORCE)
 
