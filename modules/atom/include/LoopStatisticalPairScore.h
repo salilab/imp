@@ -2,7 +2,7 @@
  *  \file IMP/atom/LoopStatisticalPairScore.h
  *  \brief Fiser/Melo loop modeling statistical potential
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -24,7 +24,7 @@ IMPATOM_BEGIN_NAMESPACE
     \note These are quite large objects as they store the whole
     lookup table. It is much better to share them between
     restraints than to create separate instances.
-
+    @{
  */
 class LoopStatisticalPairScore;
 typedef score_functor::LoopStatisticalType LoopStatisticalType;

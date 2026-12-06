@@ -79,7 +79,7 @@ class IMPKERNELEXPORT AttributeOptimizer : public Optimizer {
 
       For now, Vector3D and Vector4D values are not scaled.
   */
-  //{@
+  //!@{
   void set_scaled_value(FloatIndex fi, Float v) const {
     FloatKey k = fi.get_float_key();
     if (k == FloatKey()) {

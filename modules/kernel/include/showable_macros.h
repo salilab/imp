@@ -2,7 +2,7 @@
  *  \file IMP/showable_macros.h
  *  \brief Macros to help with objects that can be printed to a stream.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -77,7 +77,5 @@
   IMP_HELPER_MACRO_POP_WARNINGS IMP_REQUIRE_SEMICOLON_CLASS(showable)
 
 #endif
-
-/** @} */
 
 #endif /* IMPKERNEL_SHOWABLE_MACROS_H */

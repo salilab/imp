@@ -77,7 +77,7 @@ class IMPISDEXPORT CrossLinkMSRestraint : public Restraint {
         (typically these will correspond to the information in a CSV
         file or similar). This information is not used in modeling, but
         is written into output RMF files and is needed to generate mmCIF files.
-        %{
+        @{
       */
     //! Set protein name for one end of the cross-link
     void set_source_protein1(std::string protein1) { protein1_ = protein1; }

@@ -202,7 +202,7 @@ class GridD : public StorageT,
 
   IMP_SHOWABLE_INLINE(GridD, out << "Grid");
 
-  /* \name Indexing
+  /** \name Indexing
      The vector must fall in a valid voxel to get and must be within
      the volume of the grid to set.
      @{

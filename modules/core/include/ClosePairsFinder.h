@@ -2,7 +2,7 @@
  *  \file IMP/core/ClosePairsFinder.h
  *  \brief A base class for algorithms to detect proximities.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_CLOSE_PAIRS_FINDER_H
@@ -61,7 +61,6 @@ class IMPCOREEXPORT ClosePairsFinder : public ParticleInputs,
   virtual IntPairs get_close_pairs(const algebra::BoundingBox3Ds &bas,
                                    const algebra::BoundingBox3Ds &bbs)
       const = 0;
-  /** @} */
 
   /** \name The distance threshold
       All pairs within this distance threshold are added to the output

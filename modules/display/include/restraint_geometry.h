@@ -1,8 +1,8 @@
 /**
  *  \file IMP/display/restraint_geometry.h
- *  \brief Represent an XYZR restraint with a sphere
+ *  \brief Geometry for displaying restraints.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPDISPLAY_RESTRAINT_GEOMETRY_H
@@ -48,7 +48,6 @@ class IMPDISPLAYEXPORT RestraintSetGeometry : public Geometry {
   IMP_OBJECT_METHODS(RestraintSetGeometry);
 };
 
-/** @} */
 IMPDISPLAY_END_NAMESPACE
 
 #endif /* IMPDISPLAY_RESTRAINT_GEOMETRY_H */

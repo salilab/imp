@@ -1,8 +1,8 @@
 /**
  *  \file IMP/CreateLogContext.h
- *  \brief Logging and error reporting support.
+ *  \brief RAII class to create a new log context.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -74,8 +74,6 @@ class CreateLogContext : public RAII {
              pushed_ = false; }, );
 #endif
 };
-
-/** @} */
 
 IMPKERNEL_END_NAMESPACE
 
