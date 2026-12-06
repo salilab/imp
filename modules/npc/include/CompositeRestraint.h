@@ -1,7 +1,7 @@
 /**
  *  \file IMP/npc/CompositeRestraint.h    \brief Composite restraint.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -27,11 +27,11 @@ IMPNPC_BEGIN_NAMESPACE
     To use, first create the restraint and then call add_type() for each
     distinct protein type, e.g. to enforce the composite ABC where there are
     two copies of protein A and B and a single copy of protein C use:
-    \begin{code}
+    \code{.py}
       add_type([A1, A2])
       add_type([B1, B2])
       add_type([C1])
-    \end{code}
+    \endcode
 
     The restraint scores by computing the complete graph connecting all the
     particles (where the particles are the vertices and the edges are the

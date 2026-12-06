@@ -2,7 +2,7 @@
  *  \file IMP/isd/MultivariateFNormalSufficient.h
  *  \brief Normal distribution of Function
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPISD_MULTIVARIATE_FNORMAL_SUFFICIENT_H
@@ -218,7 +218,7 @@ class IMPISDEXPORT MultivariateFNormalSufficient : public Object {
    */
   double get_minus_log_normalization() const;
 
-  //! return log |\sigma^2 \Sigma|
+  //! return \f$\log |\sigma^2 \Sigma|\f$
   double get_log_generalized_variance() const;
 
   /* remaining stuff */
