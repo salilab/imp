@@ -129,7 +129,6 @@ class IMPKERNELEXPORT TextInput : public InputAdaptor {
 //! Set the target for the log.
 /** See TextOutput for options. Python users should use
     SetLogTarget instead.
-    \ingroup logging
  */
 #ifndef SWIG
 IMPKERNELEXPORT void set_log_target(TextOutput l);
@@ -140,7 +139,6 @@ IMPKERNELEXPORT TextOutput get_log_target();
 /** Set the log target to a given value and reset it
     when the object is destroyed. Use this in Python
     to set the target of logs.
-    \ingroup logging
 */
 class SetLogTarget : public RAII {
   /* Python deletes all Python objects before static

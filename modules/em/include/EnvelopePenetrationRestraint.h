@@ -22,9 +22,6 @@
 IMPEM_BEGIN_NAMESPACE
 
 //! Calculate score based on fit to EM map
-/** \ingroup exp_restraint
-
- */
 class IMPEMEXPORT EnvelopePenetrationRestraint : public Restraint {
  public:
   //! Constructor

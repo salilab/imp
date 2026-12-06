@@ -24,8 +24,6 @@ class Object;
 
    \note This will not keep objects alive; make sure there is also some
    other ref-counted pointer to them.
-
-   \ingroup checking
  */
 class IMPKERNELEXPORT SetCheckState : public RAII {
   CheckLevel level_;

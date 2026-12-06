@@ -20,9 +20,6 @@
 IMPSAXS_BEGIN_NAMESPACE
 
 //! Calculate score based on radius of gyration, taken from saxs profile
-/** \ingroup exp_restraint
-
- */
 class IMPSAXSEXPORT RadiusOfGyrationRestraint : public Restraint {
  public:
   //! Constructor

@@ -33,8 +33,6 @@ IMPEM_BEGIN_NAMESPACE
     \note In most cases it is faster to approximate the two maps with
           a Gaussian Mixture Model and to use that for the scoring, with
           isd::GaussianEMRestraint.
-
-    \ingroup exp_restraint
  */
 class IMPEMEXPORT FitRestraint : public Restraint {
  public:

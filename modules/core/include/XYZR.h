@@ -99,7 +99,6 @@ inline double get_distance(XYZR a, XYZR b) {
 
     \note This function produces tighter bounds if the \ref cgal "CGAL"
     library is available.
-    \ingroup CGAL
     \see XYZR
  */
 IMPCOREEXPORT void set_enclosing_sphere(XYZR b, const XYZs &v,

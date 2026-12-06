@@ -16,7 +16,6 @@ IMPALGEBRA_BEGIN_NAMESPACE
 /** \see Sphere3D
     \note This method produces tighter bounding spheres if CGAL
     is used.
-    \ingroup CGAL
  */
 IMPALGEBRAEXPORT Sphere3D get_enclosing_sphere(const Sphere3Ds &ss);
 
@@ -25,7 +24,6 @@ IMPALGEBRAEXPORT Sphere3D get_enclosing_sphere(const Sphere3Ds &ss);
     \see Vector3D
     \note This method produces tighter bounding spheres if CGAL
     is used.
-    \ingroup CGAL
  */
 IMPALGEBRAEXPORT Sphere3D get_enclosing_sphere(const Vector3Ds &ss);
 

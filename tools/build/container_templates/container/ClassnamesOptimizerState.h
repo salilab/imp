@@ -23,8 +23,7 @@ IMPKERNEL_END_NAMESPACE
 
 IMPCONTAINER_BEGIN_NAMESPACE
 //! Apply a ClassnameFunction to a ClassnameContainer to maintain an invariant
-/** \ingroup restraint
-    \see ClassnameOptimizerState
+/** \see ClassnameOptimizerState
  */
 class IMPCONTAINEREXPORT ClassnamesOptimizerState : public OptimizerState {
   IMP::PointerMember<ClassnameModifier> f_;

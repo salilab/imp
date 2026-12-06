@@ -27,9 +27,7 @@
 IMPSAXS_BEGIN_NAMESPACE
 
 //! Calculate score based on fit to SAXS profile
-/** \ingroup exp_restraint
-
-    The restraint takes rigid bodies into account, in order
+/** The restraint takes rigid bodies into account, in order
     to speed up the calculations. Rigid body should be given as single
     RigidBody Particle. Other, non-rigid body Particles can also be given.
 

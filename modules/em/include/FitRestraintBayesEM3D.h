@@ -35,9 +35,7 @@ IMPEM_BEGIN_NAMESPACE
     This restraint is numerically stable and
     incorporate knowledge about the uncertainty in the EM map.
     Note: This is still in development.
-    \ingroup exp_restraint
 */
-
 class IMPEMEXPORT FitRestraintBayesEM3D : public Restraint {
  public:
   //! Constructor

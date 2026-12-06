@@ -23,9 +23,6 @@
 IMPMULTIFIT_BEGIN_NAMESPACE
 
 //! Calculate score based on fit to EM map
-/** \ingroup exp_restraint
-
- */
 class IMPMULTIFITEXPORT WeightedExcludedVolumeRestraint
     : public Restraint {
  public:
