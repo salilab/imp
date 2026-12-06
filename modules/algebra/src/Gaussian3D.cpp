@@ -2,7 +2,7 @@
  *  \file  Gaussian3D.cpp
  *  \brief Gaussian shape
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 #include "IMP/algebra/Gaussian3D.h"
 
@@ -37,10 +37,16 @@ Gaussian3D get_gaussian_from_covariance(const Eigen::Matrix3d &covar,
   Rotation3D rot;
   Vector3D radii;
 
-  // get eigen decomposition and sort by eigen vector
-  Eigen::EigenSolver<Eigen::Matrix3d> es(covar);
-  Eigen::Matrix3d evecs = es.eigenvectors().real();
-  Eigen::Vector3d evals = es.eigenvalues().real();
+  // Get eigen decomposition. The covariance matrix is symmetric, so use
+  // the self-adjoint solver, which (unlike the general EigenSolver) always
+  // returns orthonormal eigenvectors, even when eigenvalues are degenerate
+  // (e.g. for a spherical Gaussian). The solver only reads the lower
+  // triangle, so symmetrize first in case the input is slightly asymmetric
+  // (e.g. from floating-point rounding in get_covariance()).
+  Eigen::Matrix3d symcovar = 0.5 * covar + 0.5 * covar.transpose();
+  Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> es(symcovar);
+  Eigen::Matrix3d evecs = es.eigenvectors();
+  Eigen::Vector3d evals = es.eigenvalues();
 
   // fill in sorted stuff
   for (int i = 0; i < 3; i++) {

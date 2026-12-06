@@ -34,6 +34,23 @@ class Tests(IMP.test.TestCase):
         grid = IMP.algebra.get_rasterized([g], [1.0], 1.0, bb)
         grid_fast = IMP.algebra.get_rasterized_fast([g], [1.0], 1.0, bb)
 
+    def test_from_degenerate_covariance(self):
+        """Test get_gaussian_from_covariance with degenerate eigenvalues"""
+        center = IMP.algebra.Vector3D(1., 2., 3.)
+        for variances in ([4., 4., 9.], [4., 4., 4.], [4., 9., 9.]):
+            for i in range(50):
+                r = IMP.algebra.get_random_rotation_3d()
+                rf = IMP.algebra.ReferenceFrame3D(
+                    IMP.algebra.Transformation3D(r, center))
+                g = IMP.algebra.Gaussian3D(rf, variances)
+                covar = IMP.algebra.get_covariance(g)
+                # Should not raise (rotation must be a unit quaternion)
+                g2 = IMP.algebra.get_gaussian_from_covariance(covar, center)
+                covar2 = IMP.algebra.get_covariance(g2)
+                for row1, row2 in zip(covar, covar2):
+                    for a, b in zip(row1, row2):
+                        self.assertAlmostEqual(a, b, delta=1e-6)
+
     def test_pickle(self):
         """Test (un-)pickle of Gaussian3D"""
         t1 = IMP.algebra.Transformation3D(
