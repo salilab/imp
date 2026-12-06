@@ -130,7 +130,7 @@ class IMPALGEBRAEXPORT Rotation3D : public GeometricPrimitiveD<3> {
       : v_(a, b, c, d), has_cache_(false) {
     IMP_USAGE_CHECK_FLOAT_EQUAL(
         v_.get_squared_magnitude(), 1.0,
-        "Attempting to construct a rotation from a "
+        "Attempting to construct a rotation from a"
             << " non-quaternion value. The coefficient vector"
             << " must have a length of 1. Got: " << a << " " << b << " " << c
             << " " << d << " gives " << v_.get_squared_magnitude());
