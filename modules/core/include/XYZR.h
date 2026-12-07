@@ -108,7 +108,7 @@ IMPCOREEXPORT void set_enclosing_sphere(XYZR b, const XYZs &v,
 /** \param[in] v The vector of XYZ or XYZR particles to enclose
     \param[out] b The one whose radius should be set
     Any particle which does not have the attribute b.get_radius()
-    is assumed to have a radius of 0.
+    is assumed to have a radius of 0
 
     \see XYZR
  */
@@ -125,11 +125,11 @@ IMPCOREEXPORT algebra::Sphere3D get_enclosing_sphere(const XYZs &v);
 
 //! Create a set of particles with random coordinates.
 /** This function is mostly to be used to keep demo code brief.
-    \param[in] m The model to add them to.
-    \param[in] num The number of particles to create.
-    \param[in] radius The radius to give them.
+    \param[in] m The model to add them to
+    \param[in] num The number of particles to create
+    \param[in] radius The radius to give them
     \param[in] box_side The particles have coordinates from -box_side
-    to box_side.
+    to box_side
     \see XYZR
 
     The particles coordinates are optimized.

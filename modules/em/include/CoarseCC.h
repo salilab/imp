@@ -30,12 +30,12 @@ IMPEM_BEGIN_NAMESPACE
     \param[in] data DensityMap class containing the EM map. note:
            correct RMSD and mean MUST be in the header!
     \param[in] model_map SampledDensityMap class prepared to contain the
-           simulated EM map for the model.
+           simulated EM map for the model
     \param[in] scalefactor scale factor to apply to the value of the cross
            correlation term
     \param[in] recalc_rms determines whether the RMS of both maps
                should be recalculated prior to the correlation calculation.
-               False is faster, but potentially inaccurate
+               False is faster, but potentially inaccurate.
     \param[in] resample if true, the model density map is resampled
     \param[in] norm_factors if set these precalculated terms are used
                           for normalization

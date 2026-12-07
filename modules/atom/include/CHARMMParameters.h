@@ -288,7 +288,7 @@ class IMPATOMEXPORT CHARMMParameters : public ForceFieldParameters {
       StereochemistryPairFilter to exclude 1-3 interactions from the
       nonbonded list, or to an AngleSingletonScore to score each angle.
 
-      \return a list of the newly-created Angle particles.
+      \return a list of the newly-created Angle particles
 
       \see CHARMMTopology::add_bonds().
    */
@@ -309,7 +309,7 @@ class IMPATOMEXPORT CHARMMParameters : public ForceFieldParameters {
       can be created if desired by calling CHARMMTopology::add_dihedrals()
       rather than this function.
 
-      \return a list of the newly-created Dihedral particles.
+      \return a list of the newly-created Dihedral particles
 
       \see CHARMMTopology::add_bonds().
    */

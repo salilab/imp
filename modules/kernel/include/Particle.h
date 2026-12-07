@@ -165,7 +165,7 @@ class IMPKERNELEXPORT Particle : public ModelObject {
   //! Get whether the particle is active.
   /** Restraints referencing the particle are only evaluated for 'active'
       particles.
-      \return true it the particle is active.
+      \return true it the particle is active
   */
   bool get_is_active() const;
 #endif

@@ -68,7 +68,7 @@ class IMPEMEXPORT CoarseConvolution {
       \param[in] recalc_ccnormfac Ignored. The purpose is to determines whether
                  the model_map should be
                  normalized prior to the correlation calculation. false is
-                 faster, but potentially inaccurate
+                 faster, but potentially inaccurate.
       \return the convolution value between two density maps
 
       \note recalc_ccnormfac is ignored.

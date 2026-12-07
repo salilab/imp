@@ -55,7 +55,7 @@ class IMPCOREEXPORT RigidBodyTunneler : public MonteCarloMover {
    *  \f$d^2_\text{eucl}(COM1,COM2) + k*d^2_\text{quat}(Q1,Q2)\f$
    *  If you want to weight rotation differences at the same level as
    *  translational ones, pick \f$k \simeq d_\text{max}/\pi\f$ where
-   *  \f$d_\text{max}\f$ is the largest translational difference to be expected.
+   *  \f$d_\text{max}\f$ is the largest translational difference to be expected
    * \param move_probability the prior probability to actually
    * move somewhere else
    */

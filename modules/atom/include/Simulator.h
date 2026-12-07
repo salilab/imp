@@ -184,7 +184,7 @@ class IMPATOMEXPORT Simulator : public Optimizer {
   //! Perform a single time step.
   /** \param[in] sc the particles that should be moved
       \param[in] dt maximum time step value
-      \return the amount that time should be advanced.
+      \return the amount that time should be advanced
   */
   virtual double do_step(const ParticleIndexes &sc, double dt) = 0;
 

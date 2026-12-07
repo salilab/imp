@@ -326,7 +326,7 @@ class IMPDOMINOEXPORT ProbabilisticSubsetFilterTable
  public:
   /** \param[in] p Allow states to pass with probability p
       \param[in] leaves_only If true, only filter the leaves of
-      the merge tree.
+      the merge tree
   */
   ProbabilisticSubsetFilterTable(double p, bool leaves_only = false);
   virtual IMP::domino::SubsetFilter *get_subset_filter(

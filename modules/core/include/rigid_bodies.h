@@ -366,7 +366,7 @@ class IMPCOREEXPORT RigidBody : public XYZ {
       @param DTA        adjoint on TA
       @param DTB        adjoint on TB
       @param betatorque torque contribution from DTC in local coordinates at
-                        beta, the position of the member in local coordinates.
+                        beta, the position of the member in local coordinates
       @param da         accumulator for the adjoints
    */
   void pull_back_body_member_adjoints(ParticleIndex pi,
@@ -383,7 +383,7 @@ class IMPCOREEXPORT RigidBody : public XYZ {
       Note that this method does not update the torque.
 
       @param qderiv  Derivative wrt to quaternion taking local coordinates to
-                     global.
+                     global
       @param da      Object for accumulating derivatives
   */
   inline void add_to_rotational_derivatives(const algebra::Vector4D &qderiv,
@@ -670,7 +670,7 @@ class IMPCOREEXPORT NonRigidMember : public RigidBodyMember {
   //! Add to derivatives of local coordinates.
   /** @param deriv_parent   The derivative vector in local coordinates of the
                             parent rigid body
-      @param da             Accumulates the derivative over the local translation.
+      @param da             Accumulates the derivative over the local translation
   */
   void add_to_internal_derivatives(const algebra::Vector3D &deriv_parent,
                                    DerivativeAccumulator &da) {
@@ -683,7 +683,7 @@ class IMPCOREEXPORT NonRigidMember : public RigidBodyMember {
   /** Add to internal quaternion derivatives of this non-rigid body
 
       @param qderiv  Derivative wrt to quaternion taking local coordinates to
-                     parent.
+                     parent
       @param da      Object for accumulating derivatives
   */
   void add_to_internal_rotational_derivatives(const algebra::Vector4D &qderiv,

@@ -72,13 +72,13 @@ class IMPCOREEXPORT ExcludedVolumeRestraint : public Restraint {
       k*D), where D is the depth of the overlap between the two
       spheres. Non-overlapping spheres do not contribute to the score.
 
-      @param sc a SingletonContainer contains a set of XYZR particles and RigidMembers.
+      @param sc a SingletonContainer contains a set of XYZR particles and RigidMembers
       @param slack how far in A the particles must move before the
       internal list of close pairs is computed (this list is used to
       efficiently detect clashing particles). It does not matter for
       correctness, just running time. You may want to fiddle with it
       or use the IMP::container::get_slack_estimate() function.
-      @param k the spring constant used for the lower-harmonic score, in kcal/mol/A^2.
+      @param k the spring constant used for the lower-harmonic score, in kcal/mol/A^2
       @param name the object name
 */
   ExcludedVolumeRestraint(SingletonContainerAdaptor sc, double k = 1,

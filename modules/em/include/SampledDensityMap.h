@@ -50,7 +50,7 @@ class IMPEMEXPORT SampledDensityMap : public DensityMap {
                  (i)  to determine the size of the grid dimensions
                  (ii) to determine the voxels around the coords participating
                       in the sampling procedure.
-      \param[in] kt Type of kernel to use.
+      \param[in] kt Type of kernel to use
    */
   SampledDensityMap(const ParticlesTemp &ps, double resolution,
                     double voxel_size,

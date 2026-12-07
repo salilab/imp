@@ -245,7 +245,7 @@ class LogEmbeddingD {
                    dimension i.
       @param counts counts[i] is the number of discrete points in dimension i
       @param bound_centers if true, then the bounding box tightly bounds
-             the centers of the voxels, not their extents.
+             the centers of the voxels, not their extents
   */
   LogEmbeddingD(const BoundingBoxD<D> &bb, const VectorD<D> &bases,
                 const Ints &counts, bool bound_centers = false) {

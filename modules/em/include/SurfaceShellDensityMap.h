@@ -39,7 +39,7 @@ class IMPEMEXPORT SurfaceShellDensityMap : public SampledDensityMap {
 
   //! Generate a surface shell density map from the input particles.
   /** \param[in] ps    particles with XYZ, radius and weight attributes
-      \param[in] voxel_size   the voxel size.
+      \param[in] voxel_size   the voxel size
       \param[in] mass_key key to use to weight particles
       \param[in] num_shells number of shells
       \note the voxel size and the number of shells determines
@@ -82,7 +82,7 @@ class IMPEMEXPORT SurfaceShellDensityMap : public SampledDensityMap {
   //! (i.e, separate background from scene)
   /**
      \param[in] shell indexes of all of the surface particles
-                      will be stored here.
+                      will be stored here
   */
   void set_surface_shell(std::vector<long> *shell);
   void set_kernel();

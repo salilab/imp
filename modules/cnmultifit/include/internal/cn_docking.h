@@ -60,11 +60,11 @@ typedef std::pair<double, algebra::Transformation3D> CnDockingSolution;
     penalty against non-neighboring subunits for cn >= 4) and clustered.
 
     \param[in] coords Coordinates of the monomer's heavy atoms (or of its
-                      CA atoms only, if ca_only is true).
-    \param[in] cn Cyclic symmetry degree (>= 2).
-    \param[in] ca_only Whether coords contains only CA atoms.
-    \param[in] params Docking parameters.
-    \return Solutions sorted by decreasing score.
+                      CA atoms only, if ca_only is true)
+    \param[in] cn Cyclic symmetry degree (>= 2)
+    \param[in] ca_only Whether coords contains only CA atoms
+    \param[in] params Docking parameters
+    \return Solutions sorted by decreasing score
  */
 IMPCNMULTIFITEXPORT std::vector<CnDockingSolution> dock_cn(
     const algebra::Vector3Ds &coords, int cn, bool ca_only,

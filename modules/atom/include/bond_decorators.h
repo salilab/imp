@@ -215,7 +215,7 @@ inline Bonded Bonded::GetBonded::operator()(unsigned int i) const {
 /** \param[in] a The first Particle as a Bonded
     \param[in] b The second Particle as a Bonded
     \param[in] t The type to use for the bond
-    \return Bond of the bond Particle.
+    \return Bond of the bond Particle
 
     \ingroup bond
     \see Bond
@@ -226,9 +226,9 @@ IMPATOMEXPORT Bond create_bond(Bonded a, Bonded b, Int t);
 //! Connect the two wrapped particles by a custom bond.
 /** \param[in] a The first Particle as a Bonded
     \param[in] b The second Particle as a Bonded
-    \param[in] length The length of the bond.
-    \param[in] stiffness The stiffness of the bond.
-    \return Bond of the bond Particle.
+    \param[in] length The length of the bond
+    \param[in] stiffness The stiffness of the bond
+    \return Bond of the bond Particle
 
     \ingroup bond
     \see Bond

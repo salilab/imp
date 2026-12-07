@@ -1599,7 +1599,7 @@ inline double SpacefillingVolumetric<Gt>::halfDiskInter2_A(Wpoint const &i,
  * \param[in] j a second disk
  * \param[out] A
  * \param[out] L
- * returns 0 for both A and L when the spheres do not intersect.
+ * returns 0 for both A and L when the spheres do not intersect
  *
  * let a plane cross the two spheres i and j in their centers, we compute half
  * the area of these two delineated disks.

@@ -452,7 +452,7 @@ IMPALGEBRAEXPORT Rotation3D get_random_rotation_3d();
     \param[in] center The center of the rotational volume
     \param[in] distance See
     get_distance(const Rotation3D&,const Rotation3D&)
-    for a full definition.
+    for a full definition
 
     \note The cost of this operation increases as distance goes to 0.
 
@@ -474,7 +474,7 @@ IMPALGEBRAEXPORT Rotation3Ds
 
 //! Generates a nondegenerate set of Euler angles with a delta resolution.
 /**
-\param[in] delta sample every delta angles in radians.
+\param[in] delta sample every delta angles in radians
  */
 IMPALGEBRAEXPORT algebra::Rotation3Ds get_uniformly_sampled_rotations(
     double delta);

@@ -90,7 +90,7 @@
 
     \see IMP_OBJECT_SERIALIZE_IMPL
 
-    \param[in] Name The name of the class.
+    \param[in] Name The name of the class
  */
 #define IMP_OBJECT_SERIALIZE_DECL(Name)                                 \
 private:                                                                \
@@ -106,7 +106,7 @@ private:                                                                \
     and the static cereal objects it pulls in, are only instantiated once
     in the library rather than in every file that includes the header.
 
-    \param[in] Name The fully-qualified name of the class.
+    \param[in] Name The fully-qualified name of the class
  */
 #define IMP_OBJECT_SERIALIZE_IMPL(Name)                                 \
   IMP_OBJECT_SERIALIZE_IMPL_INTERNAL(, Name)
@@ -118,7 +118,7 @@ private:                                                                \
 
     \see IMP_OBJECT_SERIALIZE_DECL
 
-    \param[in] Name The fully-qualified name of the class.
+    \param[in] Name The fully-qualified name of the class
  */
 #define IMP_OBJECT_TEMPLATE_SERIALIZE_IMPL(Name)                        \
   IMP_OBJECT_SERIALIZE_IMPL_INTERNAL(template <>, Name)

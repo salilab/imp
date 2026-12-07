@@ -42,7 +42,7 @@ class IMPEM2DEXPORT ProjectionMask {
 
   //! Generates the mask.
   /*!
-    \param[in] kparams Kernel parameters to employ. See the EM module
+    \param[in] kparams Kernel parameters to employ. See the EM module.
     \param[in] mass Mass to give to the mask
   */
   void create(const em::KernelParameters& kparams,
@@ -51,7 +51,7 @@ class IMPEM2DEXPORT ProjectionMask {
 
   //! Adds the values of the mask to a matrix at the given pixel.
   /*!
-    \param[out] m matrix where the values of the mask are added.
+    \param[out] m matrix where the values of the mask are added
     \param[in] v pixel where to apply the values. Currently used as integer.
   */
   void apply(DoubleMatrix &m, const algebra::Vector2D &v);
@@ -111,7 +111,7 @@ IMPEM2D_BEGIN_NAMESPACE
 /*!
   \param[in] mask matrix to place in m
   \param[in] m matrix
-  \param[in] v Pixel of the matrix dest where the center of m is put.
+  \param[in] v Pixel of the matrix dest where the center of m is put
 */
 inline void do_place(DoubleMatrix &mask, DoubleMatrix &m,
                      const algebra::Vector2D &v) {

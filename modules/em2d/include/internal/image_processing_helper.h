@@ -127,7 +127,7 @@ void do_binary_matrix_scan(const IntMatrix &m, IntMatrix &mat_to_label,
 /*!
   \param[in] m matrix
   \param[out] value the value at the peak
-  \return the position of the peak. Subpixel precision, using interpolation
+  \return the position of the peak. Subpixel precision, using interpolation.
 */
 algebra::Vector2D get_peak(const DoubleMatrix &m, double *value);
 

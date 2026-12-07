@@ -30,7 +30,7 @@ ModelObjectsTemp RadiusOfGyrationRestraint::do_get_inputs() const {
 /** \param[in] acc If true (not nullptr), partial first derivatives should be
     calculated
     \return score associated with this restraint for the given state of
-            the model.
+            the model
 */
 double RadiusOfGyrationRestraint::unprotected_evaluate(
                                              DerivativeAccumulator* acc) const {

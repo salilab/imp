@@ -30,7 +30,7 @@ IMPEM2DEXPORT void do_matrix_to_image_flip(DoubleMatrix &m);
 /**
   \param[in]  M matrix containing the dft
    \param[out] corr the matrix to store the autocorrelation. Must have the
-    proper dimensions when passed
+    proper dimensions when passed.
   \deprecated_at{2.26} This function is not used in IMP, and will be removed.
 */
 IMPEM2D_DEPRECATED_FUNCTION_DECL(2.26)

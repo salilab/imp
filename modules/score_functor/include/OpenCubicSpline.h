@@ -34,7 +34,7 @@ class OpenCubicSpline : public Score {
       \param[in] minrange Feature value at first spline point
       \param[in] spacing  Distance (in feature space) between points
       \param[in] extend  If extend is true, the nearest value is used
-      as the value for any feature outside of the range.
+      as the value for any feature outside of the range
    */
   OpenCubicSpline(const Floats &values, Float minrange, Float spacing,
                   bool extend = false)

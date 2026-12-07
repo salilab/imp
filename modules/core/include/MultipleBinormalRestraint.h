@@ -2,7 +2,7 @@
  *  \file IMP/core/MultipleBinormalRestraint.h
  *  \brief Modeller-style multiple binormal (phi/psi) restraint.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -36,9 +36,9 @@ class IMPCOREEXPORT MultipleBinormalRestraint : public Restraint {
   //! Create the multiple binormal restraint.
   /** After creating the restraint, call add_term one or more times to add
       BinormalTerms to the restraint.
-      \param[in] m Model.
-      \param[in] q1 First quad of particles.
-      \param[in] q2 Second quad of particles.
+      \param[in] m Model
+      \param[in] q1 First quad of particles
+      \param[in] q2 Second quad of particles
    */
   MultipleBinormalRestraint(Model *m, const ParticleIndexQuad &q1,
                             const ParticleIndexQuad &q2);

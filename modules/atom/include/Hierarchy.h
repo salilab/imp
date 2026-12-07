@@ -352,7 +352,7 @@ IMPATOMEXPORT Hierarchies get_by_type(Hierarchy mhd, GetByType t);
     fragment.
 
     \throw ValueException if mhd's type is not one of CHAIN, PROTEIN, NUCLEOTIDE
-    \return Hierarchy() if that residue is not found.
+    \return Hierarchy() if that residue is not found
 
     \relates Hierarchy
  */
@@ -371,9 +371,9 @@ IMPATOMEXPORT Hierarchy create_fragment(const Hierarchies &ps);
 
 //! Get the bonds internal to this tree.
 /**
-    @param mhd The Hierarchy to traverse for bond endpoints.
+    @param mhd The Hierarchy to traverse for bond endpoints
     @param with_representations If true then bond endpoints in non-default
-           representations (see Representation) are also considered.
+           representations (see Representation) are also considered
 
     \relates Hierarchy
     \see Bond
@@ -460,9 +460,9 @@ IMPATOMEXPORT bool get_is_heterogen(Hierarchy h);
     Residue, Domain, Mass, and provenance data and the particle name to the
     new copies in addition to the Hierarchy relationships.
 
-    @param d The Hierarchy to clone.
+    @param d The Hierarchy to clone
     @param m The Model to create the clone in (if not specified, it will
-           be created in the same Model as the original Hierarchy).
+           be created in the same Model as the original Hierarchy)
 
     \relates Hierarchy
 */
@@ -472,9 +472,9 @@ IMPATOMEXPORT Hierarchy create_clone(Hierarchy d, Model *m=nullptr);
 /** This method copies the Atom,
     Residue, Chain, Domain, Mass, and provenance data and the particle name.
 
-    @param d The Hierarchy to clone.
+    @param d The Hierarchy to clone
     @param m The Model to create the clone in (if not specified, it will
-           be created in the same Model as the original Hierarchy).
+           be created in the same Model as the original Hierarchy)
 
     \relates Hierarchy
 */

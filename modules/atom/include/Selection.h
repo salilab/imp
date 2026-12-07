@@ -229,7 +229,7 @@ class IMPATOMEXPORT Selection :
              particles in that residue (not the Residue particle itself).
              If false, stop the search at the highest level of the hierarchy
              that matches (so, in the case above, return the Residue particle).
-      \return the indexes of the selected particles.
+      \return the indexes of the selected particles
    */
   ParticleIndexes
   get_selected_particle_indexes(bool with_representation=true) const;

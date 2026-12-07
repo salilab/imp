@@ -56,8 +56,8 @@ class IMPCOREEXPORT TypedPairScore : public PairScore {
 
   //! Set the PairScore to delegate to for a given pair of particle types.
   /** \param[in] ps PairScore to use at evaluate time
-      \param[in] atype First particle type.
-      \param[in] btype Second particle type.
+      \param[in] atype First particle type
+      \param[in] btype Second particle type
    */
   void set_pair_score(PairScore *ps, Int atype, Int btype) {
     score_map_

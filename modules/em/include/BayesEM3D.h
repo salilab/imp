@@ -88,18 +88,18 @@ IMPEMEXPORT double bayesem3d_get_cross_correlation_coefficient(const DensityMap 
       the histogram matching routine.
 
       \param[in] ps ParticlesTemp class containing the particles of the tested
-     model.
+     model
 
       \param[in] resolution the resolution of the input EM density map.
       Note: Usually is contained in the header but this is for safety.
 
       \param[in] sigma The expected variance of the difference between
-      the normalized EM density map and the tested model.
+      the normalized EM density map and the tested model
 
       \param[in] window_size The size of the window to extend
       the blur of the model
 
-      \return a numerically stable value for the score and its derivatives.
+      \return a numerically stable value for the score and its derivatives
 
 */
 IMPEMEXPORT std::pair<double, algebra::Vector3Ds>

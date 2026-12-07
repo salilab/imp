@@ -59,9 +59,9 @@ class IMPISDEXPORT PenalizedComplexityPrior : public OneDimensionalSufficientDis
   public:
     //! Create from normalized KL divergence.
     /** \param [in] Dxi Normalized KL divergence \f$D(\xi)\f$
-        \param [in] Jxi Derivative \f$J(\xi)\f$ of normalized KL divergence.
-        \param [in] alpha Density in tail.
-        \param [in] name Name of prior.
+        \param [in] Jxi Derivative \f$J(\xi)\f$ of normalized KL divergence
+        \param [in] alpha Density in tail
+        \param [in] name Name of prior
      */
     PenalizedComplexityPrior(double Dxi, double Jxi, double alpha,
                              std::string name = "PenalizedComplexityPrior %1%");

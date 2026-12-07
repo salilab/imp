@@ -72,7 +72,7 @@ class CenteredMat {
   /** Remember that the indices are those respect to the center of CenteredMat
       @param i Row
       @param j Column
-      @return whether all the indices are in the matrix.
+      @return whether all the indices are in the matrix
    */
   bool get_is_in_range(int i, int j) const {
     if (i < get_start(0) || i > get_end(0)) return false;

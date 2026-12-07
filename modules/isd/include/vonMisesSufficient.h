@@ -57,7 +57,7 @@ class vonMisesSufficient : public Object {
    * this is equivalent to calling get_sufficient_statistics and then the other
    * constructor.
     \param[in] chi
-    \param[in] obs a list of observed angles (in radians).
+    \param[in] obs a list of observed angles (in radians)
     \param[in] kappa concentration
   */
   vonMisesSufficient(double chi, Floats obs, double kappa)

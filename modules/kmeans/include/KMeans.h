@@ -182,7 +182,7 @@ class IMPKMEANSEXPORT KMeans : public IMP::Object {
      @param[out] p     output point
      @param[in]  dim   dimension of each data point
 
-     @return false on error or EOF.
+     @return false on error or EOF
   */
   bool read_pt_from_stream(std::istream& in, IMP::Floats& p, unsigned int dim);
 

@@ -89,7 +89,7 @@ class IMPKERNELEXPORT Optimizer : public ModelObject {
       the optimizer spend more time searching for a solution, but
       beyond that, the details of what changes will vary.
 
-      @return The final score.
+      @return The final score
   */
   double optimize(unsigned int max_steps);
 

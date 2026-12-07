@@ -59,7 +59,7 @@ class Statistical : public Score {
  public:
   /** \param[in] k The attribute to use for determining the particle types
      \param[in] threshold The maximum distance to score
-     \param[in] data_file Where to load the file from.
+     \param[in] data_file Where to load the file from
  */
   Statistical(IntKey k, double threshold, TextInput data_file)
       : table_(new Table(data_file, 0, Key())), threshold_(threshold), key_(k) {
@@ -68,10 +68,10 @@ class Statistical : public Score {
   }
   /** \param[in] k The attribute to use for determining the particle types
       \param[in] threshold The maximum distance to score
-      \param[in] data_file Where to load the file from.
+      \param[in] data_file Where to load the file from
       \param[in] shift The offset for the types of the second set of types.
       eg, if the score is on protein and ligand atoms, the ligand atom types
-      start with the value shift.
+      start with the value shift
   */
   Statistical(IntKey k, double threshold, TextInput data_file,
               unsigned int shift)

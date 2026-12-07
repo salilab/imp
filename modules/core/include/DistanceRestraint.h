@@ -51,9 +51,9 @@ class IMPCOREEXPORT DistanceRestraint :
  public:
   //! Create the distance restraint.
   /** \param[in] m Model
-      \param[in] score_func Scoring function for the restraint.
-      \param[in] a First particle in distance restraint.
-      \param[in] b Second particle in distance restraint.
+      \param[in] score_func Scoring function for the restraint
+      \param[in] a First particle in distance restraint
+      \param[in] b Second particle in distance restraint
       \param[in] name restraint name
    */
   DistanceRestraint(Model *m, UnaryFunction *score_func,

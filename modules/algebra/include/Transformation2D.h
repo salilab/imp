@@ -137,7 +137,7 @@ inline Transformation2D get_identity_transformation_2d() {
   Generate a Transformation2D to rotate about a point rather than the origin.
   \param[in] point Center to rotate about
   \param[in] rotation The rotation to perform (defined taking the origin as
-  reference, not the new point).
+  reference, not the new point)
   \see Transformation2D
 */
 inline Transformation2D get_rotation_about_point(const Vector2D &point,

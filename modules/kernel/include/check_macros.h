@@ -133,8 +133,8 @@
     not use asserts as a shorthand to throw exceptions (throw the
     exception yourself); use them only to check for logic errors.
 
-    \param[in] expr The assertion expression.
-    \param[in] message Write this message if the assertion fails.
+    \param[in] expr The assertion expression
+    \param[in] message Write this message if the assertion fails
 */
 #define IMP_INTERNAL_CHECK(expr, message)
 
@@ -150,7 +150,7 @@
 
 //! A runtime test for incorrect usage of a class or method.
 /** \param[in] expr The assertion expression
-    \param[in] message Write this message if the assertion fails.
+    \param[in] message Write this message if the assertion fails
 
     It should be used to check arguments to function. For example
     \code

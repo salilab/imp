@@ -36,10 +36,10 @@ class IMPCOREEXPORT AngleRestraint : public TripletRestraint {
  public:
   //! Create the angle restraint.
   /** \param[in] m Model
-      \param[in] score_func Scoring function for the restraint.
-      \param[in] p1 First particle in angle restraint.
-      \param[in] p2 Second particle in angle restraint.
-      \param[in] p3 Third particle in angle restraint.
+      \param[in] score_func Scoring function for the restraint
+      \param[in] p1 First particle in angle restraint
+      \param[in] p2 Second particle in angle restraint
+      \param[in] p3 Third particle in angle restraint
    */
   AngleRestraint(Model *m, UnaryFunction* score_func, ParticleIndexAdaptor p1,
                  ParticleIndexAdaptor p2, ParticleIndexAdaptor p3);

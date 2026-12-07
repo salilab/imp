@@ -51,7 +51,7 @@ class IMPCOREEXPORT LogNormalMover : public MonteCarloMover {
 #ifndef IMP_DOXYGEN
     /**  \param[in] sc The set of particles to perturb
          \param[in] vars The variables to use (normally the keys for x,y,z)
-         \param[in] sigma The standard deviation to use.
+         \param[in] sigma The standard deviation to use
      */
     LogNormalMover(const ParticlesTemp &sc, const FloatKeys &vars,
                    Float sigma);

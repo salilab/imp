@@ -213,7 +213,7 @@ private:
       StereochemistryPairFilter to exclude bonded particles from nonbonded
       interactions, or to a BondSingletonScore to score each bond.
 
-      \return a list of the generated Bond decorators.
+      \return a list of the generated Bond decorators
    */
   Particles add_bonds(Hierarchy hierarchy) const;
 
@@ -224,7 +224,7 @@ private:
       graph (see CHARMMParameters::create_dihedrals()) rather than using
       this function.
 
-      \return a list of the generated Dihedral decorators.
+      \return a list of the generated Dihedral decorators
 
       \see add_bonds().
    */
@@ -242,7 +242,7 @@ private:
             is even in its argument gives the same score as for a positive
             stiffness of the same magnitude, not the inverted well of CHARMM.
 
-      \return a list of the generated Dihedral decorators.
+      \return a list of the generated Dihedral decorators
 
       \see add_bonds().
    */

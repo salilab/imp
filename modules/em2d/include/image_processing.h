@@ -131,7 +131,7 @@ IMPEM2DEXPORT double get_mean(const DoubleMatrix &mat, const IntMatrix &mask);
   \param[in] rows
   \param[in] cols
   \param[in] radius The radius of the mask. The center of the mask is the
-             center of the matrix
+             center of the matrix.
   \returns A binary matrix (0/1) with value 1 inside the radius
 */
 IMPEM2DEXPORT IntMatrix create_circular_mask(int rows, int cols, int radius);
@@ -140,7 +140,7 @@ IMPEM2DEXPORT IntMatrix create_circular_mask(int rows, int cols, int radius);
 /*!
   \param[in] m the matrix
   \param[in] percentage The percentage respect to the largest object that
-             other objects have to be in order to survive the removal.
+             other objects have to be in order to survive the removal
   \param[in] background value for the background after removed
   \param[in] foreground value for the foreground after removed
 */
@@ -172,7 +172,7 @@ void IMPEM2DEXPORT do_dilate_and_shrink_warp(DoubleMatrix &m,
   \param[out] marker this image contains the initial marker points and will
               contain the final result
   \param[in] neighbors_mode number of neighbors for a pixel to consider when
-             doing the morphologic reconstruction (values: 4, 8).
+             doing the morphologic reconstruction (values: 4, 8)
 */
 void IMPEM2DEXPORT do_morphologic_reconstruction(const DoubleMatrix &mask,
                                                  DoubleMatrix &marker,
@@ -181,7 +181,7 @@ void IMPEM2DEXPORT do_morphologic_reconstruction(const DoubleMatrix &mask,
 //! Labeling function for a matrix.
 /*!
   \param[in] m binary matrix to scan. The matrix needs to contain zeros and
-             ones but they can be stored as doubles, floats or ints
+             ones but they can be stored as doubles, floats or ints.
   \param[out] mat_to_label matrix it is returned as a matrix of ints
   \return labels The number of labels in the image
 */
@@ -302,7 +302,7 @@ IMPEM2DEXPORT void add_noise(DoubleMatrix &v, double op1, double op2,
   \param[in] polar_params Parameters used for the resampling. Extremely useful
             for speeding up the procedure if they are given with the
             transformation maps, that can be built in the
-            PolarResamplingParameters class
+            PolarResamplingParameters class.
 */
 IMPEM2DEXPORT void do_resample_polar(
     const DoubleMatrix &input, DoubleMatrix &resampled,

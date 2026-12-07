@@ -22,12 +22,12 @@ class IMPEM2DEXPORT CollisionCrossSection : public IMP::Object {
  public:
   /*!
     \param[in] n_projections Number of projections to use for obtaining the CCS
-    \param[in] resolution "Resolution" to use to generate the projections.
+    \param[in] resolution "Resolution" to use to generate the projections
     \param[in] pixel_size size in A/pix to use when generating the projections
     \param[in] projection_image_size The size of the projections to generate;
                for this value you should request a size so that
                pixel_size * projection_image_size >= Max distance between two
-               particles.
+               particles
   */
   CollisionCrossSection(unsigned int n_projections, double resolution,
                         double pixel_size, double projection_image_size);

@@ -90,7 +90,7 @@ TALOSRestraint::TALOSRestraint(Model *m, Particle *p1,
 /** \param[in] accum If not nullptr, use this object to accumulate
     partial first
     derivatives
-    \return Current score.
+    \return Current score
  */
 double TALOSRestraint::unprotected_evaluate(DerivativeAccumulator *accum)
     const {

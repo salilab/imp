@@ -53,7 +53,7 @@ class IMPEM2DEXPORT RelativePositionMover : public core::RigidBodyMover {
 
   /*!
     \param[in] p Probability of a random move instead of a relative one.
-                 default is 0.
+                 default is 0
   */
   void set_random_move_probability(Float p) { probability_of_random_move_ = p; }
 

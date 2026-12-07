@@ -46,7 +46,7 @@ class IMPCOREEXPORT WeightedDerivativesToRefined : public SingletonModifier {
               particle). If w equals FloatKey(), then a default weight
               of [1.0 / N] is used, for N equals the number of particles
               returned by r.
-     @param keys the keys whose derivatives are to be copied.
+     @param keys the keys whose derivatives are to be copied
    */
   WeightedDerivativesToRefined(Refiner *r,
                                FloatKey w = FloatKey(),

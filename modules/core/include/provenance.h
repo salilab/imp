@@ -664,7 +664,7 @@ IMPCOREEXPORT void add_provenance(Model *m, ParticleIndex pi,
 //! Clone provenance (including previous provenance).
 /** @param p The Provenance to clone
     @param m The Model to create the clone in (if not specified, it will
-           be created in the same Model as the original Provenance).
+           be created in the same Model as the original Provenance)
  */
 IMPCOREEXPORT Provenance create_clone(Provenance p, Model *m=nullptr);
 

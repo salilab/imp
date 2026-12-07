@@ -109,9 +109,9 @@ class IMPISDEXPORT MultivariateFNormalSufficient : public Object {
   //! Initialize with all observed data.
   /** \param [in] FX F(X) matrix of observations with M columns and N rows
       \param [in] JF J(F) determinant of Jacobian of F with respect to
-                      observation matrix X.
-      \param [in] FM F(M) mean vector \f$F(\mu)\f$ of size M.
-      \param [in] Sigma : MxM variance-covariance matrix \f$\Sigma\f$.
+                      observation matrix X
+      \param [in] FM F(M) mean vector \f$F(\mu)\f$ of size M
+      \param [in] Sigma : MxM variance-covariance matrix \f$\Sigma\f$
       \param [in] factor : multiplicative factor (default 1)
    */
   MultivariateFNormalSufficient(const Eigen::MatrixXd& FX, double JF,
@@ -122,11 +122,11 @@ class IMPISDEXPORT MultivariateFNormalSufficient : public Object {
   //! Initialize with sufficient statistics.
   /** \param [in] Fbar M-dimensional vector of mean observations
       \param [in] JF J(F) determinant of Jacobian of F with respect to
-                  observation matrix X.
-      \param [in] FM F(M) : M-dimensional true mean vector \f$\mu\f$.
-      \param [in] Nobs number of observations for each variable.
-      \param [in] W MxM matrix of sample variance-covariances.
-      \param [in] Sigma MxM variance-covariance matrix Sigma.
+                  observation matrix X
+      \param [in] FM F(M) : M-dimensional true mean vector \f$\mu\f$
+      \param [in] Nobs number of observations for each variable
+      \param [in] W MxM matrix of sample variance-covariances
+      \param [in] Sigma MxM variance-covariance matrix Sigma
       \param [in] factor multiplicative factor (default 1)
    */
   MultivariateFNormalSufficient(const Eigen::VectorXd& Fbar, double JF,

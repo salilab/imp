@@ -40,7 +40,7 @@ class IMPEMEXPORT EnvelopeFitRestraint : public IMP::Restraint {
     \param[in] density_threshold Density map threshold
     \param[in] penetration_threshold A distance for which penetration
     of particles out of the map envelope (as defined by density_threshold)
-    is allowed. Recommended value is approximately map resolution
+    is allowed. Recommended value is approximately map resolution.
   */
   EnvelopeFitRestraint(Particles particles, DensityMap *em_map,
                        double density_threshold, double penetration_threshold);

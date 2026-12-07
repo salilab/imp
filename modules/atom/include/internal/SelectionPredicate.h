@@ -52,7 +52,7 @@ class SelectionPredicate : public ParticleInputs, public Object {
       Subclasses can override this to set up multiple indexes if they have
       child predicates.
 
-      \return one greater than the largest index used.
+      \return one greater than the largest index used
    */
   virtual int setup_bitset(int index) {
     set_was_used(true);

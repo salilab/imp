@@ -28,7 +28,7 @@ typedef std::pair<algebra::Transformation2D, double> ResultAlign2D;
   \param[in] m_to_align Matrix to align to the reference
   \param[in] apply if true, apply the transformation
              to m_to_align after alignment
-  \return The result. Check the definition of  ResultAlign2D
+  \return The result. Check the definition of  ResultAlign2D.
 */
 IMPEM2DEXPORT ResultAlign2D get_complete_alignment(const DoubleMatrix &input,
                                                    DoubleMatrix &m_to_align,
@@ -41,7 +41,7 @@ IMPEM2DEXPORT ResultAlign2D get_complete_alignment(const DoubleMatrix &input,
   \param[in] m_to_align Matrix to align to the reference
   \param[in] apply if true, apply the transformation
              to m_to_align after alignment
-  \return The result. Check the definition of  ResultAlign2D
+  \return The result. Check the definition of  ResultAlign2D.
 */
 IMPEM2DEXPORT em2d::ResultAlign2D get_rotational_alignment(
     const DoubleMatrix &input, DoubleMatrix &m_to_align, bool apply = false);
@@ -52,7 +52,7 @@ IMPEM2DEXPORT em2d::ResultAlign2D get_rotational_alignment(
   \param[in] m_to_align Matrix to align to the reference
   \param[in] apply if true, apply the transformation
              to m_to_align after alignment
-  \return The result. Check the definition of  ResultAlign2D
+  \return The result. Check the definition of  ResultAlign2D.
 */
 IMPEM2DEXPORT ResultAlign2D get_translational_alignment(
     const DoubleMatrix &input, DoubleMatrix &m_to_align, bool apply = false);
@@ -62,11 +62,11 @@ IMPEM2DEXPORT ResultAlign2D get_translational_alignment(
 /*!
   \param[in] input first matrix
   \param[in] INPUT fft of the first matrix
-  \param[in] POLAR1 fft of the autocorrelation (in polars) of the input.
+  \param[in] POLAR1 fft of the autocorrelation (in polars) of the input
   \param[in] m_to_align the matrix to align with the input
   \param[in] POLAR2 fft of the autocorrelation (in polars) of m_to_align
   \param[in] apply true if m_to_align is transformed at the end
-  \return The result. Check the definition of  ResultAlign2D
+  \return The result. Check the definition of  ResultAlign2D.
 */
 IMPEM2DEXPORT em2d::ResultAlign2D get_complete_alignment_no_preprocessing(
     const DoubleMatrix &input, const DoubleMatrix &INPUT,
@@ -78,7 +78,7 @@ IMPEM2DEXPORT em2d::ResultAlign2D get_complete_alignment_no_preprocessing(
 /*!
   \param[in]  POLAR1 fft of the first autocorrelation (in polars)
   \param[in] POLAR2 fft of the second autocorrelation (in polars)
-  \return The result. Check the definition of  ResultAlign2D
+  \return The result. Check the definition of  ResultAlign2D.
 */
 IMPEM2DEXPORT ResultAlign2D
     get_rotational_alignment_no_preprocessing(const DoubleMatrix &POLAR1,
@@ -89,7 +89,7 @@ IMPEM2DEXPORT ResultAlign2D
 /*!
   \param[in]  M1 the dft the first matrix (input)
   \param[in]  M2 the dft of the matrix to align with the input
-  \return The result. Check the definition of  ResultAlign2D
+  \return The result. Check the definition of  ResultAlign2D.
 */
 IMPEM2DEXPORT ResultAlign2D
     get_translational_alignment_no_preprocessing(const DoubleMatrix &M1,
@@ -100,9 +100,9 @@ IMPEM2DEXPORT ResultAlign2D
 /*!
   \param[in] center1  weighted centroid of the reference matrix
   \param[in] center2  weighted centroid of the matrix to align
-  \param[in] AUTOC_POLAR1 fft of the autocorrelation (in polars) of the input.
+  \param[in] AUTOC_POLAR1 fft of the autocorrelation (in polars) of the input
   \param[in] AUTOC_POLAR2 fft of the autocorrelation (in polars) of m_to_align
-  \return The result. Check the definition of  ResultAlign2D
+  \return The result. Check the definition of  ResultAlign2D.
 */
 IMPEM2DEXPORT ResultAlign2D
     get_complete_alignment_with_centers_no_preprocessing(

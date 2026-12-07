@@ -31,7 +31,7 @@ class IMPCONTAINEREXPORT ClassnamesOptimizerState : public OptimizerState {
 
  public:
   /** \param[in] c The Container to hold the elements to process
-      \param[in] gf The ClassnameModifier to apply to all elements.
+      \param[in] gf The ClassnameModifier to apply to all elements
       \param[in] name The name to use for this Object
    */
   ClassnamesOptimizerState(ClassnameContainerAdaptor c, ClassnameModifier *gf,

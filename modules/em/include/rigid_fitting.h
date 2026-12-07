@@ -261,7 +261,7 @@ IMPEMEXPORT FittingSolutions local_rigid_fitting_grid_search(
                         input particles (ps) is not resampled for each
                         transformation but instead the corresponding grid
                         is rotated. This option significantly improves the
-                        running times but the returned scores are less accurate
+                        running times but the returned scores are less accurate.
 \param[in] transformations   A set of rigid transformations
 \param[in] fast_version  if true the density map of each transformation
                          is interpolated

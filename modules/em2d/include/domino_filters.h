@@ -33,7 +33,7 @@ class IMPEM2DEXPORT DistanceFilter : public domino::SubsetFilter {
  public:
   /*! Filter action on the distance between two particles. To be used with
       DOMINO
-    \param[in] subset_to_act_on A subset that is going to be filtered.
+    \param[in] subset_to_act_on A subset that is going to be filtered
     \param[in] subset_to_restrain A subset of 2 particles that need to be
                within a given distance
     \param[in] ps_table table containing the states for subset_to_act_on and

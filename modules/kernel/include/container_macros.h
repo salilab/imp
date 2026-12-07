@@ -103,10 +103,10 @@ public:                                                                     \
      methods can also be used if desired).
 
      \param[in] protection The level of protection for the container
-     (public, private).
-     \param[in] Ucname The name of the type of container in uppercase.
-     \param[in] lcname The name of the type of container in lower case.
-     \param[in] Data The type of the data to store.
+     (public, private)
+     \param[in] Ucname The name of the type of container in uppercase
+     \param[in] lcname The name of the type of container in lower case
+     \param[in] Data The type of the data to store
      \param[in] PluralData The plural of the data name. This should be a
      container type.
 
@@ -155,16 +155,16 @@ public:                                                                     \
     irregular (eg geometry-> geometries) and where actions can be taken
     upon addition and removal:
     \param[in] protection The level of protection for the container
-    (public, private).
-    \param[in] Ucname The name of the type of container in uppercase.
-    \param[in] lcname The name of the type of container in lower case.
-    \param[in] Data The type of the data to store.
+    (public, private)
+    \param[in] Ucname The name of the type of container in uppercase
+    \param[in] lcname The name of the type of container in lower case
+    \param[in] Data The type of the data to store
     \param[in] PluralData The plural of the data name. This should be a
     container type.
     \param[in] OnAdd Code to modify the passed in object. The object is obj
     and its index index.
-    \param[in] OnChanged Code to get executed when the container changes.
-    \param[in] OnRemoved Code to get executed when an object is removed.
+    \param[in] OnChanged Code to get executed when the container changes
+    \param[in] OnRemoved Code to get executed when an object is removed
 */
 #define IMP_LIST_ACTION(protection, Ucname, Ucnames, lcname, lcnames, Data,    \
                         PluralData, OnAdd, OnChanged, OnRemoved)               \
@@ -344,10 +344,10 @@ public:                                                                     \
 //! This should go in a .cpp file for the respective class.
 /**
    This code should go in a .cpp file. One macro for each IMP_CONTAINER.
-   \param[in] Class The name of the class containing this container.
-   \param[in] Ucname The name of the type of container in uppercase.
-   \param[in] lcname The name of the type of container in lower case.
-   \param[in] Data The type of the data to store.
+   \param[in] Class The name of the class containing this container
+   \param[in] Ucname The name of the type of container in uppercase
+   \param[in] lcname The name of the type of container in lower case
+   \param[in] Data The type of the data to store
    \param[in] PluralData The plural of the data name. This should be a
    container type.
 

@@ -45,11 +45,11 @@ void ConjugateGradients::failure() {
 
 //! Get the score for a given model state.
 /** \param[in] model The model to score
-    \param[in] model_data The corresponding ModelData.
-    \param[in] float_indices Indices of optimizable variables.
-    \param[in] x Current value of optimizable variables.
-    \param[out] dscore First derivatives for current state.
-    \return The model score.
+    \param[in] model_data The corresponding ModelData
+    \param[in] float_indices Indices of optimizable variables
+    \param[in] x Current value of optimizable variables
+    \param[out] dscore First derivatives for current state
+    \return The model score
  */
 ConjugateGradients::NT ConjugateGradients::get_score(
     Vector<FloatIndex> float_indices, Vector<NT> &x,
@@ -98,7 +98,7 @@ ConjugateGradients::NT ConjugateGradients::get_score(
     \param[in]    estimate  Initial state
 
     \return true if the line search succeeded, false if max_steps was exceeded
-            or a minimum could not be found.
+            or a minimum could not be found
  */
 bool ConjugateGradients::line_search(
     Vector<NT> &x, Vector<NT> &dx, NT &alpha,

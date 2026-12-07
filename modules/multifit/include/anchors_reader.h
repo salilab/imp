@@ -71,7 +71,7 @@ class IMPMULTIFITEXPORT AnchorsData {
   /**
      \param[in] ssres_ps The particles which you will be assigning to anchors
      \param[in] indices (Optional) List of which anchor point numbers the
-                provided ssres_ps belong to.
+                provided ssres_ps belong to
   */
   void set_secondary_structure_probabilities(const Particles &ssres_ps,
                                              const Ints &indices = Ints());

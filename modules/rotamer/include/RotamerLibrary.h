@@ -99,7 +99,7 @@ class IMPROTAMEREXPORT RotamerLibrary : public IMP::Object {
       \param[in] residue the residue to query about
       \param[in] phi first backbone angle
       \param[in] psi second backbone angle
-      \param[in] probability_thr threshold on the sum of probabilities.
+      \param[in] probability_thr threshold on the sum of probabilities
   */
   RotamerRange get_rotamers_fast(IMP::atom::ResidueType residue, float phi,
                                  float psi, float probability_thr) const;
@@ -112,7 +112,7 @@ class IMPROTAMEREXPORT RotamerLibrary : public IMP::Object {
       \param[in] residue the residue to query about
       \param[in] phi first backbone angle
       \param[in] psi second backbone angle
-      \param[in] probability_thr threshold on the sum of probabilities.
+      \param[in] probability_thr threshold on the sum of probabilities
   */
   RotamerAngleTuples get_rotamers(IMP::atom::ResidueType residue, float phi,
                                   float psi, float probability_thr) const;

@@ -344,7 +344,7 @@
     \param[in] has_action The action to take if the Particle has the attribute.
     The attribute value is stored in the variable VALUE.
     \param[in] not_has_action The action to take if the Particle does not have
-    the attribute.
+    the attribute
     \see IMP_DECORATOR_GET()
     \see IMP_DECORATOR_GET_SET()
 
@@ -381,9 +381,9 @@
 
    \param[in] name The lower case name of the attribute
    \param[in] AttributeKey The AttributeKey object controlling
-   the attribute.
-   \param[in] Type The type of the attribute (upper case).
-   \param[in] ReturnType The type to return from the get.
+   the attribute
+   \param[in] Type The type of the attribute (upper case)
+   \param[in] ReturnType The type to return from the get
    \see IMP_DECORATOR_GET()
    \see IMP_DECORATOR_SET()
 */
@@ -404,10 +404,10 @@
     a default value to use if the decorator does not have the attribute.
 
     \param[in] name The lower case name of the attribute
-    \param[in] AttributeKey The expression to get the required attribute key.
-    \param[in] Type The type of the attribute (upper case).
-    \param[in] ReturnType The type to return from the get.
-    \param[in] default_value The value returned if the attribute is missing.
+    \param[in] AttributeKey The expression to get the required attribute key
+    \param[in] Type The type of the attribute (upper case)
+    \param[in] ReturnType The type to return from the get
+    \param[in] default_value The value returned if the attribute is missing
 */
 #define IMP_DECORATOR_GET_SET_OPT(name, AttributeKey, Type, ReturnType, \
                                   default_value)                        \

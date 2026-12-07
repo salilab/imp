@@ -83,7 +83,7 @@ class IMPKERNELEXPORT ClassnameScore : public ParticleInputs,
       @param all_indexes_checked if true, all of the passed indexes
              have already been checked by check_indexes() for needed particle
              attributes, so a faster implementation (that doesn't check them
-             again) can be used if available.
+             again) can be used if available
 
       @note An implementation for this is provided by
             the IMP_CLASSNAME_SCORE_METHODS() macro.
@@ -128,7 +128,7 @@ class IMPKERNELEXPORT ClassnameScore : public ParticleInputs,
   /** This functions similarly to evaluate_index(),
       but may terminate the computation early if the score is higher than max.
 
-      @return the score if score<= max or some arbitrary value > max otherwise.
+      @return the score if score<= max or some arbitrary value > max otherwise
   */
   virtual double evaluate_if_good_index(Model *m, PASSINDEXTYPE vt,
                                         DerivativeAccumulator *da,
@@ -138,7 +138,7 @@ class IMPKERNELEXPORT ClassnameScore : public ParticleInputs,
       This functions similarly to evaluate_indexes(), but may terminate
       the computation early if the total score is higher than max.
 
-      @return the score if score<= max or some arbitrary value > max otherwise.
+      @return the score if score<= max or some arbitrary value > max otherwise
 
       @note An implementation for this is provided by
             the IMP_CLASSNAME_SCORE_METHODS() macro.

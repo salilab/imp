@@ -123,14 +123,14 @@ class IMPKERNELEXPORT Restraint : public ModelObject {
       is unknown) you should call clear_moved_cache() otherwise out of date
       information may be used.
 
-      \param da Object to accumulate derivatives, or nullptr.
+      \param da Object to accumulate derivatives, or nullptr
       \param moved_pis Particles that have moved since the last
-             scoring function evaluation.
+             scoring function evaluation
       \param reset_pis Particles that have moved, but back to the
              positions they had at the last-but-one evaluation
-             (e.g. due to a rejected Monte Carlo move).
+             (e.g. due to a rejected Monte Carlo move)
 
-      \return Current score.
+      \return Current score
    */
   virtual double unprotected_evaluate_moved(
            DerivativeAccumulator *da, const ParticleIndexes &moved_pis,

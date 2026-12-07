@@ -130,7 +130,7 @@ class IMPEM2DEXPORT SingleLinkage {
     \param[in] id1 identity of cluster 1 to merge
     \param[in] id2 identity of cluster 2 to merge
     \param[in] cluster_set linkage matrix describing the contents of
-               clusters so far.
+               clusters so far
     \param[in] distances A NxN matrix of distances(i,j) between the individual
               members to cluster
     \return Minimal distance between members of the clusters
@@ -200,8 +200,8 @@ IMP_VALUES(AverageDistanceLinkage, AverageDistanceLinkages);
 /**
   \param[in] distances Vector of Floats containing all the
   possible distances(i,j) between elements to cluster. Given N elements to
-  cluster, there are N vectors of size N
-  \return a ClusterSet class containing all the clustering steps.
+  cluster, there are N vectors of size N.
+  \return a ClusterSet class containing all the clustering steps
 */
 template <class LinkageFunction>
 ClusterSet do_hierarchical_agglomerative_clustering(

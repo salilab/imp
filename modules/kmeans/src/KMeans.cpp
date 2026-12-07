@@ -2,7 +2,7 @@
  *  \file KMeans.cpp
  *  \brief
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 
 #include "IMP/kmeans/KMeans.h"
@@ -39,7 +39,7 @@ const std::string CONST_kmeans_type = "kmeans %1%";
    assuming input data of dimension dim
 
    @param[in] fname_data Input filename. Input is assumed to be textual,
-   whitespace separated
+   whitespace separated.
    @param[in] dim Dimension of points
    @param[in] max_nPts Maximal number of points to be read from file
 */
@@ -246,7 +246,7 @@ void KMeans::sync_KMdata_pts_from_STL() {
    @param[out] p     output point
    @param[in]  dim   dimension of each data point
 
-   @return false on error or EOF.
+   @return false on error or EOF
 */
 bool KMeans::read_pt_from_stream(std::istream& in, IMP::Floats& p,
                                  unsigned int dim) {

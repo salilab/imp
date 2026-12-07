@@ -35,11 +35,11 @@ class IMPCOREEXPORT DihedralRestraint : public QuadRestraint {
  public:
   //! Create the dihedral restraint.
   /** \param[in] m Model
-      \param[in] score_func Scoring function for the restraint.
-      \param[in] p1 First particle in dihedral restraint.
-      \param[in] p2 Second particle in dihedral restraint.
-      \param[in] p3 Third particle in dihedral restraint.
-      \param[in] p4 Fourth particle in dihedral restraint.
+      \param[in] score_func Scoring function for the restraint
+      \param[in] p1 First particle in dihedral restraint
+      \param[in] p2 Second particle in dihedral restraint
+      \param[in] p3 Third particle in dihedral restraint
+      \param[in] p4 Fourth particle in dihedral restraint
    */
   DihedralRestraint(Model *m, UnaryFunction* score_func,
                     ParticleIndexAdaptor p1,

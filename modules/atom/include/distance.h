@@ -173,7 +173,7 @@ inline double get_drms(const Vector3DsOrXYZs0& m1, const Vector3DsOrXYZs1& m2) {
   \param[in] m2 set of points
   \param[in] ranges of points considered to be the same rigid body. Eg,
         (0-29,30-49) means two rigid bodies, first with the 30 first atoms,
-        second with the last 20
+        second with the last 20.
 */
 template <class Vector3DsOrXYZs0, class Vector3DsOrXYZs1>
 inline double get_rigid_bodies_drms(const Vector3DsOrXYZs0& m1,

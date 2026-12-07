@@ -35,7 +35,7 @@ class ConjugateGradientEigen : public Object {
         success_(false) {}
 
   /* \param[in] A the spd matrix for which the system AX=B
-   *               is to be solved.
+   *               is to be solved
    */
   void set_A(const Eigen::MatrixXd& A) {
     unsigned M = A.rows();

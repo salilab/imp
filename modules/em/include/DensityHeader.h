@@ -49,7 +49,7 @@ class IMPEMEXPORT DensityHeader {
   //! Compute the farthest point of the grid.
   /**
       \param[in] force if true then the top point is calculated
-                 even if it has already been calculated.
+                 even if it has already been calculated
    */
   void compute_xyz_top(bool force = false);
 

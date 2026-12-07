@@ -134,7 +134,7 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
   /** \param[in] x The voxel index on the x axis of the grid
       \param[in] y The voxel index on the y axis of the grid
       \param[in] z The voxel index on the z axis of the grid
-      \return the voxel index.
+      \return the voxel index
    */
   inline long xyz_ind2voxel(int x, int y, int z) const {
     return z * header_.get_nx() * header_.get_ny() + y * header_.get_nx() + x;
@@ -165,7 +165,7 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
 
   //! Calculate the location of a given voxel.
   /** \param[in] index The voxel index
-      \return the location (x,y,z) (in angstroms) of a given voxel.
+      \return the location (x,y,z) (in angstroms) of a given voxel
   */
   algebra::Vector3D get_location_by_voxel(long index) const {
     IMP_USAGE_CHECK(index >= 0 && index < get_number_of_voxels(),
@@ -182,12 +182,12 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
   /** \param[in] x The position (in angstroms) of the x coordinate
       \param[in] y The position (in angstroms) of the y coordinate
       \param[in] z The position (in angstroms) of the z coordinate
-      \return true if the point is part of the grid, false otherwise.
+      \return true if the point is part of the grid, false otherwise
    */
   bool is_part_of_volume(float x, float y, float z) const;
   //! Checks whether a given point is in the grid.
   /** \param[in] v The position (in angstroms)
-      \return true if the point is part of the grid, false otherwise.
+      \return true if the point is part of the grid, false otherwise
    */
   bool is_part_of_volume(const algebra::Vector3D &v) const {
     return is_part_of_volume(v[0], v[1], v[2]);
@@ -364,7 +364,7 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
       \param[in] mrg_z number of margin voxels to add on both right and
                        left on the Z axis
       \param[in] val   ignored
-      \return the new padded map.
+      \return the new padded map
       \exception UsageException if the input numbers of x/y/z voxels are
                  smaller than those currently in the map
    */
@@ -374,7 +374,7 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
   /** The margins are determined to be the bounding box
       with density values below the input
       \param[in] threshold used for cropping
-      \return the new cropped map.
+      \return the new cropped map
    */
   DensityMap *get_cropped(float threshold);
   
@@ -391,15 +391,15 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
                  density
       \param[in] keep_map_dimensions If false, crop the map to remove as many
                  voxels set to 0.0 as possible; otherwise, return a map the
-		 same size as the input.
-      \return the new cropped map.
+                 same size as the input
+      \return the new cropped map
    */
   DensityMap *get_cropped(Particles ps, double distance, bool inverse=false,
 		          bool keep_map_dimensions=false);
 
   //! Create and return a new cropped map with the given bounding box extent.
   /** \param[in] bb the bounding box
-      \return the new cropped map.
+      \return the new cropped map
       \note If the input bounding box is larger than the density box,
             it is snapped to the right size.
    */

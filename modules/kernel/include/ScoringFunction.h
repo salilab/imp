@@ -125,12 +125,12 @@ class IMPKERNELEXPORT ScoringFunction : public ModelObject {
 
       \see IMP::core::MonteCarlo::set_score_moved
 
-      \param derivatives Whether to calculate first derivatives.
+      \param derivatives Whether to calculate first derivatives
       \param moved_pis Particles that have moved since the last
-             scoring function evaluation.
+             scoring function evaluation
       \param reset_pis Particles that have moved, but back to the
              positions they had at the last-but-one evaluation
-             (e.g. due to a rejected Monte Carlo move).
+             (e.g. due to a rejected Monte Carlo move)
 
       \see evaluate()
    */

@@ -148,7 +148,7 @@ IMPEM2DEXPORT em2d::Images get_projections(
   \param[in] options
   \param[in] masks Precomputed masks for projecting the particles. Very useful
              for speeding the projection procedure if they are given.
-             If nullptr, they are computed
+             If nullptr, they are computed.
   \param[in] name
   \note See the function get_projections() for the rest of the parameters
 */

@@ -31,7 +31,7 @@ IMPEMEXPORT Float get_volume_at_threshold(DensityMap* m, Float threshold);
 \param[in] m a density map
 \param[in] threshold only voxels above this threshold will be considered
 \param[in] ref the protein density reference to use in the computation.
-The default protein density for this computation is HARPAZ
+The default protein density for this computation is HARPAZ.
 \return an approximate molecular mass for the set of voxels with intensity
 under the provided threshold (mass in Da)
     */
@@ -56,7 +56,7 @@ IMPEMEXPORT Float
 \param[in] m a density map
 \param[in] desired_mass (in Da)
 \param[in] ref the protein density reference to use in the computation.
-The default protein density for this computation is HARPAZ
+The default protein density for this computation is HARPAZ.
     */
 IMPEMEXPORT Float
     get_threshold_for_approximate_mass(DensityMap* m, Float desired_mass,

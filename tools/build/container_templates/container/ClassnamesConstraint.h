@@ -55,9 +55,9 @@ class IMPCONTAINEREXPORT ClassnamesConstraint :
  public:
   /** \param[in] c The Container to hold the elements to process
       \param[in] before The ClassnameModifier to apply to all elements
-      before evaluate.
+      before evaluate
       \param[in] after The ClassnameModifier to apply to all elements
-      after evaluate.
+      after evaluate
       \param[in] name The object name
    */
   ClassnamesConstraint(ClassnameModifier *before, ClassnameModifier *after,
