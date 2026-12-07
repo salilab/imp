@@ -320,7 +320,7 @@ def _load_entire_restraints_file(filename, protein):
 
 
 def _copy_residue(r, model):
-    """Copy residue information from modeller to imp"""
+    """Copy residue information from modeller to IMP"""
     p = IMP.Particle(model)
     _ = IMP.atom.Residue.setup_particle(p, IMP.atom.ResidueType(r.pdb_name),
                                         r.index)

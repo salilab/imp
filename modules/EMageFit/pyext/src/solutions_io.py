@@ -606,7 +606,7 @@ class ResultsDB(database.Database2):
             of solutions
             @param solutions_ids The ids of the solutions used to compute
                                  the statistics
-            @return The output are 4 numpy vectors:
+            @return The output are 4 NumPy vectors:
                 placement_distances_mean - The mean placement distance for each
                                             component
                 placement_distances_stddev - The standard deviation of the

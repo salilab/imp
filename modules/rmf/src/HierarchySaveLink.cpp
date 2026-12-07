@@ -1,8 +1,8 @@
 /**
  *  \file IMP/rmf/HierarchySaveLink.cpp
- *  \brief Handle writing of atom hierarchy to rmf files.
+ *  \brief Handle writing of atom hierarchy to RMF files.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

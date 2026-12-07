@@ -240,7 +240,7 @@ class TestCase(unittest.TestCase):
                                delta=max(tolerance, abs(derivs[2]) * pct))
 
     def assertNumPyArrayEqual(self, numpy_array, exp_array):
-        """Fail if the given numpy array doesn't match expected"""
+        """Fail if the given NumPy array doesn't match expected"""
         if IMP.IMP_KERNEL_HAS_NUMPY:
             import numpy.testing
             self.assertIsInstance(numpy_array, numpy.ndarray)

@@ -8,7 +8,7 @@ class Tests(IMP.test.TestCase):
     def _show(self, g):
         for i in range(0, g.get_number_of_children()):
             print(i, g.get_child_name(i), g.get_child_is_group(i))
-    """Test the python code"""
+    """Test the Python code"""
 
     def test_large(self):
         """Test multi frame files"""

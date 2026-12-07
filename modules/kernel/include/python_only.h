@@ -2,7 +2,7 @@
  *  \file IMP/python_only.h
  *  \brief Helper functions for Python.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -21,7 +21,7 @@ IMPKERNEL_BEGIN_NAMESPACE
     @{
 */
 /** The boost graphs used on the C++ side in \imp cannot easily be
-    exported to python. Instead we provide a simple graph wrapper and
+    exported to Python. Instead we provide a simple graph wrapper and
     a set of helper functions.
 
     Each node of the graph has an associated vertex name, the exact type

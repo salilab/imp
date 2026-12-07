@@ -22,7 +22,7 @@ IMPEXAMPLE_BEGIN_NAMESPACE
 /** This restraint shows how to write a restraint that includes
     a ScoreState which is needed to compute some invariant.
 
-    \note Be sure to check out the swig wrapper file and how it
+    \note Be sure to check out the SWIG wrapper file and how it
     wraps this class.
 
     The source code is as follows:

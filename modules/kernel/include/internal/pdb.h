@@ -18,7 +18,7 @@ IMPKERNEL_BEGIN_INTERNAL_NAMESPACE
 /** Create balls from ATOM lines in PDB file. Ignores most everything,
     and gives all atoms the same radius. This is useful for making quick
     benchmarks that don't require the atom module for input, yet can use
-    pdb files to make shapes.
+    PDB files to make shapes.
 */
 IMPKERNELEXPORT ParticleIndexes
     create_particles_from_pdb(TextInput fname, Model *m);

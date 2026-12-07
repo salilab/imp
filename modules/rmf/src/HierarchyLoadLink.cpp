@@ -1,8 +1,8 @@
 /**
  *  \file IMP/rmf/HierarchyLoadLink.h
- *  \brief Handle read of atom hierarchy from rmf files.
+ *  \brief Handle read of atom hierarchy from RMF files.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

@@ -16,7 +16,7 @@
 
 IMPRMF_BEGIN_INTERNAL_NAMESPACE
 
-//! return a string that would be used to name h in the rmf file.
+//! return a string that would be used to name h in the RMF file.
 std::string get_good_name_to_atom_node(Model *m, ParticleIndex h);
 
 RMF::NodeConstHandle get_previous_rmf_provenance(RMF::NodeConstHandle node);

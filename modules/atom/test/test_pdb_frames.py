@@ -6,7 +6,7 @@ import IMP.atom
 class Tests(IMP.test.TestCase):
 
     def test_read_one_model(self):
-        """Reading of successive models from a pdb"""
+        """Reading of successive models from a PDB"""
         m = IMP.Model()
         with self.open_input_file("multimodel.pdb") as pdb:
             h = IMP.atom.read_pdb(pdb, m)

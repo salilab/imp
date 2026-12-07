@@ -201,7 +201,7 @@ class IMPATOMEXPORT Selection :
   void set_particle_types(core::ParticleTypes t);
   /** Select only particles whose type matches the passed type, eg
       Molecule, Fragment, Residue etc. See GetByType for how to
-      specify the types. Ints are used to make swig happy.*/
+      specify the types. Ints are used to make SWIG happy.*/
   void set_hierarchy_types(Ints types);
   //! Select elements that are in both this Selection and the passed one.
   /** \note both Selections must be on the same Hierarchy or Hierarchies */

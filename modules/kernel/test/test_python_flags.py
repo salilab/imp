@@ -5,7 +5,7 @@ import IMP.test
 class Tests(IMP.test.TestCase):
 
     def test_log_targets(self):
-        """Test python flags"""
+        """Test Python flags"""
         IMP.add_string_flag(
             "mystringflag",
             "mydefault",

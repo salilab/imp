@@ -8,7 +8,7 @@ import IMP.algebra
 class Tests(IMP.test.TestCase):
 
     def test_element_mass(self):
-        """Check assigning elements and masses to pdb with one protein"""
+        """Check assigning elements and masses to PDB with one protein"""
         m = IMP.Model()
         # read PDB, assign elements and masses
         with self.open_input_file("input.pdb") as fh:
@@ -23,7 +23,7 @@ class Tests(IMP.test.TestCase):
         self.assertAlmostEqual(mass, 13346, delta=1.0)
 
     def test_element_write(self):
-        """Check writing to pdb unknown elements"""
+        """Check writing to PDB unknown elements"""
         m = IMP.Model()
         chain = IMP.atom.Chain.setup_particle(IMP.Particle(m), 'A')
         residue = IMP.atom.Residue.setup_particle(

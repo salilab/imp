@@ -7,7 +7,7 @@ import IMP.container
 class Tests(IMP.test.TestCase):
 
     def test_no_model(self):
-        """Check that printing particle indexes in python works"""
+        """Check that printing particle indexes in Python works"""
         pi = IMP.ParticleIndex(1)
         strpi = str(pi)
         print(strpi)

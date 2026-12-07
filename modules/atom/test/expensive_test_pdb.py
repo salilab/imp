@@ -44,7 +44,7 @@ class PDBReadWriteTest(IMP.test.TestCase):
             IMP.atom.NonAlternativePDBSelector())
 
     def test_read_het(self):
-        """Check reading a pdb with one protein and a hetatm"""
+        """Check reading a PDB with one protein and a hetatm"""
         m = IMP.Model()
 
         #! read PDB

@@ -273,7 +273,7 @@ class Tests(IMP.test.TestCase):
         m1, m2, p1, p2, p3 = self._get_numpy_vectornd(IMP.Vector3D, 3, k)
 
     def test_numpy_vector3d_deriv(self):
-        """Test numpy methods for Vector3DDerivKey"""
+        """Test NumPy methods for Vector3DDerivKey"""
         k = IMP.Vector3DDerivKey("test v3dderivkey")
         self._test_numpy_vector_nd_deriv(IMP.Vector3D, 3, k)
 
@@ -283,7 +283,7 @@ class Tests(IMP.test.TestCase):
         m1, m2, p1, p2, p3 = self._get_numpy_vectornd(IMP.Vector4D, 4, k)
 
     def test_numpy_vector4d_deriv(self):
-        """Test numpy methods for Vector4DDerivKey"""
+        """Test NumPy methods for Vector4DDerivKey"""
         k = IMP.Vector4DDerivKey("test v4dderivkey")
         self._test_numpy_vector_nd_deriv(IMP.Vector4D, 4, k)
 
@@ -339,7 +339,7 @@ class Tests(IMP.test.TestCase):
         return m1, m2, p1, p2, p3
 
     def test_numpy_particle_indexes(self):
-        """Test numpy methods for ParticleIndexKey"""
+        """Test NumPy methods for ParticleIndexKey"""
         m1 = IMP.Model("numpy particle_index")
         p1 = IMP.Particle(m1)
         p2 = IMP.Particle(m1)

@@ -87,7 +87,7 @@ def make_test_restraint():
 
 
 class CrossLinkMS:
-    """Defining a dummy python restraint
+    """Defining a dummy Python restraint
     with the same interface as the one that has to be tested
     """
 

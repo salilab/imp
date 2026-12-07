@@ -53,7 +53,7 @@ class Tests(IMP.test.TestCase):
         self.assertEqual(len(m.get_particle_indexes()), 1133)
 
     def test_read(self):
-        """Check reading a pdb with one protein"""
+        """Check reading a PDB with one protein"""
         m = IMP.Model()
 
         #! read PDB
@@ -150,7 +150,7 @@ class Tests(IMP.test.TestCase):
         self.assertEqual(len(ps), 146)
 
     def test_read_non_water(self):
-        """Check that the default pdb reader skips waters"""
+        """Check that the default PDB reader skips waters"""
         IMP.set_log_level(IMP.VERBOSE)
         m = IMP.Model()
         with self.open_input_file("protein_water.pdb") as fh:

@@ -1,6 +1,6 @@
 /**
  *  \file internal/swig_base.cpp
- *  \brief Functions for use in swig wrappers.
+ *  \brief Functions for use in SWIG wrappers.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

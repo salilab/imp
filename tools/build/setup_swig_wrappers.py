@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-""" Create the swig wrapper files from setup.i-in files.
+""" Create the SWIG wrapper files from setup.i-in files.
 """
 
 import os.path

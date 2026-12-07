@@ -27,7 +27,7 @@ class Tests(IMP.test.TestCase):
             RMF.FrameID(6))
 
     def test_in_python(self):
-        """Test that RMF exceptions can be caught in python"""
+        """Test that RMF exceptions can be caught in Python"""
         self.assertRaises(IOError, RMF.test_throw_exception)
 
 

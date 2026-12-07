@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-""" Compute the dependencies of a swig file by running swig.
+""" Compute the dependencies of a SWIG file by running SWIG.
 """
 
 import sys

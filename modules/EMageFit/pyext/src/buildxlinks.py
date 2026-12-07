@@ -108,7 +108,7 @@ def build_xlinks_graph(xlinks_dict):
 class XlinksDict(dict):
 
     """
-        Description of crosslinking restraints as a python
+        Description of crosslinking restraints as a Python
         dictionary.
         The keys are a pair with the ids of the cross-linked subunits.
         Note: The pairs are considered in alphabetic order
@@ -304,7 +304,7 @@ class InitialDockingFromXlinks:
 
     def write_ligand(self, fn):
         """
-            Write a pdb file the coordinates of the ligand
+            Write a PDB file the coordinates of the ligand
             @param fn
         """
         atom.write_pdb(self.h_ligand, fn)

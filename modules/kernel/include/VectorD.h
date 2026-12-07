@@ -395,33 +395,33 @@ inline CommasIO<D> commas_io(const VectorD<D> &v) {
 #endif  // doxygen
 
 #endif  // swig
-/** 1D vector typedef for swig */
+/** 1D vector typedef for SWIG */
 typedef VectorD<1> Vector1D;
-/** 1D vectors typedef for swig */
+/** 1D vectors typedef for SWIG */
 typedef Vector<VectorD<1>> Vector1Ds;
-/** 2D vector typedef for swig */
+/** 2D vector typedef for SWIG */
 typedef VectorD<2> Vector2D;
-/** 2D vectors typedef for swig */
+/** 2D vectors typedef for SWIG */
 typedef Vector<VectorD<2>> Vector2Ds;
-/** 3D vector typedef for swig */
+/** 3D vector typedef for SWIG */
 typedef VectorD<3> Vector3D;
-/** 3D vectors typedef for swig */
+/** 3D vectors typedef for SWIG */
 typedef Vector<VectorD<3>> Vector3Ds;
-/** 4D vector typedef for swig */
+/** 4D vector typedef for SWIG */
 typedef VectorD<4> Vector4D;
-/** 4D vectors typedef for swig */
+/** 4D vectors typedef for SWIG */
 typedef Vector<VectorD<4>> Vector4Ds;
-/** 5D vector typedef for swig */
+/** 5D vector typedef for SWIG */
 typedef VectorD<5> Vector5D;
-/** 5D vectors typedef for swig */
+/** 5D vectors typedef for SWIG */
 typedef Vector<VectorD<5>> Vector5Ds;
-/** 6D vector typedef for swig */
+/** 6D vector typedef for SWIG */
 typedef VectorD<6> Vector6D;
-/** 6D vector typedef for swig */
+/** 6D vector typedef for SWIG */
 typedef Vector<VectorD<6>> Vector6Ds;
-/** KD vector typedef for swig */
+/** KD vector typedef for SWIG */
 typedef VectorD<-1> VectorKD;
-/** KD vectors typedef for swig */
+/** KD vectors typedef for SWIG */
 typedef Vector<VectorD<-1>> VectorKDs;
 
 #ifndef SWIG

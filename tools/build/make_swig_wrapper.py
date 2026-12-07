@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-""" Run swig and patch the output.
+""" Run SWIG and patch the output.
 """
 
 import tools

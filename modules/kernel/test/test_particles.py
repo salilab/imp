@@ -81,7 +81,7 @@ class Tests(IMP.test.TestCase):
         self.assertTrue(p0 != p1)
 
     def test_hashing(self):
-        """Check that particles and decorators hash in python"""
+        """Check that particles and decorators hash in Python"""
         (model, particles) = self.setup()
         p0 = particles[0]
         p1 = particles[1]

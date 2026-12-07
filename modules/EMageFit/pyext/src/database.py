@@ -318,7 +318,7 @@ def print_data(data, delimiter=" "):
 
 
 def write_data(data, output_file, delimiter=" "):
-    """writes data to a file. The output file is expected to be a python
+    """writes data to a file. The output file is expected to be a Python
     file object """
     w = csv.writer(output_file, delimiter=delimiter)
     for row in data:

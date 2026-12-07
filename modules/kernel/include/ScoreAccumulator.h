@@ -70,7 +70,7 @@ class IMPKERNELEXPORT ScoreAccumulator : public Value {
 
  public:
   IMP_CXX11_DEFAULT_COPY_CONSTRUCTOR(ScoreAccumulator);
-  /** For swig, makes invalid (not null) state.*/
+  /** For SWIG, makes invalid (not null) state.*/
   ScoreAccumulator() : score_(nullptr) {}
   /** Compose outer accumulator with one for this restraint. */
   ScoreAccumulator(ScoreAccumulator o, const Restraint *r);

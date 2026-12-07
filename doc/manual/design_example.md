@@ -14,8 +14,8 @@ when choosing how to implement some functionality.
  take advantage of the existing infrastructure. The details of the scoring
  function are currently experimental. The code does the following:
 
-1. Read in the protein pdb and the small ligand mol2. The protein is in
-   a pdb file and so can use IMP::atom::read_pdb. The ligand is in a mol2
+1. Read in the protein PDB and the small ligand mol2. The protein is in
+   a PDB file and so can use IMP::atom::read_pdb. The ligand is in a mol2
    file which defines its own set of pdb-compatible atom types.
 2. He proposed storing the coordinates and atom types in vectors outside
    of the decorators to speed up scoring.
@@ -51,7 +51,7 @@ when choosing how to implement some functionality.
 
 # Design Proposal for Reading # {#design_reading}
 Since the mol2 reader is quite separate from the scoring, we will consider
-it on its own first. In analogy to the pdb reader, it makes sense to
+it on its own first. In analogy to the PDB reader, it makes sense to
 provide a function `read_mol2(std::istream &in, Model *m)` which returns
 an IMP::atom::Hierarchy.
 

@@ -6,7 +6,7 @@ class Tests(IMP.test.TestCase):
     # have to be in separate runs than the other flags tests
 
     def test_false_bool(self):
-        """Test python bool flags are false by default"""
+        """Test Python bool flags are false by default"""
         IMP.add_bool_flag("myboolflag", "Some bool text")
         extra = IMP.setup_from_argv(["python", "zero", "one"],
                                          "test things",

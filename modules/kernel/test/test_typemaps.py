@@ -242,7 +242,7 @@ class Tests(IMP.test.TestCase):
         print(rc.get_value())
 
     def test_model_objects(self):
-        """Test that model objects can get passed from python"""
+        """Test that model objects can get passed from Python"""
         m = IMP.Model("model objects")
         r = IMP._ConstRestraint(m, [], 1)
         p = IMP.Particle(m)

@@ -473,7 +473,7 @@ class DominoModel:
         """
             Sets the components of an assembly, each one given as a separate
             PDB file.
-            @param fn_pdbs List with the names of the pdb files
+            @param fn_pdbs List with the names of the PDB files
             @param names List with the names of the components of the assembly
         """
         if len(fn_pdbs) != len(names):

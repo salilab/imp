@@ -29,7 +29,7 @@ class Tests(IMP.test.TestCase):
     """Test particles"""
 
     def test_no_model(self):
-        """Check access of attributes from python"""
+        """Check access of attributes from Python"""
         m = IMP.Model()
         p = IMP.Particle(m)
         ik = IMP.IntKey("hi")
@@ -354,7 +354,7 @@ class Tests(IMP.test.TestCase):
 
     @IMP.test.skipIf(not IMP.IMP_KERNEL_HAS_NUMPY, "No numpy support")
     def test_numpy_int(self):
-        """Test using numpy arrays as input/output for Ints attributes"""
+        """Test using NumPy arrays as input/output for Ints attributes"""
         m = IMP.Model()
         p = IMP.Particle(m)
         isk = IMP.IntsKey("hi")
@@ -371,7 +371,7 @@ class Tests(IMP.test.TestCase):
 
     @IMP.test.skipIf(not IMP.IMP_KERNEL_HAS_NUMPY, "No numpy support")
     def test_numpy_float(self):
-        """Test using numpy arrays as input/output for Floats attributes"""
+        """Test using NumPy arrays as input/output for Floats attributes"""
         m = IMP.Model()
         p = IMP.Particle(m)
         fsk = IMP.FloatsKey("hi")

@@ -27,7 +27,7 @@ class Tests(IMP.test.TestCase):
         self.y = [3, 2, 0]
 
     def test_linear_interpolation(self):
-        """Compare linear interpolation to numpy implementation"""
+        """Compare linear interpolation to NumPy implementation"""
         vp = np.interp(2.5, self.x, self.y)
         ip = IMP.em.bayesem3d_linear_interpolate(self.x, self.y, 2.5, False)
         self.assertAlmostEqual(vp, ip, delta=1e-10)
