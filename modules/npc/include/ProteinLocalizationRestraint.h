@@ -1,11 +1,11 @@
 /**
  *  \file IMP/npc/ProteinLocalizationRestraint.h
- *  \brief protein localization restraints
+ *  \brief protein localization restraints.
  *
  *  Restrict max distance between at least one pair of particles of any
  *  two distinct types. It also handles multiple copies of the same particles.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -21,7 +21,7 @@
 
 IMPNPC_BEGIN_NAMESPACE
 
-//! Restrain particles by their z coordinate
+//! Restrain particles by their z coordinate.
 /** Each particle's z coordinate is harmonically restrained to lie between
     the given lower and upper bounds.
   */
@@ -63,7 +63,7 @@ public:
   IMP_OBJECT_METHODS(ZAxialPositionRestraint);;
 };
 
-//! Restrain particles by their z coordinate
+//! Restrain particles by their z coordinate.
 /** Each particle's z coordinate is harmonically restrained to lie above
     the given lower bound.
   */
@@ -104,7 +104,7 @@ public:
   IMP_OBJECT_METHODS(ZAxialPositionLowerRestraint);;
 };
 
-//! Restrain particles by their z coordinate
+//! Restrain particles by their z coordinate.
 /** Each particle's z coordinate is harmonically restrained to lie below
     the given upper bound.
   */
@@ -146,7 +146,7 @@ public:
 };
 
 
-//! Restrain particles by their y coordinate
+//! Restrain particles by their y coordinate.
 /** Each particle's y coordinate is harmonically restrained to lie between
     the given lower and upper bounds.
   */
@@ -188,7 +188,7 @@ public:
   IMP_OBJECT_METHODS(YAxialPositionRestraint);;
 };
 
-//! Restrain particles by their y coordinate
+//! Restrain particles by their y coordinate.
 /** Each particle's y coordinate is harmonically restrained to lie above
     the given lower bound.
   */
@@ -229,7 +229,7 @@ public:
   IMP_OBJECT_METHODS(YAxialPositionLowerRestraint);;
 };
 
-//! Restrain particles by their y coordinate
+//! Restrain particles by their y coordinate.
 /** Each particle's y coordinate is harmonically restrained to lie below
     the given upper bound.
   */
@@ -271,7 +271,7 @@ public:
 };
 
 
-//! Restrain particles by their distance from the z axis in the xy plane
+//! Restrain particles by their distance from the z axis in the xy plane.
 /** Each particle's distance to the z axis is harmonically restrained to
     lie between the given lower and upper bounds.
   */
@@ -313,7 +313,7 @@ public:
   IMP_OBJECT_METHODS(XYRadialPositionRestraint);;
 };
 
-//! Restrain particles by their distance from the z axis in the xy plane
+//! Restrain particles by their distance from the z axis in the xy plane.
 /** Each particle's distance to the z axis is harmonically restrained to
     lie above the given lower bound.
   */
@@ -354,7 +354,7 @@ public:
   IMP_OBJECT_METHODS(XYRadialPositionLowerRestraint);;
 };
 
-//! Restrain particles by their distance from the z axis in the xy plane
+//! Restrain particles by their distance from the z axis in the xy plane.
 /** Each particle's distance to the z axis is harmonically restrained to
     lie below the given upper bound.
   */
@@ -396,7 +396,7 @@ public:
 };
 
 
-//! Try to keep all particle surfaces in contact
+//! Try to keep all particle surfaces in contact.
 /** The particles (each of which should be a core::XYZR) are harmonically
     restrained such that each particle's sphere surface is in contact
     with every other surface.
@@ -434,7 +434,7 @@ public:
 };
 
 
-//! Try to keep particle surfaces in contact in a chain
+//! Try to keep particle surfaces in contact in a chain.
 /** The particles (each of which should be a core::XYZR) are harmonically
     restrained such that each particle's sphere surface is in contact
     with the surface of the previous particle.
@@ -471,7 +471,7 @@ public:
 };
 
 
-//! Try to keep particles localized on a membrane surface
+//! Try to keep particles localized on a membrane surface.
 /** The membrane is defined in this case to be a half torus in the xy
     plane with center at the origin.
   */
@@ -513,7 +513,7 @@ public:
 };
 
 
-//! Try to keep one set of particles localized on a membrane surface
+//! Try to keep one set of particles localized on a membrane surface.
 /** The membrane is defined in this case to be a half torus in the xy
     plane with center at the origin. One of the two sets of particles
     (whichever is closer) is restrained to the membrane surface.
@@ -561,7 +561,7 @@ public:
 };
 
 
-//! Try to keep particles away from a membrane
+//! Try to keep particles away from a membrane.
 /** The membrane is defined in this case to be a half torus in the xy
     plane with center at the origin.
   */
@@ -603,7 +603,7 @@ public:
 };
 
 
-//! Try to keep particles on the pore side of a membrane
+//! Try to keep particles on the pore side of a membrane.
 /** The membrane is defined in this case to be a half torus in the xy
     plane with center at the origin.
   */
@@ -644,7 +644,7 @@ public:
 };
 
 
-//! Try to keep particles on the perinuclear side of a membrane
+//! Try to keep particles on the perinuclear side of a membrane.
 /** The membrane is defined in this case to be a half torus in the xy
     plane with center at the origin.
   */
@@ -685,7 +685,7 @@ public:
 };
 
 
-//! Restrain two interparticle distances to be the same
+//! Restrain two interparticle distances to be the same.
 /** This restraint must be given 4 particles. They are restrained to
     be symmetric, by enforcing a harmonic penalty on the difference
     between the distance between the first 2 particles and the distance
@@ -723,7 +723,7 @@ public:
 };
 
 
-//! Restrain two interparticle dihedrals to be the same
+//! Restrain two interparticle dihedrals to be the same.
 /** This restraint must be given 8 particles. They are restrained to
     be symmetric, by enforcing a harmonic penalty on the difference
     between the dihedral angle between the first 4 particles and the dihedral
@@ -761,7 +761,7 @@ public:
   IMP_OBJECT_METHODS(AssemblySymmetryByDihedralRestraint);;
 };
 
-//! Restrain a set of particles to be proximate to each other
+//! Restrain a set of particles to be proximate to each other.
 /** Each particle is harmonically restrained to be no more than
     `max_dist` away from every other particle.
   */
@@ -798,7 +798,7 @@ public:
   IMP_OBJECT_METHODS(ProteinProximityRestraint);;
 };
 
-//! Restrain particles by their x coordinate
+//! Restrain particles by their x coordinate.
 /** Each particle's x coordinate is harmonically restrained to lie between
     the given lower and upper bounds.
   */
@@ -839,7 +839,7 @@ public:
   IMP_OBJECT_METHODS(XAxialPositionRestraint);;
 };
 
-//! Restrain particles by their x coordinate
+//! Restrain particles by their x coordinate.
 /** Each particle's x coordinate is harmonically restrained to lie above
     the given lower bound.
   */
@@ -880,7 +880,7 @@ public:
   IMP_OBJECT_METHODS(XAxialPositionLowerRestraint);;
 };
 
-//! Restrain particles by their x coordinate
+//! Restrain particles by their x coordinate.
 /** Each particle's x coordinate is harmonically restrained to lie below
     the given upper bound.
   */
@@ -924,7 +924,7 @@ public:
   IMP_OBJECT_METHODS(XAxialPositionUpperRestraint);;
 };
 
-//! Restrain particle to a specific position
+//! Restrain particle to a specific position.
 /** All distances are in Angstrom
 While SphereDistanceToSingletonScore creates a score based on a UnaryFunction object,
 OverallPositionRestraint assumes a harmonic restraint.

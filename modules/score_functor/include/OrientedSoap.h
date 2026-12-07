@@ -2,7 +2,7 @@
  *  \file IMP/score_functor/OrientedSoap.h
  *  \brief Score a particle pair using an orientation-dependent SOAP potential.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPSCORE_FUNCTOR_ORIENTED_SOAP_H
@@ -41,7 +41,7 @@ class OrientedSoap : public ScoreWithCache {
     maxrange_ = potential_.get_max_range();
   }
 
-  //! Return the score for the interaction between a pair of doublets
+  //! Return the score for the interaction between a pair of doublets.
   double score_doublets(atom::Atom a1, atom::Atom a2, int distbin,
                         const internal::SoapModelDoublet &d1,
                         const internal::SoapModelDoublet &d2) const {

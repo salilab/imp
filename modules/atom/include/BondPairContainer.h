@@ -1,8 +1,8 @@
 /**
  *  \file IMP/atom/BondPairContainer.h
- *  \brief A fake container for bonds
+ *  \brief A fake container for bonds.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPATOM_BOND_PAIR_CONTAINER_H
@@ -45,7 +45,7 @@ class IMPATOMEXPORT BondPairContainer : public PairContainer {
     }
   }
 
-  //! The container containing the bonds
+  //! The container containing the bonds.
   BondPairContainer(SingletonContainer* sc);
 
   virtual ParticleIndexPairs get_indexes() const override;

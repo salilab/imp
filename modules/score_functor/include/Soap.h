@@ -1,9 +1,9 @@
 /**
  * \file IMP/score_functor/Soap.h
- * \brief  A Score on the distance between a pair of particles.
+ * \brief Score pairs of atoms based on SOAP.
  *
  * \authors Dina Schneidman
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -47,7 +47,7 @@ class Soap : public Statistical<DopeType, false, false> {
   Soap(double threshold = std::numeric_limits<double>::max())
       : P(get_soap_type_key(), threshold, get_data_path("soap_score.lib")) {}
 
-  //! Set up SOAP using an arbitrary potential file
+  //! Set up SOAP using an arbitrary potential file.
   Soap(double threshold, TextInput data_file)
       : P(get_soap_type_key(), threshold, data_file) {}
 

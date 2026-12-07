@@ -1,8 +1,8 @@
 /**
  *  \file IMP/misc/StateAdaptor.h
- *  \brief XXXXXXXXXXXXXX
+ *  \brief Allow OptimizerStates to be used as ScoreStates.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPMISC_STATE_ADAPTOR_H
@@ -15,14 +15,14 @@
 
 IMPMISC_BEGIN_NAMESPACE
 
-//! Allow OptimizerStates to be used as ScoreStates
+//! Allow OptimizerStates to be used as ScoreStates.
 /** You can have up to two, one for before, and one for after.
  */
 class IMPMISCEXPORT StateAdaptor : public ScoreState {
   IMP::PointerMember<OptimizerState> before_, after_;
 
  public:
-  //! set the before and after states
+  //! set the before and after states.
   StateAdaptor(Model *m, OptimizerState *before, OptimizerState *after);
   virtual void do_before_evaluate() override;
   virtual void do_after_evaluate(DerivativeAccumulator *da) override;

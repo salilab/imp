@@ -2,7 +2,7 @@
  *  \file IMP/cnmultifit/AlignSymmetric.h
  *  \brief Fast alignment of a cyclic model to its density.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -16,13 +16,13 @@
 
 IMPCNMULTIFIT_BEGIN_NAMESPACE
 
-//! A class for fast alignment of a cyclic model to its density
+//! A class for fast alignment of a cyclic model to its density.
 /**
 The class supports Cn and Dn symmetry
  */
 class IMPCNMULTIFITEXPORT AlignSymmetric {
  public:
-  //! Constructor
+  //! Constructor.
   /**
 \param[in] dmap the density map
 \param[in] threshold density threshold used for determining the map PCA
@@ -31,7 +31,7 @@ class IMPCNMULTIFITEXPORT AlignSymmetric {
   AlignSymmetric(em::DensityMap* dmap, float threshold,
                  int cn_symm_deg);  //,int dn_symm_deg=1);
   Floats get_sorted_principal_values() const { return map_v_; }
-  //! Return the number of matching eigen vectors by their eigen values
+  //! Return the number of matching eigen vectors by their eigen values.
   /**
    \param[in] mhs the model to align with the density
    \param[in] max_allowed_diff the maximum allowed difference between matching

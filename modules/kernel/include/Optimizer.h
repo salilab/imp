@@ -1,7 +1,7 @@
 /**
  *  \file IMP/Optimizer.h     \brief Base class for all optimizers.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -72,7 +72,7 @@ class IMPKERNELEXPORT Optimizer : public ModelObject {
     return get_optimizer_state_inputs();
   }
 
-  //! don't return anything here to avoid pointless dependencies
+  //! don't return anything here to avoid pointless dependencies.
   virtual ModelObjectsTemp do_get_outputs() const override {
     return ModelObjectsTemp();
   }
@@ -81,7 +81,7 @@ class IMPKERNELEXPORT Optimizer : public ModelObject {
   Optimizer(Model *m, std::string name = "Optimizer %1%");
   Optimizer() {}
 
-  //! Optimize the model for up to max_steps iterations
+  //! Optimize the model for up to max_steps iterations.
   /** Optimize the model
 
       @param[in] max_steps The maximum number of iterations of the
@@ -97,10 +97,10 @@ class IMPKERNELEXPORT Optimizer : public ModelObject {
       satisfied. */
   void set_stop_on_good_score(bool tf) { stop_on_good_score_ = tf; }
   bool get_stop_on_good_score() const { return stop_on_good_score_; }
-  //! Return the score found in the last evaluate
+  //! Return the score found in the last evaluate.
   double get_last_score() const { return scoring_function_->get_last_score(); }
 
-  //! Return the scoring function that is being used
+  //! Return the scoring function that is being used.
   /** \throws ValueException if no scoring function was set
    */
   ScoringFunction *get_scoring_function() const {
@@ -134,9 +134,9 @@ class IMPKERNELEXPORT Optimizer : public ModelObject {
 
   // swig needs this at the end for some reason I don't understand
  protected:
-  //! override this function to do actual optimization
+  //! override this function to do actual optimization.
   virtual double do_optimize(unsigned int ns) = 0;
-  //! Update optimizer states, should be called at each successful step
+  //! Update optimizer states, should be called at each successful step.
   /** Make sure the scoring function restraints are up to date before this is
       called (eg by calling evaluate).*/
   void update_states() const;

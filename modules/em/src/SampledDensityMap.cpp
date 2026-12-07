@@ -268,7 +268,7 @@ void SampledDensityMap::project(const ParticlesTemp &ps, int x_margin,
   int lower_margin[3];
   int upper_margin[3];
 
-  /// set lower margins
+  /// set lower margins.
   lower_margin[0] = x_margin;
   lower_margin[1] = y_margin;
   lower_margin[2] = z_margin;

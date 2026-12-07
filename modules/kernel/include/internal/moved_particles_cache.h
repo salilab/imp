@@ -1,9 +1,9 @@
 /**
  *  \file internal/moved_particles_cache.h
- *  \brief Cache ModelObjects that change when a Particle moves
+ *  \brief Cache ModelObjects that change when a Particle moves.
 
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKERNEL_INTERNAL_MOVED_PARTICLES_CACHE_H
@@ -16,7 +16,7 @@
 
 IMPKERNEL_BEGIN_INTERNAL_NAMESPACE
 
-//! Cache Restraints that change when a Particle moves
+//! Cache Restraints that change when a Particle moves.
 class MovedParticlesRestraintCache {
   Model *m_;
   typedef std::map<ParticleIndex, std::set<Restraint *>> CacheMap;
@@ -25,7 +25,7 @@ class MovedParticlesRestraintCache {
 public:
   MovedParticlesRestraintCache(Model *m) : m_(m) {}
 
-  //! Get a set of all restraints that take this particle as input
+  //! Get a set of all restraints that take this particle as input.
   /** The dependency graph is used to properly account for indirect
       relationships between a particle and a restraint (e.g. via a ScoreState).
       The result is cached; the cache should be cleared whenever the
@@ -38,7 +38,7 @@ public:
   void clear() { cache_.clear(); }
 };
 
-//! Cache Particles that change when a Particle moves
+//! Cache Particles that change when a Particle moves.
 class MovedParticlesParticleCache {
   Model *m_;
   typedef std::map<ParticleIndex, ParticleIndexes> CacheMap;
@@ -47,7 +47,7 @@ class MovedParticlesParticleCache {
 public:
   MovedParticlesParticleCache(Model *m) : m_(m) {}
 
-  //! Get a set of all particles that move when this particle moves
+  //! Get a set of all particles that move when this particle moves.
   /** The result is cached; the cache should be cleared whenever the
       dependency graph changes.
     */
@@ -58,7 +58,7 @@ public:
   void clear() { cache_.clear(); }
 };
 
-//! Cache ScoreStates that change when a Particle moves
+//! Cache ScoreStates that change when a Particle moves.
 class MovedParticlesScoreStateCache {
   Model *m_;
   typedef std::map<ParticleIndex, std::set<ScoreState *>> CacheMap;
@@ -67,7 +67,7 @@ class MovedParticlesScoreStateCache {
 public:
   MovedParticlesScoreStateCache(Model *m) : m_(m) {}
 
-  //! Get the set of all ScoreStates affected by this particle
+  //! Get the set of all ScoreStates affected by this particle.
   /** The set is all ScoreStates that take the particle as input/output. */
   const std::set<ScoreState *> &get_affected_score_states(ParticleIndex pi);
 

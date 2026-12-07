@@ -1,7 +1,7 @@
 /**
  *  \file IMP/multi_state/EnsembleGenerator.cpp
  *
- * \brief A class for storing and generation of ensembles
+ * \brief A class for storing and generation of ensembles.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

@@ -30,7 +30,7 @@ VectorD<2> get_random_vector_in(const SphereD<2> &s) {
   return ret + s.get_center();
 }
 
-//! Generate a random vector in a cylinder with uniform density
+//! Generate a random vector in a cylinder with uniform density.
 /** \relatesalso VectorD
     \relatesalso Cylinder3D
  */

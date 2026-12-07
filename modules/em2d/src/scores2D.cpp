@@ -1,6 +1,6 @@
 /**
  *  \file scores2D.cpp
- *  \brief Scoring functions for 2D
+ *  \brief Scoring functions for 2D.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */

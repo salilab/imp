@@ -1,6 +1,6 @@
 /**
  *  \file IMP/multifit/protein_anchors_mapping_reader.h
- *  \brief handles reading matches between a protein and its anchors
+ *  \brief handles reading matches between a protein and its anchors.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -17,7 +17,7 @@
 
 IMPMULTIFIT_BEGIN_NAMESPACE
 
-//! stores the anchors sampling space for each protein
+//! stores the anchors sampling space for each protein.
 class IMPMULTIFITEXPORT ProteinsAnchorsSamplingSpace {
  public:
   ProteinsAnchorsSamplingSpace(multifit::ProteomicsData *prots = 0)
@@ -79,11 +79,11 @@ void write_protein_anchors_mapping(const std::string &anchors_prot_map_fn,
                                    const ProteinsAnchorsSamplingSpace &pa,
                                    const Strings &prot_names);
 
-//! Get the sampling space of few of the proteins
+//! Get the sampling space of few of the proteins.
 IMPMULTIFITEXPORT
 ProteinsAnchorsSamplingSpace get_part_of_sampling_space(
     const ProteinsAnchorsSamplingSpace &prots_ss, const Strings &prot_names);
-//! Get the assembly data for a few of the proteins
+//! Get the assembly data for a few of the proteins.
 IMPMULTIFITEXPORT
 multifit::SettingsData *get_partial_assembly_setting_data(
     multifit::SettingsData *prots_sd, const Strings &prot_names);

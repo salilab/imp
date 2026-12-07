@@ -1,8 +1,8 @@
 /**
  *  \file IMP/multifit/coarse_molecule.h
- *  \brief coarsen molecule by clustering
+ *  \brief coarsen molecule by clustering.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -15,7 +15,7 @@
 
 IMPMULTIFIT_BEGIN_NAMESPACE
 
-//! Coarsen a density map based on voxels clustering
+//! Coarsen a density map based on voxels clustering.
 /**
 \param[in] dmap the density map to coarsen
 \param[in] dens_threshold use only voxels above this

@@ -1,8 +1,8 @@
 /**
  *  \file MonteCarloWithWte.cpp
- *  \brief An exotic version of MonteCarlo
+ *  \brief An exotic version of MonteCarlo.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <IMP/Restraint.h>

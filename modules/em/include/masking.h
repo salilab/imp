@@ -1,8 +1,8 @@
 /**
  *  \file IMP/em/masking.h
- *  \brief masking tools
+ *  \brief masking tools.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -38,7 +38,7 @@ class IMPEMEXPORT RadiusDependentDistanceMask {
   std::vector<double> neighbor_dist_exp_;
 };
 
-//! Calculates and stores a distance mask
+//! Calculates and stores a distance mask.
 class IMPEMEXPORT DistanceMask
     // class  DistanceMask
     {

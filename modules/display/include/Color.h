@@ -1,8 +1,8 @@
 /**
  *  \file IMP/display/Color.h
- *  \brief Represent a color
+ *  \brief Represent a color.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPDISPLAY_COLOR_H
@@ -19,7 +19,7 @@
 
 IMPDISPLAY_BEGIN_NAMESPACE
 
-//! Represent an RGB color
+//! Represent an RGB color.
 /**
  */
 class IMPDISPLAYEXPORT Color : public Value {
@@ -114,21 +114,21 @@ inline std::ostream &operator<<(std::ostream &out, const CommasIO &s) {
   return out;
 }
 
-//! Use this before outputting to delimited vector entries with a space
+//! Use this before outputting to delimited vector entries with a space.
 /** std::cout << spaces_io(v);
     produces "1.0 2.0 3.0"
     \see Color
  */
 inline SpacesIO spaces_io(const Color &v) { return SpacesIO(v); }
 
-//! Use this before outputting to delimited vector entries with a comma
+//! Use this before outputting to delimited vector entries with a comma.
 /** std::cout << commas_io(v);
     produces "1.0, 2.0, 3.0"
     \see Color
  */
 inline CommasIO commas_io(const Color &v) { return CommasIO(v); }
 
-//! Multiply a color by a value less than 1
+//! Multiply a color by a value less than 1.
 /** \unstable{Color multiplication}
  */
 inline Color operator*(double d, Color c) {
@@ -136,7 +136,7 @@ inline Color operator*(double d, Color c) {
   return Color(c.get_red() * d, c.get_green() * d, c.get_blue() * d);
 }
 
-//! Multiply a color by a value less than 1
+//! Multiply a color by a value less than 1.
 /** \unstable{Color multiplication}
  */
 inline Color operator*(Color c, double d) { return d * c; }
@@ -144,7 +144,7 @@ inline Color operator*(Color c, double d) { return d * c; }
 
 #endif  // SWIG
 
-//! Return a color interpolated between a and b in RGB space
+//! Return a color interpolated between a and b in RGB space.
 /** If f is 0, then a is returned, if f is 1, b is returned.
     \see Color
  */
@@ -167,27 +167,27 @@ IMPDISPLAYEXPORT double get_linear_color_map_value(double min, double max,
     to a color using some color map.
 @{
  */
-//! Return the color for f from the jet color map
+//! Return the color for f from the jet color map.
 /** \see Color
  */
 IMPDISPLAYEXPORT Color get_jet_color(double f);
 
-//! Return the color for f from the hot color map
+//! Return the color for f from the hot color map.
 /** \see Color
  */
 IMPDISPLAYEXPORT Color get_hot_color(double f);
 
-//! Return the color for f from the RGB color map
+//! Return the color for f from the RGB color map.
 /** \see Color
  */
 IMPDISPLAYEXPORT Color get_rgb_color(double f);
 
-//! Return the a grayscale value for f
+//! Return the a grayscale value for f.
 /** \see Color
  */
 IMPDISPLAYEXPORT Color get_gray_color(double f);
 
-//! Return colors using the gnuplot default color map
+//! Return colors using the gnuplot default color map.
 /** \see Color
  */
 IMPDISPLAYEXPORT Color get_gnuplot_color(double f);

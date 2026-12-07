@@ -1,7 +1,7 @@
 /**
     *  \file IMP/em/density_map_volumetrics.h
     *  \brief Classes and functions to handle
-    *  volumetric properties in Density maps
+    *  volumetric properties in Density maps.
     *
     */
 
@@ -15,7 +15,7 @@
 #include <IMP/atom/estimates.h>
 
 IMPEM_BEGIN_NAMESPACE
-//! Compute an approximate volume
+//! Compute an approximate volume.
 /** Compute an approximate volume for the set of voxels with intensity
     under a given threshold
 \param[in] m a density map
@@ -25,7 +25,7 @@ under the provided threshold
     */
 IMPEMEXPORT Float get_volume_at_threshold(DensityMap* m, Float threshold);
 
-//! Compute an approximate molecular mass
+//! Compute an approximate molecular mass.
 /** Compute an approximate molecular mass for the set of voxels with intensity
     under a given threshold
 \param[in] m a density map
@@ -40,7 +40,7 @@ IMPEMEXPORT Float
                                     atom::ProteinDensityReference ref =
                                         atom::HARPAZ);
 
-//! Computes the threshold consider in an EM map to get a desired volume
+//! Computes the threshold consider in an EM map to get a desired volume.
 /** Computes the threshold consider in an EM map to get a desired volume
     * (i.e, the set of voxels with intensity greater than the threshold
     * occupies that volume)
@@ -50,7 +50,7 @@ IMPEMEXPORT Float
 IMPEMEXPORT Float
     get_threshold_for_approximate_volume(DensityMap* m, Float desired_volume);
 
-//! Computes the threshold to consider in an EM map to get a desired mass
+//! Computes the threshold to consider in an EM map to get a desired mass.
 /** Computes the threshold to consider in an EM map to get a desired mass
     * (only voxels with intensity greater than the threshold are considered)
 \param[in] m a density map

@@ -1,8 +1,8 @@
 /**
- *  \file spb/ UniformBoundedRestraint.h
- *  \brief
+ *  \file UniformBoundedRestraint.cpp
+ *  \brief A uniform bounded restraint.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

@@ -90,7 +90,7 @@ inline VectorD<3> get_random_vector_on_unit_sphere() {
   } while (true);
 }
 
-//! returns a random vector on a unit simplex
+//! returns a random vector on a unit simplex.
 template <int D>
 inline VectorD<D> get_random_vector_on(const UnitSimplexD<D> &s) {
   boost::exponential_distribution<> dist(1.0);

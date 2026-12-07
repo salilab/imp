@@ -2,7 +2,7 @@
  *  \file IMP/atom/internal/SelectionPredicate.h
  *  \brief Predicates for selecting a subset of a hierarchy.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPATOM_SELECTION_PREDICATE_H
@@ -37,7 +37,7 @@ class SelectionPredicate : public ParticleInputs, public Object {
     return nullptr;
   }
 
-  //! Return a clone of this predicate
+  //! Return a clone of this predicate.
   /** By default, this returns the same object, since no state is kept */
   virtual SelectionPredicate *clone(bool) {
     set_was_used(true);
@@ -92,14 +92,14 @@ class SelectionPredicate : public ParticleInputs, public Object {
   }
 
  protected:
-  //! Do the actual match for get_value_index()
+  //! Do the actual match for get_value_index().
   /** Should be overridden in subclasses */
   virtual MatchType do_get_value_index(Model *m, ParticleIndex vt,
                                        boost::dynamic_bitset<> &bs) const = 0;
 };
 IMP_OBJECTS(SelectionPredicate, SelectionPredicates);
 
-//! A SelectionPredicate that delegates to a list of subpredicates
+//! A SelectionPredicate that delegates to a list of subpredicates.
 /** For example, an "and" predicate could return a match only if every
     subpredicate matches */
 class ListSelectionPredicate : public SelectionPredicate {
@@ -121,7 +121,7 @@ public:
     return predicates_[i];
   }
 
-  //! Add a predicate to the list of subpredicates
+  //! Add a predicate to the list of subpredicates.
   void add_predicate(SelectionPredicate *p) {
     predicates_.push_back(p);
   }

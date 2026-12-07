@@ -1,10 +1,10 @@
 /**
- *  \file joints.cpp
+ *  \file Joint.cpp
  *  \brief functionality for defining kinematic joints between rigid bodies
- *         as part of a kinematic tree
+ *         as part of a kinematic tree.
  *  \authors Dina Schneidman, Barak Raveh
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <IMP/kinematics/KinematicForest.h>

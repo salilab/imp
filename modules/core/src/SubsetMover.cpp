@@ -1,6 +1,6 @@
 /**
  *  \file SubsetMover.cpp
- *  \brief  A mover that applies a random subset of movers
+ *  \brief  A mover that applies a random subset of movers.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

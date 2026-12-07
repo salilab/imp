@@ -1,8 +1,8 @@
 /**
  *  \file IMP/isd/GaussianProcessInterpolation.h
- *  \brief Normal distribution of Function
+ *  \brief Bayesian interpolation/smoothing using a Gaussian process.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPISD_GAUSSIAN_PROCESS_INTERPOLATION_H
@@ -22,7 +22,7 @@ IMPISD_BEGIN_NAMESPACE
 class GaussianProcessInterpolationRestraint;
 class GaussianProcessInterpolationScoreState;
 
-//! GaussianProcessInterpolation
+//! GaussianProcessInterpolation.
 /** This class provides methods to perform bayesian interpolation/smoothing of
  * data using a gaussian process prior on the function to be interpolated.
  * It takes a dataset as input (via its sufficient statistics) along with prior

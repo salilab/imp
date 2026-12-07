@@ -15,7 +15,7 @@
 
 IMPALGEBRA_BEGIN_NAMESPACE
 
-//! Reflect about a plane in 3D
+//! Reflect about a plane in 3D.
 class Reflection3D : public GeometricPrimitiveD<3> {
   Plane3D pl_;
 

@@ -2,7 +2,7 @@
  *  \file internal/AccumulatorScoreModifier.h
  *  \brief Utility functions to gather scores and derivatives.
  *
- *  Copyright 2007-2025 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -25,7 +25,7 @@
 
 IMPKERNEL_BEGIN_INTERNAL_NAMESPACE
 
-//! Get indexes of container contents that involve any of the given particles
+//! Get indexes of container contents that involve any of the given particles.
 template<typename Score> inline
 typename std::enable_if<!std::is_base_of<SingletonScore, Score>::value,
                         std::vector<unsigned>>::type

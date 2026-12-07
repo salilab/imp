@@ -1,9 +1,8 @@
 /**
- *  \file isd/ WeightRestraint.cpp
- *  \brief
- *  Put description here
+ *  \file WeightRestraint.cpp
+ *  \brief A restraint on Weight particles.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <stdio.h>

@@ -2,7 +2,7 @@
     *  \file estimates.cpp
     *  \brief Estimates of various physical quantities.
     *
-    *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+    *  Copyright 2007-2026 IMP Inventors. All rights reserved.
     */
 
 #include "IMP/atom/estimates.h"
@@ -129,7 +129,7 @@ unit::Femtojoule kt(unit::Kelvin t) {
 }
 }
 
-//! return units are A^2/fs, given radius r in A, temp in K
+//! return units are A^2/fs, given radius r in A, temp in K.
 double get_einstein_diffusion_coefficient(double r,
                                           double temp) {
   unit::Kelvin temp_K( IMP::internal::DEFAULT_TEMPERATURE );
@@ -142,7 +142,7 @@ double get_einstein_diffusion_coefficient(double r,
   return ret.get_value();
 }
 
-//! return units are Rad^2/fs, given radius r in A
+//! return units are Rad^2/fs, given radius r in A.
 double get_einstein_rotational_diffusion_coefficient(double r,
                                                      double temp) {
   unit::Kelvin temp_K( IMP::internal::DEFAULT_TEMPERATURE );

@@ -1,6 +1,6 @@
 /**
  *  \file IMP/core/DerivativesToRefined.h
- *  \brief Accumulate the derivatives of the refined particles
+ *  \brief Copy the derivatives from a particle to its refined particles.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
@@ -20,7 +20,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Copy the derivatives from a coarse particle to its refined particles
+//! Copy the derivatives from a coarse particle to its refined particles.
 /** \see DerivatvesFromRefinedSingletonModifier
     \see CoverRefined
     \see CentroidOfRefinedSingletonModifier

@@ -38,7 +38,7 @@ class IMPATOMEXPORT VelocityScalingOptimizerState : public OptimizerState {
 
   Float get_temperature() const { return temperature_; }
 
-  //! Rescale the velocities now
+  //! Rescale the velocities now.
   void rescale_velocities() const;
 
   IMP_OBJECT_METHODS(VelocityScalingOptimizerState);

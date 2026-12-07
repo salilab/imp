@@ -2,7 +2,7 @@
  *  \file IMP/atom/RemoveTranslationOptimizerState.h
  *  \brief Remove rigid translation during optimization.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -28,7 +28,7 @@ class IMPATOMEXPORT RemoveTranslationOptimizerState : public OptimizerState {
   //! Set the particles to use.
   void set_particles(const Particles &pis) { pis_ = pis; }
 
-  //! Remove translation now
+  //! Remove translation now.
   void remove_translation() const;
 
   IMP_OBJECT_METHODS(RemoveTranslationOptimizerState);

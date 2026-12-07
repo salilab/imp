@@ -243,7 +243,7 @@ class GridD : public StorageT,
   using Storage::get_index;
   using Storage::add_voxel;
 #endif
-  //! Convert an index back to an extended index
+  //! Convert an index back to an extended index.
   ExtendedGridIndexD<D> get_extended_index(const GridIndexD<D> &index) const {
     return ExtendedGridIndexD<D>(index.begin(), index.end());
   }
@@ -263,7 +263,7 @@ class GridD : public StorageT,
   BoundingBoxD<D> get_bounding_box(const GridIndexD<D> &i) const;
 #endif
 
-  //! Change the bounding box but not the grid or contents
+  //! Change the bounding box but not the grid or contents.
   /** The origin is set to corner 0 of the new bounding box and the grid
       voxels are resized as needed.
   */

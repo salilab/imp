@@ -1,6 +1,6 @@
 /**
  *  \file IMP/spb/spb_ISD_particles.h
- *  \brief SPB ISD particles
+ *  \brief SPB ISD particles.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

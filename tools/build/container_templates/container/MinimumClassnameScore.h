@@ -2,7 +2,7 @@
  *  \file IMP/container/MinimumClassnameScore.h
  *  \brief Define ClassnameScore.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCONTAINER_MINIMUM_CLASSNAME_SCORE_H
@@ -14,7 +14,7 @@
 
 IMPCONTAINER_BEGIN_NAMESPACE
 
-//! Evaluate the min or max n FUNCTIONNAME scores of the passed set
+//! Evaluate the min or max n FUNCTIONNAME scores of the passed set.
 /** Each of the set of ClassnameScores is evaluated and the sum of the
     minimum n is returned.
 */

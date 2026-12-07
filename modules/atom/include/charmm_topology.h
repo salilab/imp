@@ -248,7 +248,7 @@ class CHARMMInternalCoordinate : public CHARMMConnection<4> {
 };
 IMP_VALUES(CHARMMInternalCoordinate, CHARMMInternalCoordinates);
 
-//! Base class for all CHARMM residue-based topology
+//! Base class for all CHARMM residue-based topology.
 class IMPATOMEXPORT CHARMMResidueTopologyBase : public IMP::Object {
   std::string type_;
 
@@ -333,7 +333,7 @@ class IMPATOMEXPORT CHARMMResidueTopologyBase : public IMP::Object {
 
 IMP_OBJECTS(CHARMMResidueTopologyBase, CHARMMResidueTopologyBases);
 
-//! The ideal topology of a single residue
+//! The ideal topology of a single residue.
 /** These residue topologies can be constructed manually (by adding
     CHARMMAtomTopology objects with add_atom()). However, they are more
     commonly populated automatically by reading a CHARMM topology file
@@ -355,7 +355,7 @@ class IMPATOMEXPORT CHARMMIdealResidueTopology
   CHARMMIdealResidueTopology(ResidueType type)
       : CHARMMResidueTopologyBase(type.get_string()) {}
 
-  //! Remove the named atom
+  //! Remove the named atom.
   /** Any bonds/angles that involve this atom are also removed.
    */
   void remove_atom(std::string name);

@@ -1,8 +1,8 @@
 /**
  *  \file IMP/spb/BoxedMover.h
- *  \brief A mover that keeps a particle in a box
+ *  \brief A mover that keeps a particle in a box.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -15,7 +15,7 @@
 
 IMPSPB_BEGIN_NAMESPACE
 
-//! Move a particle and keep it in a box
+//! Move a particle and keep it in a box.
 /** The transformation of a rigid body is moved in a ball of given
     size. The probability distribution is uniform over the ball.
     \see MonteCarlo

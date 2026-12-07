@@ -17,7 +17,7 @@
 
 IMPDISPLAY_BEGIN_NAMESPACE
 
-//! Try to draw some stuff for a generic restraint
+//! Try to draw some stuff for a generic restraint.
 /** Mostly it just breaks the restraint down as much as possible and shows
     the particles involved in the constituent terms if they are XYZ particles.
 
@@ -27,7 +27,7 @@ IMPDISPLAY_BEGIN_NAMESPACE
 class IMPDISPLAYEXPORT RestraintGeometry : public Geometry {
   IMP::PointerMember<Restraint> r_;
   IMP::Pointer<Model> m_;
-  //! Use this if the restraint is not part of the model
+  //! Use this if the restraint is not part of the model.
   RestraintGeometry(Restraint *p, Model *m);
 
  public:
@@ -37,7 +37,7 @@ class IMPDISPLAYEXPORT RestraintGeometry : public Geometry {
   IMP_OBJECT_METHODS(RestraintGeometry);
 };
 
-//! Geometry for a whole set of restraints
+//! Geometry for a whole set of restraints.
 class IMPDISPLAYEXPORT RestraintSetGeometry : public Geometry {
   IMP::Pointer<RestraintSet> r_;
 

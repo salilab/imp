@@ -2,7 +2,7 @@
  *  \file IMP/log_macros.h
  *  \brief Logging and error reporting support.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -31,7 +31,7 @@
 #endif
 
 #if defined(IMP_DOXYGEN)
-//! Execute the code block if a certain level of logging is on
+//! Execute the code block if a certain level of logging is on.
 /**
    The next code block (delimited by { }) is executed if
    get_log_level() >= level.
@@ -287,17 +287,17 @@
   IMP_CHECK_OBJECT(this);                                                \
   IMP::CreateLogContext log_context__(IMP_CURRENT_FUNCTION, this)
 
-//! Beginning logging for a non-member function
+//! Beginning logging for a non-member function.
 /**
  */
 #define IMP_FUNCTION_LOG \
   IMP::CreateLogContext log_context__(IMP_CURRENT_FUNCTION)
 
-//! Create a new log context from a streamed name
+//! Create a new log context from a streamed name.
 #define IMP_LOG_CONTEXT(name) \
   IMP::CreateLogContext imp_log_context(name, nullptr)
 
-//! Write a warning once per context object
+//! Write a warning once per context object.
 /** Use this macro to, for example, warn on unprocessable fields in a PDB,
     since they tend to come together. The key is what is tested
     for uniqueness, the expr is what is output.

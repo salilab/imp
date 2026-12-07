@@ -1,6 +1,6 @@
 /**
  *  \file DataPointsAssignment.cpp
- *  \brief Tools for data points assignment, after anchor point segmentation
+ *  \brief Tools for data points assignment, after anchor point segmentation.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

@@ -1,7 +1,8 @@
 /**
- *  \file recompute_zscore.cpp \brief A program for combination of score files
+ *  \file recompute_zscore.cpp
+ *  \brief A program to recompute z-scores of docking models.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <cmath>

@@ -2,7 +2,7 @@
  *  \file IMP/ClassnameScore.h
  *  \brief Define ClassnameScore.
  *
- *  Copyright 2007-2025 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKERNEL_CLASSNAME_SCORE_H
@@ -57,7 +57,7 @@ class IMPKERNELEXPORT ClassnameScore : public ParticleInputs,
   virtual double evaluate_index(Model *m, PASSINDEXTYPE vt,
                                 DerivativeAccumulator *da) const = 0;
 
-  //! Check the given particle indexes for necessary attributes
+  //! Check the given particle indexes for necessary attributes.
   /** If implemented, this method should return true and should assert
       that all particles have all attributes needed to evaluate the score
       (or raise an exception). After successfully calling this method,

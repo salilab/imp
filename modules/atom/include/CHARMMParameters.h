@@ -1,6 +1,6 @@
 /**
  * \file IMP/atom/CHARMMParameters.h
- * \brief access to CHARMM force field parameters
+ * \brief access to CHARMM force field parameters.
  *
  * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

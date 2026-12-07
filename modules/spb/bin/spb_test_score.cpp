@@ -1,5 +1,5 @@
 /**
- * \brief test score of a model
+ * \brief test score of a model.
  *
  * Given an RMF of structural coordaintes along with the
  * RMF of ISD particles the scores of all restraints are

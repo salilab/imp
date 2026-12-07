@@ -1,8 +1,8 @@
 /**
  *  \file IMP/em/DensityFillingRestraint.h
- *  \brief Score how well the particles fill the density
+ *  \brief Score how well the particles fill the density.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -21,10 +21,10 @@
 
 IMPEM_BEGIN_NAMESPACE
 
-//! Calculate score based on fit to EM map
+//! Calculate score based on fit to EM map.
 class IMPEMEXPORT DensityFillingRestraint : public Restraint {
  public:
-  //! Constructor
+  //! Constructor.
   /**
     \param[in] ps The particles participating in the fitting score
     \param[in] em_map  The density map used in the fitting score

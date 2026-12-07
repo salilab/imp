@@ -1,7 +1,7 @@
 /**
  *  \file IMP/multifit/ensemble_analysis.h
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPMULTIFIT_ENSEMBLE_ANALYSIS_H
@@ -18,7 +18,7 @@
 
 IMPMULTIFIT_BEGIN_NAMESPACE
 
-//! An ensemble of fitting solutions
+//! An ensemble of fitting solutions.
 class IMPMULTIFITEXPORT Ensemble : public Object {
  public:
   void load_combination(Ints fit_comb);

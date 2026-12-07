@@ -1,6 +1,6 @@
 /**
  *  \file IMP/algebra/eigen_analysis.h
- *  \brief Principal component analysis of a set of points
+ *  \brief Principal component analysis of a set of points.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
@@ -108,7 +108,7 @@ inline void PrincipalComponentAnalysisD<D>::show(std::ostream &out) const {
 
 #endif
 
-//! Perform principal components analysis on a set of vectors
+//! Perform principal components analysis on a set of vectors.
 /** \see PrincipalComponentAnalysis
  */
 template <int D>
@@ -144,7 +144,7 @@ PrincipalComponentAnalysisD<D> get_principal_components(
   return PrincipalComponentAnalysisD<D>(vectors, values, m);
 }
 
-//! Get all alignments of the first principal component system to the second one
+//! Get all alignments of the first principal component system to the second.
 IMPALGEBRAEXPORT Transformation3Ds get_alignments_from_first_to_second(
     const PrincipalComponentAnalysisD<3> &pca1,
     const PrincipalComponentAnalysisD<3> &pca2);

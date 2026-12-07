@@ -21,7 +21,7 @@
 
 IMPKERNEL_BEGIN_NAMESPACE
 
-//! A base class for Keys
+//! A base class for Keys.
 /** This class does internal caching of the strings to accelerate the
     name lookup. It is better to create a Key and reuse it
     rather than recreate it many times from strings.
@@ -91,7 +91,7 @@ class Key : public Value {
     return ret;
   }
 
-  //! returns the index of sc, adds it if it's not there
+  //! returns the index of sc, adds it if it's not there.
   static unsigned int find_or_add_index(std::string const& sc) {
     IMP_USAGE_CHECK(!sc.empty(), "Can't create a key with an empty name");
     unsigned int val;
@@ -141,10 +141,10 @@ class Key : public Value {
   }
 
 #endif
-  //! make a default key in a well-defined null state
+  //! make a default key in a well-defined null state.
   Key() : str_(-1) {}
 
-    //! Generate a key object from the given string
+    //! Generate a key object from the given string.
     /**
        Generate a key object from the given string. 
        
@@ -179,7 +179,7 @@ class Key : public Value {
     return val;
   }
 
-  //! Get the existing key with the given name, or a default key if none exists
+  //! Get the existing key with the given name, or a default key if none exists.
   /** This is cheaper than calling get_key_exists() and then constructing
       the Key, since it only needs to look up the name once. */
   static Key get_existing_key(std::string const& sc) {
@@ -193,7 +193,7 @@ class Key : public Value {
     return ret;
   }
 
-  //! Return true if there already is a key with that string
+  //! Return true if there already is a key with that string.
   static bool get_key_exists(const std::string &sc) {
     bool val;
     IMP_OMP_PRAGMA(critical(imp_key))
@@ -201,7 +201,7 @@ class Key : public Value {
     return val;
   }
 
-  //! Turn a key into a pretty string
+  //! Turn a key into a pretty string.
   const std::string get_string() const {
     if (is_default()) return std::string("nullptr");
     std::string val;
@@ -215,7 +215,7 @@ class Key : public Value {
 
   IMP_SHOWABLE_INLINE(Key, out << "\"" << get_string() << "\"";);
 
-  //! Make new_name an alias for old_key
+  //! Make new_name an alias for old_key.
   /** Afterwards
       \code
       Key<ID>(old_key.get_string()) == Key<ID>(new_name)
@@ -241,16 +241,16 @@ class Key : public Value {
   }
 #endif
 
-  //! Show all the keys of this type
+  //! Show all the keys of this type.
   static void show_all(std::ostream& out);
 
-  //! Get a list of all of the keys of this type
+  //! Get a list of all of the keys of this type.
   /**
      This can be used to check for typos and similar keys.
    */
   static Vector<std::string> get_all_strings();
 
-  //! Get the total number of keys of this type
+  //! Get the total number of keys of this type.
   /**
      This is mostly for debugging to make sure that there are no extra
      keys created.

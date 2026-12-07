@@ -1,7 +1,7 @@
 /**
  *  \file IMP/em/ImageHeader.h
  *  \brief Header for EM images. Compatible with Spider and Xmipp formats
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 **/
 
 #ifndef IMPEM_IMAGE_HEADER_H
@@ -22,12 +22,10 @@
 IMPEM_BEGIN_NAMESPACE
 
 //! Class to deal with the header of Electron Microscopy images in IMP.
-/*!
-  \note Compatible with SPIDER format
-*/
+/** \note Compatible with SPIDER format */
 class IMPEMEXPORT ImageHeader {
  public:
-  //! Types of initialization of ImageHeader
+  //! Types of initialization of ImageHeader.
   typedef enum {
     IMG_BYTE = 0,
     IMG_IMPEM = 1,
@@ -56,7 +54,7 @@ class IMPEMEXPORT ImageHeader {
 
   float get_image_type() const { return spider_header_.fIform; }
 
-  //! Set the type of image
+  //! Set the type of image.
   /**
     \param[in] im type of image. Available values:
    IMG_BYTE = 0, IMG_IMPEM  = 1,IMG_INT  = 9, VOL_BYTE = 2,  VOL_IMPEM  = 3,
@@ -125,10 +123,10 @@ class IMPEMEXPORT ImageHeader {
   }
 
   IMP_SHOWABLE_INLINE(ImageHeader, do_show(out));
-  //! Prints a reduced set of information (debugging purposes)
+  //! Prints a reduced set of information (debugging purposes).
   void print_hard(std::ostream& out) const;
 
-  //! Shows only the projection parameters
+  //! Shows only the projection parameters.
   inline void show_projection_params(std::ostream& out) const {
     out << "(Phi,Theta,Psi) = ( " << spider_header_.fPhi << " , "
         << spider_header_.fTheta << " , " << spider_header_.fPsi << " ) "
@@ -136,28 +134,28 @@ class IMPEMEXPORT ImageHeader {
         << spider_header_.fYoff << " ) " << std::endl;
   }
 
-  //! Reads the header of a EM image
+  //! Reads the header of a EM image.
   // \note reversed is only used in case that the type_check is skipped
   int read(const String filename, bool skip_type_check = false,
            bool force_reversed = false, bool skip_extra_checkings = false);
 
-  //! Reads the header of a EM image from an input file stream
+  //! Reads the header of a EM image from an input file stream.
   bool read(std::ifstream& f, bool skip_type_check = false,
             bool force_reversed = false, bool skip_extra_checkings = false);
 
-  //! Writes the header of a EM image
+  //! Writes the header of a EM image.
   void write(const String& filename, bool force_reversed = false);
 
-  //! Writes the header of a EM image to an output file stream
+  //! Writes the header of a EM image to an output file stream.
   void write(std::ofstream& f, bool force_reversed = false);
 
-  //! Clear header data and sets a consistent header
+  //! Clear header data and sets a consistent header.
   void clear();
 
-  //! Sets a consistent header
+  //! Sets a consistent header.
   void set_header();
 
-  //! Interaction with data
+  //! Interaction with data.
   bool get_reversed() const { return reversed_; }
   void set_reversed(bool value) { reversed_ = value; }
 
@@ -180,16 +178,16 @@ class IMPEMEXPORT ImageHeader {
     spider_header_.fNcol = (float)n;
   }
 
-  //! get rotation angle. (Xmipp compatibility)
+  //! get rotation angle. (Xmipp compatibility.)
   float get_old_rot() const { return spider_header_.fAngle1; }
 
-  //! set rotation angle. (Xmipp compatibility)
+  //! set rotation angle. (Xmipp compatibility.)
   void set_old_rot(float value) { spider_header_.fAngle1 = value; }
 
-  //! get rotation angle. (Xmipp compatibility)
+  //! get rotation angle. (Xmipp compatibility.)
   float get_fAngle1() const { return spider_header_.fAngle1; }
 
-  //! set rotation angle. (Xmipp compatibility)
+  //! set rotation angle. (Xmipp compatibility.)
   void set_fAngle1(float value) { spider_header_.fAngle1 = value; }
 
   float get_Scale() const { return spider_header_.fScale; }
@@ -337,11 +335,11 @@ class IMPEMEXPORT ImageHeader {
   char* get_title() const;
 #endif
 
-  //! Set title of image in the header
+  //! Set title of image in the header.
   void set_title(String newName);
 
  private:
-  //! get header size
+  //! Get header size.
   int get_spider_header_size() const {
     return (int)spider_header_.fNcol * (int)spider_header_.fLabrec *
            sizeof(float);

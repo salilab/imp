@@ -1,7 +1,7 @@
 /**
- *  \file distance.cpp  \brief distance measures
+ *  \file distance.cpp  \brief distance measures.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <IMP/atom/distance.h>
@@ -102,7 +102,7 @@ std::pair<double, double> get_component_placement_score(
 }
 
 namespace {
-  //! returns mass if mass=true, or radii^3 if radii=true, or 1.0
+  //! returns mass if mass=true, or radii^3 if radii=true, or 1.0.
   double get_weight
   (bool mass, bool radii, Particle* p) {
     if (mass) {

@@ -1,6 +1,6 @@
 /**
  *  \file internal/centrality_clustering.h
- *  \brief Clustering
+ *  \brief Clustering.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

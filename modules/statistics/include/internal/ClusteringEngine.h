@@ -1,8 +1,8 @@
 /**
  *  \file IMP/statistics/ClusteringEngine.h
- *  \brief Virtual anchor points clustering engine
+ *  \brief Virtual anchor points clustering engine.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

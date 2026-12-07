@@ -1,8 +1,8 @@
 /**
  *  \file IMP/domino/interactive.h
- *  \brief Functions to get report statistics about the used attributes.
+ *  \brief Functions for interactively performing domino inference.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPDOMINO_INTERACTIVE_H
@@ -31,12 +31,12 @@
 
 IMPDOMINO_BEGIN_NAMESPACE
 
-//! Fill in assignments for a leaf
+//! Fill in assignments for a leaf.
 IMPDOMINOEXPORT void load_leaf_assignments(const Subset &subset,
                                            AssignmentsTable *at,
                                            AssignmentContainer *ac);
 
-//! Fill in assignments for an internal node
+//! Fill in assignments for an internal node.
 /** The passed assignments, the ordering for the children is that of
     the node indexes for the children.
 */

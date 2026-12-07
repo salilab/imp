@@ -1,8 +1,8 @@
 /**
  *  \file IMP/multifit/pca_based_rigid_fitting.h
- *  \brief Performs rigid fitting between a set of particles and a density map
+ *  \brief Rigid fitting to a density map by aligning principal components.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPMULTIFIT_PCA_BASED_RIGID_FITTING_H
@@ -22,9 +22,9 @@
 #include <algorithm>
 IMPMULTIFIT_BEGIN_NAMESPACE
 
-//! Compute fitting scores for a given set of rigid transformations
+//! Compute fitting scores for a given set of rigid transformations.
 /**
-\brief Fit a protein to its density by principal component matching
+\brief Fit a protein to its density by principal component matching.
 \param[in] rb         The rigid body to be fitted
 \param[in] rb_refiner The rigid body refiner
 \param[in] em_map     The density map to fit to
@@ -40,9 +40,9 @@ IMPMULTIFITEXPORT em::FittingSolutions pca_based_rigid_fitting(
     algebra::PrincipalComponentAnalysis dens_pca_input =
         algebra::PrincipalComponentAnalysis());
 
-//! Compute fitting scores for a given set of rigid transformations
+//! Compute fitting scores for a given set of rigid transformations.
 /**
-\brief Fit a protein to its density by principal component matching
+\brief Fit a protein to its density by principal component matching.
 \param[in] ps         The particles to fit (treated as rigid)
 \param[in] em_map     The density map to fit to
 \param[in] threshold  Use voxels above this threshold for PCA calculations

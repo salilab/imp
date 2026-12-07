@@ -2,7 +2,7 @@
  *  \file IMP/core/DistanceRestraint.h
  *  \brief Distance restraint between two particles.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -23,7 +23,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Distance restraint between two particles
+//! Distance restraint between two particles.
 /**
    \note If the particles are closer than a certain distance, then
    the contributions to the derivatives are set to 0.
@@ -62,11 +62,11 @@ class IMPCOREEXPORT DistanceRestraint :
                     std::string name = "DistanceRestraint %1%");
   DistanceRestraint() {}
 
-  //! Get the DistancePairScore object used in this restraint
+  //! Get the DistancePairScore object used in this restraint.
   DistancePairScore *get_score_object() const { return P::get_score(); }
 
 #ifdef SWIG
-  //! Get the indexes used in this restraint
+  //! Get the indexes used in this restraint.
   typename DistancePairScore::IndexArgument get_index() const;
  protected:
   double unprotected_evaluate(IMP::DerivativeAccumulator *accum) const;

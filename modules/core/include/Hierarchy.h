@@ -2,7 +2,7 @@
  *  \file IMP/core/Hierarchy.h     \brief Decorator for helping deal with
  *                                        a hierarchy.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -38,7 +38,7 @@ IMPCORE_BEGIN_NAMESPACE
 class Hierarchy;
 #endif
 
-//! Define the type for a type of hierarchy
+//! Define the type for a type of hierarchy.
 /** The hierarchy class is identified by the passed string so two
     hierarchies created with the same initialization string will be
     the same.
@@ -58,7 +58,7 @@ class IMPCOREEXPORT HierarchyTraits {
 
  public:
   HierarchyTraits() {}
-  //! Create a HierarchyTraits with the given name
+  //! Create a HierarchyTraits with the given name.
   HierarchyTraits(std::string name);
   ParticleIndexesKey get_children_key() const { return children_; }
   ParticleIndexKey get_parent_key() const { return parent_; }
@@ -105,7 +105,7 @@ class IMPCOREEXPORT Hierarchy : public Decorator {
     do_setup_particle(m, pi, get_indexes(children), traits);
   }
 
-  //! Signal to the Model that this Hierarchy has changed
+  //! Signal to the Model that this Hierarchy has changed.
   void update_changed_trigger() const {
     get_model()->set_trigger_updated(get_changed_key());
   }
@@ -125,7 +125,7 @@ class IMPCOREEXPORT Hierarchy : public Decorator {
     return true;
   }
 
-  //! The key used to signal to the Model that the Hierarchy has changed
+  //! The key used to signal to the Model that the Hierarchy has changed.
   static TriggerKey get_changed_key();
 
   /** \return the parent particle, or Hierarchy()
@@ -237,13 +237,13 @@ class IMPCOREEXPORT Hierarchy : public Decorator {
   }
   //! Return i such that `get_parent().get_child(i) == this`
   int get_child_index() const;
-  //! Get the default hierarchy traits
+  //! Get the default hierarchy traits.
   static const HierarchyTraits &get_default_traits();
 
   HierarchyTraits get_traits() { return get_decorator_traits(); }
 };
 
-//! A visitor for traversal of a hierarchy
+//! A visitor for traversal of a hierarchy.
 /** This works from both C++ and Python
     \ingroup hierarchy
     \ingroup decorators
@@ -252,12 +252,12 @@ class IMPCOREEXPORT Hierarchy : public Decorator {
 class IMPCOREEXPORT HierarchyVisitor {
  public:
   HierarchyVisitor() {}
-  //! Return true if the traversal should visit this node's children
+  //! Return true if the traversal should visit this node's children.
   virtual bool operator()(Hierarchy p) = 0;
   virtual ~HierarchyVisitor() {}
 };
 
-//! A visitor which applies a modifier to each Particle in a hierarchy
+//! A visitor which applies a modifier to each Particle in a hierarchy.
 /** This works from both C++ and Python
     \ingroup hierarchy
     \ingroup decorators
@@ -280,7 +280,7 @@ class IMPCOREEXPORT ModifierVisitor : public HierarchyVisitor {
 namespace internal {
 template <class H, class F, class Out, bool Slice = false>
 struct Gather {
-  //! initialize with the function and the container
+  //! initialize with the function and the container.
   Gather(F f, Out out) : f_(f), out_(out) {}
   bool operator()(H p) {
     if (f_(p)) {
@@ -290,7 +290,7 @@ struct Gather {
     }
     return true;
   }
-  //! Return the container
+  //! Return the container.
   Out get_out() const { return out_; }
 
  private:
@@ -415,7 +415,7 @@ inline F visit_depth_first_with_data(HD d, F f, typename F::result_type data) {
   return f;
 }
 
-//! Print the hierarchy using a given decorator to display each node
+//! Print the hierarchy using a given decorator to display each node.
 /** \ingroup hierarchy
     \see Hierarchy
  */
@@ -434,12 +434,12 @@ inline std::ostream &show(Hierarchy h, std::ostream &out = std::cout) {
 struct HierarchyCounter : public HierarchyVisitor {
   HierarchyCounter() : ct_(0) {}
 
-  //! Increment the counter
+  //! Increment the counter.
   bool operator()(Hierarchy) override {
     ++ct_;
     return true;
   }
-  //! Return how many nodes have been visited
+  //! Return how many nodes have been visited.
   unsigned int get_count() const { return ct_; }
   IMP_SHOWABLE_INLINE(HierarchyCounter, out << get_count());
 
@@ -454,7 +454,7 @@ struct HierarchyCounter : public HierarchyVisitor {
 
 IMP_VALUES(HierarchyCounter, HierarchyCounters);
 
-//! Gather all the particles in the hierarchy that meet some criteria
+//! Gather all the particles in the hierarchy that meet some criteria.
 /** Gather all the particles in the hierarchy for which f() returns true
     and appends them to out
 
@@ -475,7 +475,7 @@ inline Out gather(H h, F f, Out out) {
   return gather.get_out();
 }
 
-//! Gather all the uppermost particles in the hierarchy that meet some criteria
+//! Gather all the uppermost particles in the hierarchy that meet some criteria.
 /** Descent in the tree terminates when a node is gathered so that
     none of its children are explored.
 
@@ -489,7 +489,7 @@ inline Out gather_slice(H h, F f, Out out) {
   return gather.get_out();
 }
 
-//! Gather all the particles in the hierarchy which match on an attribute
+//! Gather all the particles in the hierarchy which match on an attribute.
 /** \ingroup hierarchy
     \see Hierarchy
  */
@@ -501,7 +501,7 @@ inline Out gather_by_attribute(H h, K k, V v, Out out) {
   return gather.get_out();
 }
 
-//! Gather all the particles in the hierarchy which match on two attributes
+//! Gather all the particles in the hierarchy which match on two attributes.
 /** \ingroup hierarchy
     \see Hierarchy
  */
@@ -513,7 +513,7 @@ inline Out gather_by_attributes(H h, K0 k0, V0 v0, K1 k1, V1 v1, Out out) {
   return gather.get_out();
 }
 
-//! Find the first node which matches some criteria
+//! Find the first node which matches some criteria.
 /** \ingroup hierarchy
     \see Hierarchy
  */
@@ -539,7 +539,7 @@ inline HD find_breadth_first(HD h, F f) {
   return HD();
 }
 
-//! Get all the leaves of the bit of hierarchy
+//! Get all the leaves of the bit of hierarchy.
 /** The leaves are returned in the obvious order
     (first child before second child).
 
@@ -547,17 +547,17 @@ inline HD find_breadth_first(HD h, F f) {
  */
 IMPCOREEXPORT GenericHierarchies get_leaves(Hierarchy mhd);
 
-//! Get all the non-leaves of the bit of hierarchy
+//! Get all the non-leaves of the bit of hierarchy.
 /** \see Hierarchy
  */
 IMPCOREEXPORT GenericHierarchies get_internal(Hierarchy mhd);
 
-//! Get all the particles in the subtree
+//! Get all the particles in the subtree.
 /** \see Hierarchy
  */
 IMPCOREEXPORT GenericHierarchies get_all_descendants(Hierarchy mhd);
 
-//! Return the root of the hierarchy
+//! Return the root of the hierarchy.
 /** \see Hierarchy */
 inline Hierarchy get_root(Hierarchy h) {
   while (h.get_parent()) {

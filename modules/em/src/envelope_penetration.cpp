@@ -1,6 +1,6 @@
 /**
  *  \file envelope_penetration.cpp
- *  \brief functions for calculation envelope penetration
+ *  \brief functions for calculation envelope penetration.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

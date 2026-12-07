@@ -25,7 +25,7 @@
 IMPCORE_BEGIN_NAMESPACE
 
 namespace {
-//! Estimate of limit of machine precision
+//! Estimate of limit of machine precision.
 const double cg_eps = 1.2e-7;
 
 template <class NT>
@@ -231,7 +231,7 @@ bool ConjugateGradients::line_search(
   return true;
 }
 
-//! Constructor
+//! Constructor.
 ConjugateGradients::ConjugateGradients(Model *m, std::string name)
     : AttributeOptimizer(m, name) {
   threshold_ = std::numeric_limits<Float>::epsilon();

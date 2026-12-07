@@ -1,7 +1,7 @@
 /**
  *  \file IMP/example/ExampleDecorator.h     \brief Add a name to a particle.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -36,7 +36,7 @@ class IMPEXAMPLEEXPORT ExampleDecorator : public Decorator {
      Particles do not have to allocate memory for unused keys.
   */
   static StringKey get_name_key();
-  //! Add a name to the particle
+  //! Add a name to the particle.
   /** The create function should take arguments which allow
       the initial state of the Decorator to be reasonable (i.e.
       make sure there is a non-empty name).
@@ -49,17 +49,17 @@ class IMPEXAMPLEEXPORT ExampleDecorator : public Decorator {
   }
 
  public:
-  //! return true if the particle has a name
+  //! return true if the particle has a name.
   static bool get_is_setup(Model *m, ParticleIndex pi) {
     return m->get_has_attribute(get_name_key(), pi);
   }
 
-  //! Get the name added to the particle
+  //! Get the name added to the particle.
   std::string get_decorator_name() const {
     return get_particle()->get_value(get_name_key());
   }
 
-  //! Set the name added to the particle
+  //! Set the name added to the particle.
   void set_decorator_name(std::string nm) {
     // use the usage check macro to check that functions are called properly
     IMP_USAGE_CHECK(!nm.empty(), "The name cannot be empty");

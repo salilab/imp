@@ -154,12 +154,12 @@ class IMPKERNELEXPORT ScoringFunction : public ModelObject {
       thresholds.*/
   bool get_had_good_score() const { return es_.good; }
 
-  //! returns the score that was calculated in the last evaluate call
+  //! returns the score that was calculated in the last evaluate call.
   double get_last_score() const { return es_.score; }
   //! Return a set of restraints equivalent to this scoring function.
   virtual Restraints create_restraints() const = 0;
 
-  //! Return the single restraint used by this scoring function, if possible
+  //! Return the single restraint used by this scoring function, if possible.
   /** If this scoring function wraps multiple restraints, nullptr is returned
       instead. */
   virtual Restraint *get_single_restraint() const { return nullptr; }
@@ -214,7 +214,7 @@ class IMPKERNELEXPORT ScoringFunctionAdaptor :
   ScoringFunctionAdaptor(Restraint *sf) : P(get(sf)) {}
 };
 
-//! Print the hierarchy of restraints
+//! Print the hierarchy of restraints.
 /** The maximum accepted score (Restraint::get_maximum_score())
     and the weight (Restraint::get_weight()) are printed for each restraint.*/
 IMPKERNELEXPORT void show_restraint_hierarchy(ScoringFunctionAdaptor rs,

@@ -2,7 +2,7 @@
  *  \file IMP/graph_macros.h
  *  \brief Helper macros for handling graphs.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -16,7 +16,7 @@
 #include <boost/version.hpp>
 
 #if defined(IMP_DOXYGEN)
-//! Define a graph object in \imp
+//! Define a graph object in \imp.
 /** The docs for the graph should appear before the macro
     invocation. Directionality should be one of
     - \c bidirectional
@@ -79,7 +79,7 @@
 #endif  // swig and doxygen
 
 #if defined(IMP_DOXYGEN) || defined(SWIG)
-//! Define a graph object in \imp
+//! Define a graph object in \imp.
 /** See IMP_GRAPH() for more info. Edges have a floating point weight.
  */
 #define IMP_WEIGHTED_GRAPH(Name, directionality, VertexData, ShowVertex) \

@@ -1,8 +1,8 @@
 /**
  *  \file IMP/spb/TwoStateGoModelRestraint.h
- *  \brief Two-state Go-Model Restraint
+ *  \brief Two-state Go-Model Restraint.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPSPB_TWO_STATE_GO_MODEL_RESTRAINT_H
@@ -17,7 +17,7 @@
 
 IMPSPB_BEGIN_NAMESPACE
 
-//! Two-state Go-Model Restraint
+//! Two-state Go-Model Restraint.
 class IMPSPBEXPORT TwoStateGoModelRestraint : public Restraint {
  private:
   Particles ps_;

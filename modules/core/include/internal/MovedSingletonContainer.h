@@ -3,7 +3,7 @@
  *  \brief Keep track of the maximum change of a set of attributes
  *         for e.g., incremental updating of close pair containers.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_INTERNAL_MOVED_SINGLETON_CONTAINER_H
@@ -73,16 +73,16 @@ class IMPCOREEXPORT MovedSingletonContainer
   //! Measure differences from the current value.
   void reset();
 
-  //! Reset the positions for the moved particles
+  //! Reset the positions for the moved particles.
   void reset_moved();
 
-  //! Return the container storing the particles
+  //! Return the container storing the particles.
   SingletonContainer *get_singleton_container() const { return pc_; }
 
-  //! set threshold beyond which movement is reported
+  //! set threshold beyond which movement is reported.
   void set_threshold(double d);
 
-  //! get threshold beyond which movement is reported
+  //! get threshold beyond which movement is reported.
   double get_threshold() const { return threshold_; }
 #ifndef IMP_DOXYGEN
   Restraints create_decomposition(SingletonScore *) const {
@@ -152,7 +152,7 @@ class IMPCOREEXPORT RigidMovedSingletonContainer
   //! bodies_, clear moved_
   virtual void do_reset_all() override;
 
-  //! update backup_ only for moved_ bodies, clear moved_
+  //! update backup_ only for moved_ bodies, clear moved_.
   virtual void do_reset_moved() override;
 
   virtual ParticleIndexes do_initialize() override;
@@ -175,7 +175,7 @@ class IMPCOREEXPORT RigidMovedSingletonContainer
                       std::pair<algebra::Sphere3D, algebra::Rotation3D> s,
                       double d) const;
 
-  //! return an upper bound on the movement of any particle compared to last iteration
+  //! return an upper bound on the movement of any particle compared to last iteration.
   double get_distance_upper_bound(unsigned int i) const;
 
   std::pair<algebra::Sphere3D, algebra::Rotation3D> get_data(

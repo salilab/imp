@@ -2,7 +2,7 @@
  *  \file IMP/domino/BranchAndBoundSampler.h
  *  \brief Sample best solutions using BranchAndBound.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -18,7 +18,7 @@
 
 IMPDOMINO_BEGIN_NAMESPACE
 
-//! Sample best solutions using BranchAndBound
+//! Sample best solutions using BranchAndBound.
 /** Find all good configurations of the model using branch and bound.
     Searches are truncated when the score is worse than the thresholds
     in the Sampler or when two particles with the same ParticlesState

@@ -1,8 +1,8 @@
 /**
  *  \file KinkPairScore.cpp
- *  \brief A score on the kink angle between two rigid bodies
+ *  \brief A score on the kink angle between two rigid bodies.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <IMP/UnaryFunction.h>

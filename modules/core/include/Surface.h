@@ -1,7 +1,7 @@
 /**
  *  \file IMP/core/Surface.h     \brief Simple surface decorator.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -187,7 +187,7 @@ class IMPCOREEXPORT SurfaceGeometry : public display::Geometry {
   virtual display::Geometries get_components() const override;
   IMP_OBJECT_METHODS(SurfaceGeometry);
 };
-//! Create a geometry from a Surface
+//! Create a geometry from a Surface.
 inline SurfaceGeometry* create_geometry(
     const Surface s, std::string name = std::string("SurfaceGeometry%1%")) {
   IMP_NEW(SurfaceGeometry, g, (s, name));

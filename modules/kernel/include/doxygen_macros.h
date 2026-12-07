@@ -1,8 +1,8 @@
 /**
  *  \file IMP/doxygen_macros.h
- *  \brief Helper macros for writing doxygen documentation
+ *  \brief Helper macros for writing doxygen documentation.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -13,10 +13,10 @@
 #include "swig_macros.h"
 
 #ifdef IMP_DOXYGEN
-//! Hide something from doxygen
+//! Hide something from doxygen.
 /** */
 #define IMP_NO_DOXYGEN(x)
-//! Only show something to doxygen
+//! Only show something to doxygen.
 /** */
 #define IMP_ONLY_DOXYGEN(x) x IMP_REQUIRE_SEMICOLON_CLASS(only_doxy)
 #define IMP_SWITCH_DOXYGEN(x, y) x

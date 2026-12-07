@@ -32,11 +32,11 @@ IMPALGEBRA_BEGIN_NAMESPACE
 class IMPALGEBRAEXPORT Cone3D : public GeometricPrimitiveD<3> {
  public:
   Cone3D() {}
-  //! Make with top at s.get_point(0), base at s.get_point(1) with given radius
+  //! Make with top at s.get_point(0), base at s.get_point(1) with given radius.
   Cone3D(const Segment3D &s, double radius);
-  //! Get the vertex of the cone
+  //! Get the vertex of the cone.
   Vector3D get_tip() const { return seg_.get_point(0); }
-  //! Get the direction of the axis of the cone
+  //! Get the direction of the axis of the cone.
   /** This vector points from the tip into the occupied volume.
    */
   Vector3D get_direction() const { return seg_.get_direction(); }
@@ -44,11 +44,11 @@ class IMPALGEBRAEXPORT Cone3D : public GeometricPrimitiveD<3> {
   /** The opening angle of a cone is the vertex angle made by a cross section
       through the apex and center of the base.*/
   double get_angle() const { return 2. * std::atan(radius_ / get_height()); }
-  //! Get the radius of the base circle
+  //! Get the radius of the base circle.
   double get_radius() const { return radius_; }
   //! Return True iff the given point is inside the volume.
   bool get_contains(const Vector3D &v) const;
-  //! Get the plane supporting the base of the cone
+  //! Get the plane supporting the base of the cone.
   /** The cone is on the positive side of the plane.
    */
   Plane3D get_base_plane() const;

@@ -1,6 +1,6 @@
 /**
  * \file IMP/atom/HelixRestraint.h
- * \brief Class to maintain helix shape (dihedrals + elastic network)
+ * \brief Class to maintain helix shape (dihedrals + elastic network).
  *
  * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -20,7 +20,7 @@
 
 IMPATOM_BEGIN_NAMESPACE
 
-//! Restraint a set of residues to use ideal helix dihedrals and bonds
+//! Restraint a set of residues to use ideal helix dihedrals and bonds.
 class IMPATOMEXPORT HelixRestraint : public Restraint {
   IMP::Vector<IMP::PointerMember<core::MultipleBinormalRestraint>> dihedral_rs_;
   IMP::PointerMember<core::HarmonicDistancePairScore> bond_ON_score_;
@@ -28,10 +28,10 @@ class IMPATOMEXPORT HelixRestraint : public Restraint {
  public:
   HelixRestraint(Residues rs, bool ideal=true);
 
-  //! Count bonds
+  //! Count bonds.
   int get_number_of_bonds(){return bonds_ON_.size();}
 
-  //! Count dihedrals
+  //! Count dihedrals.
   int get_number_of_dihedrals(){return dihedral_rs_.size();}
 
   virtual double unprotected_evaluate(IMP::DerivativeAccumulator *accum)

@@ -2,7 +2,7 @@
  *  \file IMP/core/MCCGSampler.h
  *  \brief A Monte Carlo/Conjugate Gradients based sampler.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -64,7 +64,7 @@ class IMPCOREEXPORT MCCGSampler : public Sampler {
  public:
   MCCGSampler(Model *m, std::string name = "MCCG Sampler %1%");
 
-  //! Set the bounding box for randomizing the Cartesian coordinates
+  //! Set the bounding box for randomizing the Cartesian coordinates.
   void set_bounding_box(const algebra::BoundingBoxD<3> &bb);
 
   /** \name Number of steps
@@ -74,20 +74,20 @@ class IMPCOREEXPORT MCCGSampler : public Sampler {
       -# number of CG steps
       @{
   */
-  //! Set the maximum number of attempts to find a solution
+  //! Set the maximum number of attempts to find a solution.
   void set_number_of_attempts(unsigned int att);
 
-  //! Set the number of MC steps to take in each optimization run
+  //! Set the number of MC steps to take in each optimization run.
   void set_number_of_monte_carlo_steps(unsigned int cg);
 
-  //! Set the number of CG steps to take after each MC step
+  //! Set the number of CG steps to take after each MC step.
   void set_number_of_conjugate_gradient_steps(unsigned int cg);
   /** @} */
 
-  //! Set the maximum size of the MC step for all attributes
+  //! Set the maximum size of the MC step for all attributes.
   void set_max_monte_carlo_step_size(double d);
 
-  //! Set the maximum size of the MC step for an attribute
+  //! Set the maximum size of the MC step for an attribute.
   /** As was mentioned, at the moment k can be one of
       x,y or z.
   */
@@ -97,10 +97,10 @@ class IMPCOREEXPORT MCCGSampler : public Sampler {
   //! sampling.
   void set_is_refining(bool tf);
 
-  //! Set a local optimizer to use instead of ConjugateGradients
+  //! Set a local optimizer to use instead of ConjugateGradients.
   void set_local_optimizer(Optimizer *opt);
 
-  //! Whether or not to save rejected conformations
+  //! Whether or not to save rejected conformations.
   /**
      Saving these can be useful if the sampling is not finding
      any good conformations.

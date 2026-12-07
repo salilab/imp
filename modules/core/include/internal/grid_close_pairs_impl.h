@@ -1,6 +1,6 @@
 /**
  *  \file internal/grid_close_pairs_impl.h
- *  \brief Implementation of close pairs finder that is based on a grid hierarchy
+ *  \brief Implementation of close pairs finder that is based on a grid hierarchy.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -137,9 +137,9 @@ struct Helper {
   //! Traits::ID, with an integer identifier which_
   struct IDs : public Vector<ID> {
     int which_;
-    //! an empty ids vector identified by which
+    //! an empty ids vector identified by which.
     IDs(int which) : which_(which) {}
-    //! an ids vector of one element with value id, identified by which
+    //! an ids vector of one element with value id, identified by which.
     IDs(ID id, int which) : Vector<ID>(1, id), which_(which) {}
     IDs() : which_(-1) {}
   };

@@ -1,9 +1,9 @@
 /**
- * \file IMP/saxs/RatioVolatilityScore.h \brief Vr score implementation
+ * \file IMP/saxs/RatioVolatilityScore.h \brief Vr score implementation.
  *
  * Hura et al. Nature Methods 2013
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

@@ -2,7 +2,7 @@
  *  \file IMP/io.h
  *  \brief Write/read the state of the particles to/from a buffer in memory.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -29,10 +29,10 @@ IMPKERNEL_BEGIN_NAMESPACE
     \note both these methods should be considered unstable.
     @{
 */
-//! return a binary buffer with the data
+//! return a binary buffer with the data.
 IMPKERNELEXPORT Vector<char> write_particles_to_buffer(
     const ParticlesTemp &particles, const FloatKeys &keys);
-//! load found attributes into the particles
+//! load found attributes into the particles.
 IMPKERNELEXPORT void read_particles_from_buffer(
     const Vector<char> &buffer, const ParticlesTemp &particles,
     const FloatKeys &keys);

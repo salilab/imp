@@ -1,8 +1,8 @@
 /**
  *  \file IMP/isd/em_utilities.h
- *  \brief Common scoring functions
+ *  \brief Common scoring functions.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

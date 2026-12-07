@@ -16,7 +16,7 @@
 
 IMPEM_BEGIN_INTERNAL_NAMESPACE
 
-//! Call f(i1, i2) for each pair of voxels at the same position in two maps
+//! Call f(i1, i2) for each pair of voxels at the same position in two maps.
 /** i1 is the index of the voxel in the first map, and i2 the index of the
     corresponding voxel in the second map. Both maps are assumed to have
     the same spacing; the offset between the two origins is rounded to the

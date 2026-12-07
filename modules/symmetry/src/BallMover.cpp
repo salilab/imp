@@ -1,8 +1,8 @@
 /**
  *  \file BallMover.cpp
- *  \brief A mover that keeps a particle in a box
+ *  \brief Move a particle, keeping it in the primitive cell of a lattice.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

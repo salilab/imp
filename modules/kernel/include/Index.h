@@ -1,8 +1,8 @@
 /**
  *  \file IMP/Index.h
- *  \brief Utility types to refer to various types of indices
+ *  \brief Utility types to refer to various types of indices.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

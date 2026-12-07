@@ -3,11 +3,11 @@
  *  \brief functionality for defining various revolute kinematic
  *         joints between rigid bodies as part of a kinematic tree,
  *         including RevoluteJoint, DihedralAngleRevoluteJoint, and
- *         BondAngleRevoluteJoint
+ *         BondAngleRevoluteJoint.
  *  \authors Dina Schneidman, Barak Raveh
  *
 
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKINEMATICS_REVOLUTE_JOINTS_H
@@ -43,10 +43,10 @@ class KinematicForest;
 
 /********************** RevoluteJoint ***************/
 
-//! Abstract class for all revolute joints
+//! Abstract class for all revolute joints.
 class IMPKINEMATICSEXPORT RevoluteJoint : public Joint {
  public:
-  //! Construct on the line connecting a and b, with an initial angle 'angle'
+  //! Construct on the line connecting a and b, with an initial angle 'angle'.
   /**
      @param parent,child kinematic nodes upstream and downstream (resp.) of this
                     joint
@@ -167,7 +167,7 @@ class IMPKINEMATICSEXPORT RevoluteJoint : public Joint {
 /********************** DihedralAngleRevoluteJoint ***************/
 //     @TODO handle derivatives
 
-//! Joint that is parameterized as a dihedral angle between two planes
+//! Joint that is parameterized as a dihedral angle between two planes.
 class IMPKINEMATICSEXPORT DihedralAngleRevoluteJoint : public RevoluteJoint {
  public:
   /**
@@ -239,7 +239,7 @@ class IMPKINEMATICSEXPORT DihedralAngleRevoluteJoint : public RevoluteJoint {
 /********************** BondAngleRevoluteJoint ***************/
 // TODO: do we want to handle derivatives?
 
-//! Joint that is parameterized as a bond angle between three particles
+//! Joint that is parameterized as a bond angle between three particles.
 class IMPKINEMATICSEXPORT BondAngleRevoluteJoint : public RevoluteJoint {
  public:
   /**

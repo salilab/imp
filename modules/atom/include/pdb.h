@@ -1,6 +1,6 @@
 /**
  *  \file IMP/atom/pdb.h
- *  \brief Functions to read PDBs
+ *  \brief Functions to read PDBs.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -31,7 +31,7 @@
 
 IMPATOM_BEGIN_NAMESPACE
 
-//! Represent a single ATOM/HETATM "line" in PDB or mmCIF format
+//! Represent a single ATOM/HETATM "line" in PDB or mmCIF format.
 class IMPATOMEXPORT PDBRecord : public Value {
   const std::string *line_;
   internal::StringCifKeyword *group_, *element_, *atom_name_, *alt_loc_id_,
@@ -42,11 +42,11 @@ public:
   PDBRecord() : use_line_(false), use_keywords_(false) {}
 
 #ifndef SWIG
-  //! Point the record to a line of text from a PDB file
+  //! Point the record to a line of text from a PDB file.
   /** This uses a pointer to `line` so should not be used after line is freed */
   void set_line(const std::string &line);
 
-  //! Point the record to a single atom_site loop row from an mmCIF file
+  //! Point the record to a single atom_site loop row from an mmCIF file.
   /** This uses pointers to the CIF keywords, so should not be used after
       the keywords are freed. */
   void set_keywords(internal::StringCifKeyword &group,
@@ -60,34 +60,34 @@ public:
                     internal::StringCifKeyword &auth_seq_id);
 #endif
 
-  //! Returns the alternative location indicator
+  //! Returns the alternative location indicator.
   /** This is a single character in PDB, but can be longer in mmCIF. */
   std::string get_alt_loc_indicator() const;
 
-  //! Returns true if the record is an ATOM record
+  //! Returns true if the record is an ATOM record.
   bool get_is_atom() const;
 
-  //! Returns the atom type as a string with no leading or trailing whitespace
+  //! Returns the atom type as a string with no leading or trailing whitespace.
   std::string get_trimmed_atom_name() const;
 
-  //! Returns the atom type in a PDB-style padded string
+  //! Returns the atom type in a PDB-style padded string.
   /** The atom type is at least a 4 character long field.
       The first character is space in many cases, but not always. */
   std::string get_padded_atom_name() const;
 
-  //! Returns the residue type
+  //! Returns the residue type.
   std::string get_residue_name() const;
 
-  //! Returns the chain ID
+  //! Returns the chain ID.
   /** This is a single character in PDB format, but can be longer in mmCIF.
       In mmCIF, the author-provided chain ID is provided if available;
       otherwise, the mmCIF asym_id is returned. */
   std::string get_chain_id() const;
 
-  //! Returns the element as a string
+  //! Returns the element as a string.
   std::string get_element() const;
 
-  //! Returns the residue number as an integer
+  //! Returns the residue number as an integer.
   int get_residue_number() const;
 
   IMP_SHOWABLE_INLINE(PDBRecord, { out << "PDBRecord"; });
@@ -95,7 +95,7 @@ public:
 IMP_VALUES(PDBRecord, PDBRecords);
 
 
-//! Select which atoms to read from a PDB file
+//! Select which atoms to read from a PDB file.
 /** Selector is a general purpose class used to select records from a PDB
     file. Using descendants of this class one may implement arbitrary
     selection functions and pass them to PDB reading functions
@@ -109,7 +109,7 @@ IMP_VALUES(PDBRecord, PDBRecords);
 class IMPATOMEXPORT PDBSelector : public IMP::Object {
  public:
   PDBSelector(std::string name) : Object(name) {}
-  //! Return true if the line should be processed
+  //! Return true if the line should be processed.
   virtual bool get_is_selected(const PDBRecord &record) const = 0;
 
   virtual ~PDBSelector();
@@ -117,7 +117,7 @@ class IMPATOMEXPORT PDBSelector : public IMP::Object {
 
 IMP_OBJECTS(PDBSelector, PDBSelectors);
 
-//! Select all ATOM and HETATM records which are not alternatives
+//! Select all ATOM and HETATM records which are not alternatives.
 class NonAlternativePDBSelector : public PDBSelector {
  public:
   NonAlternativePDBSelector(std::string name = "NonAlternativePDBSelector%1%")
@@ -130,7 +130,7 @@ class NonAlternativePDBSelector : public PDBSelector {
   IMP_OBJECT_METHODS(NonAlternativePDBSelector);
 };
 
-//! Select all non-alternative ATOM records
+//! Select all non-alternative ATOM records.
 class ATOMPDBSelector : public NonAlternativePDBSelector {
  public:
   ATOMPDBSelector(std::string name = "ATOMPDBSelector%1%")
@@ -144,7 +144,7 @@ class ATOMPDBSelector : public NonAlternativePDBSelector {
   IMP_OBJECT_METHODS(ATOMPDBSelector)
 };
 
-//! Select all CA ATOM records
+//! Select all CA ATOM records.
 class CAlphaPDBSelector : public NonAlternativePDBSelector {
  public:
   CAlphaPDBSelector(std::string name = "CAlphaPDBSelector%1%")
@@ -158,7 +158,7 @@ class CAlphaPDBSelector : public NonAlternativePDBSelector {
   IMP_OBJECT_METHODS(CAlphaPDBSelector)
 };
 
-//! Select all CB ATOM records
+//! Select all CB ATOM records.
 class CBetaPDBSelector : public NonAlternativePDBSelector {
  public:
   CBetaPDBSelector(std::string name = "CBetaPDBSelector%1%")
@@ -172,7 +172,7 @@ class CBetaPDBSelector : public NonAlternativePDBSelector {
   IMP_OBJECT_METHODS(CBetaPDBSelector)
 };
 
-//! Select all atoms of the given types
+//! Select all atoms of the given types.
 /** Note that unlike CAlphaPDBSelector and similar classes, this selects all
     atoms, even those in alternative locations (combine with
     a NonAlternativePDBSelector if necessary).
@@ -193,7 +193,7 @@ class AtomTypePDBSelector : public PDBSelector {
   IMP_OBJECT_METHODS(AtomTypePDBSelector)
 };
 
-//! Select all atoms in residues of the given types
+//! Select all atoms in residues of the given types.
 /** Note that unlike CAlphaPDBSelector and similar classes, this selects all
     atoms, even those in alternative locations (combine with
     a NonAlternativePDBSelector if necessary).
@@ -215,7 +215,7 @@ class ResidueTypePDBSelector : public PDBSelector {
   IMP_OBJECT_METHODS(ResidueTypePDBSelector)
 };
 
-//! Select all C (not CA or CB) ATOM records
+//! Select all C (not CA or CB) ATOM records.
 class CPDBSelector : public NonAlternativePDBSelector {
  public:
   CPDBSelector(std::string name = "CPDBSelector%1%")
@@ -229,7 +229,7 @@ class CPDBSelector : public NonAlternativePDBSelector {
   IMP_OBJECT_METHODS(CPDBSelector)
 };
 
-//! Select all N ATOM records
+//! Select all N ATOM records.
 class NPDBSelector : public NonAlternativePDBSelector {
  public:
   NPDBSelector(std::string name = "NPDBSelector%1%")
@@ -243,7 +243,7 @@ class NPDBSelector : public NonAlternativePDBSelector {
   IMP_OBJECT_METHODS(NPDBSelector)
 };
 
-//! Defines a selector that will pick every ATOM and HETATM record
+//! Defines a selector that will pick every ATOM and HETATM record.
 class AllPDBSelector : public PDBSelector {
  public:
   AllPDBSelector(std::string name = "AllPDBSelector%1%") : PDBSelector(name) {}
@@ -254,7 +254,7 @@ class AllPDBSelector : public PDBSelector {
   IMP_OBJECT_METHODS(AllPDBSelector);
 };
 
-//! Select all ATOM and HETATM records with the given chain ids
+//! Select all ATOM and HETATM records with the given chain ids.
 /** When reading mmCIF format, this will use the author-provided chain
     ID, if available; otherwise the mmCIF "chain" ID, label_asym_id,
     will be used.
@@ -270,7 +270,7 @@ class ChainPDBSelector : public NonAlternativePDBSelector {
   }
   IMP_OBJECT_METHODS(ChainPDBSelector);
 
-  //! Allow any of the named chains
+  //! Allow any of the named chains.
   /** Chain IDs here, and in mmCIF files, can be any length,
       although chains in legacy PDB files are restricted to
       a single character.
@@ -285,7 +285,7 @@ class ChainPDBSelector : public NonAlternativePDBSelector {
   Strings chains_;
 };
 
-//! Select all non-water ATOM and HETATM records
+//! Select all non-water ATOM and HETATM records.
 class WaterPDBSelector : public NonAlternativePDBSelector {
  public:
   WaterPDBSelector(std::string name = "WaterPDBSelector%1%")
@@ -301,7 +301,7 @@ class WaterPDBSelector : public NonAlternativePDBSelector {
   IMP_OBJECT_METHODS(WaterPDBSelector)
 };
 
-//! Select all hydrogen ATOM and HETATM records
+//! Select all hydrogen ATOM and HETATM records.
 class IMPATOMEXPORT HydrogenPDBSelector : public NonAlternativePDBSelector {
   bool is_hydrogen(const PDBRecord &record) const;
 
@@ -316,7 +316,7 @@ class IMPATOMEXPORT HydrogenPDBSelector : public NonAlternativePDBSelector {
   IMP_OBJECT_METHODS(HydrogenPDBSelector)
 };
 
-//! Select non water and non hydrogen atoms
+//! Select non water and non hydrogen atoms.
 class NonWaterNonHydrogenPDBSelector : public NonAlternativePDBSelector {
   IMP::PointerMember<PDBSelector> ws_, hs_;
 
@@ -338,7 +338,7 @@ class NonWaterNonHydrogenPDBSelector : public NonAlternativePDBSelector {
         hs_(new HydrogenPDBSelector()) {}
 };
 
-//! Select non hydrogen atoms
+//! Select non hydrogen atoms.
 class NonHydrogenPDBSelector : public NonAlternativePDBSelector {
   IMP::PointerMember<PDBSelector> hs_;
 
@@ -358,7 +358,7 @@ class NonHydrogenPDBSelector : public NonAlternativePDBSelector {
       hs_(new HydrogenPDBSelector()) {}
 };
 
-//! Select all non-water non-alternative ATOM and HETATM records
+//! Select all non-water non-alternative ATOM and HETATM records.
 class NonWaterPDBSelector : public NonAlternativePDBSelector {
   IMP::PointerMember<PDBSelector> ws_;
 
@@ -377,7 +377,7 @@ class NonWaterPDBSelector : public NonAlternativePDBSelector {
         ws_(new WaterPDBSelector()) {}
 };
 
-//! Select all backbone (N,CA,C,O) ATOM records
+//! Select all backbone (N,CA,C,O) ATOM records.
 class BackbonePDBSelector : public NonWaterNonHydrogenPDBSelector {
  public:
   BackbonePDBSelector(std::string name = "BackbonePDBSelector%1%")
@@ -395,7 +395,7 @@ class BackbonePDBSelector : public NonWaterNonHydrogenPDBSelector {
   IMP_OBJECT_METHODS(BackbonePDBSelector)
 };
 
-//! Select all P (= phosphate) ATOM records
+//! Select all P (= phosphate) ATOM records.
 class PPDBSelector : public NonAlternativePDBSelector {
  public:
   PPDBSelector(std::string name = "PPDBSelector%1%")
@@ -409,7 +409,7 @@ class PPDBSelector : public NonAlternativePDBSelector {
   IMP_OBJECT_METHODS(PPDBSelector)
 };
 
-//! Select all residue numbers in the given range (inclusive)
+//! Select all residue numbers in the given range (inclusive).
 class ResidueRangePDBSelector : public PDBSelector {
   int low_, high_;
  public:
@@ -424,7 +424,7 @@ class ResidueRangePDBSelector : public PDBSelector {
   IMP_OBJECT_METHODS(ResidueRangePDBSelector)
 };
 
-//! Select atoms which are selected by both selectors
+//! Select atoms which are selected by both selectors.
 /** To use do something like
     \code
     read_pdb(name, m, AndPDBSelector(PPDBSelector(), WaterPDBSelector()));
@@ -447,7 +447,7 @@ class AndPDBSelector : public PDBSelector {
       : PDBSelector("AndPDBSelector%1%"), a_(a), b_(b) {}
 };
 
-//! Select atoms which are selected by either or both selectors
+//! Select atoms which are selected by either or both selectors.
 /** To use do something like
     \code
     read_pdb(name, m, OrPDBSelector(PPDBSelector(), WaterPDBSelector()));
@@ -470,7 +470,7 @@ class OrPDBSelector : public PDBSelector {
       : PDBSelector("OrPDBSelector%1%"), a_(a), b_(b) {}
 };
 
-//! Select atoms which are selected by either selector but not both
+//! Select atoms which are selected by either selector but not both.
 /** To use do something like
     \code
     read_pdb(name, m, XorPDBSelector(HydrogenPDBSelector(),
@@ -494,7 +494,7 @@ class XorPDBSelector : public PDBSelector {
       : PDBSelector("XorPDBSelector%1%"), a_(a), b_(b) {}
 };
 
-//! Select atoms which are not selected by a given selector
+//! Select atoms which are not selected by a given selector.
 /** To use do something like
     \code
     read_pdb(name, m, NotPDBSelector(PPDBSelector()));

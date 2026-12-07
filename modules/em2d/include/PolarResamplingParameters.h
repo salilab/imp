@@ -66,19 +66,19 @@ class IMPEM2DEXPORT PolarResamplingParameters {
                     << " Rings= " << n_rings_ << std::endl);
   }
 
-  //! Gets the initial radius of the resampling
+  //! Gets the initial radius of the resampling.
   double get_starting_radius() const {
     get_is_setup();
     return starting_radius_;
   }
 
-  //! Gets the largest radius
+  //! Gets the largest radius.
   double get_ending_radius() const {
     get_is_setup();
     return ending_radius_;
   }
 
-  //! Gets the current radius employed for the ring in consideration)
+  //! Gets the current radius employed for the ring in consideration).
   double get_radius(unsigned int n_ring) const {
     get_is_setup();
     IMP_USAGE_CHECK(n_ring <= n_rings_,
@@ -87,7 +87,7 @@ class IMPEM2DEXPORT PolarResamplingParameters {
     return starting_radius_ + n_ring * radius_step_;
   }
 
-  //! Get the number of rings (that is, the number of radius values considered)
+  //! Get the number of rings (that is, the number of radius values considered).
   unsigned int get_number_of_rings() const {
     get_is_setup();
     return n_rings_;
@@ -106,10 +106,10 @@ class IMPEM2DEXPORT PolarResamplingParameters {
   //! that you provide to the function set_estimated_number_of_angles()
   unsigned int get_number_of_angles() const { return n_angles_; }
 
-  //! get the angular step used
+  //! get the angular step used.
   double get_angle_step() const { return angle_step_; }
 
-  //! Get the step for the radius coordinate
+  //! Get the step for the radius coordinate.
   double get_radius_step() const {
     if (get_is_setup() == false) {
       IMP_THROW("trying to get radius_step before initializing",
@@ -124,7 +124,7 @@ class IMPEM2DEXPORT PolarResamplingParameters {
   void create_maps_for_resampling();
 
 #ifndef SWIG
-  //! Get the map of the (row, column) coordinates of each sample
+  //! Get the map of the (row, column) coordinates of each sample.
   /** The coordinates are stored as pairs of floats.
       \note For internal use.
    */

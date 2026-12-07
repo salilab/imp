@@ -1,9 +1,9 @@
 /**
- *  \file RadiusOfGyrationRestraint.h    \brief radius of gyration restraint.
+ *  \file RadiusOfGyrationRestraint.cpp    \brief radius of gyration restraint.
  *
  *  Restrict max distance between every pair of particle
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -13,7 +13,7 @@
 
 IMPMULTIFIT_BEGIN_NAMESPACE
 
-//!get radius as function of number of amino acids
+//!get radius as function of number of amino acids.
 /** rad = pow((n_aa times 3.478 ) ,(1./3.))
     Alber et al, Structure 2005 (basically the same as rho=1.3)
     /param[in] len number of amino acids

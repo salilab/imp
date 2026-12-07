@@ -1,8 +1,8 @@
 /**
  *  \file SlabWithSphericalIndentMBMScore.cpp
- *  \brief A Harmonic Score on the z distance above a surface with a spherical indent
+ *  \brief A harmonic score between an indented slab and membrane binding motifs.
  *
- *  Copyright 2007-2018 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <IMP/npc/SlabWithSphericalIndentMBMScore.h>

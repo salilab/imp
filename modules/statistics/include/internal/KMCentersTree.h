@@ -1,7 +1,7 @@
 /**
- *  \file KMCentersTree.h   \brief A tree that handles point partition
+ *  \file KMCentersTree.h   \brief A tree that handles point partition.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -18,13 +18,13 @@ IMPSTATISTICS_BEGIN_INTERNAL_NAMESPACE
 
 #ifndef IMP_DOXYGEN
 
-//! A data structure for efficeint assignment of points to clusters
+//! A data structure for efficeint assignment of points to clusters.
 /**
    \unstable{KMCentersTree}
  */
 class KMCentersTree {
  public:
-  //!  Constructor
+  //!  Constructor.
   /**
    \param[in] data_points all data points
    \param[in] centers the centers
@@ -39,7 +39,7 @@ class KMCentersTree {
   KMCentersTree(KMData *data_points, KMCenters *centers,
                 KMPoint *bb_lo = nullptr, KMPoint *bb_hi = nullptr);
 
-  //! Compute the neighboring data points of each center
+  //! Compute the neighboring data points of each center.
   /** This is the heart of the filter-based k-means algorithm.
   \param[in] sums     an array of center sums to update
   \param[in] sums_sqs an array of center sums of squares to update
@@ -57,7 +57,7 @@ class KMCentersTree {
   */
   void get_neighbors(KMPointArray *sums, Floats *sum_sqs, Ints *weights);
 
-  //! Compute assignment of data points to closest center
+  //! Compute assignment of data points to closest center.
   /** A structural copy of the procedure get_neighbors, but rather than
   incrementing the various sums and sums of squares, it simply records
   the assignment of each data point to its closest center. Unlike the
@@ -70,7 +70,7 @@ class KMCentersTree {
   void get_assignments(Ints &close_center);
 
   ~KMCentersTree();
-  //! sample a center point c
+  //! sample a center point c.
   /** This implements an approach suggested by Matoushek for sampling a
       center point.
       1. A node of the tree is selected at random.
@@ -80,7 +80,7 @@ class KMCentersTree {
              the associated bucket.
   */
 
-  //!  Sample a center point
+  //!  Sample a center point.
   /** A node of is selected at random. If this is an interior node, a point is
   sampled uniformly from a 3x expansion of the cell about its center.
   If the node is a  leaf, then a data point is sampled at random from the
@@ -90,7 +90,7 @@ class KMCentersTree {
   void show(std::ostream &out = std::cout);
 
  protected:
-  //! Initializes the basic tree elements (without building the tree)
+  //! Initializes the basic tree elements (without building the tree).
   /**
   \param[in] bb_lo bounding box low point (optional)
   \param[in] bb_hi bounding box high point (optional)
@@ -121,7 +121,7 @@ class KMCentersTree {
   */
   KMCentersNode *build_tree(int start_ind, int end_ind, int level);
 
-  //! split a set of points about a cutting plane along a given cutting
+  //! split a set of points about a cutting plane along a given cutting.
   // dimension.
   /**
   /note split the points whose indexes are stored in p_id [start_ind,end_ind]

@@ -1,6 +1,6 @@
 /**
  *  \file align2D.cpp
- *  \brief Align operations for EM images
+ *  \brief Align operations for EM images.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */

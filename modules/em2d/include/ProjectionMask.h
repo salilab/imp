@@ -40,7 +40,7 @@ class IMPEM2DEXPORT ProjectionMask {
   ProjectionMask(const em::KernelParameters& kparams,
                  double voxelsize, double mass = 1.0);
 
-  //! Generates the mask
+  //! Generates the mask.
   /*!
     \param[in] kparams Kernel parameters to employ. See the EM module
     \param[in] mass Mass to give to the mask
@@ -49,7 +49,7 @@ class IMPEM2DEXPORT ProjectionMask {
               double mass = 1.0);
 #endif
 
-  //! Adds the values of the mask to a matrix at the given pixel
+  //! Adds the values of the mask to a matrix at the given pixel.
   /*!
     \param[out] m matrix where the values of the mask are added.
     \param[in] v pixel where to apply the values. Currently used as integer.
@@ -161,7 +161,7 @@ inline void do_place(DoubleMatrix &mask, DoubleMatrix &m,
       mask.block(start_i + mcenter[0], start_j + mcenter[1], n_rows, n_cols);
 }
 
-//! Management of projection masks
+//! Management of projection masks.
 class IMPEM2DEXPORT MasksManager {
  public:
   MasksManager() {
@@ -172,7 +172,7 @@ class IMPEM2DEXPORT MasksManager {
     setup_kernel(resolution, pixelsize);
   }
 
-  //! Initializes the kernel
+  //! Initializes the kernel.
   inline void setup_kernel(double resolution, double pixelsize) {
     kernel_params_ = em::KernelParameters((float)resolution);
     pixelsize_ = pixelsize;
@@ -183,13 +183,13 @@ class IMPEM2DEXPORT MasksManager {
   //! you typically want to use
   void create_masks(const ParticlesTemp &ps);
 
-  //! Creates the adequate mask for a particle of given mass
+  //! Creates the adequate mask for a particle of given mass.
   /*!
     \param[in] mass of the particle
   */
   void create_mask(double mass);
 
-  //! Returns the adequate mask for a particle of given mass
+  //! Returns the adequate mask for a particle of given mass.
   ProjectionMaskPtr find_mask(double mass);
 
   void show(std::ostream &out = std::cout) const;

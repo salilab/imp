@@ -2,7 +2,7 @@
  *  \file IMP/domino/assignment_containers.h
  *  \brief Container classes to store assignments.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -53,7 +53,7 @@ class IMPDOMINOEXPORT AssignmentContainer : public IMP::Object {
   virtual Assignments get_assignments() const = 0;
   virtual void add_assignment(const Assignment &a) = 0;
   virtual void add_assignments(const Assignments &asgn) = 0;
-  //! Get all the assignments for the ith particle
+  //! Get all the assignments for the ith particle.
   virtual Ints get_particle_assignments(unsigned int i) const = 0;
 
   virtual ~AssignmentContainer();
@@ -319,7 +319,7 @@ class IMPDOMINOEXPORT RangeViewAssignmentContainer
   IMP_OBJECT_METHODS(RangeViewAssignmentContainer);
 };
 
-//! Store a set of k top scoring assignments
+//! Store a set of k top scoring assignments.
 class IMPDOMINOEXPORT HeapAssignmentContainer : public AssignmentContainer {
   typedef std::pair<Assignment, double> AP;
   struct GreaterSecond {

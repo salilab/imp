@@ -15,7 +15,7 @@
 
 IMPKERNEL_BEGIN_NAMESPACE
 
-//! Temporarily change something; undo the change when this object is destroyed
+//! Temporarily change something; undo the change when this object is destroyed.
 /** An RAII class (Resource Acquisition Is Initialization) provides a way of
     temporarily changing something and undoing the change when the RAII object
     is destroyed. Examples include reference counting and changing the log level

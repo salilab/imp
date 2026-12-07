@@ -91,28 +91,28 @@ class IMPISDEXPORT ExactCrossLinkMSRestraint : public Restraint {
         is written into output RMF files and is needed to generate mmCIF files.
         @{
       */
-    //! Set protein name for one end of the cross-link
+    //! Set protein name for one end of the cross-link.
     void set_source_protein1(std::string protein1) { protein1_ = protein1; }
 
-    //! Get protein name for one end of the cross-link
+    //! Get protein name for one end of the cross-link.
     std::string get_source_protein1() const { return protein1_; }
 
-    //! Set protein name for one end of the cross-link
+    //! Set protein name for one end of the cross-link.
     void set_source_protein2(std::string protein2) { protein2_ = protein2; }
 
-    //! Get protein name for one end of the cross-link
+    //! Get protein name for one end of the cross-link.
     std::string get_source_protein2() const { return protein2_; }
 
-    //! Set residue number for one end of the cross-link
+    //! Set residue number for one end of the cross-link.
     void set_source_residue1(int residue1) { residue1_ = residue1; }
 
-    //! Get residue number for one end of the cross-link
+    //! Get residue number for one end of the cross-link.
     int get_source_residue1() const { return residue1_; }
 
-    //! Set residue number for one end of the cross-link
+    //! Set residue number for one end of the cross-link.
     void set_source_residue2(int residue2) { residue2_ = residue2; }
 
-    //! Get residue number for one end of the cross-link
+    //! Get residue number for one end of the cross-link.
     int get_source_residue2() const { return residue2_; }
     /** @} */
 
@@ -126,7 +126,7 @@ class IMPISDEXPORT ExactCrossLinkMSRestraint : public Restraint {
 
     double get_probability() const;
 
-    //! Get the length of this restraint
+    //! Get the length of this restraint.
     /** Note that if the restraint was constructed with a length Scale,
         this can change during sampling. */
     double get_length() const {
@@ -137,12 +137,12 @@ class IMPISDEXPORT ExactCrossLinkMSRestraint : public Restraint {
       }
     }
 
-    //! Return true iff the length is variable (stored in a Scale)
+    //! Return true iff the length is variable (stored in a Scale).
     bool get_is_length_variable() const {
       return constr_ == 1;
     }
 
-    //! Return true iff the restraint has a slope
+    //! Return true iff the restraint has a slope.
     bool get_has_slope() const {
       return constr_ == 2;
     }
@@ -151,17 +151,17 @@ class IMPISDEXPORT ExactCrossLinkMSRestraint : public Restraint {
 
     bool get_log_prob() const { return get_log_prob_; }
 
-    //! Get the sigma particle indexes from a contribution
+    //! Get the sigma particle indexes from a contribution.
     ParticleIndexPair get_contribution_sigma_indexes(int i) const {
       return sigmass_[i];
     }
 
-    //! Get the psi particle index from a contribution
+    //! Get the psi particle index from a contribution.
     ParticleIndex get_contribution_psi_index(int i) const {
       return psis_[i];
     }
 
-    //! Get the particle indexes from a contribution
+    //! Get the particle indexes from a contribution.
     ParticleIndexPair get_contribution_particle_indexes(int i) const {
       return ppis_[i];
     }

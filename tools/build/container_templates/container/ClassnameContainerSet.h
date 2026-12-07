@@ -1,8 +1,8 @@
 /**
  *  \file IMP/container/ClassnameContainerSet.h
- *  \brief Store a set of ClassnameContainers
+ *  \brief Store a set of ClassnameContainers.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCONTAINER_CLASSNAME_CONTAINER_SET_H
@@ -16,7 +16,7 @@
 
 IMPCONTAINER_BEGIN_NAMESPACE
 
-//! Stores a set of ClassnameContainers
+//! Stores a set of ClassnameContainers.
 /** The input sets must be disjoint. This can change if there is
     demand for it.
 
@@ -30,14 +30,14 @@ class IMPCONTAINEREXPORT ClassnameContainerSet : public ClassnameContainer {
   virtual std::size_t do_get_contents_hash() const override;
 
  public:
-  //! Construct an empty set
+  //! Construct an empty set.
   ClassnameContainerSet(Model *m,
                         std::string name = "ClassnameContainerSet %1%");
 
   ClassnameContainerSet(const ClassnameContainersTemp &pc,
                         std::string name = "ClassnameContainerSet %1%");
 
-  /** \brief apply modifier sm to all classname containers */
+  /** \brief apply modifier sm to all classname containers. */
   IMP_IMPLEMENT(void do_apply(const ClassnameModifier *sm) const override);
 
   IMP_IMPLEMENT(void do_apply_moved(const ClassnameModifier *sm,

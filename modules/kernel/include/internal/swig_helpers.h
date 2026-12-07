@@ -1,8 +1,8 @@
 /**
  *  \file internal/swig_helpers.h
- *  \brief Functions for use in swig wrappers
+ *  \brief Functions for use in swig wrappers.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKERNEL_INTERNAL_SWIG_HELPERS_H

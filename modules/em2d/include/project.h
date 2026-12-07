@@ -27,7 +27,7 @@
 
 IMPEM2D_BEGIN_NAMESPACE
 
-//! Parameters needed for the core projection routine
+//! Parameters needed for the core projection routine.
 class IMPEM2DEXPORT ProjectingParameters {
 private:
   friend class cereal::access;
@@ -114,7 +114,7 @@ class IMPEM2DEXPORT ProjectingOptions : public ProjectingParameters {
 };
 IMP_VALUES(ProjectingOptions, ProjectingOptionsList);
 
-//! Generates projections from particles
+//! Generates projections from particles.
 /**
   \param[in] ps particles to project
   \param[in] vs set of spherical vectors with the directions of projection
@@ -128,7 +128,7 @@ IMPEM2DEXPORT em2d::Images get_projections(
     int rows, int cols, const ProjectingOptions &options,
     Strings names = Strings());
 
-//! Generates projections from particles
+//! Generates projections from particles.
 /**
   `registration_values` describes registration values with the parameters of
             the projections to generate.
@@ -140,7 +140,7 @@ IMPEM2DEXPORT em2d::Images get_projections(
     const RegistrationResults &registration_values, int rows, int cols,
     const ProjectingOptions &options, Strings names = Strings());
 
-//! Generates a projection from particles
+//! Generates a projection from particles.
 /**
   \param[out] img the projection will be stored here
   \param[in] ps particles to project
@@ -159,7 +159,7 @@ IMPEM2DEXPORT void get_projection(em2d::Image *img,
                                   MasksManagerPtr masks = MasksManagerPtr(),
                                   String name = "");
 
-//! Projects a set of particles. This is the core function that others call
+//! Projects a set of particles. This is the core function that others call.
 /**
   \param[in] ps particles to project
   \param[in] m2
@@ -186,7 +186,7 @@ IMPEM2DEXPORT Images
                                           unsigned int n,
                                           const ProjectingOptions &options);
 
-//! Project the points contained in Vector3Ds to gen vectors in 2D
+//! Project the points contained in Vector3Ds to gen vectors in 2D.
 /**
   \param[in] ps the points
   \param[in] R Rotation to apply to the points to project them in the Z axis
@@ -197,7 +197,7 @@ IMPEM2DEXPORT algebra::Vector2Ds do_project_vectors(
     const algebra::Vector3Ds &ps, const algebra::Rotation3D &R,
     const algebra::Vector3D &translation);
 
-//! Project the points contained in Vector3Ds
+//! Project the points contained in Vector3Ds.
 /**
   \param[in] ps the points
   \param[in] R Rotation to apply to the points to project them in the Z axis
@@ -209,7 +209,7 @@ IMPEM2DEXPORT algebra::Vector2Ds do_project_vectors(
     const algebra::Vector3Ds &ps, const algebra::Rotation3D &R,
     const algebra::Vector3D &translation, const algebra::Vector3D &center);
 
-//! Get an automatic size for an image that contains the particles
+//! Get an automatic size for an image that contains the particles.
 /**
   slack is the number of pixels left as border
 */

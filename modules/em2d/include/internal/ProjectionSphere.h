@@ -1,10 +1,10 @@
 /**
  * \file IMP/em2d/internal/ProjectionSphere.h
  * \brief A class for generation and storage of
- * projection directions on a sphere
+ * projection directions on a sphere.
  *
  * \authors Dina Schneidman
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

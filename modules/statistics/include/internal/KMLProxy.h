@@ -1,7 +1,7 @@
 /**
- *  \file KMLProxy.h   \brief proxy to k-means
+ *  \file KMLProxy.h   \brief proxy to k-means.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -29,13 +29,13 @@ inline double elapsed_time(clock_t start) {
 }
 #endif
 
-//! Proxy to apply k-means clustering on a set of Particles
+//! Proxy to apply k-means clustering on a set of Particles.
 /** \see ParticlesEmbedding
  */
 class IMPSTATISTICSEXPORT KMLProxy {
  public:
   KMLProxy();
-  //! Initialize the proxy
+  //! Initialize the proxy.
   /**
   \param[in] m IMP model
   \param[in] ps   The set of particles to apply the k-means on
@@ -45,7 +45,7 @@ class IMPSTATISTICSEXPORT KMLProxy {
    */
   void initialize(Model *m, const Particles &ps,
                   const FloatKeys &atts, unsigned int num_centers);
-  //! Run the k-means algorithm
+  //! Run the k-means algorithm.
   /**
   \param[in] ps a set of particles which are the initial k-means.
                 If non are provided, the initial ones are set randomly.

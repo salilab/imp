@@ -67,7 +67,7 @@ const internal::RadiusDependentKernelParameters &KernelParameters::get_params(
   return *p;
 }
 
-//! Create a truncated 3D Gaussian
+//! Create a truncated 3D Gaussian.
 Kernel3D create_3d_gaussian(double sigma, double sigma_factor) {
 
   // determine Gaussian extent

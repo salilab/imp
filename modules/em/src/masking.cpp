@@ -1,6 +1,6 @@
 /**
  *  \file masking.cpp
- *  \brief masking tools
+ *  \brief masking tools.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

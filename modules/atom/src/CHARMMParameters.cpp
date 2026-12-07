@@ -1,6 +1,6 @@
 /**
- * \file CHARMMParameters \brief access to CHARMMParameters
- *  force field parameters
+ * \file CHARMMParameters.cpp \brief access to CHARMMParameters
+ *  force field parameters.
  *
  * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

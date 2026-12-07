@@ -16,27 +16,27 @@
 
 IMPCNMULTIFIT_BEGIN_INTERNAL_NAMESPACE
 
-//! Parameters for dock_cn()
+//! Parameters for dock_cn().
 struct CnDockingParameters {
   //! Spacing (A) of the grid used for the FFT search; if <= 0, pick
   //! automatically based on the monomer size
   double coarse_spacing;
-  //! Spacing (A) of the grid used to score candidates
+  //! Spacing (A) of the grid used to score candidates.
   double fine_spacing;
   //! Angular spacing (degrees) of sampled symmetry axis directions;
   //! if <= 0, pick automatically based on the monomer size and symmetry
   double angle_step;
-  //! Number of peaks kept for each sampled axis direction
+  //! Number of peaks kept for each sampled axis direction.
   unsigned int peaks_per_direction;
-  //! Number of FFT candidates rescored on the softened fine grid
+  //! Number of FFT candidates rescored on the softened fine grid.
   unsigned int n_rescore;
-  //! Number of top distinct rescored candidates that are locally refined
+  //! Number of top distinct rescored candidates that are locally refined.
   unsigned int n_refine;
-  //! Maximum number of function evaluations for each refinement
+  //! Maximum number of function evaluations for each refinement.
   unsigned int refine_max_evaluations;
-  //! RMSD (A) of the placed neighbor used to cluster solutions
+  //! RMSD (A) of the placed neighbor used to cluster solutions.
   double cluster_rmsd;
-  //! Maximum number of solutions returned
+  //! Maximum number of solutions returned.
   unsigned int max_solutions;
 
   CnDockingParameters()

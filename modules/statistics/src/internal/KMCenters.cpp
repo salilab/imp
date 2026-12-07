@@ -1,8 +1,8 @@
 /**
  * \file KMCenters.cpp
- * \brief Holds the centers of the clusters
+ * \brief Holds the centers of the clusters.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <IMP/statistics/internal/KMCenters.h>

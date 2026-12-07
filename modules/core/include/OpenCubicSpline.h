@@ -14,7 +14,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! An OpenCubicSpline
+//! An OpenCubicSpline.
 /** See score_functor::OpenCubicSpline for docs. */
 class OpenCubicSpline
     : public score_functor::ScoreUnaryFunction<score_functor::OpenCubicSpline> {
@@ -31,7 +31,7 @@ class OpenCubicSpline
   Floats get_values() const { return get_score().get_values(); }
   bool get_extend() const { return get_score().get_extend(); }
 
-  //! Get the calculated second derivatives corresponding to the spline values
+  //! Get the calculated second derivatives corresponding to the spline values.
   Floats get_second_derivatives() const {
     return get_score().get_second_derivatives();
   }

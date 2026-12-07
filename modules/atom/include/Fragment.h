@@ -1,8 +1,8 @@
 /**
  *  \file IMP/atom/Fragment.h
- *  \brief A decorator for associating a Hierarchy piece
+ *  \brief A decorator for associating a Hierarchy piece.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPATOM_FRAGMENT_H
@@ -14,7 +14,7 @@
 
 IMPATOM_BEGIN_NAMESPACE
 
-//! A decorator to associate a particle with a part of a protein/DNA/RNA
+//! A decorator to associate a particle with a part of a protein/DNA/RNA.
 /** The decorator stores an optional list of residue indexes.
  */
 class IMPATOMEXPORT Fragment : public Hierarchy {
@@ -48,18 +48,18 @@ class IMPATOMEXPORT Fragment : public Hierarchy {
            m->get_has_attribute(get_marker_key(), pi);
   }
 
-  //! Add the residues whose indexes are listed in the passed vector
+  //! Add the residues whose indexes are listed in the passed vector.
   void set_residue_indexes(Ints o) {
     set_residue_indexes(get_model(), get_particle_index(), o);
   }
 
   Ints get_residue_indexes() const;
 
-  //! Return true if this fragment contains a given residue
+  //! Return true if this fragment contains a given residue.
   /** This could be made more efficient. */
   bool get_contains_residue(int rindex) const;
 
-  //! Return true if this fragment contains any of the sorted residues
+  //! Return true if this fragment contains any of the sorted residues.
   /** The input list of residue indexes must be sorted. */
   bool get_contains_any_sorted_residue(const Ints &rinds) const;
 

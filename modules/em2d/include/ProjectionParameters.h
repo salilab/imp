@@ -1,7 +1,7 @@
 /**
  *  \file IMP/em2d/ProjectionParameters.h
  *  \brief Decorator for projection parameters
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 
 #ifndef IMPEM2D_PROJECTION_PARAMETERS_H
@@ -29,7 +29,7 @@ class IMPEM2DEXPORT ProjectionParameters : public Decorator {
 
   ~ProjectionParameters() {};
 
-  //! Keys of the decorator
+  //! Keys of the decorator.
   // FloatKeys get_keys();
   static const FloatKeys &get_keys();
 
@@ -39,10 +39,10 @@ class IMPEM2DEXPORT ProjectionParameters : public Decorator {
       Model *m, const algebra::Vector3D &min_translation_values,
       const algebra::Vector3D &max_translation_values);
 
-  //! Return true if the particle is a set of projection parameters
+  //! Return true if the particle is a set of projection parameters.
   static bool get_is_setup(Model *m, ParticleIndex pi);
 
-  //! Get whether the parameters are optimized
+  //! Get whether the parameters are optimized.
   /** \return true only if all of them are optimized.
     */
   bool get_parameters_optimized() const {
@@ -79,14 +79,14 @@ class IMPEM2DEXPORT ProjectionParameters : public Decorator {
     set_quaternion_4(R.get_quaternion()[3]);
   }
 
-  //! Set whether the parameters are optimized
+  //! Set whether the parameters are optimized.
   inline void set_parameters_optimized(bool tf) const {
     for (int i = 0; i < 6; ++i) {
       get_particle()->set_is_optimized(get_keys()[i], tf);
     }
   }
 
-  //! Get and set functions for the parameters
+  //! Get and set functions for the parameters.
   IMP_DECORATOR_GET_SET(quaternion_1, get_keys()[0], Float, double);
   IMP_DECORATOR_GET_SET(quaternion_2, get_keys()[1], Float, double);
   IMP_DECORATOR_GET_SET(quaternion_3, get_keys()[2], Float, double);

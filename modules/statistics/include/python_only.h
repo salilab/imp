@@ -1,7 +1,7 @@
 /**
- * \file IMP/statistics/python_only.h \brief Python-only functionality
+ * \file IMP/statistics/python_only.h \brief Python-only functionality.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

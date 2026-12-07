@@ -1,7 +1,8 @@
 /**
- *  \file Clustering.cpp   \brief Holds data points to cluster using k-means
+ *  \file PartitionalClustering.cpp
+ *  \brief Store a partitional clustering.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <IMP/statistics/PartitionalClustering.h>

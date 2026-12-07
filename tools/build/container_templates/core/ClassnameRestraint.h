@@ -50,11 +50,11 @@ class ClassnameRestraint :
   }
   ClassnameRestraint() {}
 
-  //! Get the ClassnameScore object used in this restraint
+  //! Get the ClassnameScore object used in this restraint.
   ClassnameScore *get_score_object() const { return P::get_score(); }
 
 #if defined(SWIG) || defined(IMP_DOXYGEN)
-  //! Get the index(es) used in this restraint
+  //! Get the index(es) used in this restraint.
   typename ClassnameScore::IndexArgument get_index() const;
 
  protected:

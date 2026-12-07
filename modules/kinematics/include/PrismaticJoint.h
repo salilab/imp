@@ -1,9 +1,9 @@
 /**
  *  \file IMP/kinematics/PrismaticJoint.h
- *  \brief a prismatic joint between rigid bodies as part of a kinematic tree
+ *  \brief a prismatic joint between rigid bodies as part of a kinematic tree.
  *  \authors Dina Schneidman, Barak Raveh
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKINEMATICS_PRISMATIC_JOINT_H
@@ -20,7 +20,7 @@
 
 IMPKINEMATICS_BEGIN_NAMESPACE
 
-//! Joint in which two rigid bodies may slide along a line
+//! Joint in which two rigid bodies may slide along a line.
 class IMPKINEMATICSEXPORT PrismaticJoint : public Joint {
  public:
   /********* Constructors ********/
@@ -42,7 +42,7 @@ class IMPKINEMATICSEXPORT PrismaticJoint : public Joint {
  private:
  public:
   /************* Public getters / setters *************/
-  //! Get the length of the prismatic joint
+  //! Get the length of the prismatic joint.
   /** The length is defined as the length between the two witnesses.
    */
   double get_length() const;

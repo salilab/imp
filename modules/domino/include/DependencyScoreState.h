@@ -2,7 +2,7 @@
  *  \file IMP/domino/DependencyScoreState.h
  *  \brief Add a dependency to the dependency graph.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -15,7 +15,7 @@
 
 IMPDOMINO_BEGIN_NAMESPACE
 
-//! Add a dependency to the dependency graph
+//! Add a dependency to the dependency graph.
 /** This score state doesn't do anything other than add edges to the
     dependency graph. This can be useful when involved filters are used
     as they are not included in the dependency graph. This may go away

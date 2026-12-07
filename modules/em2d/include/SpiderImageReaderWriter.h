@@ -95,7 +95,7 @@ class SpiderImageReaderWriter : public ImageReaderWriter {
     if (in.fail() || in.bad()) {
       IMP_THROW("Error reading from Spider Image " << filename, IOException);
     }
-    //! The header format is already in Spider format, just read it
+    //! The header format is already in Spider format, just read it.
     bool success = header.read(in, skip_type_check_, force_reversed_,
                                skip_extra_checkings_);
     if (!success) {
@@ -117,7 +117,7 @@ class SpiderImageReaderWriter : public ImageReaderWriter {
     in.close();
   }
 
-  //! Writes an EM image in Spider format
+  //! Writes an EM image in Spider format.
   /*!
    *  \param[in] filename file to write
    *  \param[in] header header with the image info
@@ -127,7 +127,7 @@ class SpiderImageReaderWriter : public ImageReaderWriter {
                        const DoubleMatrix &data) const override {
     std::ofstream out;
     out.open(filename.c_str(), std::ios::out | std::ios::binary);
-    //! The image header is already in Spider format, just write it
+    //! The image header is already in Spider format, just write it.
     header.write(out, force_reversed_ ^ algebra::get_is_big_endian());
 
     // Write as floats, in row-major order

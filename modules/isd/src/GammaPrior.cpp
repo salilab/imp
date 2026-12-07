@@ -1,8 +1,8 @@
 /**
  *  \file IMP/isd/GammaPrior.cpp
- *  \brief Restrain a scale particle with a gamma distribution
+ *  \brief Restrain a scale particle with a gamma distribution.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

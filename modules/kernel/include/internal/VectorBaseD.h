@@ -129,7 +129,7 @@ class VectorBaseD : public GeometricPrimitiveD<D> {
   }
 
 #endif
-  //! Default constructor
+  //! Default constructor.
   VectorBaseD() {}
 
   double get_scalar_product(const VectorBaseD &o) const {
@@ -157,7 +157,7 @@ class VectorBaseD : public GeometricPrimitiveD<D> {
 
   double get_magnitude() const { return std::sqrt(get_squared_magnitude()); }
 
-  //! Return the distance between this and another vector
+  //! Return the distance between this and another vector.
   /** This is essentially identical to (v1 - v2).get_magnitude() but
       may be slightly more efficient as it avoids creating a temporary
       vector object. */

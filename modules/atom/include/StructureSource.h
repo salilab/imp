@@ -1,7 +1,7 @@
 /**
- *  \file IMP/atom/StructureSource.h     \brief Add a Structure ID and Chain ID
+ *  \file IMP/atom/StructureSource.h     \brief Add a Structure ID and Chain ID.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -18,7 +18,7 @@
 
 IMPATOM_BEGIN_NAMESPACE
 
-//! Store strings describing the source of this structure fragment
+//! Store strings describing the source of this structure fragment.
 
 class IMPATOMEXPORT StructureSource : public Decorator {
   static StringKey get_source_id_key();
@@ -36,23 +36,23 @@ class IMPATOMEXPORT StructureSource : public Decorator {
     return (m->get_has_attribute(get_source_id_key(), pi) &&
             m->get_has_attribute(get_source_chain_id_key(), pi));
   }
-  //! Get the source ID
+  //! Get the source ID.
   std::string get_source_id() const {
     return get_particle()->get_value(get_source_id_key());
   }
 
-  //! Get the source ID
+  //! Get the source ID.
   std::string get_source_chain_id() const {
     return get_particle()->get_value(get_source_chain_id_key());
   }
 
-  //! Set the structure ID
+  //! Set the structure ID.
   void set_source_id(std::string source_id) {
     IMP_USAGE_CHECK(!source_id.empty(), "The structure ID cannot be empty");
     get_particle()->set_value(get_source_id_key(), source_id);
   }
 
-  //! Set the structure ID
+  //! Set the structure ID.
   void set_source_chain_id(std::string source_chain_id) {
     get_particle()->set_value(get_source_chain_id_key(), source_chain_id);
   }

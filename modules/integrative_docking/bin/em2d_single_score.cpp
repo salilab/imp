@@ -1,6 +1,6 @@
 /**
  * \file em2d_single_score.cpp \brief A program to score a single
- * docking model in PDB file
+ * docking model in PDB file.
  *
  * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

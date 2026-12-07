@@ -1,6 +1,6 @@
 /**
  * \file IMP/algebra/ParabolicFit.h
- * \brief Fit data with parabola
+ * \brief Fit data with parabola.
  *
  * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -16,28 +16,28 @@
 
 IMPALGEBRA_BEGIN_NAMESPACE
 
-//! Calculate parabola that fits best the input data points
+//! Calculate parabola that fits best the input data points.
 class IMPALGEBRAEXPORT ParabolicFit2D : public GeometricPrimitiveD<2> {
  public:
   ParabolicFit2D() {}
 
-  //! Constructor
+  //! Constructor.
   /**
      \param[in] data vector of pairs (VectorD<2>) with x and their
      corresponding y values
    */
   ParabolicFit2D(const Vector2Ds& data);
 
-  //! fit error
+  //! fit error.
   double get_fit_error() const { return error_; }
 
-  //! get a value (a*x^2)
+  //! get a value (a*x^2).
   double get_a() const { return a_; }
 
-  //! get b value (b*x)
+  //! get b value (b*x).
   double get_b() const { return b_; }
 
-  //! get c value (constant)
+  //! get c value (constant).
   double get_c() const { return c_; }
 
   IMP_SHOWABLE_INLINE(ParabolicFit2D, {

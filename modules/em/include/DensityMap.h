@@ -30,14 +30,14 @@ IMPEM_BEGIN_NAMESPACE
 
 class DensityMap;
 
-//! Create a copy of another map
+//! Create a copy of another map.
 IMPEMEXPORT DensityMap *create_density_map(const DensityMap *other);
 
-//! Create an empty density map from a bounding box
+//! Create an empty density map from a bounding box.
 IMPEMEXPORT DensityMap *create_density_map(const algebra::BoundingBox3D &bb,
                                            double spacing);
 
-//! Create an empty density map
+//! Create an empty density map.
 IMPEMEXPORT DensityMap *create_density_map(int nx, int ny, int nz,
                                            double spacing);
 
@@ -102,7 +102,7 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
 
  public:
   DensityMap(std::string name = "DensityMap%1%");
-  //! Construct a density map as instructed in the input header
+  //! Construct a density map as instructed in the input header.
   DensityMap(const DensityHeader &header, std::string name = "DensityMap%1%");
 
   //! Set the density voxels to some value and reset the management flags.
@@ -122,7 +122,7 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
 
   inline bool is_normalized() const { return normalized_; }
 
-  //! Calculate the location of a given voxel in a given dimension
+  //! Calculate the location of a given voxel in a given dimension.
   /** \param[in] index The voxel index
       \param[in] dim   The dimension of interest (x:=0,y:=1,z:=2)
       \return the location (x,y,z) (in angstroms) of a given voxel. If the
@@ -130,7 +130,7 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
    */
   float get_location_in_dim_by_voxel(long index, int dim) const;
 
-  //! Calculate the voxel of a given xyz index
+  //! Calculate the voxel of a given xyz index.
   /** \param[in] x The voxel index on the x axis of the grid
       \param[in] y The voxel index on the y axis of the grid
       \param[in] z The voxel index on the z axis of the grid
@@ -140,7 +140,7 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
     return z * header_.get_nx() * header_.get_ny() + y * header_.get_nx() + x;
   }
 
-  //! Calculate the voxel of a given location
+  //! Calculate the voxel of a given location.
   /** \param[in] x The position (in angstroms) of the x coordinate
       \param[in] y The position (in angstroms) of the y coordinate
       \param[in] z The position (in angstroms) of the z coordinate
@@ -149,7 +149,7 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
    */
   long get_voxel_by_location(float x, float y, float z) const;
 
-  //! Calculate the voxel of a given location
+  //! Calculate the voxel of a given location.
   /** \param[in] v The position (in angstroms)
       \return the voxel index of a given position. If the position is out of
               the boundaries of the map, the function returns -1.
@@ -157,7 +157,7 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
   long get_voxel_by_location(const algebra::Vector3D &v) const {
     return get_voxel_by_location(v[0], v[1], v[2]);
   }
-  //! Calculate dimension index of a given location
+  //! Calculate dimension index of a given location.
   /** \param[in] v The position (in angstroms)
       \param[in] ind dimension index (X:0,Y:1 or Z:2)
    */
@@ -178,14 +178,14 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
 
   bool is_xyz_ind_part_of_volume(int ix, int iy, int iz) const;
 
-  //! Checks whether a given point is in the grid
+  //! Checks whether a given point is in the grid.
   /** \param[in] x The position (in angstroms) of the x coordinate
       \param[in] y The position (in angstroms) of the y coordinate
       \param[in] z The position (in angstroms) of the z coordinate
       \return true if the point is part of the grid, false otherwise.
    */
   bool is_part_of_volume(float x, float y, float z) const;
-  //! Checks whether a given point is in the grid
+  //! Checks whether a given point is in the grid.
   /** \param[in] v The position (in angstroms)
       \return true if the point is part of the grid, false otherwise.
    */
@@ -193,7 +193,7 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
     return is_part_of_volume(v[0], v[1], v[2]);
   }
 
-  //! Gets the value of the voxel located at (x,y,z)
+  //! Gets the value of the voxel located at (x,y,z).
   /** \param[in] x The position (in angstroms) of the x coordinate
       \param[in] y The position (in angstroms) of the y coordinate
       \param[in] z The position (in angstroms) of the z coordinate
@@ -207,21 +207,21 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
     return get_value(point[0], point[1], point[2]);
   }
 
-  //! Gets the value of the voxel at a given index
+  //! Gets the value of the voxel at a given index.
   /** \param[in] index voxel number in physical sense, NOT logical
    */
   double get_value(long index) const;
 
-  //! Set the value of the voxel at a given index
+  //! Set the value of the voxel at a given index.
   /** \param[in] index voxel number in physical sense, NOT logical
       \param[in] value value
    */
   void set_value(long index, double value);
 
-  //! Set the value of the voxel at given coordinates
+  //! Set the value of the voxel at given coordinates.
   void set_value(float x, float y, float z, double value);
 
-  //! Sets the origin of the header
+  //! Sets the origin of the header.
   /** \param x the new x (angstroms)
       \param y the new y (angstroms)
       \param z the new z (angstroms)
@@ -241,14 +241,14 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
                              header_.get_top(2));
   }
 
-  //! Returns a read-only pointer to the header of the map
+  //! Returns a read-only pointer to the header of the map.
   const DensityHeader *get_header() const { return &header_; }
 
-  //! Returns a pointer to the header of the map in a writable version
+  //! Returns a pointer to the header of the map in a writable version.
   DensityHeader *get_header_writable() { return &header_; }
 
 #if !defined(IMP_DOXYGEN) && !defined(SWIG)
-  //! Returns the x-location of the map
+  //! Returns the x-location of the map.
   /**
   \exception InvalidStateException The locations have not been calculated.
   */
@@ -257,7 +257,7 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
                     "x location requested before being calculated");
     return x_loc_.get();
   }
-  //! Returns the y-location of the map
+  //! Returns the y-location of the map.
   /**
   \exception InvalidStateException The locations have not been calculated.
   */
@@ -266,7 +266,7 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
                     "y location requested before being calculated");
     return y_loc_.get();
   }
-  //! Returns the z-location of the map
+  //! Returns the z-location of the map.
   /**
   \exception InvalidStateException The locations have not been calculated.
   */
@@ -279,24 +279,24 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
   double *get_data() const { return data_.get(); }
 #endif
 
-  //! Checks if two maps have the same origin
+  //! Checks if two maps have the same origin.
   /** \param[in] other the map to compare with
       \return true if the two maps have the same origin
    */
   bool same_origin(const DensityMap *other) const;
 
-  //! Checks if two maps have the same dimensions
+  //! Checks if two maps have the same dimensions.
   /** \param[in] other the map to compare with
       \return true if the two maps have the same dimensions
    */
   bool same_dimensions(const DensityMap *other) const;
 
-  //! Checks if two maps have the same voxel size
+  //! Checks if two maps have the same voxel size.
   /** \param[in] other the map to compare with
       \return true if the two maps have the same voxel size
    */
   bool same_voxel_size(const DensityMap *other) const;
-  //! Get the centroid of all voxels with density above a given threshold
+  //! Get the centroid of all voxels with density above a given threshold.
   /** \param[in] threshold the input threshold
   */
   algebra::Vector3D get_centroid(double threshold = 0.0) const;
@@ -313,25 +313,25 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
    */
   void add(const DensityMap *other);
 
-  //! Add a number to every voxel in the map
+  //! Add a number to every voxel in the map.
   /** \param[in] d Value to add
 
    */
   void add(Float d);
 
-  //! Pick the max value between two corresponding voxels between two maps
+  //! Pick the max value between two corresponding voxels between two maps.
   /** The result is kept in the map.
       \param[in] other the other map
       \note The two maps should have the same voxelsize and the same dimensions
    */
   void pick_max(const DensityMap *other);
 
-  //! Get the number of map voxels
+  //! Get the number of map voxels.
   long get_number_of_voxels() const {
     return header_.get_number_of_voxels();
   }
 
-  //! Set the map dimension and reset all voxels to 0
+  //! Set the map dimension and reset all voxels to 0.
   /** \param[in] nx x-dimension (voxels)
       \param[in] ny y-dimension (voxels)
       \param[in] nz z-dimension (voxels)
@@ -339,7 +339,7 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
    */
   void set_void_map(int nx, int ny, int nz);
 
-  //! Increase the dimension of the map
+  //! Increase the dimension of the map.
   /** The function pads zeroes to the right-upper section on the map.
       The original content of the map will be in the lower XYZ part of the map.
       \param[in] nx the number of voxels on the X axis
@@ -351,7 +351,7 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
    */
   void pad(int nx, int ny, int nz, float val = 0.0);
 
-  //! Create a new padded map
+  //! Create a new padded map.
   /** Given this map of size [nx,ny,nz],
       the new map is of size [2*mrg_x+nx,2*mrg_y+ny,2*mrg_z+nz].
       The new map will consist of the values of the old map,
@@ -370,7 +370,7 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
    */
   DensityMap *pad_margin(int mrg_x, int mrg_y, int mrg_z, float val = 0.0);
 
-  //! Create and return a new cropped map
+  //! Create and return a new cropped map.
   /** The margins are determined to be the bounding box
       with density values below the input
       \param[in] threshold used for cropping
@@ -378,7 +378,7 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
    */
   DensityMap *get_cropped(float threshold);
   
-  //! Create and return a new cropped map based on particles
+  //! Create and return a new cropped map based on particles.
   /** The map is cropped based on voxel proximity to a set of particles.
       All voxel centers farther than [distance] away from any
       particle center in [ps] will have their density value set to 0.0,
@@ -397,7 +397,7 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
   DensityMap *get_cropped(Particles ps, double distance, bool inverse=false,
 		          bool keep_map_dimensions=false);
 
-  //! Create and return a new cropped map with the given bounding box extent
+  //! Create and return a new cropped map with the given bounding box extent.
   /** \param[in] bb the bounding box
       \return the new cropped map.
       \note If the input bounding box is larger than the density box,
@@ -405,36 +405,36 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
    */
   DensityMap *get_cropped(const algebra::BoundingBox3D &bb);
 
-  //! Get the maximum value in a XY plane indicated by a Z index
+  //! Get the maximum value in a XY plane indicated by a Z index.
   float get_maximum_value_in_xy_plane(int z_ind);
-  //! Get the maximum value in a XZ plane indicated by a Y index
+  //! Get the maximum value in a XZ plane indicated by a Y index.
   float get_maximum_value_in_xz_plane(int y_ind);
-  //! Get the maximum value in a YZ plane indicated by a X index
+  //! Get the maximum value in a YZ plane indicated by a X index.
   float get_maximum_value_in_yz_plane(int x_ind);
 
-  //! Multiply in place each voxel in the map by the input factor
+  //! Multiply in place each voxel in the map by the input factor.
   /** The result is kept in the map.
       \param[in] factor the multiplication factor
    */
   void multiply(float factor);
 
-  //! Print the locations of all voxels with value above a given threshold
+  //! Print the locations of all voxels with value above a given threshold.
   std::string get_locations_string(float t);
 
-  //! Update the voxel size of the map
+  //! Update the voxel size of the map.
   void update_voxel_size(float new_apix);
 
-  //! Get the voxel size of the map
+  //! Get the voxel size of the map.
   /** \note Use update_voxel_size() to set the spacing value.
   */
   Float get_spacing() const { return header_.get_spacing(); }
   //! Calculates the coordinates that correspond to all voxels.
   void calc_all_voxel2loc();
-  //! Copy map into this map
+  //! Copy map into this map.
   void copy_map(const DensityMap *other);
   IMP_OBJECT_METHODS(DensityMap);
 #if !defined(IMP_DOXYGEN) && !defined(SWIG)
-  //! Convolute a kernel with a map and write results into current map
+  //! Convolute a kernel with a map and write results into current map.
   /**
      \param[in] other the map to convolute. It must have the same dimensions
                 as the current map.
@@ -444,7 +444,7 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
    */
   void convolute_kernel(DensityMap *other, double *kernel, int dim_len);
 
-  //! Convolute a kernel with this map and write results to this map
+  //! Convolute a kernel with this map and write results to this map.
   /**
      \param[in] kernel an array of kernel values. The data is in ZYX
      order, Z is the slowest.
@@ -463,7 +463,7 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
   int get_dim_index_by_location(float loc_val, int ind) const;
 
  protected:
-  //!update the header values  -- still in work
+  //!update the header values  -- still in work.
   void update_header();
   void reset_all_voxel2loc();
 
@@ -479,7 +479,7 @@ class IMPEMEXPORT DensityMap : public IMP::Object {
   //! precomputed and each one is of size nvox, where nvox is the
   //! size of the map)
   boost::scoped_array<float> x_loc_, y_loc_, z_loc_;
-  //! true if the locations have already been computed
+  //! true if the locations have already been computed.
   bool loc_calculated_;
 
   bool normalized_;
@@ -519,7 +519,7 @@ inline algebra::BoundingBoxD<3> get_bounding_box(const DensityMap *m) {
 }
 
 #if !defined(IMP_DOXYGEN) && !defined(SWIG)
-//! Calculate a bounding box around a 3D point within the EM grid
+//! Calculate a bounding box around a 3D point within the EM grid.
 /**
 \param[in] d_map the density map
 \param[in] x coordinates of the point to sample around
@@ -578,7 +578,7 @@ IMPEMEXPORT DensityMap *get_transformed(DensityMap *input,
 */
 IMPEMEXPORT DensityMap *get_resampled(DensityMap *input, double scaling);
 
-//! Rotate a density map into another map
+//! Rotate a density map into another map.
 /** Any existing contents of the `into` map are replaced. It is resized to
     cover the same region of space as the source map (but keeps its own
     spacing). Any density that is transformed outside of this region is lost,
@@ -602,7 +602,7 @@ inline bool get_interiors_intersect(const DensityMap *d1,
   return get_interiors_intersect(get_bounding_box(d1), get_bounding_box(d2));
 }
 #if 0
-//! Get a histogram of density values
+//! Get a histogram of density values.
 /**
 \param[in] dmap the density map to analyze
 \param[in] threshold only add voxels with value above this threshold
@@ -614,7 +614,7 @@ inline bool get_interiors_intersect(const DensityMap *d1,
 // get_density_histogram(const DensityMap *dmap, float threshold,int num_bins);
 #endif
 
-//! Get a segment of the map according to xyz indexes
+//! Get a segment of the map according to xyz indexes.
 /** \note the output map will cover the region
     [[nx_start,nx_end],[]ny_start,ny_end,[nz_start,nz_end]]
  */
@@ -622,15 +622,15 @@ IMPEMEXPORT DensityMap *get_segment(DensityMap *map_to_segment, int nx_start,
                                     int nx_end, int ny_start, int ny_end,
                                     int nz_start, int nz_end);
 
-//! Get a segment of the map covered by the input points
+//! Get a segment of the map covered by the input points.
 IMPEMEXPORT DensityMap *get_segment(DensityMap *map_to_segment,
                                     algebra::Vector3Ds vecs, float dist);
-//! Get a segment of the map covered by another map
+//! Get a segment of the map covered by another map.
 IMPEMEXPORT DensityMap *get_segment_by_masking(DensityMap *map_to_segment,
                                                DensityMap *mask,
                                                float mas_threshold);
 
-//! Return a map with 0 for all voxels below the threshold and 1 for those above
+//! Return a map with 0 for all voxels below the threshold and 1 for those above.
 /** \param[in] orig_map the map to binarize
     \param[in] threshold values below the threshold are set to 0 and 1 otherwise
     \param[in] reverse if true values above the threshold
@@ -639,7 +639,7 @@ IMPEMEXPORT DensityMap *get_segment_by_masking(DensityMap *map_to_segment,
 IMPEMEXPORT DensityMap *binarize(DensityMap *orig_map, float threshold,
                                  bool reverse = false);
 
-//! Return a map with 0 for all voxels below the threshold
+//! Return a map with 0 for all voxels below the threshold.
 /** \param[in] orig_map the map to threshold
     \param[in] threshold values below the threshold are set to 0 and
                          left unchanged otherwise
@@ -657,7 +657,7 @@ IMPEMEXPORT DensityMap *multiply(const DensityMap *m1, const DensityMap *m2);
  */
 IMPEMEXPORT double convolute(const DensityMap *m1, const DensityMap *m2);
 
-//! Return the sum of all voxels
+//! Return the sum of all voxels.
 IMPEMEXPORT double get_sum(const DensityMap *m1);
 
 //! Return a map where each voxel is the maximum value from the input maps.
@@ -665,20 +665,20 @@ IMPEMEXPORT double get_sum(const DensityMap *m1);
  */
 IMPEMEXPORT DensityMap *get_max_map(DensityMaps maps);
 
-//! Return a new map with an updated spacing
+//! Return a new map with an updated spacing.
 /** Input data is interpolated accordingly.
  */
 IMPEMEXPORT
 DensityMap *interpolate_map(DensityMap *in_map, double new_spacing);
 
-//! Return a dense grid containing the voxels of the passed density map
+//! Return a dense grid containing the voxels of the passed density map.
 /** The returned grid has the same bounding box as the map.
  */
 IMPEMEXPORT
 algebra::GridD<3, algebra::DenseGridStorageD<3, float>, float> get_grid(
     DensityMap *in_map);
 
-//! Create a density map from an arbitrary IMP::algebra::GridD
+//! Create a density map from an arbitrary IMP::algebra::GridD.
 template <class S, class V, class E>
 inline DensityMap *create_density_map(
     const IMP::algebra::GridD<3, S, V, E> &arg) {
@@ -718,7 +718,7 @@ IMPEMEXPORT
 DensityMap *create_density_map(algebra::DenseGrid3D<double> &grid);
 
 
-//! Return a binarized map with 1 for voxels that are internal in the input map
+//! Return a binarized map with 1 for voxels that are internal in the input map.
 /** \relates DensityMap
  */
 IMPEMEXPORT

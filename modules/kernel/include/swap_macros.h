@@ -2,7 +2,7 @@
  *  \file IMP/swap_macros.h
  *  \brief Macros to help with swapping two objects.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -55,7 +55,7 @@
 #define IMP_SWAP_3(Name)
 #endif
 
-//! Swap two member variables assuming the other object is called o
+//! Swap two member variables assuming the other object is called o.
 /** Swap the member \c var_name of the two objects (this and o).
  */
 #define IMP_SWAP_MEMBER(var_name) swap(var_name, o.var_name)

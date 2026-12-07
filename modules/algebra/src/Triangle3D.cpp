@@ -1,8 +1,8 @@
 /**
  *  \file  Triangle3D.cpp
- *  \brief simple implementation of triangles in 3D
+ *  \brief simple implementation of triangles in 3D.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 #include <IMP/algebra/Triangle3D.h>
 #include <IMP/algebra/Segment3D.h>
@@ -10,7 +10,7 @@
 IMPALGEBRA_BEGIN_NAMESPACE
 
 namespace {
-//! Return true if the vectors are parallel
+//! Return true if the vectors are parallel.
 bool get_are_parallel(const Vector3D &v1, const Vector3D &v2) {
   double dot_p = v1 * v2;
   double det1 = v1.get_magnitude();

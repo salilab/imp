@@ -1,11 +1,11 @@
 /**
  *  \file IMP/kinematics/CompositeJoint.h
  *  \brief a joint composed of several joints, applied on the same
- *         pair of rigid bodies
+ *         pair of rigid bodies.
  *  \authors Dina Schneidman, Barak Raveh
  *
 
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKINEMATICS_COMPOSITE_JOINT_H
@@ -24,7 +24,7 @@ IMPKINEMATICS_BEGIN_NAMESPACE
 
 class KinematicForest;
 
-//! Joint that combines several inner joints, acting on the same rigid body pair
+//! Joint that combines several inner joints, acting on the same rigid body pair.
 class IMPKINEMATICSEXPORT CompositeJoint : public Joint {
  public:
   //! Constructor.
@@ -43,7 +43,7 @@ class IMPKINEMATICSEXPORT CompositeJoint : public Joint {
   CompositeJoint(IMP::core::RigidBody parent, IMP::core::RigidBody child,
                  Joints joints = Joints());
 
-  //! Adds a joint at the end of the list (closest to the child rigid body)
+  //! Adds a joint at the end of the list (closest to the child rigid body).
   /**
      @note the joint must have the same parent and child as the composite
            joint
@@ -57,7 +57,7 @@ class IMPKINEMATICSEXPORT CompositeJoint : public Joint {
     joints_.push_back(j);
   }
 
-  //! Adds a joint at the front of the list (closest to the parent rigid body)
+  //! Adds a joint at the front of the list (closest to the parent rigid body).
   /** @note the joint must have the same parent and child as the composite
            joint
    */
@@ -96,7 +96,7 @@ class IMPKINEMATICSEXPORT CompositeJoint : public Joint {
 #endif
 
  protected:
-  //! Update the child node reference frame by applying all the inner joints
+  //! Update the child node reference frame by applying all the inner joints.
   virtual void update_child_node_reference_frame() const override;
 
   /**

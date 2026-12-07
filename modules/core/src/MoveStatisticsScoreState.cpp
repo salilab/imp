@@ -1,7 +1,8 @@
 /**
- *  \file Clustering.cpp   \brief Holds data points to cluster using k-means
+ *  \file MoveStatisticsScoreState.cpp
+ *  \brief Keep track of statistics about how particles move.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <IMP/core/MoveStatisticsScoreState.h>

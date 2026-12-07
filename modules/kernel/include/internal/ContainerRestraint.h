@@ -63,15 +63,15 @@ class ContainerRestraint : public Restraint {
   IMP_OBJECT_METHODS(ContainerRestraint);
   ;
 
-  //! Get the container used to store Particles
+  //! Get the container used to store Particles.
   typename Container::ContainedTypes get_arguments() const {
     return pc_->get();
   }
 
-  //! Get the score object used in this restraint
+  //! Get the score object used in this restraint.
   Score *get_score() const { return acc_->get_score_object(); }
 
-  //! Get the container object used in this restraint
+  //! Get the container object used in this restraint.
   Container *get_container() const { return pc_; }
 
   Restraints do_create_decomposition() const override;

@@ -1,8 +1,8 @@
 /**
  *  \file IMP/core/RigidBodyDistancePairScore.h
- *  \brief Act on the distance between two rigid bodies
+ *  \brief Act on the distance between two rigid bodies.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_RIGID_BODY_DISTANCE_PAIR_SCORE_H
@@ -17,7 +17,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Accelerated computation of the distance between two rigid bodies
+//! Accelerated computation of the distance between two rigid bodies.
 /** Rigid bodies are made of a collection of particles whose internal
     relationships don't change. The distance between two rigid bodies
     can be defined as the minimal distance over all bipartite pairs

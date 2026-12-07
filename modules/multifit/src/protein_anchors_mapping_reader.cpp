@@ -1,6 +1,6 @@
 /**
  *  \file protein_anchors_mapping_reader.cpp
- *  \brief handles reading matches between a protein and its anchors
+ *  \brief handles reading matches between a protein and its anchors.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

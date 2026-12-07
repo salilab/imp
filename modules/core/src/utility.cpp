@@ -1,8 +1,8 @@
 /**
  *  \file core/utility.cpp
- *  \brief Functions to perform simple functions on a set of particles
+ *  \brief Functions to perform simple functions on a set of particles.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include "IMP/core/utility.h"

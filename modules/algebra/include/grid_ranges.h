@@ -1,7 +1,8 @@
 /**
- *  \file IMP/algebra/grid_ranges.h   \brief A class to represent a voxel grid.
+ *  \file IMP/algebra/grid_ranges.h
+ *  \brief The ranges of indexes covered by grids.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -125,7 +126,7 @@ class BoundedGridRangeD {
   explicit BoundedGridRangeD(const Ints& counts) {
     set_number_of_voxels(counts);
   }
-  //! Return the number of voxels in a certain direction
+  //! Return the number of voxels in a certain direction.
   unsigned int get_number_of_voxels(unsigned int i) const {
     IMP_INTERNAL_CHECK(D == -1 || i < static_cast<unsigned int>(D),
                        "Only D: " << i);
@@ -138,7 +139,7 @@ class BoundedGridRangeD {
     }
     return ret;
   }
-  //! Get the past-end voxel
+  //! Get the past-end voxel.
   ExtendedGridIndexD<D> get_end_index() const { return d_; }
 
   IMP_SHOWABLE_INLINE(BoundedGridRangeD, out << "BoundedStorageD" << D);
@@ -242,14 +243,14 @@ class BoundedGridRangeD {
   }
   /* @} */
 
-  //! Convert a ExtendedIndex into a real Index if possible
+  //! Convert a ExtendedIndex into a real Index if possible.
   /** The passed index must be part of the grid
    */
   GridIndexD<D> get_index(const ExtendedGridIndexD<D>& v) const {
     IMP_USAGE_CHECK(get_has_index(v), "Passed index not in grid " << v);
     return GridIndexD<D>(v.begin(), v.end());
   }
-  //! Return true if the ExtendedIndex is also a normal index value
+  //! Return true if the ExtendedIndex is also a normal index value.
   bool get_has_index(const ExtendedGridIndexD<D>& v) const {
     for (unsigned int i = 0; i < d_.get_dimension(); ++i) {
       if (v[i] < 0 || v[i] >= static_cast<int>(get_number_of_voxels(i))) {
@@ -258,7 +259,7 @@ class BoundedGridRangeD {
     }
     return true;
   }
-  //! Return the ExtendedGridIndexD of all zeros
+  //! Return the ExtendedGridIndexD of all zeros.
   ExtendedGridIndexD<D> get_minimum_extended_index() const {
     ExtendedGridIndexD<D> ret(d_);
     for (unsigned int i = 0; i < ret.get_dimension(); ++i) {
@@ -266,7 +267,7 @@ class BoundedGridRangeD {
     }
     return ret;
   }
-  //! Return the index of the maximal cell
+  //! Return the index of the maximal cell.
   ExtendedGridIndexD<D> get_maximum_extended_index() const {
     ExtendedGridIndexD<D> ret = d_;
     for (unsigned int i = 0; i < ret.get_dimension(); ++i) {

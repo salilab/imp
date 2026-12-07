@@ -1,8 +1,8 @@
 /**
  *  \file IMP/display/writer_macros.h
- *  \brief macros for display classes
+ *  \brief macros for display classes.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPDISPLAY_WRITER_MACROS_H
@@ -10,7 +10,7 @@
 #include "Writer.h"
 #include <memory>
 
-//! Define information for an TextWriter object
+//! Define information for an TextWriter object.
 /** This macro declares the methods do_open, do_close, add_geometry
     and show, and defines the destructor and get_version_info.
 */

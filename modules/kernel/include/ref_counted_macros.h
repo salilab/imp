@@ -2,7 +2,7 @@
  *  \file IMP/ref_counted_macros.h
  *  \brief Macros to help with reference counting.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -12,7 +12,7 @@
 #include "utility_macros.h"
 
 #if defined(IMP_DOXYGEN)
-//! Set up destructor for a ref counted object
+//! Set up destructor for a ref counted object.
 /** This macro defines a virtual destructor for a ref counted object.
     Ideally, the destructor would be defined private, so that the object
     cannot be declared on the stack and so must be ref counted, but in

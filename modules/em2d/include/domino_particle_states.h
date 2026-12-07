@@ -1,9 +1,9 @@
 /**
  *  \file IMP/em2d/domino_particle_states.h
  *  \brief Particles states for a rigid body that is going to be
- *projected
+ *projected.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -52,10 +52,10 @@ class IMPEM2DEXPORT GridStates : public domino::ParticleStates {
     number_of_states_ = positions_.size() * orientations_.size();
   };
 
-  //! Returns the position corresponding to the state i
+  //! Returns the position corresponding to the state i.
   algebra::Vector3D get_position(unsigned int i) const;
 
-  //! Returns the orientation corresponding to the state i
+  //! Returns the orientation corresponding to the state i.
   algebra::Rotation3D get_orientation(unsigned int i) const;
 
   virtual unsigned int get_number_of_particle_states() const override;

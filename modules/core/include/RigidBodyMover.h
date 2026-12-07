@@ -1,6 +1,6 @@
 /**
  *  \file IMP/core/RigidBodyMover.h
- *  \brief A mover that transforms a rigid body
+ *  \brief A mover that transforms a rigid body.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -21,7 +21,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Modify the transformation of a rigid body
+//! Modify the transformation of a rigid body.
 /** The transformation of the rigid body is moved in two ways -
     the translation is moved with a ball of given size, and the
     rotation changed up to a given maximum angle. In both cases

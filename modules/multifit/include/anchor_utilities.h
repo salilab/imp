@@ -1,8 +1,8 @@
 /**
  *  \file IMP/multifit/anchor_utilities.h
- *  \brief Common functions in anchor calculations
+ *  \brief Common functions in anchor calculations.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -36,7 +36,7 @@ void get_anchors_for_density(em::DensityMap *dmap, int number_of_means,
                              std::string cmm_filename, std::string seg_filename,
                              std::string txt_filename);
 
-//! Get lists of anchors that match a sequence of secondary structures
+//! Get lists of anchors that match a sequence of secondary structures.
 /**
    \param[in] ad The AnchorsData
    \param[in] ssrs The SecondaryStructureResidue particles to match

@@ -1,6 +1,6 @@
 /**
  *  \file IMP/internal/random_number_generation_boost.h
- *  \brief GPU or CPU pooled random number generation
+ *  \brief GPU or CPU pooled random number generation.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

@@ -1,8 +1,8 @@
 /**
  *  \file IMP/core/RigidBodyTunneler.h
- *  \brief A mover that transform a rigid body
+ *  \brief A mover that transform a rigid body.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -22,7 +22,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Modify the transformation of a rigid body
+//! Modify the transformation of a rigid body.
 /** Provided a number of entry points, this mover will propose random
  * translations of the rigid body from the closest entry point to a randomly
  * chosen other one. Moves that do not end up in the target exit area will be
@@ -63,7 +63,7 @@ class IMPCOREEXPORT RigidBodyTunneler : public MonteCarloMover {
                     ParticleIndex ref, double k,
                     double move_probability = 1.);
 
-  //! add entry point
+  //! add entry point.
   /** each entry point is a list of coordinates that matches the number of rigid
    * bodies in pis (see constructor)
    * If there are N rigid bodies in pis, then an entry point is
@@ -77,23 +77,23 @@ class IMPCOREEXPORT RigidBodyTunneler : public MonteCarloMover {
    */
   void add_entry_point(Floats fl);
 
-  /// Statistics
+  /// Statistics.
   void reset_stats();
   unsigned get_number_of_rejected_moves() const { return num_rejected_; }
   unsigned get_number_of_proposed_moves() const { return num_proposed_; }
   unsigned get_number_of_impossible_moves() const { return num_impossible_; }
   unsigned get_number_of_calls() const { return num_calls_; }
 
-  //! returns center of mass and quaternion of rotation wrt ref
+  //! returns center of mass and quaternion of rotation wrt ref.
   static Floats get_reduced_coordinates(Model* m,
                                         ParticleIndex target,
                                         ParticleIndex ref);
 
-  //! returns center of mass and quaternion of rotation of pi
+  //! returns center of mass and quaternion of rotation of pi.
   static Floats get_reduced_coordinates(Model* m,
                                         ParticleIndex pi);
 
-  /// sets rigid body coordinates in the reference frame of ref
+  /// sets rigid body coordinates in the reference frame of ref.
   static void set_reduced_coordinates(Model* m,
                                       ParticleIndex target,
                                       ParticleIndex ref,

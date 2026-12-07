@@ -215,7 +215,7 @@ class IMPKERNELEXPORT Restraint : public ModelObject {
                  const ParticleIndexes &reset_pis) const;
 #endif
 
-  //! Decompose this restraint into constituent terms
+  //! Decompose this restraint into constituent terms.
   /** Given the set of input particles, decompose the restraint into parts
       that are as simple as possible. For many restraints, the simplest
       part is simply the restraint itself.
@@ -229,7 +229,7 @@ class IMPKERNELEXPORT Restraint : public ModelObject {
    */
   Restraint *create_decomposition() const;
 
-  //! Decompose this restraint into constituent terms for the current conf
+  //! Decompose this restraint into constituent terms for the current conf.
   /** \return a decomposition that is value for the current conformation,
       but will not necessarily be valid if any of the particles are
       changed. This is the same as create_decomposition() for
@@ -293,15 +293,15 @@ class IMPKERNELEXPORT Restraint : public ModelObject {
    */
   virtual double get_last_score() const { return last_score_; }
 
-  //! Get the unweighted score from the last-but-one time it was evaluated
+  //! Get the unweighted score from the last-but-one time it was evaluated.
   /** \see get_last_score
     */
   double get_last_last_score() const { return last_last_score_; }
 
-  //! Return whether this restraint wraps a number of other restraints
+  //! Return whether this restraint wraps a number of other restraints.
   bool get_is_aggregate() const { return is_aggregate_; }
 
-  //! Return whether this restraint provides custom logic for reset moves
+  //! Return whether this restraint provides custom logic for reset moves.
   bool get_is_custom_reset() const { return is_custom_reset_; }
 
   /** Return whether this restraint violated its maximum last time it was

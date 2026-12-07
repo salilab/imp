@@ -1,8 +1,8 @@
 /**
  *  \file IMP/em/SpiderHeader.h
- *  \brief Header for Spider and Xmipp formats
+ *  \brief Header for Spider and Xmipp formats.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 
 #ifndef IMPEM_SPIDER_HEADER_H
@@ -13,15 +13,15 @@
 
 IMPEM_BEGIN_NAMESPACE
 
-//! Header for Spider images. IMP-EM is designed to be compatible with it
+//! Header for Spider images. IMP-EM is designed to be compatible with it.
 struct SpiderHeader {
-  //! Number of slices (=1 for images)
+  //! Number of slices (=1 for images).
   float fNslice;
-  //! Number of rows
+  //! Number of rows.
   float fNrow;
-  //! Total number of records
+  //! Total number of records.
   float fNrec;
-  //! Auxiliary number used to compute the number of records
+  //! Auxiliary number used to compute the number of records.
   float fNlabel;
   //! FILE TYPE SPECIFIER.
   /**
@@ -43,41 +43,41 @@ struct SpiderHeader {
    * INTO THIS LABEL RECORD (SEE FOLLOWING WORDS)
    */
   float fImami;
-  //! maximum value in the image
+  //! maximum value in the image.
   float fFmax;
-  //! minimum value in the image
+  //! minimum value in the image.
   float fFmin;
-  //! average value
+  //! average value.
   float fAv;
-  //! Standard deviation. If -1 it means that it has no been computed
+  //! Standard deviation. If -1 it means that it has no been computed.
   float fSig;
   //! FLAG INDICATING IF THE HISTOGRAM HAS BE COMPUTED. NOT USED IN 3D FILES!
   float fIhist;  // It is obsolete in Spider
-  //! Number of columns
+  //! Number of columns.
   float fNcol;
-  //! number of records in file header (label)
+  //! number of records in file header (label).
   float fLabrec;
   //! flag that tilt angles are present.
   float fIangle;
-  //! 1st Euler rotation angle (Rot) (ZYZ convention)
+  //! 1st Euler rotation angle (Rot) (ZYZ convention).
   float fPhi;
-  //! 2nd Euler rotation angle (Tilt) (ZYZ convention)
+  //! 2nd Euler rotation angle (Tilt) (ZYZ convention).
   float fTheta;
-  //! 3rd Euler rotation angle (Psi) (ZYZ convention)
+  //! 3rd Euler rotation angle (Psi) (ZYZ convention).
   float fPsi;
-  //! X TRANSLATION
+  //! X TRANSLATION.
   float fXoff;
-  //! Y TRANSLATION
+  //! Y TRANSLATION.
   float fYoff;
-  //! Z TRANSLATION
+  //! Z TRANSLATION.
   float fZoff;
-  //! SCALE
+  //! SCALE.
   float fScale;
-  //! Total number of bytes in the header
+  //! Total number of bytes in the header.
   float fLabbyt;
-  //! RECORD LENGTH IN BYTES
+  //! RECORD LENGTH IN BYTES.
   float fLenbyt;
-  //! this is a Spider incongruence. 24 bytes without meaning
+  //! this is a Spider incongruence. 24 bytes without meaning.
   char fNothing[24];
   //! THAT ANGLES ARE SET.
   /**
@@ -97,7 +97,7 @@ struct SpiderHeader {
   float fAngle1;             //! angle info
   float fr1;
   float fr2;  //! lift up cosine mask parameters
-  //! For Radon transforms
+  //! For Radon transforms.
   float RTflag;  //! 1=RT, 2=FFT(RT)
   float Astart;
   float Aend;
@@ -106,9 +106,9 @@ struct SpiderHeader {
   float Tstart;
   float Tend;
   float Tinc;  //! 4*3 = 12, 12+28 = 40B
-  //! For Max-Likelihood refinement (Xmipp compatibility)
+  //! For Max-Likelihood refinement (Xmipp compatibility).
   float Weight;
-  //! 0= no flipping , 1= flipping  (Xmipp compatibility)
+  //! 0= no flipping , 1= flipping  (Xmipp compatibility).
   float Flip;
   //! Empty field in the SPIDER header format.
   /**
@@ -116,11 +116,11 @@ struct SpiderHeader {
    * empty 700-76-40=624-40-8= 576 bytes
    */
   char empty[576];
-  //! date
+  //! date.
   char szIDat[12];
-  //! time of creation
+  //! time of creation.
   char szITim[8];
-  //! Title
+  //! Title.
   char szITit[160];
 
   void show(std::ostream& out) const { out << "SpiderHeader"; }

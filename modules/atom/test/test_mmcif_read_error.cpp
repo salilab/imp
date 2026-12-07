@@ -1,6 +1,6 @@
 /**
  *  \file test_mmcif_read_error.cpp
- *  \brief Test that errors reading from a stream are reported
+ *  \brief Test that errors reading from a stream are reported.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

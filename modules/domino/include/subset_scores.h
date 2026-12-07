@@ -1,8 +1,8 @@
 /**
  *  \file IMP/domino/subset_scores.h
- *  \brief A Bayesian inference-based sampler.
+ *  \brief Cache restraint scores for subsets.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -169,7 +169,7 @@ class IMPDOMINOEXPORT RestraintCache : public Object {
   /** Recursively process the passed restraints (and sets) so all contained
       restraints and sets that have maximum are known.*/
   void add_restraints(const RestraintsAdaptor &rs);
-  //! Get the score of a set or restraint
+  //! Get the score of a set or restraint.
   /** The returned score will be std::numeric_limits<double>::max()
       if any of the limits are violated.
 
@@ -188,7 +188,7 @@ class IMPDOMINOEXPORT RestraintCache : public Object {
   double get_score(Restraint *r, const Subset &s,
                    const Assignment &a) const;
 
-  //! Make it so Restraint::get_last_score() returns the score
+  //! Make it so Restraint::get_last_score() returns the score.
   /** This is useful when writing the restraints to disk, as that
       code often goes off the last score to avoid recomputing the
       restraints.*/

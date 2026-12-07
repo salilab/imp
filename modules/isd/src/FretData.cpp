@@ -1,8 +1,8 @@
 /**
  *  \file isd/FretData.cpp
- *  \brief Auxiliary class useful for FRET_R restraint
+ *  \brief Auxiliary class useful for FRET_R restraint.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <IMP/isd/FretData.h>

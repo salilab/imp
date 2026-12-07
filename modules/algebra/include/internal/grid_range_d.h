@@ -1,5 +1,6 @@
 /**
- *  \file grid_range_D.h   \brief Simple D vector class.
+ *  \file IMP/algebra/internal/grid_range_d.h
+ *  \brief Iteration over the vertices of a grid.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -78,7 +79,7 @@ class GridIteratorD {
   }
 };
 
-//! A Boost.Range over the vertices of a grid
+//! A Boost.Range over the vertices of a grid.
 /** This range range the VectorD objects whose coordinates
     are
     \f$ \mathbf{v}= \mathbf{\min}+ \sum_i q_i \hat{\mathbf{x}}_i \f$
@@ -95,7 +96,7 @@ class GridRangeD {
  public:
   typedef GridIteratorD<D> iterator;
   typedef iterator const_iterator;
-  //! Create a new range on the volume [min, max] with step step
+  //! Create a new range on the volume [min, max] with step step.
   GridRangeD(const BoundingBoxD<D> &bb, double step)
       : data_(new GridRangeData<D>(bb, step)) {}
 #if !defined(SWIG)

@@ -1,8 +1,8 @@
 /**
  *  \file IMP/container/ClosePairContainer.h
- *  \brief Return all pairs from a SingletonContainer
+ *  \brief Return all close pairs from a SingletonContainer.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCONTAINER_CLOSE_PAIR_CONTAINER_H
@@ -17,7 +17,7 @@
 IMPCONTAINER_BEGIN_NAMESPACE
 
 /** \brief Return all close unordered pairs of particles taken from
-    the SingletonContainer
+    the SingletonContainer.
 
 The ClosePairContainer class maintains a list of particle pairs whose
 distance (opportunely defined by the decorator, eg., sphere surface
@@ -81,7 +81,7 @@ class IMPCONTAINEREXPORT ClosePairContainer :
   IMP_OBJECT_SERIALIZE_DECL(ClosePairContainer);
 
  public:
-  //! Get the individual particles from the passed SingletonContainer
+  //! Get the individual particles from the passed SingletonContainer.
   /**
      Creates a close pair container associated with c.
    */
@@ -89,7 +89,7 @@ class IMPCONTAINEREXPORT ClosePairContainer :
                      double slack = 1,
                      std::string name = "ClosePairContainer%1%");
 
-  //! Get the individual particles from the passed SingletonContainer
+  //! Get the individual particles from the passed SingletonContainer.
   /**
      Creates a close pair container associated with c. The passed
      core::ClosePairsFinder is used to generate the list of close

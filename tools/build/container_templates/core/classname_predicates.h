@@ -2,7 +2,7 @@
  *  \file IMP/core/classname_predicates.h
  *  \brief Define some predicates.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_CLASSNAME_PREDICATES_H
@@ -47,7 +47,7 @@ class IMPCOREEXPORT ConstantClassnamePredicate : public ClassnamePredicate {
   IMP_OBJECT_METHODS(ConstantClassnamePredicate);
 };
 
-//! Return a unique predicate value for each unordered set of ParticleTypes
+//! Return a unique predicate value for each unordered set of ParticleTypes.
 /** When applied to a set of particles that are decorated with the
     Typed decorator, this returns a value that is a function of all of
     the types. The order of the particles does not matter.
@@ -77,7 +77,7 @@ class IMPCOREEXPORT UnorderedTypeClassnamePredicate
   IMP_OBJECT_METHODS(UnorderedTypeClassnamePredicate);
 };
 
-//! Return a unique predicate value for each ordered set of ParticleTypes
+//! Return a unique predicate value for each ordered set of ParticleTypes.
 /** When applied to a set of particles that are decorated with the
     Typed decorator, this returns a value that is a function of all of
     the types. The order of the particles matters.
@@ -89,11 +89,11 @@ class IMPCOREEXPORT OrderedTypeClassnamePredicate : public ClassnamePredicate {
  public:
   OrderedTypeClassnamePredicate(std::string name =
                                     "OrderedTypeClassnamePredicate%1%");
-  //! Compute the predicate for specified types
+  //! Compute the predicate for specified types.
   int get_value(const core::ParticleTypes &types) {
     return internal::get_ordered_type_hash(types);
   }
-  //! Compute the predicate for types of specific pi
+  //! Compute the predicate for types of specific pi.
   virtual int get_value_index(Model *m, PASSINDEXTYPE pi) const
       override {
     return internal::get_ordered_type_hash(m, pi);

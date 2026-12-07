@@ -1,5 +1,6 @@
 /**
- *  \file IMP/algebra/grid_utility.h  Utility functions for working with grids.
+ *  \file IMP/algebra/grid_utility.h
+ *  \brief Utility functions for working with grids.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -25,7 +26,7 @@ inline Value get_linearly_interpolated(
   return internal::get_interpolation_value(g, pt);
 }
 
-//! Use trilinear interpolation to compute a smoothed value at v
+//! Use trilinear interpolation to compute a smoothed value at v.
 /** The voxel values are assumed to be at the center of the voxel
     and the passed outside value is used for voxels outside the
     grid. The type Voxel must support get_linearly_interpolated().

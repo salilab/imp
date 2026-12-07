@@ -271,7 +271,7 @@ struct Validator {
 }
 
 bool Hierarchy::get_is_valid(bool print_info) const {
-  //! Don't fail if we were default constructed
+  //! Don't fail if we were default constructed.
   if (!IMP::Decorator::get_is_valid()) {
     return false;
   }

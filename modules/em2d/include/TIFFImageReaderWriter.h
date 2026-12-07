@@ -1,6 +1,6 @@
 /**
  *  \file IMP/em2d/TIFFImageReaderWriter.h
- *  \brief Management of reading/writing TIFF images
+ *  \brief Management of reading/writing TIFF images.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -14,7 +14,7 @@
 
 IMPEM2D_BEGIN_NAMESPACE
 
-//! Management of reading/writing TIFF images
+//! Management of reading/writing TIFF images.
 class IMPEM2DEXPORT TIFFImageReaderWriter : public ImageReaderWriter {
 
  public:
@@ -36,7 +36,7 @@ class IMPEM2DEXPORT TIFFImageReaderWriter : public ImageReaderWriter {
   void read_from_floats(const String &, em::ImageHeader &,
                         DoubleMatrix &) const override {}
 
-  //! Reads an image file in TIFF format
+  //! Reads an image file in TIFF format.
   /*!
     \param[in] filename file to read
     \param[in] header header to store the info
@@ -50,7 +50,7 @@ class IMPEM2DEXPORT TIFFImageReaderWriter : public ImageReaderWriter {
   void read_from_ints(const String &filename, em::ImageHeader &header,
                       DoubleMatrix &data) const override;
 
-  //! Writes an EM image in TIFF format
+  //! Writes an EM image in TIFF format.
   /*!
     \param[in] filename file to write
     \param[in] header header with the image info

@@ -1,6 +1,6 @@
 /**
  *  \file Nuisance.cpp
- *  \brief defines a one-dimensional nuisance parameter (sigma, gamma, ...)
+ *  \brief defines a one-dimensional nuisance parameter (sigma, gamma, ...).
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

@@ -1,8 +1,8 @@
 /**
  *  \file IMP/isd/GaussianAnchorEMRestraint.h
- *  \brief Restraint between two sets of anchor points "model" and "EM density"
+ *  \brief Restraint between two sets of anchor points "model" and "EM density".
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -20,14 +20,14 @@
 
 IMPISD_BEGIN_NAMESPACE
 
-//! Restraint between two sets of anchor points "model" and "EM density"
+//! Restraint between two sets of anchor points "model" and "EM density".
 /** \note This class is obsolete - use GaussianEMRestraint instead. It exists
           solely to support older applications of IMP that used this method.
  */
 class IMPISDEXPORT GaussianAnchorEMRestraint : public ISDRestraint
 {
 public:
-  //! Constructor
+  //! Constructor.
   /**
       \param[in] model_ps particles for the model GMM
       \param[in] model_sigs sigmas for the model GMM

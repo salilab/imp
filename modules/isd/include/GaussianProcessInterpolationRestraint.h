@@ -1,8 +1,8 @@
 /**
  *  \file IMP/isd/GaussianProcessInterpolationRestraint.h
- *  \brief Restraint and ScoreState for GaussianProcessInterpolation
+ *  \brief Restraint and ScoreState for GaussianProcessInterpolation.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPISD_GAUSSIAN_PROCESS_INTERPOLATION_RESTRAINT_H
@@ -23,7 +23,7 @@ IMPISD_BEGIN_NAMESPACE
 
 class GaussianProcessInterpolationScoreState;
 
-//! gaussian process restraint
+//! gaussian process restraint.
 /* the restraint is a multivariate normal distribution on the vector of
 * observations with mean and standard deviation given by the posterior of the
 * gaussian process.
@@ -54,20 +54,20 @@ class IMPISDEXPORT GaussianProcessInterpolationRestraint
       calling model.evaluate(False) is enough. */
   double get_probability() const { return mvn_->density(); }
 
-  //! Use conjugate gradients when possible (default false)
+  //! Use conjugate gradients when possible (default false).
   void set_use_cg(bool use, double tol) { mvn_->set_use_cg(use, tol); }
 
-  //! Get minus log normalization and minus exponent separately
+  //! Get minus log normalization and minus exponent separately.
   double get_minus_log_normalization() const;
   double get_minus_exponent() const;
 
-  //! Get hessian of the minus log likelihood
+  //! Get hessian of the minus log likelihood.
   Eigen::MatrixXd get_hessian() const;
 
-  //! Get log determinant of hessian
+  //! Get log determinant of hessian.
   double get_logdet_hessian() const;
 
-  //! call this one from Python
+  //! call this one from Python.
   FloatsList get_hessian(bool unused) const;
 
  public:

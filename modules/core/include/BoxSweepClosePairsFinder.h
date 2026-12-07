@@ -2,7 +2,7 @@
  *  \file IMP/core/BoxSweepClosePairsFinder.h
  *  \brief Test all pairs of particles to find close pairs.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_BOX_SWEEP_CLOSE_PAIRS_FINDER_H
@@ -14,7 +14,7 @@
 IMPCORE_BEGIN_NAMESPACE
 
 #if defined(IMP_DOXYGEN) || defined(IMP_CORE_USE_IMP_CGAL)
-//! Find all nearby pairs by sweeping the bounding boxes
+//! Find all nearby pairs by sweeping the bounding boxes.
 /** This method is much faster than the quadratic one when
     there are are large sets of points.
 

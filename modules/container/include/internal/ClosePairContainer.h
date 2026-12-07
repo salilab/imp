@@ -1,8 +1,8 @@
 /**
  *  \file container/internal/ClosePairContainer.h
- *  \brief Internal class of close pair container
+ *  \brief Internal class of close pair container.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCONTAINER_INTERNAL_CONTAINER_CLOSE_PAIR_CONTAINER_H

@@ -3,7 +3,7 @@
  *  \brief utilities for output "sink", including classes ParticleSink,
  *         ParticlePairSink, ParticleIndexPairSink, etc.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_INTERNAL_SINKS_H
@@ -62,7 +62,7 @@ struct ParticlePairSink {
   ParticlePairSink(Model *m, const PairPredicates &filters,
                    ParticlePairsTemp &out)
       : m_(m), filters_(filters), out_(out) {}
-  //! add the pair (a,b) to out_ (if it doesn't fit any filter)
+  //! add the pair (a,b) to out_ (if it doesn't fit any filter).
   bool add(ParticleIndex a, ParticleIndex b) {
     if (get_filters_contains(m_, filters_, ParticleIndexPair(a, b)))
       return false;

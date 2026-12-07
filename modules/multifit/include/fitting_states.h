@@ -1,8 +1,8 @@
 /**
  *  \file IMP/multifit/fitting_states.h
- *  \brief Fitting states
+ *  \brief Fitting states.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

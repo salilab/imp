@@ -1,8 +1,8 @@
 /**
  *  \file internal/log.h
- *  \brief Various useful utilities
+ *  \brief Various useful utilities.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKERNEL_INTERNAL_LOG_H

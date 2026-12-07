@@ -1,10 +1,10 @@
 /**
  *  \file TransformationJoint.cpp
  *  \brief a kinematic joints between rigid bodies that allows any
- *         transformation
+ *         transformation.
  *  \authors Dina Schneidman, Barak Raveh
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <IMP/kinematics/KinematicForest.h>

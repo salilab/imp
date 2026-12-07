@@ -1,6 +1,6 @@
 /**
  *  \file IMP/domino/particle_states.h
- *  \brief A Bayesian inference-based sampler.
+ *  \brief Handle the states for particles.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -39,7 +39,7 @@ class IMPDOMINOEXPORT ParticleStates : public IMP::Object {
   ParticleStates(std::string name = "ParticleStates %1%") : Object(name) {}
   virtual unsigned int get_number_of_particle_states() const = 0;
   virtual void load_particle_state(unsigned int, Particle *) const = 0;
-  //! Return an embedding of the state
+  //! Return an embedding of the state.
   /** By default this just returns a 1D vector containing the index.
       The vector needs to have the same dimension for each value of
       i.
@@ -48,7 +48,7 @@ class IMPDOMINOEXPORT ParticleStates : public IMP::Object {
     Floats f(1, i);
     return algebra::VectorKD(f.begin(), f.end());
   }
-  //! Return the state closest to a given embedding
+  //! Return the state closest to a given embedding.
   virtual unsigned int get_nearest_state(const algebra::VectorKD &v) const {
     IMP_INTERNAL_CHECK(v.get_dimension() == 1,
                        "This is not a defaultly produced"
@@ -97,7 +97,7 @@ class IMPDOMINOEXPORT ParticleStatesTable : public IMP::Object {
     std::sort(ret.begin(), ret.end());
     return ret;
   }
-  //! Return the subset corresponding to all the particles
+  //! Return the subset corresponding to all the particles.
   Subset get_subset() const { return Subset(get_particles()); }
   /** One can set the states more than once. If you do that, be
       careful.

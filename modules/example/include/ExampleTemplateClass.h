@@ -42,7 +42,7 @@ class ExampleTemplateClassD {
     eps_[0] = a;
     eps_[1] = b;
   }
-  //! Get one of the endpoints
+  //! Get one of the endpoints.
   const IMP::algebra::VectorD<D> &get_point(unsigned int i) const {
     IMP_USAGE_CHECK(i < 2, "The endpoint index can only be 0 or 1");
     return eps_[i];

@@ -1,8 +1,8 @@
 /**
  *  \file IMP/isd/bivariate_functions.h
- *  \brief Classes for general functions
+ *  \brief Classes for general functions.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPISD_BIVARIATE_FUNCTIONS_H
@@ -20,36 +20,36 @@
 
 IMPISD_BEGIN_NAMESPACE
 
-//! Base class for functions of two variables
+//! Base class for functions of two variables.
 class IMPISDEXPORT BivariateFunction : public Object {
  public:
   BivariateFunction(std::string str) : Object(str) {}
 
-  //! evaluate the function at a certain point
+  //! evaluate the function at a certain point.
   virtual Floats operator()(const Floats& x1, const Floats& x2) const = 0;
 
-  //! evaluate the function at a list of points
+  //! evaluate the function at a list of points.
   /* returns a NxN matrix of entries where N=xlist.rows()
    * and entry ij of the matrix is f(xlist(i),xlist(j))
    */
   virtual Eigen::MatrixXd operator()(const IMP::FloatsList& xlist)
       const = 0;
 
-  //! used for testing only
+  //! used for testing only.
   virtual FloatsList operator()(const IMP::FloatsList& xlist,
                                 bool stupid) const = 0;
 
   //! return true if internal parameters have changed.
   virtual bool has_changed() const = 0;
 
-  //! update internal parameters
+  //! update internal parameters.
   virtual void update() = 0;
 
-  //! update derivatives of particles
+  //! update derivatives of particles.
   virtual void add_to_derivatives(const Floats& x1, const Floats& x2,
                                   DerivativeAccumulator& accum) const = 0;
 
-  //! update derivatives of particles
+  //! update derivatives of particles.
   /* add to the given particle the specified derivative
    * guarantees that the particle_no (starting at 0) matches with
    * the columns of get_derivative_matrix.
@@ -58,7 +58,7 @@ class IMPISDEXPORT BivariateFunction : public Object {
                                           DerivativeAccumulator& accum)
       const = 0;
 
-  //! return derivative matrix
+  //! return derivative matrix.
   /* m_ij = d(func(xlist[i],xlist[j]))/dparticle_no
    * the matrix is NxN where N = xlist.size()
    */
@@ -70,7 +70,7 @@ class IMPISDEXPORT BivariateFunction : public Object {
                                            const FloatsList& xlist,
                                            bool stupid) const = 0;
 
-  //! return second derivative matrix
+  //! return second derivative matrix.
   virtual Eigen::MatrixXd get_second_derivative_matrix(
       unsigned particle_a, unsigned particle_b,
       const FloatsList& xlist) const = 0;
@@ -81,29 +81,29 @@ class IMPISDEXPORT BivariateFunction : public Object {
                                                   const FloatsList& xlist,
                                                   bool stupid) const = 0;
 
-  //! returns the number of input dimensions
+  //! returns the number of input dimensions.
   virtual unsigned get_ndims_x1() const = 0;
   virtual unsigned get_ndims_x2() const = 0;
 
-  //! returns the number of output dimensions
+  //! returns the number of output dimensions.
   virtual unsigned get_ndims_y() const = 0;
 
-  //! returns the number of particles that this function uses
+  //! returns the number of particles that this function uses.
   virtual unsigned get_number_of_particles() const = 0;
 
-  //! returns true if the particle whose index is provided is optimized
+  //! returns true if the particle whose index is provided is optimized.
   virtual bool get_particle_is_optimized(unsigned particle_no) const = 0;
 
-  //! returns the number of particles that are optimized
+  //! returns the number of particles that are optimized.
   virtual unsigned get_number_of_optimized_particles() const = 0;
 
-  //! particle manipulation
+  //! particle manipulation.
   virtual ModelObjectsTemp get_inputs() const = 0;
 
   IMP_REF_COUNTED_DESTRUCTOR(BivariateFunction);
 };
 //
-//! Covariance function
+//! Covariance function.
 /* \f[w(x,x') = \tau^2 \exp\left(-\frac{|x-x'|^\alpha}{2\lambda^\alpha} +
  * \delta_{ij} J\f]
  * \param[in] \f$\tau\f$ ISD Scale

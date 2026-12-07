@@ -1,8 +1,8 @@
 /**
  *  \file SettingsData.cpp
- *  \brief stored a multifit settings data
+ *  \brief stored a multifit settings data.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

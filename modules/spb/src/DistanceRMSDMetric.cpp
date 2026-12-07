@@ -1,6 +1,6 @@
 /**
  *  \file DistanceRMSDMetric.cpp
- *  \brief Distance RMSD Metric with PBC and identical particles
+ *  \brief Distance RMSD Metric with PBC and identical particles.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */

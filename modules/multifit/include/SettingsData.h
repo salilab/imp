@@ -1,8 +1,8 @@
 /**
  *  \file IMP/multifit/SettingsData.h
- *  \brief stored multifit settings data
+ *  \brief stored multifit settings data.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -18,7 +18,7 @@
 
 IMPMULTIFIT_BEGIN_NAMESPACE
 
-//! Holds data about a component needed for optimization
+//! Holds data about a component needed for optimization.
 class IMPMULTIFITEXPORT ComponentHeader : public IMP::Object {
  public:
   ComponentHeader() : Object("ComponentHeader%1%") {
@@ -72,7 +72,7 @@ class IMPMULTIFITEXPORT ComponentHeader : public IMP::Object {
 };
 IMP_OBJECTS(ComponentHeader, ComponentHeaders);
 
-//! Holds data about the assembly density needed for optimization
+//! Holds data about the assembly density needed for optimization.
 class IMPMULTIFITEXPORT AssemblyHeader : public IMP::Object {
  public:
   AssemblyHeader() : Object("AssemblyHeader%1%") {
@@ -131,7 +131,7 @@ class IMPMULTIFITEXPORT AssemblyHeader : public IMP::Object {
   std::string fine_over_sampled_ap_fn_;
 };
 
-//! Holds header data for optimization
+//! Holds header data for optimization.
 class IMPMULTIFITEXPORT SettingsData : public IMP::Object {
  public:
   SettingsData() : Object("SettingsData%1%") { data_path_ = "./"; }

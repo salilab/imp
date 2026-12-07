@@ -1363,7 +1363,7 @@ DensityMap *get_segment_by_masking(DensityMap *map_to_segment, DensityMap *mask,
             << std::endl;
   return ret.release();
 }
-//! Get a segment of the map covered by the input points
+//! Get a segment of the map covered by the input points.
 DensityMap *get_segment(DensityMap *map_to_segment, algebra::Vector3Ds vecs,
                         float radius) {
   IMP_NEW(DensityMap, ret, (*(map_to_segment->get_header())));

@@ -1,7 +1,7 @@
 /*
  * \file %(filename)s
  * \brief Provide macros to mark functions and classes as exported
- *        from a DLL/.so, and to set up namespaces
+ *        from a DLL/.so, and to set up namespaces.
  *
  * When building the module, %(cppprefix)s_EXPORTS should be defined, and when
  * using the module externally, it should not be. Classes and functions
@@ -19,7 +19,7 @@
  * There are similar macros for module code that is designed to be for
  * internal use only.
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -109,7 +109,7 @@ IMP_COMPILER_DISABLE_WARNINGS
     inline std::string get_module_name() { return "%(namespace)s"; }
 #endif
 
-    //! Return the full path to one of this module's data files
+    //! Return the full path to one of this module's data files.
     /** To read the data file "data_library" that was placed in the \c data
         directory of this module, do something like
         \code
@@ -125,7 +125,7 @@ IMP_COMPILER_DISABLE_WARNINGS
     %(cppprefix)sEXPORT std::string get_data_path(std::string file_name);
 #endif
 
-    //! Return the full path to one of this module's example files
+    //! Return the full path to one of this module's example files.
     /** To read the example file "example_protein.pdb" that was placed
         in the \c examples directory of this module, do something like
         \code

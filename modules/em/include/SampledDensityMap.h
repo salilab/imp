@@ -2,7 +2,7 @@
  *  \file IMP/em/SampledDensityMap.h
  *  \brief Sampled density map.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -27,7 +27,7 @@ enum KernelType {
   BINARIZED_SPHERE,
   SPHERE
 };
-//! Class for sampling a density map from particles
+//! Class for sampling a density map from particles.
 class IMPEMEXPORT SampledDensityMap : public DensityMap {
 
  public:
@@ -57,7 +57,7 @@ class IMPEMEXPORT SampledDensityMap : public DensityMap {
                     IMP::FloatKey mass_key = IMP::atom::Mass::get_mass_key(),
                     int sig_cutoff = 3, KernelType kt = GAUSSIAN);
 
-  //! Resample beads on an EM grid
+  //! Resample beads on an EM grid.
   /**
   \note The density of a particle p centered at pl at position gl is:
   \f$\frac{{Z}e^{\frac{{-0.5}({p_l}-{g_l})}{\sigma}}}{\sqrt{{2}{\pi}\sigma}}\f$
@@ -68,7 +68,7 @@ class IMPEMEXPORT SampledDensityMap : public DensityMap {
    */
   virtual void resample();
 
-  //! Project particles on the grid by their mass value
+  //! Project particles on the grid by their mass value.
   /**
   \param ps the particles to project
   \param[in] x_margin sampling is restricted to [x_margin,nx-x_margin]
@@ -83,7 +83,7 @@ class IMPEMEXPORT SampledDensityMap : public DensityMap {
                algebra::Vector3D shift = algebra::Vector3D(0., 0., 0.),
                FloatKey mass_key = atom::Mass::get_mass_key());
 
-  //! setting particles in case they were not set by the constructor
+  //! setting particles in case they were not set by the constructor.
   void set_particles(const ParticlesTemp &ps,
                      IMP::FloatKey mass_key = IMP::atom::Mass::get_mass_key());
 
@@ -96,16 +96,16 @@ class IMPEMEXPORT SampledDensityMap : public DensityMap {
   inline const Particles &get_sampled_particles() const { return ps_; }
   inline FloatKey get_weight_key() const { return weight_key_; }
 
-  //! Get minimum density value between voxels that correspond to particles
+  //! Get minimum density value between voxels that correspond to particles.
   float get_minimum_resampled_value();
 
-  //! Update the simulation resolution
+  //! Update the simulation resolution.
   void update_resolution(Float res);
 
   IMP_REF_COUNTED_DESTRUCTOR(SampledDensityMap);
 
  protected:
-  //! Calculate the parameters of the particles bounding box
+  //! Calculate the parameters of the particles bounding box.
   /** \param[in] ps particles with XYZ, radius and weight attributes
       \return the particles bounding box
    */
@@ -124,7 +124,7 @@ class IMPEMEXPORT SampledDensityMap : public DensityMap {
   void set_neighbor_mask(float radius);
 
  protected:
-  //! kernel handling
+  //! kernel handling.
   KernelParameters kernel_params_;
   //  DistanceMask distance_mask_;
   Particles ps_;

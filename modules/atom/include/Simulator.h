@@ -52,7 +52,7 @@ class IMPATOMEXPORT Simulator : public Optimizer {
 
   Simulator() {}
 
-  //! Simulate for a given time in fs
+  //! Simulate for a given time in fs.
   /**
      simulate for at least the passed time, by calling do_simulate()
      with optimizing states turned on
@@ -79,10 +79,10 @@ class IMPATOMEXPORT Simulator : public Optimizer {
   double simulate_wave(double time_in_fs, double max_time_step_factor = 10.0,
                        double base = 1.5);
 
-  //! Return the simulator temperature in kelvin
+  //! Return the simulator temperature in kelvin.
   double get_temperature() const { return temperature_; }
 
-  //! Set the temperature of the simulator to d in kelvin units
+  //! Set the temperature of the simulator to d in kelvin units.
   /**
      Sets the temperature of the simulator. Note that some simulators
      (e.g. BrownianDynamics) may rely on other temperature-dependent
@@ -103,7 +103,7 @@ class IMPATOMEXPORT Simulator : public Optimizer {
   */
   void set_maximum_time_step(double ts) { max_time_step_ = ts; }
 
-  //! Get the maximum allowed time step in fs
+  //! Get the maximum allowed time step in fs.
   double get_maximum_time_step() const { return max_time_step_; }
 
   //! Get the time of the last simulated time step (or the maximal time step
@@ -181,7 +181,7 @@ class IMPATOMEXPORT Simulator : public Optimizer {
 */
   virtual void setup(const ParticleIndexes &) {};
 
-  //! Perform a single time step
+  //! Perform a single time step.
   /** \param[in] sc the particles that should be moved
       \param[in] dt maximum time step value
       \return the amount that time should be advanced.

@@ -32,7 +32,7 @@ class IMPCOREEXPORT DihedralQuadScore : public QuadScore {
   IMP_OBJECT_SERIALIZE_DECL(DihedralQuadScore);
 
  public:
-  //! Score the dihedral angle (in radians) using f
+  //! Score the dihedral angle (in radians) using f.
   DihedralQuadScore(UnaryFunction *f);
   DihedralQuadScore() {}
   virtual double evaluate_index(Model *m,

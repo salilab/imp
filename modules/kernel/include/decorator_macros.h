@@ -1,6 +1,6 @@
 /**
  *  \file IMP/decorator_macros.h
- *  \brief Helper macros for implementing Decorators
+ *  \brief Helper macros for implementing Decorators.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -376,7 +376,7 @@
     }                                                                         \
   } while (false)
 
-//! Define methods for getting and setting a particular simple field
+//! Define methods for getting and setting a particular simple field.
 /** This macro defines methods to get and set a particular attribute.
 
    \param[in] name The lower case name of the attribute
@@ -437,7 +437,7 @@
 #define IMP_DECORATORS_DEF(Name, PluralName)
 #endif
 
-//! Define the types for storing sets of decorators
+//! Define the types for storing sets of decorators.
 /** The macro defines the types PluralName and PluralNameTemp.
     Parent is unused and remains for backward compatibility
  */
@@ -445,7 +445,7 @@
   IMP_DECORATORS_DECL(Name, PluralName);         \
   IMP_DECORATORS_DEF(Name, PluralName)
 
-//! Define the types for storing sets of decorators
+//! Define the types for storing sets of decorators.
 /** The macro defines the types PluralName and PluralNameTemp.
  */
 #define IMP_DECORATORS_WITH_TRAITS(Name, PluralName, Parent)   \
@@ -522,7 +522,7 @@
   IMP::internal::ParticleCheck Name##pc(Name::get_is_setup, function);
 
 
-//! Create a decorator that computes some sort of summary info on a set
+//! Create a decorator that computes some sort of summary info on a set.
 /** Examples include a centroid or a cover for a set of particles.
 
     \param[in] Name The name for the decorator

@@ -1,6 +1,6 @@
 /**
  * \file IMP/em/MapDistanceTransform.h \brief class for computing a distance
- * transform of the density map
+ * transform of the density map.
  *
  * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -14,7 +14,7 @@
 
 IMPEM_BEGIN_NAMESPACE
 
-//! Class for getting the distance from the map envelope
+//! Class for getting the distance from the map envelope.
 /**
    The class creates and stores a conversion of density map into
    a distance transform. The envelope voxels (that are determined

@@ -387,7 +387,7 @@ std::pair<Vector3D, double> get_axis_and_angle(const Rotation3D &rot) {
   // }
 }
 
-//! Generates a nondegenerate set of Euler angles with a delta resolution
+//! Generates a nondegenerate set of Euler angles with a delta resolution.
 algebra::Rotation3Ds get_uniformly_sampled_rotations(double delta_rad) {
   double delta = delta_rad / PI * 180.0;
   Vector3D eu_start(0., 0., 0.);  // psi,theta,phi

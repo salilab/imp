@@ -46,7 +46,7 @@ IMPEM2DEXPORT ResultAlign2D get_complete_alignment(const DoubleMatrix &input,
 IMPEM2DEXPORT em2d::ResultAlign2D get_rotational_alignment(
     const DoubleMatrix &input, DoubleMatrix &m_to_align, bool apply = false);
 
-//! Aligns two matrices translationally
+//! Aligns two matrices translationally.
 /*!
   \param[in] input Reference matrix
   \param[in] m_to_align Matrix to align to the reference

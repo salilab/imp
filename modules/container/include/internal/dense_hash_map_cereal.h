@@ -1,6 +1,6 @@
 /**
  *  \file container/internal/dense_hash_map_cereal.h
- *  \brief Serialization support for google::dense_hash_map
+ *  \brief Serialization support for google::dense_hash_map.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */

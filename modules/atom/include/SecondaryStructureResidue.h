@@ -2,7 +2,7 @@
  *  \file IMP/atom/SecondaryStructureResidue.h
  *  \brief A decorator for storing secondary structure probabilities.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -20,7 +20,7 @@
 
 IMPATOM_BEGIN_NAMESPACE
 
-//! A decorator for a residue with probability of secondary structure
+//! A decorator for a residue with probability of secondary structure.
 /**
    Contains probabilities for each sse type (helix, strand, coil)
  */
@@ -46,7 +46,7 @@ class IMPATOMEXPORT SecondaryStructureResidue : public Decorator {
   IMP_DECORATOR_SETUP_3(SecondaryStructureResidue, Float, prob_helix, Float,
                         prob_strand, Float, prob_coil);
 
-  //! Set up SecondaryStructureResidue with default probabilities
+  //! Set up SecondaryStructureResidue with default probabilities.
   static SecondaryStructureResidue setup_particle(Particle *res_p) {
     Float prob_helix = 1.0 / 3.0, prob_strand = 1.0 / 3.0,
           prob_coil = 1.0 / 3.0;
@@ -55,7 +55,7 @@ class IMPATOMEXPORT SecondaryStructureResidue : public Decorator {
     return ssr;
   }
 
-  //! Return true if the particle is a secondary structure residue
+  //! Return true if the particle is a secondary structure residue.
   static bool get_is_setup(Model *m, ParticleIndex pi) {
     if (m->get_has_attribute(get_prob_helix_key(), pi) &&
         (m->get_has_attribute(get_prob_strand_key(), pi)) &&
@@ -66,7 +66,7 @@ class IMPATOMEXPORT SecondaryStructureResidue : public Decorator {
 
   Particle *get_particle() const { return Decorator::get_particle(); }
 
-  //! Return all probabilities in one vector
+  //! Return all probabilities in one vector.
   Floats get_all_probabilities() {
     Floats res;
     res.push_back(get_prob_helix());

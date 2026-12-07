@@ -1,6 +1,6 @@
 /**
  *  \file soap_score.cpp \brief A program for scoring of docking models
- *  with SOAP statistical potentials
+ *  with SOAP statistical potentials.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

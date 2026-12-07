@@ -3,7 +3,7 @@
  *  \brief handles low resolution weighted excluded
  *         volume calculation.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -18,7 +18,7 @@
 #include <IMP/multifit/multifit_config.h>
 IMPMULTIFIT_BEGIN_NAMESPACE
 
-//! Add shell index to leaves
+//! Add shell index to leaves.
 /**
     \param[in] mhd the Hierarchy to modify
     \param[in] apix the resolution of the surface
@@ -32,7 +32,7 @@ IMPMULTIFITEXPORT void add_surface_index(
     FloatKey radius_key = core::XYZR::get_radius_key(),
     FloatKey weight_key = atom::Mass::get_mass_key());
 
-//! Create a weighted excluded volume restraint between two rigid bodies
+//! Create a weighted excluded volume restraint between two rigid bodies.
 /**
     \param[in] rb1 the first rigid body
     \param[in] rb2 the second rigid body

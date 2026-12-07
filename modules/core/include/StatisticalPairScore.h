@@ -1,8 +1,8 @@
 /**
  *  \file IMP/core/StatisticalPairScore.h
- *  \brief Functions to read mol2s
+ *  \brief A pairwise statistical potential read from a file.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

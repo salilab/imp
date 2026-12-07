@@ -1,8 +1,8 @@
 /**
  *  \file IMP/multifit/fitting_solutions_reader_writer.h
- *  \brief handles reading and writing MultiFit fitting solutions file
+ *  \brief handles reading and writing MultiFit fitting solutions file.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -18,13 +18,13 @@
 #include "FittingSolutionRecord.h"
 IMPMULTIFIT_BEGIN_NAMESPACE
 
-//! Fitting solutions reader
+//! Fitting solutions reader.
 /**
 \todo consider using TextInput
  */
 IMPMULTIFITEXPORT FittingSolutionRecords
     read_fitting_solutions(const char *fitting_fn);
-//! Write fitting solutions to a file
+//! Write fitting solutions to a file.
 /**
 \param[in] fitting_fn the fitting filename
 \param[in] fit_sols the fitting solutions to write to file

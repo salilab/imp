@@ -1,8 +1,8 @@
 /**
  *  \file IMP/isd/HybridMonteCarlo.h
- *  \brief A hybrid monte carlo implementation
+ *  \brief A hybrid monte carlo implementation.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -17,7 +17,7 @@
 
 IMPISD_BEGIN_NAMESPACE
 
-//! Hybrid Monte Carlo optimizer
+//! Hybrid Monte Carlo optimizer.
 // moves all xyz particles having a fixed mass with an MD proposal
 
 class IMPISDEXPORT HybridMonteCarlo : public core::MonteCarlo {

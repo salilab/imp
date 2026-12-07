@@ -1,8 +1,8 @@
 /**
  *  \file IMP/em2d/domino_filter_tables.h
- *  \brief Managing of projection overlap filter
+ *  \brief Managing of projection overlap filter.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

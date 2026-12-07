@@ -1,9 +1,9 @@
 /**
  *  \file IMP/npc/SlabWithToroidalPoreMBMScore.h
- *  \brief a go-like score for a slab with a toroidal pore
+ *  \brief Harmonic walls between a particle and a toroidal membrane.
  *
 
- *  Copyright 2007-2018 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -21,7 +21,7 @@
 
 IMPNPC_BEGIN_NAMESPACE
 
-//! apply harmonic walls to the distance between a particle and the normal to toroidal membrane
+//! apply harmonic walls to the distance between a particle and the normal to toroidal membrane.
 /** The source code is as follows:
  * \include SlabWithToroidalPoreMBMScore.h
  * \include SlabWithToroidalPoreMBMScore.cpp

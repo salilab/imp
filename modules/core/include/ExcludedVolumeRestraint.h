@@ -1,6 +1,6 @@
 /**
  *  \file IMP/core/ExcludedVolumeRestraint.h
- *  \brief Prevent spheres from inter-penetrating
+ *  \brief Prevent spheres from inter-penetrating.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
@@ -23,7 +23,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Prevent a set of particles and rigid bodies from inter-penetrating
+//! Prevent a set of particles and rigid bodies from inter-penetrating.
 /** Given an arbitrary collection of particles and rigid bodies, this
     restraint prevents the particles from interpenetrating. Such restraints
     are also known as steric clash restraints.
@@ -64,7 +64,7 @@ class IMPCOREEXPORT ExcludedVolumeRestraint : public Restraint {
                           double slack = 10);
 
  public:
-  //! Construct an excluded volume restraint over a container of particles
+  //! Construct an excluded volume restraint over a container of particles.
   /** Construct an excluded volume restraint over a container of XYZR
       and/or RigidMember particles with a lower-harmonic score on
       overlapping spheres. Formally, every two overlapping spheres

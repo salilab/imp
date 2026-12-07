@@ -1,8 +1,8 @@
 /**
  *  \file RMSDMetric.cpp
- *  \brief Distance RMSD Metric with PBC and identical particles
+ *  \brief Distance RMSD Metric with PBC and identical particles.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <boost/property_map/property_map.hpp>

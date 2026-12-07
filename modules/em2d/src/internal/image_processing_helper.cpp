@@ -1,6 +1,6 @@
 /**
  *  \file image_processing_helper.cpp
- *  \brief Helper functions for the image_processing main file
+ *  \brief Helper functions for the image_processing main file.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -112,20 +112,20 @@ int do_union(Ints &Labels, int i, int j) {
   return root;
 }
 
-//! Decision tree copy function
+//! Decision tree copy function.
 void do_copy_tree(const Pixel &p, const Pixel &a, IntMatrix &mat_to_label) {
 
   mat_to_label(p.row, p.col) = mat_to_label(a.row, a.col);
 }
 
-//! Decision tree copy function
+//! Decision tree copy function.
 void do_copy_tree(const Pixel &p, const Pixel &a, const Pixel &c,
                   IntMatrix &mat_to_label, Ints &Labels) {
   mat_to_label(p.row, p.col) =
       do_union(Labels, mat_to_label(c.row, c.col), mat_to_label(a.row, a.col));
 }
 
-//! Sets a new label for a pixel
+//! Sets a new label for a pixel.
 int get_new_label(const Pixel &p, IntMatrix &mat_to_label, Ints &Labels,
                   int label) {
   mat_to_label(p.row, p.col) = label;

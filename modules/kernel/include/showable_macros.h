@@ -40,7 +40,7 @@
 */
 #define IMP_SHOWABLE(Name) void show(std::ostream &out = std::cout) const
 
-//! Declare the methods needed by an object that can be printed
+//! Declare the methods needed by an object that can be printed.
 /** This macro declares the method
     - \c void \c show(std::ostream &out) const
     It also makes it so that the object can be printed

@@ -77,25 +77,25 @@ template<class T> struct sphere_equal {
 */
 template <class T, class K>
 struct DefaultTraits {
-  //! a container storing the attribute data for all particles (indexed by ParticleIndex)
+  //! a container storing the attribute data for all particles (indexed by ParticleIndex).
   typedef IndexVector<ParticleIndexTag, T> Container;
   typedef T Value;
   typedef T PassValue;
   typedef K Key;
   typedef PassValue const* ContainerConstDataAccess;
   typedef Value* ContainerDataAccess;
-  //! returns the maximum of a and b
+  //! returns the maximum of a and b.
   static const T &max(const T &a, const T &b) { return std::max(a, b); }
-  //! returns the minimum of a and b
+  //! returns the minimum of a and b.
   static const T &min(const T &a, const T &b) { return std::min(a, b); }
-  //! compares a and b for equality
+  //! compares a and b for equality.
   static bool is_equal(const T &a, const T &b) { return a == b; }
-  //! allow direct const access to the container data
+  //! allow direct const access to the container data.
   static ContainerConstDataAccess access_container_data(Container const& c) { return c.data(); }
-  //! allow direct non-const access to the container data
+  //! allow direct non-const access to the container data.
   static ContainerDataAccess access_container_data(Container&       c) { return c.data(); }
 
-  //! allow direct non-const access to the entire container data
+  //! allow direct non-const access to the entire container data.
   static ContainerDataAccess access_full_container_data(Container& c) {
     return c.data();
   }
@@ -114,12 +114,12 @@ struct ArrayTraits {
   static const Value &max(const Value &a, const Value &) { return a; }
   static const Value &min(const Value &, const Value &b) { return b; }
   static bool is_equal(const Value &a, const Value &b) { return a == b; }
-  //! allow direct const access to the container data
+  //! allow direct const access to the container data.
   static ContainerConstDataAccess access_container_data(Container const& c) { return c.data(); }
-  //! allow direct non-const access to the container data
+  //! allow direct non-const access to the container data.
   static ContainerDataAccess access_container_data(Container&       c) { return c.data(); }
 
-  //! allow direct non-const access to the entire container data
+  //! allow direct non-const access to the entire container data.
   static ContainerDataAccess access_full_container_data(Container& c) {
     return c.data();
   }
@@ -210,7 +210,7 @@ class MultiIndexVector {
 
   std::size_t size() const { return size_; }
 
-  //! Get the number of attribute sets (we generally start with 1)
+  //! Get the number of attribute sets (we generally start with 1).
   int get_number_of_sets() const { return nsets_; }
 
   void set_number_of_sets(int nsets, const T &fill_value) {
@@ -282,14 +282,14 @@ struct FloatAttributeTableTraits : public DefaultTraits<double, FloatKey> {
       } else*/
     return f < std::numeric_limits<double>::max();
   }
-  //! allow direct const access to the container data
+  //! allow direct const access to the container data.
   static ContainerConstDataAccess access_container_data(Container const& c) { return c.data(); }
-  //! allow direct non-const access to the container data
+  //! allow direct non-const access to the container data.
   static ContainerDataAccess access_container_data(Container&       c) { return c.data(); }
 
-  //! allow direct const access to the full container data (all sets)
+  //! allow direct const access to the full container data (all sets).
   static ContainerConstDataAccess access_full_container_data(Container const& c) { return c.full_data(); }
-  //! allow direct non-const access to the full container data (all sets)
+  //! allow direct non-const access to the full container data (all sets).
   static ContainerDataAccess access_full_container_data(Container&       c) { return c.full_data(); }
 };
 
@@ -317,12 +317,12 @@ struct ObjectAttributeTableTraits {
   static Value min(Value a, Value b) { return std::min(a, b); }
   static Value max(Value a, Value b) { return std::max(a, b); }
   static bool is_equal(Value a, Value b) { return a == b; }
-    //! allow direct const access to the container data
+    //! allow direct const access to the container data.
   static ContainerConstDataAccess access_container_data(Container const& c) { return c.data(); }
-  //! allow direct non-const access to the container data
+  //! allow direct non-const access to the container data.
   static ContainerDataAccess access_container_data(Container&       c) { return c.data(); }
 
-  //! allow direct non-const access to the entire container data
+  //! allow direct non-const access to the entire container data.
   static ContainerDataAccess access_full_container_data(Container& c) {
     return c.data();
   }
@@ -341,12 +341,12 @@ struct WeakObjectAttributeTableTraits {
   static Value min(Value a, Value b) { return std::min(a, b); }
   static Value max(Value a, Value b) { return std::max(a, b); }
   static bool is_equal(Value a, Value b) { return a == b; }
-    //! allow direct const access to the container data
+    //! allow direct const access to the container data.
   static ContainerConstDataAccess access_container_data(Container const& c) { return c.data(); }
-  //! allow direct non-const access to the container data
+  //! allow direct non-const access to the container data.
   static ContainerDataAccess access_container_data(Container&       c) { return c.data(); }
 
-  //! allow direct non-const access to the entire container data
+  //! allow direct non-const access to the entire container data.
   static ContainerDataAccess access_full_container_data(Container& c) {
     return c.data();
   }
@@ -370,12 +370,12 @@ struct ObjectsAttributeTableTraits {
     return b;
   }
   static bool is_equal(Value a, Value b) { return a == b; }
-  //! allow direct const access to the container data
+  //! allow direct const access to the container data.
   static ContainerConstDataAccess access_container_data(Container const& c) { return c.data(); }
-  //! allow direct non-const access to the container data
+  //! allow direct non-const access to the container data.
   static ContainerDataAccess access_container_data(Container&       c) { return c.data(); }
 
-  //! allow direct non-const access to the entire container data
+  //! allow direct non-const access to the entire container data.
   static ContainerDataAccess access_full_container_data(Container& c) {
     return c.data();
   }
@@ -427,17 +427,17 @@ struct VectorDAttributeTableTraits {
     return b;
   }
 
-  //! allow direct const access to the container data
+  //! allow direct const access to the container data.
   static ContainerConstDataAccess access_container_data(Container const& c) {
     return c.data();
   }
 
-  //! allow direct non-const access to the container data
+  //! allow direct non-const access to the container data.
   static ContainerDataAccess access_container_data(Container& c) {
     return c.data();
   }
 
-  //! allow direct non-const access to the full container data (all sets)
+  //! allow direct non-const access to the full container data (all sets).
   static ContainerDataAccess access_full_container_data(Container& c) {
     return c.full_data();
   }
@@ -464,12 +464,12 @@ struct GenericBoolAttributeTableTraits : public DefaultTraits<bool, K> {
   typedef Container& ContainerDataAccess;
   static bool get_invalid() { return false; }
   static bool get_is_valid(bool f) { return f; }
-    //! allow direct const access to the container data
+    //! allow direct const access to the container data.
   ContainerConstDataAccess access_container_data(Container const& c) { return c; }
-  //! allow direct non-const access to the container data
+  //! allow direct non-const access to the container data.
   static ContainerDataAccess access_container_data(Container&       c) { return c; }
 
-  //! allow direct non-const access to the entire container data
+  //! allow direct non-const access to the entire container data.
   static ContainerDataAccess access_full_container_data(Container& c) {
     return c.data();
   }

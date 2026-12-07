@@ -1,9 +1,9 @@
 /**
  * \file IMP/em/EnvelopeFitRestraint.h
- * \brief score envelope fit based on map distance transform
+ * \brief score envelope fit based on map distance transform.
  *
  * \authors Dina Schneidman
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -20,7 +20,7 @@
 
 IMPEM_BEGIN_NAMESPACE
 
-//! A restraint for envelope-based scoring of particles in the density map
+//! A restraint for envelope-based scoring of particles in the density map.
 /**
    The restraint fits the particles into the density map by alignment
    of principal components of the particles with principal components
@@ -33,7 +33,7 @@ IMPEM_BEGIN_NAMESPACE
  */
 class IMPEMEXPORT EnvelopeFitRestraint : public IMP::Restraint {
  public:
-  //! Constructor
+  //! Constructor.
   /**
     \param[in] particles The particles participating in the score
     \param[in] em_map The density map used in the fitting score

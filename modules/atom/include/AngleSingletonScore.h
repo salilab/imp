@@ -2,7 +2,7 @@
  *  \file IMP/atom/AngleSingletonScore.h
  *  \brief A score on the deviation of an angle from ideality.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPATOM_ANGLE_SINGLETON_SCORE_H
@@ -31,7 +31,7 @@ class IMPATOMEXPORT AngleSingletonScore : public SingletonScore {
   IMP::PointerMember<UnaryFunction> f_;
 
  public:
-  //! Use f to penalize deviations in angle
+  //! Use f to penalize deviations in angle.
   AngleSingletonScore(UnaryFunction *f);
   UnaryFunction *get_unary_function() const { return f_; }
   virtual double evaluate_index(Model *m, ParticleIndex p,

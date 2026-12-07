@@ -1,8 +1,8 @@
 /**
  *  \file IMP/em/rigid_fitting.h
- *  \brief Performs rigid fitting between a set of particles and a density map
+ *  \brief Performs rigid fitting between a set of particles and a density map.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPEM_RIGID_FITTING_H
@@ -51,9 +51,9 @@ class IMPEMEXPORT FittingSolutions {
 
  public:
   FittingSolutions() {}
-  //! Get the number of solutions in the set
+  //! Get the number of solutions in the set.
   inline int get_number_of_solutions() const { return fs_.size(); }
-  //! Get the score of the i'th solution
+  //! Get the score of the i'th solution.
   /**
     \return the i'th transformation, or throw an exception
      if the index is out of range
@@ -65,7 +65,7 @@ class IMPEMEXPORT FittingSolutions {
                         << fs_.size() << ")" << std::endl);
     return fs_[i].first;
   }
-  //! Get the score of the i'th solution
+  //! Get the score of the i'th solution.
   /**
     \return the i'th score, or throw an exception
             if the index is out of range
@@ -84,9 +84,9 @@ class IMPEMEXPORT FittingSolutions {
                         << fs_.size() << ")" << std::endl);
     fs_[i].second = score;
   }
-  //! Add a solution to the fitting solution set
+  //! Add a solution to the fitting solution set.
   void add_solution(const algebra::Transformation3D &t, Float score);
-  //! Sort solutions by cross-correlation scores
+  //! Sort solutions by cross-correlation scores.
   void sort(bool reverse = false);
   //! Multiply each transformation (T) by t,
   //!such that the new transformation are T*t
@@ -119,7 +119,7 @@ private:
 };
 IMP_VALUES(FittingSolutions, FittingSolutionsList);
 
-//! Local rigid fitting of a rigid body around a center point
+//! Local rigid fitting of a rigid body around a center point.
 /**
 \brief Fit a set of particles to a density map around an anchor point.
        The fitting is assessed using the cross-correlation score.
@@ -154,7 +154,7 @@ IMPEMEXPORT FittingSolutions local_rigid_fitting_around_point(
     Int number_of_mc_steps = 10, Int number_of_cg_steps = 100,
     Float max_translation = 2., Float max_rotation = .3, bool fast = false);
 
-//! Local rigid fitting of a rigid body
+//! Local rigid fitting of a rigid body.
 /** Fit a set of particles to a density map around their centroid.
     The fitting is assessed using the cross-correlation score.
     The optimization is a standard MC/CG procedure.
@@ -198,7 +198,7 @@ inline FittingSolutions local_rigid_fitting(
       max_translation, max_rotation, fast);
 }
 
-//! Local rigid fitting of a rigid body around a set of center points
+//! Local rigid fitting of a rigid body around a set of center points.
 /**
 \brief Fit a set of particles to a density map around each of the input points.
        The function apply local_rigid_fitting_around_point around each center.
@@ -225,11 +225,11 @@ IMPEMEXPORT FittingSolutions local_rigid_fitting_around_points(
     Int number_of_mc_steps = 10, Int number_of_cg_steps = 100,
     Float max_translation = 2., Float max_rotation = .3);
 
-//! Local grid search rigid fitting
+//! Local grid search rigid fitting.
 /**
 \brief Fit a set of particles to a density map around their centroid.
        The fitting is assessed using the cross-correlation score.
-       The optimization is a grid search
+       The optimization is a grid search.
 \note The transformations are not clustered.
 \note The returned cross-correlation score is 1-cc, as we usually want to
       minimize a scoring function. Thus a score of 1 means no-correlation
@@ -250,7 +250,7 @@ IMPEMEXPORT FittingSolutions local_rigid_fitting_grid_search(
     Int max_voxels_translation = 2, Int translation_step = 1,
     Float max_angle_in_radians = 0.174, Int number_of_rotations = 100);
 
-//! Compute fitting scores for a given set of rigid transformations
+//! Compute fitting scores for a given set of rigid transformations.
 /**
 \brief Score how well a set of particles fit to the map in various
        rigid transformations.
@@ -276,9 +276,9 @@ IMPEMEXPORT FittingSolutions
                            const FloatKey &wei_key =
                                atom::Mass::get_mass_key());
 
-//! Compute fitting scores for a given set of rigid transformations
+//! Compute fitting scores for a given set of rigid transformations.
 /**
-\brief Score how well a rigid body fits to the map
+\brief Score how well a rigid body fits to the map.
 \param[in] em_map   The density map to fit to
 \param[in] rb       The rigid body
 \param[in] refiner  The rigid body refiner
@@ -293,9 +293,9 @@ inline FittingSolutions compute_fitting_scores(
                                 transformations, true);
 }
 
-//! Compute fitting scores for a given set of rigid transformations
+//! Compute fitting scores for a given set of rigid transformations.
 /**
-\brief Scores how well a set of particles fit a map
+\brief Scores how well a set of particles fit a map.
 \param[in] ps       The particles to be fitted
 \param[in] em_map   The density map to fit to
 \param[in] wei_key  The weight key of the particles in the rigid body

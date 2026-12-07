@@ -1,8 +1,8 @@
 /**
  *  \file IMP/atom/TAMDParticle.h
- *  \brief A decorator for a diffusing particle.
+ *  \brief A decorator for a diffusing particle in a TAMD simulation.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -98,7 +98,7 @@ class IMPATOMEXPORT TAMDParticle : public IMP::Decorator  {
 
 
 
-  //! Return true if the particle is an instance of an TAMDParticle
+  //! Return true if the particle is an instance of an TAMDParticle.
   static bool get_is_setup(Model *m, ParticleIndex p) {
     return
       m->get_has_attribute(get_reference_particle_index_key(), p) &&
@@ -150,13 +150,13 @@ class IMPATOMEXPORT TAMDParticle : public IMP::Decorator  {
   */
   void update_coordinates_from_ref();
 
-  //! Get the temperature scale factor key
+  //! Get the temperature scale factor key.
   static FloatKey get_temperature_scale_factor_key();
 
-  //! Get the temperature scale factor key
+  //! Get the temperature scale factor key.
   static FloatKey get_friction_scale_factor_key();
 
-  //! Get the temperature scale factor key
+  //! Get the temperature scale factor key.
   static ParticleIndexKey get_reference_particle_index_key();
 
 

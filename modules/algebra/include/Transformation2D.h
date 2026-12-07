@@ -23,7 +23,7 @@ class Transformation2D;
 Transformation2D compose(const Transformation2D &a, const Transformation2D &b);
 #endif
 
-//! Simple 2D transformation class
+//! Simple 2D transformation class.
 /** \geometry
 */
 class IMPALGEBRAEXPORT Transformation2D : public GeometricPrimitiveD<2> {
@@ -33,7 +33,7 @@ class IMPALGEBRAEXPORT Transformation2D : public GeometricPrimitiveD<2> {
   //! Default constructor. An invalid transformation is built.
   Transformation2D() {}
 
-  //! Constructor from a Rotation2D and translation vector
+  //! Constructor from a Rotation2D and translation vector.
   Transformation2D(const Rotation2D &r, const Vector2D &t = Vector2D(0.0, 0.0))
       : trans_(t), rot_(r) {}
 
@@ -43,7 +43,7 @@ class IMPALGEBRAEXPORT Transformation2D : public GeometricPrimitiveD<2> {
 
   ~Transformation2D();
 
-  //! Perform the transformation on a 2D vector
+  //! Perform the transformation on a 2D vector.
   /**
     \param[in] o vector where the transformation is applied
     \note: The transformation is done first applying the rotation and then
@@ -53,14 +53,14 @@ class IMPALGEBRAEXPORT Transformation2D : public GeometricPrimitiveD<2> {
     return rot_.get_rotated(o) + trans_;
   }
 
-  //! Perform the transformation on a 2D vector
+  //! Perform the transformation on a 2D vector.
   /**
     \note: The transformation is done first applying the rotation and then
     the translation
   **/
   Vector2D operator*(const Vector2D &v) const { return get_transformed(v); }
 
-  //! Compose two transformations
+  //! Compose two transformations.
   /**
     \note The transformations are composed such that for any vector v
       (rt1*rt2)*v = rt1*(rt2*v)
@@ -69,7 +69,7 @@ class IMPALGEBRAEXPORT Transformation2D : public GeometricPrimitiveD<2> {
     return compose(*this, tr);
   }
 
-  //! See help for operator*
+  //! See help for operator*.
   const Transformation2D &operator*=(const Transformation2D &o) {
     *this = compose(*this, o);
     return *this;
@@ -83,21 +83,21 @@ class IMPALGEBRAEXPORT Transformation2D : public GeometricPrimitiveD<2> {
     return ret;
   }
 
-  //! See help for operator/
+  //! See help for operator/.
   const Transformation2D &operator/=(const Transformation2D &o) {
     *this = *this / o;
     return *this;
   }
 
-  //! Return the rotation
+  //! Return the rotation.
   const Rotation2D get_rotation() const { return rot_; }
 
   void set_rotation(double angle) { rot_.set_angle(angle); }
 
-  //! Return the translation
+  //! Return the translation.
   const Vector2D get_translation() const { return trans_; }
 
-  //! Set the translation
+  //! Set the translation.
   void set_translation(const Vector2D &v) {
     trans_[0] = v[0];
     trans_[1] = v[1];
@@ -108,7 +108,7 @@ class IMPALGEBRAEXPORT Transformation2D : public GeometricPrimitiveD<2> {
     out << " || " << trans_;
   });
 
-  //! Return the inverse transformation
+  //! Return the inverse transformation.
   Transformation2D get_inverse() const;
 
 private:
@@ -125,14 +125,14 @@ private:
 
 IMP_VALUES(Transformation2D, Transformation2Ds);
 
-//! Return a transformation that does not do anything
+//! Return a transformation that does not do anything.
 /** \see Transformation2D
 **/
 inline Transformation2D get_identity_transformation_2d() {
   return Transformation2D(get_identity_rotation_2d(), Vector2D(0.0, 0.0));
 }
 
-//! Generate a Transformation2D object from a rotation around a point
+//! Generate a Transformation2D object from a rotation around a point.
 /**
   Generate a Transformation2D to rotate about a point rather than the origin.
   \param[in] point Center to rotate about
@@ -145,7 +145,7 @@ inline Transformation2D get_rotation_about_point(const Vector2D &point,
   return Transformation2D(rotation, (rotation.get_rotated(-point) + point));
 }
 
-//! Compose two transformations
+//! Compose two transformations.
 /** For any vector v (a*b)*v = a*(b*v).
     \see Transformation2D
  */

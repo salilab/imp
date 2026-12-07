@@ -1,8 +1,8 @@
 /**
  * \file IMP/saxs/DerivativeCalculator.h
- * \brief A class for computing SAXS derivatives
+ * \brief A class for computing SAXS derivatives.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -23,7 +23,7 @@ class IMPSAXSEXPORT DerivativeCalculator : public Object {
  public:
   DerivativeCalculator(const Profile* exp_profile);
 
-  //! compute derivatives for particles1 with respect to particles2
+  //! compute derivatives for particles1 with respect to particles2.
   /**
      This method is needed for rigid bodies when particles1 and particles2
      are particles of two rigid bodies. In this case the particles of the
@@ -40,7 +40,7 @@ class IMPSAXSEXPORT DerivativeCalculator : public Object {
       Vector<algebra::Vector3D>& derivatives,
       const Vector<double>& effect_size) const;
 
-  //! compute derivatives for particles
+  //! compute derivatives for particles.
   /**
      \param[in] model_profile The current profile of particles
      \param[in] particles Derivative will be computed for each particle

@@ -1,6 +1,6 @@
 /**
  *  \file IMP/algebra/Line3D.h
- *  \brief Simple implementation of lines in 3D
+ *  \brief Simple implementation of lines in 3D.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
@@ -16,7 +16,7 @@
 #include <cereal/access.hpp>
 
 IMPALGEBRA_BEGIN_NAMESPACE
-//! Simple implementation of lines in 3D
+//! Simple implementation of lines in 3D.
 /** A line is defined by a direction and any point on the
     line. Internally, Plucker coordinates are used, where
     the line is defined by a direction and an orthogonal

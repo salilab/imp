@@ -1,6 +1,6 @@
 /**
  *  \file IMP/internal/key_helpers.h    \brief helpers for declaring keys
- *  such as classes KeyData, KeyTable and method get_key_data()
+ *  such as classes KeyData, KeyTable and method get_key_data().
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -27,7 +27,7 @@ IMPKERNEL_BEGIN_INTERNAL_NAMESPACE
 /** \internal The data concerning keys (strings and corresponding numbers).
   */
 struct IMPKERNELEXPORT KeyData {
-  //! map from key string to key number (many:1)
+  //! map from key string to key number (many:1).
   typedef boost::unordered_map<std::string, int> Map;
 
   //! reverse map - from key number to one representative of the key
@@ -36,7 +36,7 @@ struct IMPKERNELEXPORT KeyData {
 
   void show(std::ostream &out = std::cout) const;
 
-  //! ID - the key ID (as in the template of Key)
+  //! ID - the key ID (as in the template of Key).
   KeyData(
 #ifndef IMPKERNEL_INTERNAL_OLD_COMPILER
 	  unsigned int ID
@@ -65,7 +65,7 @@ struct IMPKERNELEXPORT KeyData {
     return i;
   }
 
-  //! return a map from key string to key number (many:1)
+  //! return a map from key string to key number (many:1).
   const Map &get_map() const { return map_; }
 
   //! return a reverse-map from key number to one representative of

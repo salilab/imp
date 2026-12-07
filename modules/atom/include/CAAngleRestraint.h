@@ -2,7 +2,7 @@
  * \file IMP/atom/CAAngleRestraint.h
  * \brief Angle restraint between three residues in CA-only representation.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -18,7 +18,7 @@
 
 IMPATOM_BEGIN_NAMESPACE
 
-//! Angle restraint between three residues in CA-only representation
+//! Angle restraint between three residues in CA-only representation.
 /** This restraint is designed to be used in conjunction with a CA-only
     representation; each restraint is applied to three CA atoms that
     correspond to three residues that are adjacent in sequence.

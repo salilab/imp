@@ -2,7 +2,7 @@
  *  \file IMP/em/CoarseCCatIntervals.h
  *  \brief Cross correlation coefficient calculator.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -65,9 +65,9 @@ the same value before computing the values again
   /** The evaluation is only performed the first time and when calls_counter
       reaches eval_interval. Otherwise the stored_cc_ value is returned */
   int calls_counter_;
-  //! Stored correlation value
+  //! Stored correlation value.
   float stored_cc_;
-  //! Stored derivative terms
+  //! Stored derivative terms.
   boost::scoped_array<double> stored_dvx_, stored_dvy_, stored_dvz_;
   // true when memory for the terms storing the derivatives has been assigned
   bool dv_memory_allocated_;

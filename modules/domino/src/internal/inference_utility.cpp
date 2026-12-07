@@ -1,8 +1,8 @@
 /**
- *  \file RestraintGraph.cpp
- *  \brief creates a MRF from a set of particles and restraints
+ *  \file inference_utility.cpp
+ *  \brief Utility functions for domino inference.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

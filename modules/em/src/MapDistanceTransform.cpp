@@ -1,8 +1,8 @@
 /**
- * \file MapDistanceTransform \brief class for computing a distance
- * transform of the density map
+ * \file MapDistanceTransform.cpp \brief class for computing a distance
+ * transform of the density map.
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <IMP/em/MapDistanceTransform.h>

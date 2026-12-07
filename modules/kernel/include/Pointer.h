@@ -2,7 +2,7 @@
  *  \file IMP/Pointer.h
  *  \brief A nullptr-initialized pointer to an \imp Object.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -15,7 +15,7 @@
 
 IMPKERNEL_BEGIN_NAMESPACE
 
-//! A smart pointer to a reference counted object
+//! A smart pointer to a reference counted object.
 /** Any time you store an Object in a C++ program, you should use a
         Pointer, rather than a raw C++ pointer (or PointerMember, if the pointer
         is stored in a class). Using a pointer manages
@@ -111,7 +111,7 @@ struct Pointer
   }
 
 #ifdef IMP_DOXYGEN
-  //! Relinquish control of the raw pointer stored in the Pointer
+  //! Relinquish control of the raw pointer stored in the Pointer.
   /** Use this to safely return objects allocated within functions.
       The reference count of the object will be decreased by one,
       but even it it becomes 0, the object will not be destroyed.
@@ -120,12 +120,12 @@ struct Pointer
   */
   O* release();
 
-  //! get the raw pointer to the object
+  //! get the raw pointer to the object.
   O* get() const;
 #endif
 };
 
-//! A smart pointer to a ref-counted Object that is a class member
+//! A smart pointer to a ref-counted Object that is a class member.
 /** This class is identical
     to Pointer, but in addition, Object::set_was_used(true) will be called so
     you don't get warnings about unused objects once the object is stored in the
@@ -167,7 +167,7 @@ struct PointerMember
   }
 
 #ifdef IMP_DOXYGEN
-  //! Relinquish control of the raw pointer stored in the PointerMember
+  //! Relinquish control of the raw pointer stored in the PointerMember.
   /** Use this to safely return objects allocated within functions.
       The reference count of the object will be decreased by one,
       but even it it becomes 0, the object will not be destroyed.
@@ -176,7 +176,7 @@ struct PointerMember
   */
   O* release();
 
-  //! get the raw pointer to the object
+  //! get the raw pointer to the object.
   O* get() const;
 #endif
 };

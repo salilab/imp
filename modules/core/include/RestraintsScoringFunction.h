@@ -1,6 +1,6 @@
 /**
  *  \file IMP/core/RestraintsScoringFunction.h
- *  \brief A scoring function on a list of restraints
+ *  \brief A scoring function on a list of restraints.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

@@ -1,5 +1,5 @@
 /**
- * \brief test attributeDistancePairScore
+ * \brief Test periodic boundary condition movers.
  *
  */
 #include <string>

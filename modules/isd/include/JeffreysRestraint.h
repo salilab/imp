@@ -41,7 +41,7 @@ class IMPISDEXPORT JeffreysRestraint : public Restraint {
 
   IMP_OBJECT_METHODS(JeffreysRestraint);
 
-  //! Return the particle that this restraint acts on
+  //! Return the particle that this restraint acts on.
   ParticleIndex get_index() const { return pi_; }
 
   /* call for probability */

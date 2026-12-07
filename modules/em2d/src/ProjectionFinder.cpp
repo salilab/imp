@@ -1,6 +1,6 @@
 /**
  *  \file ProjectionFinder.cpp
- *  \brief Coarse registration of 2D projections from a 3D volume
+ *  \brief Coarse registration of 2D projections from a 3D volume.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
@@ -472,7 +472,7 @@ double ProjectionFinder::get_global_score() const {
   return em2d::get_global_score(registration_results_);
 }
 
-//! Time employed for preprocessing
+//! Time employed for preprocessing.
 double ProjectionFinder::get_preprocessing_time() const {
   if (subjects_.size() == 0 && projections_.size() == 0) {
     IMP_THROW("get_preprocessing_time: Preprocessing not done ",
@@ -481,7 +481,7 @@ double ProjectionFinder::get_preprocessing_time() const {
   return preprocessing_time_;
 }
 
-//! Time employed for the coarse registration part
+//! Time employed for the coarse registration part.
 double ProjectionFinder::get_coarse_registration_time() const {
   if (!registration_done_) {
     IMP_THROW(

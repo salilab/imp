@@ -1,6 +1,6 @@
 /**
  *  \file IMP/isd/MultivariateFNormalSufficient.h
- *  \brief Normal distribution of Function
+ *  \brief Multivariate normal distribution of functions.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
@@ -24,7 +24,7 @@ IMPISD_BEGIN_NAMESPACE
 // IMP_MVN_TIMER_NFUNCS is the number of functions used by the timer
 #define IMP_MVN_TIMER_NFUNCS 11
 
-//! MultivariateFNormalSufficient
+//! MultivariateFNormalSufficient.
 /** Probability density function and -log(p) of multivariate normal
  * distribution of N M-variate observations.
  *
@@ -106,7 +106,7 @@ class IMPISDEXPORT MultivariateFNormalSufficient : public Object {
   internal::CallTimer<IMP_MVN_TIMER_NFUNCS> timer_;
 
  public:
-  //! Initialize with all observed data
+  //! Initialize with all observed data.
   /** \param [in] FX F(X) matrix of observations with M columns and N rows.
       \param [in] JF J(F) determinant of Jacobian of F with respect to
                       observation matrix X.
@@ -119,7 +119,7 @@ class IMPISDEXPORT MultivariateFNormalSufficient : public Object {
                                 const Eigen::MatrixXd& Sigma,
                                 double factor = 1);
 
-  //! Initialize with sufficient statistics
+  //! Initialize with sufficient statistics.
   /** \param [in] Fbar M-dimensional vector of mean observations.
       \param [in] JF J(F) determinant of Jacobian of F with respect to
                   observation matrix X.
@@ -135,30 +135,30 @@ class IMPISDEXPORT MultivariateFNormalSufficient : public Object {
                                 const Eigen::MatrixXd& Sigma,
                                 double factor = 1);
 
-  //! Probability density function
+  //! Probability density function.
   double density() const;
 
-  //! Energy (score) function, aka -log(p)
+  //! Energy (score) function, aka -log(p).
   double evaluate() const;
 
-  //! gradient of the energy wrt the mean F(M)
+  //! gradient of the energy wrt the mean F(M).
   Eigen::VectorXd evaluate_derivative_FM() const;
 
-  //! gradient of the energy wrt the variance-covariance matrix Sigma
+  //! gradient of the energy wrt the variance-covariance matrix Sigma.
   Eigen::MatrixXd evaluate_derivative_Sigma() const;
 
-  //! derivative wrt scalar factor
+  //! derivative wrt scalar factor.
   double evaluate_derivative_factor() const;
 
-  //! second derivative wrt FM and FM
+  //! second derivative wrt FM and FM.
   Eigen::MatrixXd evaluate_second_derivative_FM_FM() const;
 
-  //! second derivative wrt FM(l) and Sigma
+  //! second derivative wrt FM(l) and Sigma.
   /** row and column indices in the matrix returned are for Sigma
    */
   Eigen::MatrixXd evaluate_second_derivative_FM_Sigma(unsigned l) const;
 
-  //! second derivative wrt Sigma and Sigma(k,l)
+  //! second derivative wrt Sigma and Sigma(k,l).
   Eigen::MatrixXd evaluate_second_derivative_Sigma_Sigma(unsigned k,
                                                          unsigned l) const;
 
@@ -188,37 +188,37 @@ class IMPISDEXPORT MultivariateFNormalSufficient : public Object {
   void set_factor(double f);
   double get_factor() const;
 
-  //! if you want to force a recomputation of all stored variables
+  //! if you want to force a recomputation of all stored variables.
   void reset_flags();
 
-  //! use conjugate gradients (default false)
+  //! use conjugate gradients (default false).
   void set_use_cg(bool use, double tol);
 
-  //! return Sigma's eigenvalues from smallest to biggest
+  //! return Sigma's eigenvalues from smallest to biggest.
   Eigen::VectorXd get_Sigma_eigenvalues() const;
 
-  //! return Sigma's condition number
+  //! return Sigma's condition number.
   double get_Sigma_condition_number() const;
 
-  //! Solve for Sigma*X = B, yielding X
+  //! Solve for Sigma*X = B, yielding X.
   Eigen::MatrixXd solve(Eigen::MatrixXd B) const;
 
-  //! return transpose(epsilon)*P*epsilon
+  //! return transpose(epsilon)*P*epsilon.
   double get_mean_square_residuals() const;
 
-  //! return minus exponent
+  //! return minus exponent.
   /**  \f[-\frac{1}{2\sigma^2}
        \sum_{i=1}^N {}^t(F(\mu) - F(x_i))\Sigma^{-1}(F(\mu)-F(x_i)) \f]
    */
   double get_minus_exponent() const;
 
-  //! return minus log normalization
+  //! return minus log normalization.
   /** \f[\frac{N}{2}\left(\log(2\pi\sigma^2) + \log |\Sigma|\right)
       -\log J(F) \f]
    */
   double get_minus_log_normalization() const;
 
-  //! return \f$\log |\sigma^2 \Sigma|\f$
+  //! return \f$\log |\sigma^2 \Sigma|\f$.
   double get_log_generalized_variance() const;
 
   /* remaining stuff */

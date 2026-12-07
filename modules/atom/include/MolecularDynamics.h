@@ -19,7 +19,7 @@
 
 IMPATOM_BEGIN_NAMESPACE
 
-//! A particle with linear (XYZ) velocity
+//! A particle with linear (XYZ) velocity.
 /** Typically this is used in combination with the MolecularDynamics optimizer.
  */
 class IMPATOMEXPORT LinearVelocity : public Decorator {
@@ -53,7 +53,7 @@ public:
   }
 };
 
-//! A particle with angular velocity
+//! A particle with angular velocity.
 /** Typically this is used for RigidBody particles in combination
     with the MolecularDynamics optimizer. The velocity is stored as
     a quaternion.
@@ -113,15 +113,15 @@ class IMPATOMEXPORT MolecularDynamics : public Simulator {
 
   MolecularDynamics() {}
 
-  //! Return the current kinetic energy of the system, in kcal/mol
+  //! Return the current kinetic energy of the system, in kcal/mol.
   virtual Float get_kinetic_energy() const;
 
-  //! Return the current kinetic temperature of the system
+  //! Return the current kinetic temperature of the system.
   /** \param[in] ekinetic kinetic energy, e.g. from get_kinetic_energy()
    */
   Float get_kinetic_temperature(Float ekinetic) const;
 
-  //! Set maximum velocity in A/fs
+  //! Set maximum velocity in A/fs.
   /** At each dynamics time step, the absolute value of each velocity
       component is capped at this value. This prevents spurious strong forces
       (occasionally encountered with frustrated conformations) from causing
@@ -133,17 +133,17 @@ class IMPATOMEXPORT MolecularDynamics : public Simulator {
    */
   void set_velocity_cap(Float velocity_cap) { velocity_cap_ = velocity_cap; }
 
-  //! Get the current value of the velocity cap
+  //! Get the current value of the velocity cap.
   /** If velocities are not capped, infinity is returned */
   Float get_velocity_cap() const { return velocity_cap_; }
 
-  //! Get number of degrees of freedom in the system
+  //! Get number of degrees of freedom in the system.
   int get_degrees_of_freedom() {
     setup_degrees_of_freedom(get_simulation_particle_indexes());
     return degrees_of_freedom_;
   }
 
-  //! Assign velocities representative of the given temperature
+  //! Assign velocities representative of the given temperature.
   virtual void assign_velocities(Float temperature);
   virtual void setup(const ParticleIndexes &ps) override;
   virtual double do_step(const ParticleIndexes &sc,
@@ -158,11 +158,11 @@ class IMPATOMEXPORT MolecularDynamics : public Simulator {
 
   virtual void setup_degrees_of_freedom(const ParticleIndexes &ps);
 
-  //! First part of velocity Verlet (update coordinates and half-step velocity)
+  //! First part of velocity Verlet (update coordinates and half-step velocity).
   virtual void propagate_coordinates(const ParticleIndexes &ps,
                                      double step_size);
 
-  //! Second part of velocity Verlet (update velocity)
+  //! Second part of velocity Verlet (update velocity).
   virtual void propagate_velocities(const ParticleIndexes &ps,
                                     double step_size);
 
@@ -175,10 +175,10 @@ class IMPATOMEXPORT MolecularDynamics : public Simulator {
     }
   }
 
-  //! Number of degrees of freedom in the system
+  //! Number of degrees of freedom in the system.
   int degrees_of_freedom_;
 
-  //! Maximum absolute value of a single velocity component
+  //! Maximum absolute value of a single velocity component.
   Float velocity_cap_;
 
   friend class cereal::access;

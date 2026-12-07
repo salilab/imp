@@ -1,8 +1,8 @@
 /**
  *  \file IMP/multifit/anchor_graph.h
- *  \brief anchor graph utilities
+ *  \brief anchor graph utilities.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -36,7 +36,7 @@ class IMPMULTIFITEXPORT ProbabilisticAnchorGraph : public IMP::Object {
   ProbabilisticAnchorGraph(algebra::Vector3Ds anchor_positions);
 
   void add_edge(int i, int j) { boost::add_edge(id2node_[i], id2node_[j], g_); }
-  //! Set the probability of a component to be located at each anchor position
+  //! Set the probability of a component to be located at each anchor position.
   /**
      \param[in] p
      \param[in] sols the fitting solutions of the component

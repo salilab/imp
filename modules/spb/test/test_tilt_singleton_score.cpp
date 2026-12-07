@@ -1,5 +1,5 @@
 /**
- * \brief test attributeDistancePairScore
+ * \brief Test TiltSingletonScore.
  *
  */
 #include <string>

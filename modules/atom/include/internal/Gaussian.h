@@ -1,7 +1,7 @@
 /**
  *  \file Gaussian.h    \brief Gaussian function.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPATOM_INTERNAL_GAUSSIAN_H
@@ -13,7 +13,7 @@
 
 IMPATOM_BEGIN_INTERNAL_NAMESPACE
 
-//! Gaussian function
+//! Gaussian function.
 class Gaussian : public UnaryFunction {
  public:
   /** Create with the given mean and the spring constant k */

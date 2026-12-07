@@ -25,7 +25,7 @@ const double PI = 3.14159265358979323846;
 
 typedef algebra::Vector3D V3;
 
-//! Simple 3x3 matrix, faster than Rotation3D for many applications
+//! Simple 3x3 matrix, faster than Rotation3D for many applications.
 struct Mat3 {
   double m[3][3];
   V3 operator*(const V3 &v) const {
@@ -44,7 +44,7 @@ struct Mat3 {
   }
 };
 
-//! Rotation about the unit vector u by angle (Rodrigues' formula)
+//! Rotation about the unit vector u by angle (Rodrigues' formula).
 Mat3 get_rotation_matrix(const V3 &u, double angle) {
   double s = std::sin(angle), c = 1. - std::cos(angle);
   double K[3][3] = {{0., -u[2], u[1]}, {u[2], 0., -u[0]}, {-u[1], u[0], 0.}};
@@ -59,14 +59,14 @@ Mat3 get_rotation_matrix(const V3 &u, double angle) {
   return r;
 }
 
-//! Get an orthonormal basis (e1, e2) of the plane perpendicular to u
+//! Get an orthonormal basis (e1, e2) of the plane perpendicular to u.
 void get_plane_basis(const V3 &u, V3 &e1, V3 &e2) {
   V3 a = std::abs(u[0]) < 0.9 ? V3(1., 0., 0.) : V3(0., 1., 0.);
   e1 = algebra::get_vector_product(u, a).get_unit_vector();
   e2 = algebra::get_vector_product(u, e1);
 }
 
-//! Approximately uniform unit vectors on the z>=0 hemisphere
+//! Approximately uniform unit vectors on the z>=0 hemisphere.
 /** Uses a Fibonacci lattice with the given approximate angular spacing. */
 algebra::Vector3Ds get_hemisphere_directions(double step_deg) {
   double step = step_deg * PI / 180.;
@@ -84,7 +84,7 @@ algebra::Vector3Ds get_hemisphere_directions(double step_deg) {
   return ret;
 }
 
-//! Smallest integer >= n with no prime factors other than 2, 3, 5
+//! Smallest integer >= n with no prime factors other than 2, 3, 5.
 int get_fft_friendly_size(int n) {
   for (int m = std::max(n, 1);; ++m) {
     int k = m;
@@ -95,7 +95,7 @@ int get_fft_friendly_size(int n) {
   }
 }
 
-//! Piecewise-linear contact potential
+//! Piecewise-linear contact potential.
 /** A function of the distance (A) from a neighbor atom to the closest
     monomer atom: negative for clashes, +1 for contacts, and 0 beyond
     the cutoff. Surface clashes are kept moderate and amplified by burial
@@ -133,7 +133,7 @@ class ContactPotential {
   }
 };
 
-//! Exact 1D squared distance transform (Felzenszwalb & Huttenlocher)
+//! Exact 1D squared distance transform (Felzenszwalb & Huttenlocher).
 void distance_transform_1d(const std::vector<double> &f,
                            std::vector<double> &d, std::vector<int> &v,
                            std::vector<double> &z) {
@@ -167,7 +167,7 @@ void distance_transform_1d(const std::vector<double> &f,
   }
 }
 
-//! Exact 3D squared Euclidean distance transform in-place
+//! Exact 3D squared Euclidean distance transform in-place.
 void distance_transform_3d(std::vector<double> &d2, const int dim[3]) {
   auto index = [&](int i, int j, int k) {
     return (static_cast<size_t>(i) * dim[1] + j) * dim[2] + k;
@@ -195,7 +195,7 @@ void distance_transform_3d(std::vector<double> &d2, const int dim[3]) {
   }
 }
 
-//! Regular 3D grid of floats, stored with z varying fastest
+//! Regular 3D grid of floats, stored with z varying fastest.
 struct Grid3 {
   int dim[3];
   std::vector<float> data;
@@ -212,7 +212,7 @@ struct Grid3 {
   float operator()(int i, int j, int k) const {
     return data[index(i, j, k)];
   }
-  //! Trilinear interpolation at grid coordinates g; zero outside the grid
+  //! Trilinear interpolation at grid coordinates g; zero outside the grid.
   double interpolate(double gx, double gy, double gz) const {
     if (gx < 0. || gy < 0. || gz < 0. || gx > dim[0] - 1 ||
         gy > dim[1] - 1 || gz > dim[2] - 1) {
@@ -308,7 +308,7 @@ bool operator<(const Candidate &a, const Candidate &b) {
   return a.score > b.score;
 }
 
-//! Minimize a function of 4 variables with the Nelder-Mead simplex method
+//! Minimize a function of 4 variables with the Nelder-Mead simplex method.
 template <class F>
 std::vector<double> nelder_mead(F f, const std::vector<std::vector<double> >
                                          &initial_simplex,
@@ -442,7 +442,7 @@ class CnDocker {
     return g.interpolate(gc[0], gc[1], gc[2]);
   }
 
-  //! Get the point on the symmetry axis closest to the monomer centroid
+  //! Get the point on the symmetry axis closest to the monomer centroid.
   V3 get_axis_point(const V3 &u, const V3 &t, const Mat3 &R1) const {
     // solve (I - R1) p = t for p in the plane perpendicular to u
     V3 e1, e2;
@@ -469,7 +469,7 @@ class CnDocker {
   CnDocker(const algebra::Vector3Ds &coords, int cn, bool ca_only,
            const CnDockingParameters &params);
 
-  //! Symmetric interface score of the ring with dock transformation (u, t)
+  //! Symmetric interface score of the ring with dock transformation (u, t).
   /** Evaluates both T and T^-1 (for cn >= 3) so the score is invariant to
       axis orientation (+u vs -u), and adds a clash penalty against
       non-neighboring subunits for cn >= 4. */

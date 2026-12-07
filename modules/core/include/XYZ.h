@@ -53,18 +53,18 @@ class IMPCOREEXPORT XYZ : public Decorator {
   IMP_DECORATOR_GET_SET(x, get_coordinate_key(0), Float, Float);
   IMP_DECORATOR_GET_SET(y, get_coordinate_key(1), Float, Float);
   IMP_DECORATOR_GET_SET(z, get_coordinate_key(2), Float, Float);
-  //! set the ith coordinate
+  //! set the ith coordinate.
   void set_coordinate(unsigned int i, Float v) {
     get_model()->get_sphere(get_particle_index())[i] = v;
   }
-  //! set all coordinates from a vector
+  //! set all coordinates from a vector.
   void set_coordinates(const algebra::Vector3D &v) {
     get_model()->get_sphere(get_particle_index())[0] = v[0];
     get_model()->get_sphere(get_particle_index())[1] = v[1];
     get_model()->get_sphere(get_particle_index())[2] = v[2];
   }
 
-  //! Get the ith coordinate
+  //! Get the ith coordinate.
   Float get_coordinate(int i) const {
     return get_model()->get_sphere(get_particle_index())[i];
   }
@@ -77,12 +77,12 @@ class IMPCOREEXPORT XYZ : public Decorator {
   void add_to_derivative(int i, Float v, DerivativeAccumulator &d) {
     get_particle()->add_to_derivative(get_coordinate_key(i), v, d);
   }
-  //! Add the vector v to the derivative vector of the x,y,z coordinates
+  //! Add the vector v to the derivative vector of the x,y,z coordinates.
   void add_to_derivatives(const algebra::Vector3D &v,
                           DerivativeAccumulator &d) {
     get_model()->add_to_coordinate_derivatives(get_particle_index(), v, d);
   }
-  //! Get whether the coordinates are optimized
+  //! Get whether the coordinates are optimized.
   /** \return true only if all of them are optimized.
     */
   bool get_coordinates_are_optimized() const {
@@ -90,14 +90,14 @@ class IMPCOREEXPORT XYZ : public Decorator {
            get_particle()->get_is_optimized(get_coordinate_key(1)) &&
            get_particle()->get_is_optimized(get_coordinate_key(2));
   }
-  //! Set whether the coordinates are optimized
+  //! Set whether the coordinates are optimized.
   void set_coordinates_are_optimized(bool tf) const {
     get_particle()->set_is_optimized(get_coordinate_key(0), tf);
     get_particle()->set_is_optimized(get_coordinate_key(1), tf);
     get_particle()->set_is_optimized(get_coordinate_key(2), tf);
   }
 
-  //! Get the vector from this particle to another
+  //! Get the vector from this particle to another.
   algebra::Vector3D get_vector_to(const XYZ &b) const {
     return b.get_coordinates() - get_coordinates();
   }
@@ -116,7 +116,7 @@ class IMPCOREEXPORT XYZ : public Decorator {
     return m->get_has_attribute(get_coordinate_key(2), pi);
   }
 
-  //! Get a vector containing the keys for x,y,z
+  //! Get a vector containing the keys for x,y,z.
   /** This is quite handy for initializing movers and things.
    */
   static const FloatKeys &get_xyz_keys();
@@ -179,7 +179,7 @@ IMPKERNEL_END_NAMESPACE
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Compute the distance between a pair of particles
+//! Compute the distance between a pair of particles.
 /** compute the distance between the x,y,z coordinates of a and b
     \ingroup helper
     \see XYZ
@@ -188,13 +188,13 @@ inline double get_distance(XYZ a, XYZ b) {
   return algebra::get_distance(a.get_coordinates(), b.get_coordinates());
 }
 
-//! Compute the dihedral angle (in radians) between the four particles
+//! Compute the dihedral angle (in radians) between the four particles.
 /** \ingroup helper
     \see XYZ
  */
 IMPCOREEXPORT double get_dihedral(XYZ a, XYZ b, XYZ c, XYZ d);
 
-//! Apply a transformation to the particle
+//! Apply a transformation to the particle.
 /** \see XYZ
     \see algebra::Transformation3D
 */

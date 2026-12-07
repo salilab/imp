@@ -1,8 +1,8 @@
 /**
  *  \file internal/swig.cpp
- *  \brief Functions for use in swig wrappers
+ *  \brief Functions for use in swig wrappers.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 #include <IMP/internal/swig.h>
 #include <IMP/internal/pdb.h>
@@ -155,7 +155,7 @@ Float _LogPairScore::evaluate_index(Model *m, const ParticleIndexPair &ipp,
   return 0.;
 }
 
-//! Get a list of all pairs (without multiplicity)
+//! Get a list of all pairs (without multiplicity).
 ParticlePairsTemp _LogPairScore::get_particle_pairs() const {
   ParticlePairsTemp ret;
   for (boost::unordered_map<ParticlePair, unsigned int>::const_iterator it =

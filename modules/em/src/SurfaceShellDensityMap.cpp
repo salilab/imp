@@ -1,8 +1,8 @@
 /**
  *  \file SurfaceShellDensityMap.cpp
- *  \brief Represent a molecule as shells of distance from the surface
+ *  \brief Represent a molecule as shells of distance from the surface.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

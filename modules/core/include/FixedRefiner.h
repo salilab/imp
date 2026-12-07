@@ -1,6 +1,6 @@
 /**
  *  \file IMP/core/FixedRefiner.h
- *  \brief A particle refiner which returns a fixed set of particles
+ *  \brief A particle refiner which returns a fixed set of particles.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
@@ -18,7 +18,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! The refiner can refine any particle by returning a fixed set
+//! The refiner can refine any particle by returning a fixed set.
 /**
  */
 class IMPCOREEXPORT FixedRefiner : public Refiner {
@@ -43,10 +43,10 @@ class IMPCOREEXPORT FixedRefiner : public Refiner {
   IMP_OBJECT_SERIALIZE_DECL(FixedRefiner);
 
  public:
-  //! Store the set of particles
+  //! Store the set of particles.
   FixedRefiner(const ParticlesTemp &ps);
 
-  //! Store the set of particle indexes from passed model
+  //! Store the set of particle indexes from passed model.
   FixedRefiner(Model* m, const ParticleIndexes &pis);
 
   FixedRefiner() {}

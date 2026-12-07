@@ -2,7 +2,7 @@
  *  \file IMP/container/ClassnamesRestraint.h
  *  \brief Apply a ClassnameScore to each Classname in a list.
  *
- *  Copyright 2007-2025 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -47,7 +47,7 @@ class ClassnamesRestraint :
   IMP_OBJECT_SERIALIZE_DECL(ClassnamesRestraint);
 
  public:
-  //! Create the restraint with a shared container
+  //! Create the restraint with a shared container.
   /** \param[in] ss The function to apply to each particle.
       \param[in] pc The container containing the stored particles. This
       container is not copied.
@@ -59,11 +59,11 @@ class ClassnamesRestraint :
 
   ClassnamesRestraint() {}
 
-  //! Get the ClassnameScore object used in this restraint
+  //! Get the ClassnameScore object used in this restraint.
   ClassnameScore *get_score_object() const { return P::get_score(); }
 
 #if defined(IMP_DOXYGEN) || defined(SWIG)
-  //! Get the ClassnameContainer object used in this restraint
+  //! Get the ClassnameContainer object used in this restraint.
   ClassnameContainer *get_container() const;
   double unprotected_evaluate(IMP::DerivativeAccumulator *accum) const;
   IMP::ModelObjectsTemp do_get_inputs() const;

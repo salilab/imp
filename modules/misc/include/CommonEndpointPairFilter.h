@@ -1,8 +1,8 @@
 /**
  *  \file IMP/misc/CommonEndpointPairFilter.h
- *  \brief Return true for any pair of bonds sharing an endpoint
+ *  \brief Return true for any pair of bonds sharing an endpoint.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPMISC_COMMON_ENDPOINT_PAIR_FILTER_H
@@ -14,7 +14,7 @@
 #include <IMP/pair_macros.h>
 IMPMISC_BEGIN_NAMESPACE
 
-//! Return true for any pair of bonds sharing an endpoint
+//! Return true for any pair of bonds sharing an endpoint.
 class IMPMISCEXPORT CommonEndpointPairFilter : public PairPredicate {
  public:
   CommonEndpointPairFilter();

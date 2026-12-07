@@ -1,7 +1,7 @@
 /*!
  *  \file IMP/em2d/RegistrationResult.h
  *  \brief Registration results class
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 
 #ifndef IMPEM2D_REGISTRATION_RESULT_H
@@ -21,7 +21,7 @@
 
 IMPEM2D_BEGIN_NAMESPACE
 
-//! Class to manage registration results
+//! Class to manage registration results.
 /*!
   \note  Stores the rotation and in-plane translation needed to register a
   model with an EM image. The values can come from a coarse registration, or
@@ -56,18 +56,18 @@ class IMPEM2DEXPORT RegistrationResult {
     return algebra::Vector3D(shift_[0], shift_[1], 0.0);
   }
 
-  //! Projection that best matches the image after coarse registration
+  //! Projection that best matches the image after coarse registration.
   inline int get_projection_index() const { return projection_index_; }
 
   inline void set_projection_index(int index) { projection_index_ = index; }
 
-  //! Image that has been registered
+  //! Image that has been registered.
   inline int get_image_index() const { return image_index_; }
 
-  //! Index of the image that is registered
+  //! Index of the image that is registered.
   inline void set_image_index(int index) { image_index_ = index; }
 
-  //! Name of the object
+  //! Name of the object.
   inline String get_name() const { return name_; }
 
   //! Cross correlation coefficient between the image and the projection of
@@ -88,7 +88,7 @@ class IMPEM2DEXPORT RegistrationResult {
     is_optimized_result_ = true;
   }
 
-  //! Rotation to apply to the model
+  //! Rotation to apply to the model.
   inline void set_rotation(double phi, double theta, double psi) {
     phi_ = phi;
     theta_ = theta;
@@ -96,10 +96,10 @@ class IMPEM2DEXPORT RegistrationResult {
     R_ = algebra::get_rotation_from_fixed_zyz(phi_, theta_, psi_);
   }
 
-  //! Rotation to apply to the model
+  //! Rotation to apply to the model.
   void set_rotation(algebra::Rotation3D R);
 
-  //! Shift to apply to the projection to register
+  //! Shift to apply to the projection to register.
   inline void set_shift(algebra::Vector2D shift) { shift_ = shift; }
 
   inline void set_name(String name) { name_ = name; }
@@ -110,25 +110,25 @@ class IMPEM2DEXPORT RegistrationResult {
 
   IMP_SHOWABLE(RegistrationResult);
 
-  //! Writes a parseable result
+  //! Writes a parseable result.
   void write(std::ostream &out = std::cout) const;
 
-  //! Writes an info line to with the contents of a result line
+  //! Writes an info line to with the contents of a result line.
   void write_comment_line(std::ostream &out = std::cout) const;
 
-  //! read
+  //! read.
   void read(const String &s);
 
-  //! Gets a random result
+  //! Gets a random result.
   void set_random_registration(unsigned int index, double maximum_shift);
 
-  //! Returns the rotation for the 3 projection angles
+  //! Returns the rotation for the 3 projection angles.
   inline algebra::Rotation3D get_rotation() const { return R_; }
 
-  //! Sets the registration results to the header of an image
+  //! Sets the registration results to the header of an image.
   void set_in_image(em::ImageHeader &header) const;
 
-  //! Reads the registration parameters from an image
+  //! Reads the registration parameters from an image.
   void read_from_image(const em::ImageHeader &header);
 
   bool get_is_optimized_result() const { return is_optimized_result_; }
@@ -136,19 +136,19 @@ class IMPEM2DEXPORT RegistrationResult {
   ~RegistrationResult();
 
  protected:
-  //! Translation in pixels and the rows first (y rows, x columns)
+  //! Translation in pixels and the rows first (y rows, x columns).
   algebra::Vector2D shift_;
-  //! Cross correlation coefficient
+  //! Cross correlation coefficient.
   double ccc_;
 
-  //! Score
+  //! Score.
   double Score_;
-  //! name and index of the projection compared
+  //! name and index of the projection compared.
   String name_;
   int projection_index_;
-  //! index of the image being registered
+  //! index of the image being registered.
   int image_index_;
-  //! Euler angles (ZYZ)
+  //! Euler angles (ZYZ).
   double phi_, theta_, psi_;
   algebra::Rotation3D R_;
   bool is_optimized_result_;
@@ -163,15 +163,15 @@ private:
 };
 IMP_VALUES(RegistrationResult, RegistrationResults);
 
-//! Reads a set of registration results
+//! Reads a set of registration results.
 IMPEM2DEXPORT RegistrationResults
     read_registration_results(const String &filename);
 
-//! Writes a set of registration results
+//! Writes a set of registration results.
 IMPEM2DEXPORT void write_registration_results(
     String filename, const RegistrationResults &results);
 
-//! Provides a set of random registration results (or parameters)
+//! Provides a set of random registration results (or parameters).
 /*!
   \param[in] n the number of requested results
   \param[in] maximum_shift shift from the center in pixels

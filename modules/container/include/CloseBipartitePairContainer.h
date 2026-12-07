@@ -1,8 +1,8 @@
 /**
  *  \file IMP/container/CloseBipartitePairContainer.h
- *  \brief Return all pairs from a SingletonContainer
+ *  \brief Return all close pairs from two SingletonContainers.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCONTAINER_CLOSE_BIPARTITE_PAIR_CONTAINER_H
@@ -49,14 +49,14 @@ class IMPCONTAINEREXPORT CloseBipartitePairContainer :
   IMP_OBJECT_SERIALIZE_DECL(CloseBipartitePairContainer);
 
  public:
-  //! Get the individual particles from the passed SingletonContainer
+  //! Get the individual particles from the passed SingletonContainer.
   CloseBipartitePairContainer(SingletonContainerAdaptor a,
                               SingletonContainerAdaptor b, double distance,
                               double slack = 1,
                               std::string name =
                                   "CloseBipartitePairContainer%1%");
 #ifndef IMP_DOXYGEN
-  //! Get the individual particles from the passed SingletonContainer
+  //! Get the individual particles from the passed SingletonContainer.
   CloseBipartitePairContainer(SingletonContainerAdaptor a,
                               SingletonContainerAdaptor b, double distance,
                               core::ClosePairsFinder *cpf, double slack = 1,

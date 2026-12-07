@@ -1,6 +1,6 @@
 /**
  * \file soap_bond_separation.h
- * \brief SOAP bond separation filter
+ * \brief SOAP bond separation filter.
  *
  * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

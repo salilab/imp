@@ -1,8 +1,8 @@
 /**
  *  \file IMP/statistics/PartitionalClustering.h
- *  \brief Compute a distance metric between two points
+ *  \brief Compute a distance metric between two points.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -16,7 +16,7 @@
 
 IMPSTATISTICS_BEGIN_NAMESPACE
 
-//! A base class for clustering results where each item is in one cluster
+//! A base class for clustering results where each item is in one cluster.
 /** Data items are represented by an index. In a partitional clustering
     each item can only be contained in one cluster. The indexes used refer
     to the index used in the Metric or Embedding used to generate the

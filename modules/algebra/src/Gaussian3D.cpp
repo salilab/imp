@@ -1,6 +1,6 @@
 /**
  *  \file  Gaussian3D.cpp
- *  \brief Gaussian shape
+ *  \brief Gaussian shape.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */

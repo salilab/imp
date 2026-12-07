@@ -39,16 +39,16 @@ class ContainerConstraint : public Constraint {
 
   ContainerConstraint() {}
 
-  //! Apply this modifier to all the elements after an evaluate
+  //! Apply this modifier to all the elements after an evaluate.
   void set_after_evaluate_modifier(After *f) { af_ = f; }
 
-  //! Apply this modifier to all the elements before an evaluate
+  //! Apply this modifier to all the elements before an evaluate.
   void set_before_evaluate_modifier(Before *f) { f_ = f; }
 
   Before *get_before_modifier() const { return f_; }
   After *get_after_modifier() const { return af_; }
 
-  //! Get the container object used in this constraint
+  //! Get the container object used in this constraint.
   Container *get_container() const { return c_; }
 
   // only report actual interactions

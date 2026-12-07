@@ -1,7 +1,7 @@
 /**
- * \file IMP/foxs/JmolWriter.cpp \brief outputs javascript for jmol display
+ * \file IMP/foxs/JmolWriter.cpp \brief outputs javascript for jmol display.
  *
- * Copyright 2007-2024 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

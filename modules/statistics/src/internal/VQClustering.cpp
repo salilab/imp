@@ -1,6 +1,6 @@
 /**
  *  \file VQClustering.cpp
- *  \brief Vector quantization clustering. Based on Wriggers et at, JMB 1998
+ *  \brief Vector quantization clustering. Based on Wriggers et at, JMB 1998.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -23,7 +23,7 @@ bool comp_first_smaller_than_second(const ValInd &a, const ValInd &b) {
   return a.first < b.first;
 }
 }
-//! help function for sorting centers by their distance to a data point
+//! help function for sorting centers by their distance to a data point.
 class CenterSorter {
  public:
   CenterSorter() {}

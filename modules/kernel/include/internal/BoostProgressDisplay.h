@@ -1,8 +1,8 @@
 /**
  *  \file internal/BoostProgressDisplay.h
- *  \brief Get the most appropriate Boost class to Display progress
+ *  \brief Get the most appropriate Boost class to Display progress.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKERNEL_INTERNAL_BOOST_PROGRESS_DISPLAY_H

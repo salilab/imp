@@ -1,7 +1,7 @@
 /**
  *  \file IMP/Sampler.h     \brief Base class for all samplers.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -36,7 +36,7 @@ class IMPKERNELEXPORT Sampler : public IMP::Object {
   Sampler(Model *m, std::string name = "Sampler %1%");
   ConfigurationSet *create_sample() const;
 
-  //! Return the scoring function that is being used
+  //! Return the scoring function that is being used.
   /** \throws ValueException if no scoring function was set
    */
   ScoringFunction *get_scoring_function() const {
@@ -58,7 +58,7 @@ class IMPKERNELEXPORT Sampler : public IMP::Object {
 
   // for the vtable
   IMP_REF_COUNTED_NONTRIVIAL_DESTRUCTOR(Sampler);
-  //! Subclasses should override this method
+  //! Subclasses should override this method.
 };
 
 IMP_OBJECTS(Sampler, Samplers);

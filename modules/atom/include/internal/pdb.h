@@ -1,8 +1,8 @@
 /**
  *  \file internal/pdb.h
- *  \brief A class with static functions for parsing PDB files
+ *  \brief A class with static functions for parsing PDB files.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -22,7 +22,7 @@ struct ihm_category;
 
 IMPATOM_BEGIN_INTERNAL_NAMESPACE
 
-//! Make an Atom Particle given information extracted from a PDB file
+//! Make an Atom Particle given information extracted from a PDB file.
 IMPATOMEXPORT
 Particle* atom_particle(Model* m, const std::string& atom_type,
                         Element element, bool is_hetatm,
@@ -30,12 +30,12 @@ Particle* atom_particle(Model* m, const std::string& atom_type,
                         double x, double y, double z,
                         double occupancy, double temp_factor);
 
-//! Make a Residue Particle given information extracted from a PDB file
+//! Make a Residue Particle given information extracted from a PDB file.
 IMPATOMEXPORT
 Particle *residue_particle(Model *m, int residue_index, char ins_code,
                            const std::string &residue_type);
 
-//! Make a Chain Particle given information extracted from a PDB file
+//! Make a Chain Particle given information extracted from a PDB file.
 IMPATOMEXPORT
 Particle* chain_particle(Model* m, std::string chain_id, std::string filename);
 
@@ -67,7 +67,7 @@ IMPATOMEXPORT String atom_type(const String& pdb_line);
 //! Returns an ATOM record's alternative location indicator.
 IMPATOMEXPORT char atom_alt_loc_indicator(const String& pdb_line);
 
-//! Returns a 3-character string with residue name
+//! Returns a 3-character string with residue name.
 IMPATOMEXPORT String atom_residue_name(const String& pdb_line);
 
 //! Returns an ATOM record's chain id.
@@ -107,24 +107,24 @@ IMPATOMEXPORT float atom_occupancy(const String& pdb_line);
 */
 IMPATOMEXPORT float atom_temp_factor(const String& pdb_line);
 
-//! Returns element string (2 chars)
+//! Returns element string (2 chars).
 IMPATOMEXPORT String atom_element(const String& pdb_line);
 
-//! Returns the connected atoms from the CONECT record
+//! Returns the connected atoms from the CONECT record.
 IMPATOMEXPORT Vector<unsigned short> connected_atoms(
     const String& pdb_line);
 
-//! Handle a string keyword in an mmCIF file
+//! Handle a string keyword in an mmCIF file.
 class IMPATOMEXPORT StringCifKeyword {
   struct ihm_keyword *k_;
 public:
   StringCifKeyword(struct ihm_category *c, std::string name);
 
-  //! Get value as a string, or the empty string if it is missing
+  //! Get value as a string, or the empty string if it is missing.
   const char *get();
 };
 
-//! Handle an int keyword in an mmCIF file
+//! Handle an int keyword in an mmCIF file.
 class IMPATOMEXPORT IntCifKeyword {
   struct ihm_keyword *k_;
 public:
@@ -133,7 +133,7 @@ public:
   int get(int default_value=0);
 };
 
-//! Handle a float keyword in an mmCIF file
+//! Handle a float keyword in an mmCIF file.
 class IMPATOMEXPORT FloatCifKeyword {
   struct ihm_keyword *k_;
 public:
@@ -142,11 +142,11 @@ public:
   float get(float default_value=0.);
 };
 
-//! write particles as ATOMs to PDB (assumes Particles are valid Atoms)
+//! write particles as ATOMs to PDB (assumes Particles are valid Atoms).
 IMPATOMEXPORT void write_pdb(const ParticlesTemp& ps,
                              TextOutput out);
 
-//! Assign radii to all particles just read from a PDB file
+//! Assign radii to all particles just read from a PDB file.
 IMPATOMEXPORT void add_pdb_radii(Hierarchies hs);
 
 /** ATOM Record Format (from PDB)

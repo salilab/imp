@@ -1,5 +1,5 @@
 /**
- *  \file Histogram.cpp  \brief simple histogram class
+ *  \file HistogramD.cpp  \brief simple histogram class.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */

@@ -2,7 +2,7 @@
  *  \file IMP/core/NearestNeighborsClosePairsFinder.h
  *  \brief Test all pairs of particles to find close pairs.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_NEAREST_NEIGHBORS_CLOSE_PAIRS_FINDER_H
@@ -13,7 +13,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Find all nearby pairs using the algebra::NearestNeighbor code
+//! Find all nearby pairs using the algebra::NearestNeighbor code.
 /** \see IMP::container::ClosePairContainer
 */
 class IMPCOREEXPORT NearestNeighborsClosePairsFinder : public ClosePairsFinder {

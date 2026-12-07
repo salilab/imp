@@ -141,14 +141,14 @@ class IMPATOMEXPORT Selection :
       share the same list of predicates). */
   Selection create_clone();
 
-  //! Return the hierarchies that the Selection was constructed with
+  //! Return the hierarchies that the Selection was constructed with.
   Hierarchies get_hierarchies() const;
   //! Select based on the molecule name.
   void set_molecules(Strings mols);
 
   //! Select at a Representation node with a resolution close to r.
   void set_resolution(double r) { resolution_ = r; }
-  //! Try to find this representation type
+  //! Try to find this representation type.
   void set_representation_type(RepresentationType t)
   { representation_type_ = t; }
   //! Select State with the passed index.
@@ -215,11 +215,11 @@ class IMPATOMEXPORT Selection :
   //! Select elements that are in this Selection but not the passed one.
   /** \note both Selections must be on the same Hierarchy or Hierarchies */
   void set_difference(const Selection &s);
-  //! Get the selected particles
+  //! Get the selected particles.
   /** \see get_selected_particle_indexes().
    */
   ParticlesTemp get_selected_particles(bool with_representation=true) const;
-  //! Get the indexes of the selected particles
+  //! Get the indexes of the selected particles.
   /** \note The particles are those selected at the time this method is called,
             not when the Selection object was created.
       \param with_representation If true (the default) then extend the search

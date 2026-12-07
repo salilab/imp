@@ -1,11 +1,11 @@
 /**
- * \file IMP/saxs/Distribution.h \brief computes distribution functions
+ * \file IMP/saxs/Distribution.h \brief computes distribution functions.
  *
  * Distribution - base distance distribution class
  * RadialDistributionFunction required for calculation of SAXS profile
  * DeltaDistributionFunction requires for chi-square derivatives
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -30,13 +30,13 @@ base class for distribution classes
 template <class ValueT>
 class Distribution : public std::vector<ValueT> {
  public:
-  //! Constructor
+  //! Constructor.
   Distribution(double bin_size = pr_resolution) { init(bin_size); }
 
-  //! returns maximal distance value of distribution
+  //! returns maximal distance value of distribution.
   double get_max_distance() const { return max_distance_; }
 
-  //! returns bin size
+  //! returns bin size.
   double get_bin_size() const { return bin_size_; }
 
   unsigned int get_index_from_distance(double dist) const {
@@ -73,13 +73,13 @@ class IMPSAXSEXPORT RadialDistributionFunction : public Distribution<double> {
   mutable std::vector<double> sqrt_distances_;
 
  public:
-  //! Constructor (default)
+  //! Constructor (default).
   RadialDistributionFunction(double bin_size = pr_resolution);
 
-  //! Constructor from gnom file
+  //! Constructor from gnom file.
   RadialDistributionFunction(const std::string& file_name);
 
-  //! Get square root of distance for each distribution point
+  //! Get square root of distance for each distribution point.
   /** This is cached, and points to internal storage, so should not be used
       after the distribution is modified or destroyed. */
   const std::vector<double> &get_square_root_distances() const {
@@ -93,27 +93,27 @@ class IMPSAXSEXPORT RadialDistributionFunction : public Distribution<double> {
     return sqrt_distances_;
   }
 
-  //! scale distribution by a constant
+  //! scale distribution by a constant.
   void scale(double c);
 
-  //! add another distribution
+  //! add another distribution.
   void add(const RadialDistributionFunction& model_pr);
 
-  //! print tables
+  //! print tables.
   void show(std::ostream& out = std::cout) const;
 
-  //! analogy crystallographic R-factor score
+  //! analogy crystallographic R-factor score.
   double R_factor_score(const RadialDistributionFunction& model_pr,
                         const std::string& file_name = "") const;
 
   // //! analogy to chi score \untested{chi_score}
   // double chi_score(const RadialDistributionFunction& model_pr) const;
 
-  //! fit the distributions by scaling according to maximum
+  //! fit the distributions by scaling according to maximum.
   double fit(const RadialDistributionFunction& model_pr,
              const std::string& file_name = "") const;
 
-  //! normalize to area = 1.0
+  //! normalize to area = 1.0.
   void normalize();
 
   void add_to_distribution(double dist, double value) {
@@ -128,10 +128,10 @@ class IMPSAXSEXPORT RadialDistributionFunction : public Distribution<double> {
   }
 
  private:
-  //! read gnom file
+  //! read gnom file.
   void read_pr_file(const std::string& file_name);
 
-  //! write fit file for the two distributions
+  //! write fit file for the two distributions.
   void write_fit_file(const RadialDistributionFunction& model_pr, double c = 1.0,
                       const std::string& file_name = "") const;
 };
@@ -146,15 +146,15 @@ sum_i [f_p(0) * f_i(0) * (z_p - z_i)]
 class IMPSAXSEXPORT DeltaDistributionFunction
     : public Distribution<algebra::Vector3D> {
  public:
-  //! Constructor
+  //! Constructor.
   DeltaDistributionFunction(const Particles& particles,
                             double max_distance = 0.0,
                             double bin_size = pr_resolution);
 
-  //! calculates distribution for an atom defined by particle
+  //! calculates distribution for an atom defined by particle.
   void calculate_derivative_distribution(Particle* particle);
 
-  //! print tables
+  //! print tables.
   void show(std::ostream& out = std::cout, std::string prefix = "") const;
 
  private:

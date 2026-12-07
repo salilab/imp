@@ -1,8 +1,8 @@
 /**
  *  \file SurfaceMover.cpp
- *  \brief A mover that transforms a Surface
+ *  \brief A mover that transforms a Surface.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <IMP/core/SurfaceMover.h>

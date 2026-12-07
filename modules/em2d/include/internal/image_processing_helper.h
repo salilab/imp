@@ -1,6 +1,6 @@
 /**
  *  \file image_processing_helper.h
- *  \brief
+ *  \brief Helper functions for image processing.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -18,7 +18,7 @@ IMPEM2D_BEGIN_INTERNAL_NAMESPACE
 
 const int NO_VALUE = std::numeric_limits<int>::max();
 
-//! A pixel of a matrix (or an offset between pixels)
+//! A pixel of a matrix (or an offset between pixels).
 struct Pixel {
   int row, col;
   Pixel(int r = 0, int c = 0) : row(r), col(c) {}
@@ -31,11 +31,11 @@ struct Pixel {
 };
 typedef std::vector<Pixel> Pixels;
 
-//! Matrices of other types, used internally
+//! Matrices of other types, used internally.
 typedef RowMajorArray<float> FloatMatrix;
 typedef RowMajorArray<unsigned char> UCharMatrix;
 
-//! Returns the neighbors for a givel pixel in a given mode
+//! Returns the neighbors for a givel pixel in a given mode.
 /*!
   \ note IMPORTANT: The neighbors are returned in CLOCKWISE order starting
                     with i-1,j+0  (12 o'clock)
@@ -78,18 +78,18 @@ void set_final_labels(IntMatrix &mat_to_label, Ints &Labels);
 */
 int do_union(Ints &Labels, int i, int j);
 
-//! Sets a new label for a pixel
+//! Sets a new label for a pixel.
 int get_new_label(const Pixel &p, IntMatrix &mat_to_label, Ints &Labels,
                   int label);
 
-//! Decision tree copy function
+//! Decision tree copy function.
 void do_copy_tree(const Pixel &p, const Pixel &a, IntMatrix &mat_to_label);
 
-//! Decision tree copy function
+//! Decision tree copy function.
 void do_copy_tree(const Pixel &p, const Pixel &a, const Pixel &c,
                   IntMatrix &mat_to_label, Ints &Labels);
 
-//! find root operation
+//! find root operation.
 /*!
   \param[in] P vector of labels
   \param[in] i a node
@@ -97,7 +97,7 @@ void do_copy_tree(const Pixel &p, const Pixel &a, const Pixel &c,
 */
 int find_root(const Ints &Labels, int i);
 
-//! Set root operation
+//! Set root operation.
 /*!
   \param[in] P vector of labels
   \param[in] i node of a tree
@@ -109,13 +109,13 @@ void set_root(Ints &Labels, int i, int root);
 //! relabels the components
 void do_flatten_labels(Ints &Labels);
 
-//! Decision tree for neighbor exploration
+//! Decision tree for neighbor exploration.
 int get_label_using_decision_tree(const Pixel &p, Pixels &neighbors,
                                   int background, const IntMatrix &m,
                                   IntMatrix &mat_to_label, Ints &Labels,
                                   int label);
 
-//! SCT1 Scanning function
+//! SCT1 Scanning function.
 /*!
   \param[in] m binary matrix to scan
   \param[out] mat_to_label matrix with the labels
@@ -123,7 +123,7 @@ int get_label_using_decision_tree(const Pixel &p, Pixels &neighbors,
 void do_binary_matrix_scan(const IntMatrix &m, IntMatrix &mat_to_label,
                            Ints &Labels);
 
-//! Performs a peak search in a matrix
+//! Performs a peak search in a matrix.
 /*!
   \param[in] m matrix
   \param[out] value the value at the peak
@@ -131,11 +131,11 @@ void do_binary_matrix_scan(const IntMatrix &m, IntMatrix &mat_to_label,
 */
 algebra::Vector2D get_peak(const DoubleMatrix &m, double *value);
 
-//! computes the weighted centroid of a matrix, with the values of the matrix
+//! computes the weighted centroid of a matrix, with the values of the matrix.
 /** The centroid is returned as (column, row). */
 algebra::Vector2D get_weighted_centroid(const DoubleMatrix &m);
 
-//! Get the smallest and largest values of a matrix of doubles
+//! Get the smallest and largest values of a matrix of doubles.
 /** Optionally also get the row and column of the largest value (the first
     one, in row-major order, if there are several). As for cv::minMaxLoc,
     NaN values are ignored (so if all values are NaN, min is +inf, max is
@@ -147,20 +147,20 @@ IMPEM2DEXPORT void get_min_and_max(const DoubleMatrix &m, double *min,
                                    int *max_row = nullptr,
                                    int *max_col = nullptr);
 
-//! Get the mean and the (population) standard deviation of a matrix
+//! Get the mean and the (population) standard deviation of a matrix.
 void get_mean_and_stddev(const DoubleMatrix &m, double &mean, double &stddev);
 
-//! Scale a matrix of doubles to 8 bits, for writing to an image file
+//! Scale a matrix of doubles to 8 bits, for writing to an image file.
 /** The minimum value is mapped to 0 and the maximum to 255. Values are
     rounded to the nearest integer (ties to even), and NaN becomes 0, as for
     DoubleMatrix::convertTo().
  */
 void get_8bit_scaled(const DoubleMatrix &data, UCharMatrix &pixels);
 
-//! Get a matrix of doubles from 8-bit pixels read from an image file
+//! Get a matrix of doubles from 8-bit pixels read from an image file.
 void get_from_8bit(const UCharMatrix &pixels, DoubleMatrix &data);
 
-//! Correlation of a template with a matrix of doubles, computed by FFT
+//! Correlation of a template with a matrix of doubles, computed by FFT.
 /** corr(i, j) is the sum over (a, b) of templ(a, b) * m(i + a, j + b), for
     every position (i, j) where the template is inside m.
  */

@@ -1,7 +1,7 @@
 /**
  *  \file IMP/core/WeightedSum.h    \brief Weighted sum of unary functions.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_WEIGHTED_SUM_H
@@ -46,28 +46,28 @@ class WeightedSum : public UnaryFunction {
     return ret;
   }
 
-  //! Get the number of functions
+  //! Get the number of functions.
   unsigned int get_function_number() {
     return funcs_.size();
   }
 
-  //! Set the function weights
+  //! Set the function weights.
   void set_weights(Floats weights) {
     IMP_USAGE_CHECK(weights.size() == get_function_number(),
                     "Number of weights and functions must match.");
     weights_ = weights;
   }
 
-  //! Get the function weights
+  //! Get the function weights.
   Floats get_weights() { return weights_; }
 
-  //! Get function weight at index
+  //! Get function weight at index.
   double get_weight(unsigned int i) const {
     IMP_USAGE_CHECK(i < weights_.size(), "Invalid weight index");
     return weights_[i];
   }
 
-  //! Get function at index
+  //! Get function at index.
   UnaryFunction* get_function(unsigned int i) {
     IMP_USAGE_CHECK(i < get_function_number(), "Invalid function index");
     return funcs_[i];

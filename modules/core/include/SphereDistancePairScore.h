@@ -2,7 +2,7 @@
  *  \file IMP/core/SphereDistancePairScore.h
  *  \brief A score on the distance between the surfaces of two spheres.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_SPHERE_DISTANCE_PAIR_SCORE_H
@@ -44,7 +44,7 @@ IMP_FUNCTOR_DISTANCE_PAIR_SCORE(SphereDistancePairScore, SphereDistanceScore,
 typedef score_functor::SphereDistance<score_functor::Shift<
     score_functor::HarmonicUpperBound>> HarmonicUpperBoundSphereDistanceScore;
 
-//!A harmonic upper bound on the distance between two spheres
+//!A harmonic upper bound on the distance between two spheres.
 /** \see XYZR
     \see SpherePairScore
     \see SoftSpherePairScore
@@ -59,7 +59,7 @@ IMP_FUNCTOR_DISTANCE_PAIR_SCORE(
     double get_x0() const { return get_score_functor().get_x0(); }
     double get_k() const { return get_score_functor().get_k(); });
 
-//!A harmonic upper bound on the diameter of the span of two spheres
+//!A harmonic upper bound on the diameter of the span of two spheres.
 /** This restraint restraints how far the furthest points of two spheres
     are from one another.
 
@@ -90,7 +90,7 @@ IMP_OBJECTS(HarmonicUpperBoundSphereDiameterPairScore,
 typedef score_functor::SphereDistance<
     score_functor::Shift<score_functor::Harmonic>> HarmonicSphereDistanceScore;
 
-//! A harmonic score on the distance between two spheres
+//! A harmonic score on the distance between two spheres.
 /** A harmonic score on the distance between two spheres, implicitly
     assuming they are decorated as XYZR.
 
@@ -132,7 +132,7 @@ inline double HarmonicUpperBoundSphereDiameterPairScore::evaluate_index(
 }
 #endif
 
-//! A score on the normalized distance between the surfaces of two spheres
+//! A score on the normalized distance between the surfaces of two spheres.
 /** The distance between the surfaces of the two spheres is divided by the
     smaller radius to normalize it.
     \see SphereDistancePairScore
@@ -156,7 +156,7 @@ class IMPCOREEXPORT NormalizedSphereDistancePairScore : public PairScore {
   ;
 };
 
-//! A score on a weighted distance between the surfaces of two spheres
+//! A score on a weighted distance between the surfaces of two spheres.
 /** The distance between the surfaces of the two spheres is multiplied by
     the sum of a specific attribute
     \see SphereDistancePairScore

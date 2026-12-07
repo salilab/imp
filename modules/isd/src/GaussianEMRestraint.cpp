@@ -1,8 +1,8 @@
 /**
  *  \file isd/GaussianEMRestraint.cpp
- *  \brief Restrain two sets of Gaussians (model and GMM derived from EM map)
+ *  \brief Restrain two sets of Gaussians (model and GMM derived from EM map).
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

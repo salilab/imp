@@ -1,6 +1,6 @@
 /**
-    *  \file DensityMapVolumetics.cpp
-    *  \brief Volumetric considerations in Cryo EM maps
+    *  \file density_map_volumetrics.cpp
+    *  \brief Volumetric considerations in Cryo EM maps.
     *
     */
 

@@ -80,7 +80,7 @@ class NearestNeighborD : public IMP::Object {
         eps_(epsilon) {
     instantiate(vs.begin(), vs.end());
   }
-  //! Log the points and queries to a file for performance studies
+  //! Log the points and queries to a file for performance studies.
   void set_query_log(std::string fname) {
     IMP_INTERNAL_CHECK_VARIABLE(fname);
     IMP_OBJECT_LOG;

@@ -20,7 +20,7 @@
 
 IMPKERNEL_BEGIN_NAMESPACE
 
-//! Create a new log context
+//! Create a new log context.
 /** The following produces
 
         \verbatim

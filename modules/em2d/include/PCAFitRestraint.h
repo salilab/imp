@@ -1,9 +1,9 @@
 /**
  * \file IMP/em2d/PCAFitRestraint.h
- * \brief fast scoring of fit between Particles in 3D and 2D class averages
+ * \brief fast scoring of fit between Particles in 3D and 2D class averages.
  *
  * \authors Dina Schneidman
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -18,7 +18,7 @@
 
 IMPEM2D_BEGIN_NAMESPACE
 
-//! Fast scoring of Particles against electron microscopy class averages
+//! Fast scoring of Particles against electron microscopy class averages.
 /**
    The restraint fits the particles into the 2D images by alignment of
    principal components of each of the particles' projections with
@@ -30,7 +30,7 @@ IMPEM2D_BEGIN_NAMESPACE
  */
 class IMPEM2DEXPORT PCAFitRestraint : public IMP::Restraint {
 public:
-  //! Constructor
+  //! Constructor.
   /**
     \param[in] particles The particles participating in the score, which
                need to have XYZ, radius and mass
@@ -67,7 +67,7 @@ public:
 
   void set_micrographs_number(unsigned int n) { micrographs_number_ = n; }
 
-  //! Get transformation that best places the model on the image
+  //! Get transformation that best places the model on the image.
   /** The transformation places the model such that if the image is placed
       on the xy plane with its lower left corner at the origin the model's
       projection along the z axis will coincide with the image.
@@ -77,7 +77,7 @@ public:
     */
   algebra::Transformation3D get_transformation(unsigned int image_number) const;
 
-  //! Get cross correlation between the image and the best model projection
+  //! Get cross correlation between the image and the best model projection.
   /** This CCC is that calculated from the last scoring function
       evaluation; calling this function before the score is calculated
       results in undefined behavior.

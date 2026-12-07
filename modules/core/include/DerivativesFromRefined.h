@@ -1,6 +1,6 @@
 /**
  *  \file IMP/core/DerivativesFromRefined.h
- *  \brief Accumulate the derivatives of the refined particles
+ *  \brief Accumulate the derivatives of the refined particles.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */

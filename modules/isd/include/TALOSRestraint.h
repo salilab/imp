@@ -2,7 +2,7 @@
  *  \file IMP/isd/TALOSRestraint.h
  *  \brief TALOS dihedral restraint between four particles.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -79,7 +79,7 @@ class IMPISDEXPORT TALOSRestraint : public Restraint {
                  Particle *p3, Particle *p4, unsigned N,
                  double R0, double chiexp, Particle *kappa);
 
-  //! Call for probability
+  //! Call for probability.
   double get_probability() const { return exp(-unprotected_evaluate(nullptr)); }
 
   double get_R0() const { return mises_->get_R0(); }

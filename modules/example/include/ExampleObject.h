@@ -1,6 +1,6 @@
 /**
  *  \file IMP/example/ExampleObject.h
- *  \brief An example showing how to make a simple ref counted object
+ *  \brief An example showing how to make a simple ref counted object.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */

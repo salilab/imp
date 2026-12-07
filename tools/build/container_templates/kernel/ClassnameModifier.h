@@ -1,6 +1,6 @@
 /**
  *  \file IMP/ClassnameModifier.h
- *  \brief A Modifier on PLURALVARIABLETYPE
+ *  \brief A Modifier on PLURALVARIABLETYPE.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
@@ -16,7 +16,7 @@
 
 IMPKERNEL_BEGIN_NAMESPACE
 
-//! A base class for modifiers of PLURALVARIABLETYPE
+//! A base class for modifiers of PLURALVARIABLETYPE.
 /** The primary function of such a class is to change
     the passed particles.
 

@@ -36,7 +36,7 @@ class IMPATOMEXPORT ImproperSingletonScore : public SingletonScore {
   IMP::PointerMember<UnaryFunction> f_;
 
  public:
-  //! Use f to penalize deviations in angle
+  //! Use f to penalize deviations in angle.
   ImproperSingletonScore(UnaryFunction *f);
   UnaryFunction *get_unary_function() const { return f_; }
   virtual double evaluate_index(Model *m, ParticleIndex p,

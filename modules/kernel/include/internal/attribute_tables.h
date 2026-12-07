@@ -26,7 +26,7 @@
 
 #define IMP_ATTRIBUTE_CHECKED_PARAM checked
 #if IMP_HAS_CHECKS >= IMP_INTERNAL
-//! parameter in function call
+//! parameter in function call.
 #define IMP_CHECK_MASK(mask, particle_index, key, operation, entity)           \
   IMP_USAGE_CHECK(!mask || mask->size() > get_as_unsigned_int(particle_index), \
                   "For some reason the mask is too small.");                   \
@@ -197,18 +197,18 @@ class BasicAttributeTable {
       return data_[k.get_index()][particle];
     }
 
-  //! const-access to internally stored data table
+  //! const-access to internally stored data table.
   Vector<typename Traits::Container> const& access_data() const
   {
     return data_;
   }
 
-    //! access to internally stored data table
+    //! access to internally stored data table.
   Vector<typename Traits::Container>& access_data(){
     return data_;
   }
 
-  //! fast access for batch operations - for advanced users only
+  //! fast access for batch operations - for advanced users only.
   typename Traits::ContainerConstDataAccess access_attribute_data
     (Key k) const
   {
@@ -781,7 +781,7 @@ class FloatAttributeTable {
     }
   }
 
-  //! return attribute k of specified particle
+  //! return attribute k of specified particle.
   double get_attribute(FloatKey k, ParticleIndex particle,
 		       bool IMP_ATTRIBUTE_CHECKED_PARAM=true ) const
   {

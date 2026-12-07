@@ -1,8 +1,8 @@
 /**
  *  \file IMP/em/envelope_penetration.h
- *  \brief functions for calculation envelope penetration
+ *  \brief functions for calculation envelope penetration.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -13,7 +13,7 @@
 #include <IMP/Particle.h>
 
 IMPEM_BEGIN_NAMESPACE
-//! Get the number of particles that are outside of the density
+//! Get the number of particles that are outside of the density.
 /**
 \note the function assumes that all of the particles have XYZ coordinates
  */
@@ -22,14 +22,14 @@ IMPEMEXPORT long get_number_of_particles_outside_of_the_density(
     const IMP::algebra::Transformation3D &t =
         IMP::algebra::get_identity_transformation_3d(),
     float thr = 0.0);
-//! Get numbers of particles (mult transforms) that are outside the density
+//! Get numbers of particles (mult transforms) that are outside the density.
 /**
 \note the function assumes that all of the particles have XYZ coordinates
  */
 IMPEMEXPORT Ints get_numbers_of_particles_outside_of_the_density(
     DensityMap *dmap, const Particles &ps,
     const IMP::algebra::Transformation3Ds &transformations, float thr = 0.0);
-//! Get the number of density voxels that are not covered by particles
+//! Get the number of density voxels that are not covered by particles.
 /**
 \note the function assumes that all of the particles have XYZ coordinates
  */

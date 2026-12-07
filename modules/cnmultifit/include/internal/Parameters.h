@@ -74,7 +74,7 @@ class IMPCNMULTIFITEXPORT Parameters {
 
   int get_dn_symm() const { return dn_symm_deg_; }
 
-  //! Show the density-related parameters
+  //! Show the density-related parameters.
   void show(std::ostream &out = std::cout) const;
 
  private:

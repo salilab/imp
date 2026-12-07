@@ -1,8 +1,8 @@
 /**
  *  \file IMP/multifit/fft_based_rigid_fitting.h
- *  \brief FFT based fitting
+ *  \brief FFT based fitting.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -118,7 +118,7 @@ class IMPMULTIFITEXPORT FFTFitting : public Object {
   // void fftw_translational_search(const algebra::Rotation3D &rot,int i);
   void fftw_translational_search(const multifit::internal::EulerAngles &rot,
                                  int i);
-  //! Detect the top fits
+  //! Detect the top fits.
   FittingSolutionRecords detect_top_fits(
       const internal::RotScoresVec &rot_scores, bool cluster_fits,
       double max_translation, double max_clustering_trans,
@@ -126,7 +126,7 @@ class IMPMULTIFITEXPORT FFTFitting : public Object {
 
  public:
   FFTFitting() : Object("FFTFitting%1%") {}
-  //! Fit a molecule inside its density
+  //! Fit a molecule inside its density.
   /**
      \param[in] dmap the density map to fit into
      \param[in] density_threshold voxels below this value will be treated as 0
@@ -149,7 +149,7 @@ class IMPMULTIFITEXPORT FFTFitting : public Object {
       double max_clustering_translation, double max_clustering_angle,
       bool cluster_fits = true, int num_angle_per_voxel = 1,
       const std::string &angles_filename = "");
-  //! Locally fit a molecule inside its density
+  //! Locally fit a molecule inside its density.
   /**
      \param[in] dmap the density map to fit into
      \param[in] density_threshold voxels below this value will be treated as 0
@@ -178,7 +178,7 @@ class IMPMULTIFITEXPORT FFTFitting : public Object {
       double max_clustering_rotation, const std::string &angles_filename = "");
 };
 
-//! FFT fit of a molecule in the density
+//! FFT fit of a molecule in the density.
 /**
 \param[in] mol2fit a rigid body molecule to fit
 \param[in] dmap the map to fit into

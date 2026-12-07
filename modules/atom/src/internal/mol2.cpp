@@ -1,8 +1,8 @@
 /**
- *  \file mol2 reader
- *  \brief A class with static functions for parsing mol2 file
+ *  \file mol2.cpp
+ *  \brief A class with static functions for parsing mol2 file.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

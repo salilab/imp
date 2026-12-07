@@ -70,7 +70,7 @@ public:
   unsigned get_seed_counter() const { return seed_counter_; }
 };
 
-//! A shared non-GPU random number generator
+//! A shared non-GPU random number generator.
 /** The random number generator is seeded based on command line specified flag.
    Otherwise, the default seed is retrieved from among either
    boost::random_device, `/dev/urandom`, or the system clock, based on which

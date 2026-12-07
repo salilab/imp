@@ -1,7 +1,7 @@
 /**
- *  \file IMP/isd/FretData.h \brief Auxiliary class useful for FRET_R restraint
+ *  \file IMP/isd/FretData.h \brief Auxiliary class useful for FRET_R restraint.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPISD_FRET_DATA_H
@@ -17,7 +17,7 @@
 
 IMPISD_BEGIN_NAMESPACE
 
-//! Auxiliary class for FRET_R restraint
+//! Auxiliary class for FRET_R restraint.
 /**
  */
 

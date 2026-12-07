@@ -41,7 +41,7 @@ class IMPCOREEXPORT NormalMover : public MonteCarloMover {
  public:
   NormalMover(Model *m, ParticleIndex pi, const FloatKeys &vars,
               double stddev);
-  //! Move the x,y,z coordinates
+  //! Move the x,y,z coordinates.
   NormalMover(Model *m, ParticleIndex pi, double stddev);
 #ifndef IMP_DOXYGEN
   /**  \param[in] sc The set of particles to perturb.

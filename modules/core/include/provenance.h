@@ -112,7 +112,7 @@ public:
            && m->get_has_attribute(get_residue_offset_key(), pi);
   }
 
-  //! Set the filename
+  //! Set the filename.
   /** The path can be relative or absolute. Internally, an absolute
       path will be stored (although generally it will be converted to
       a relative path when storing in a file, such as RMF).
@@ -128,7 +128,7 @@ public:
     return get_model()->get_attribute(get_filename_key(), get_particle_index());
   }
 
-  //! Set the chain ID
+  //! Set the chain ID.
   void set_chain_id(std::string chain_id) const {
     return get_model()->set_attribute(get_chain_key(), get_particle_index(),
                                       chain_id);
@@ -139,7 +139,7 @@ public:
     return get_model()->get_attribute(get_chain_key(), get_particle_index());
   }
 
-  //! Set the offset between PDB and internal numbering (defaults to 0)
+  //! Set the offset between PDB and internal numbering (defaults to 0).
   void set_residue_offset(int residue_offset) const {
     return get_model()->set_attribute(get_residue_offset_key(),
                                       get_particle_index(),
@@ -226,7 +226,7 @@ public:
     return get_model()->get_attribute(get_method_key(), get_particle_index());
   }
 
-  //! Set the number of frames
+  //! Set the number of frames.
   void set_number_of_frames(int frames) const {
     return get_model()->set_attribute(get_frames_key(), get_particle_index(),
                                       frames);
@@ -237,7 +237,7 @@ public:
     return get_model()->get_attribute(get_frames_key(), get_particle_index());
   }
 
-  //! Set the number of iterations
+  //! Set the number of iterations.
   void set_number_of_iterations(int iterations) const {
     return get_model()->set_attribute(get_iterations_key(),
                                       get_particle_index(), iterations);
@@ -249,7 +249,7 @@ public:
                                       get_particle_index());
   }
 
-  //! Set the number of replicas
+  //! Set the number of replicas.
   void set_number_of_replicas(int replicas) const {
     return get_model()->set_attribute(get_replicas_key(),
                                       get_particle_index(), replicas);
@@ -299,7 +299,7 @@ public:
            && m->get_has_attribute(get_runs_key(), pi);
   }
 
-  //! Set the total number of frames
+  //! Set the total number of frames.
   void set_number_of_frames(int frames) const {
     return get_model()->set_attribute(get_frames_key(), get_particle_index(),
                                       frames);
@@ -310,7 +310,7 @@ public:
     return get_model()->get_attribute(get_frames_key(), get_particle_index());
   }
 
-  //! Set the number of runs
+  //! Set the number of runs.
   void set_number_of_runs(int runs) const {
     return get_model()->set_attribute(get_runs_key(), get_particle_index(),
                                       runs);
@@ -388,7 +388,7 @@ public:
     return get_model()->get_attribute(get_method_key(), get_particle_index());
   }
 
-  //! Set the number of frames
+  //! Set the number of frames.
   void set_number_of_frames(int frames) const {
     return get_model()->set_attribute(get_frames_key(), get_particle_index(),
                                       frames);
@@ -399,7 +399,7 @@ public:
     return get_model()->get_attribute(get_frames_key(), get_particle_index());
   }
 
-  //! Set the score threshold
+  //! Set the score threshold.
   void set_threshold(double threshold) const {
     return get_model()->set_attribute(get_threshold_key(), get_particle_index(),
                                       threshold);
@@ -453,7 +453,7 @@ public:
            && m->get_has_attribute(get_density_key(), pi);
   }
 
-  //! Set the number of cluster members
+  //! Set the number of cluster members.
   void set_number_of_members(int members) const {
     return get_model()->set_attribute(get_members_key(), get_particle_index(),
                                       members);
@@ -464,7 +464,7 @@ public:
     return get_model()->get_attribute(get_members_key(), get_particle_index());
   }
 
-  //! Set the cluster precision
+  //! Set the cluster precision.
   void set_precision(double precision) const {
     return get_model()->set_attribute(get_precision_key(), get_particle_index(),
                                       precision);
@@ -476,7 +476,7 @@ public:
                                       get_particle_index());
   }
 
-  //! Set the path to the localization probability density for this cluster
+  //! Set the path to the localization probability density for this cluster.
   /** Typically, this is used to point to an MRC file, but can be empty if
       no such density is available. The path can be relative or absolute.
       Internally, an absolute path will be stored (although generally it will
@@ -528,7 +528,7 @@ public:
     return m->get_has_attribute(get_filename_key(), pi);
   }
 
-  //! Set the filename
+  //! Set the filename.
   /** The path can be relative or absolute. Internally, an absolute
       path will be stored (although generally it will be converted to
       a relative path when storing in a file, such as RMF).
@@ -587,7 +587,7 @@ public:
            && m->get_has_attribute(get_location_key(), pi);
   }
 
-  //! Set the name
+  //! Set the name.
   void set_software_name(std::string name) const {
     return get_model()->set_attribute(get_name_key(),
                                       get_particle_index(), name);
@@ -598,7 +598,7 @@ public:
     return get_model()->get_attribute(get_name_key(), get_particle_index());
   }
 
-  //! Set the version
+  //! Set the version.
   void set_version(std::string version) const {
     return get_model()->set_attribute(get_version_key(),
                                       get_particle_index(), version);
@@ -610,7 +610,7 @@ public:
                                       get_particle_index());
   }
 
-  //! Set the location
+  //! Set the location.
   void set_location(std::string location) const {
     return get_model()->set_attribute(get_location_key(),
                                       get_particle_index(), location);
@@ -661,7 +661,7 @@ public:
 IMPCOREEXPORT void add_provenance(Model *m, ParticleIndex pi,
                                   Provenance p);
 
-//! Clone provenance (including previous provenance)
+//! Clone provenance (including previous provenance).
 /** @param p The Provenance to clone.
     @param m The Model to create the clone in (if not specified, it will
            be created in the same Model as the original Provenance).

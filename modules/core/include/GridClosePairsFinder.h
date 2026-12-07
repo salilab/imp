@@ -2,7 +2,7 @@
  *  \file IMP/core/GridClosePairsFinder.h
  *  \brief Use a hierarchy of grids to find close pairs.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_GRID_CLOSE_PAIRS_FINDER_H
@@ -16,7 +16,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Find all nearby pairs by testing all pairs
+//! Find all nearby pairs by testing all pairs.
 /**
    \see container::ClosePairContainer
  */

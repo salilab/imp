@@ -1,8 +1,8 @@
 /**
  *  \file IMP/core/VolumeRestraint.h
- *  \brief A restraint that prevents spheres from inter-penetrating
+ *  \brief A restraint that prevents spheres from inter-penetrating.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_VOLUME_RESTRAINT_H
@@ -15,7 +15,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 #if defined(IMP_CORE_USE_IMP_CGAL) || defined(IMP_DOXYGEN)
-//! A restraint that prevents spheres from inter-penetrating
+//! A restraint that prevents spheres from inter-penetrating.
 /** \note This restraint does not support derivatives.
     \note This restraint requires CGAL.*/
 class IMPCOREEXPORT VolumeRestraint : public Restraint {

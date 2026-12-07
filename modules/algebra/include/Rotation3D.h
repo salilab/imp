@@ -102,7 +102,7 @@ class IMPALGEBRAEXPORT Rotation3D : public GeometricPrimitiveD<3> {
   }
 
  public:
-  //! Rotation3D copy constructor
+  //! Rotation3D copy constructor.
   Rotation3D(const Rotation3D &rot) : v_(rot.v_) {
     copy_cache(rot);
   }
@@ -121,9 +121,9 @@ class IMPALGEBRAEXPORT Rotation3D : public GeometricPrimitiveD<3> {
     : v_(assume_normalized ? v : v.get_unit_vector()),
     has_cache_(false) {}
 
-  //! Create an invalid rotation
+  //! Create an invalid rotation.
   Rotation3D() : v_(0, 0, 0, 0), has_cache_(false) {}
-  //! Create a rotation from a quaternion
+  //! Create a rotation from a quaternion.
   /** \throw ValueException if the rotation is not a unit vector.
    */
   Rotation3D(double a, double b, double c, double d)
@@ -159,7 +159,7 @@ class IMPALGEBRAEXPORT Rotation3D : public GeometricPrimitiveD<3> {
                 o[2]);
   }
 
-  //! Get only the requested rotation coordinate of the vector
+  //! Get only the requested rotation coordinate of the vector.
   double get_rotated_one_coordinate_no_cache(const Vector3D &o,
                                              unsigned int coord) const {
     IMP_USAGE_CHECK(get_is_valid(),
@@ -189,14 +189,14 @@ class IMPALGEBRAEXPORT Rotation3D : public GeometricPrimitiveD<3> {
     }
   }
 #endif
-  //! Rotate a vector around the origin
+  //! Rotate a vector around the origin.
   Vector3D get_rotated(const Vector3D &o) const {
     if (!has_cache_) fill_cache();
     return Vector3D(o * matrix_[0], o * matrix_[1], o * matrix_[2]);
   }
 
 #ifndef SWIG
-  //! Get adjoint of inputs to `get_rotated` from adjoint of output
+  //! Get adjoint of inputs to `get_rotated` from adjoint of output.
   /** Compute the adjoint (reverse-mode sensitivity) of input vector
       to `get_rotated` and this rotation from the adjoint of the
       output vector.
@@ -205,7 +205,7 @@ class IMPALGEBRAEXPORT Rotation3D : public GeometricPrimitiveD<3> {
                            Vector3D *Dv, Rotation3DAdjoint *Dr) const;
 #endif
 
-  //! Get adjoint of inputs to `get_rotated` from adjoint of output
+  //! Get adjoint of inputs to `get_rotated` from adjoint of output.
   /** Compute the adjoint (reverse-mode sensitivity) of input vector
       to `get_rotated` and this rotation from the adjoint of the
       output vector.
@@ -213,14 +213,14 @@ class IMPALGEBRAEXPORT Rotation3D : public GeometricPrimitiveD<3> {
   RotatedVector3DAdjoint
   get_rotated_adjoint(const Vector3D &v, const Vector3D &Dw) const;
 
-  //! Get only the requested rotation coordinate of the vector
+  //! Get only the requested rotation coordinate of the vector.
   double get_rotated_one_coordinate(const Vector3D &o,
                                     unsigned int coord) const {
     if (!has_cache_) fill_cache();
     return o * matrix_[coord];
   }
 
-  //! Rotate a vector around the origin
+  //! Rotate a vector around the origin.
   Vector3D operator*(const Vector3D &v) const { return get_rotated(v); }
   Vector3D get_rotation_matrix_row(int i) const {
     IMP_USAGE_CHECK((i >= 0) && (i <= 2), "row index out of range");
@@ -238,7 +238,7 @@ class IMPALGEBRAEXPORT Rotation3D : public GeometricPrimitiveD<3> {
     return ret;
   }
 
-  //! Return the quaternion so that it can be stored
+  //! Return the quaternion so that it can be stored.
   /** Note that there is no guarantee on which of the two
       equivalent quaternions is returned.
   */
@@ -248,14 +248,14 @@ class IMPALGEBRAEXPORT Rotation3D : public GeometricPrimitiveD<3> {
     return v_;
   }
 
-  //! Multiply two rotations
+  //! Multiply two rotations.
   Rotation3D operator*(const Rotation3D &q) const {
     IMP_USAGE_CHECK(get_is_valid(),
                     "Attempting to compose uninitialized rotation");
     return compose(*this, q);
   }
 
-  //! Compute the rotation which when composed with r gives this
+  //! Compute the rotation which when composed with r gives this.
   Rotation3D operator/(const Rotation3D &r) const {
     IMP_USAGE_CHECK(get_is_valid(),
                     "Attempting to compose uninitialized rotation");
@@ -347,11 +347,11 @@ IMPALGEBRAEXPORT Eigen::MatrixXd get_jacobian_of_composed_wrt_first(
 IMPALGEBRAEXPORT Eigen::MatrixXd get_jacobian_of_composed_wrt_second(
   const Rotation3D &q, const Rotation3D &p, bool wrt_unnorm = false);
 
-//! Return a rotation that does not do anything
+//! Return a rotation that does not do anything.
 /** \see Rotation3D */
 inline Rotation3D get_identity_rotation_3d() { return Rotation3D(1, 0, 0, 0); }
 
-//! Return a distance between the two rotations
+//! Return a distance between the two rotations.
 /** The distance runs between 0 and 1. More precisely,
     the distance returned is distance between the two
     quaternion vectors properly normalized, divided
@@ -402,7 +402,7 @@ get_rotation_about_normalized_axis
 }
 
 
-//! Generate a Rotation3D object from a rotation around an axis
+//! Generate a Rotation3D object from a rotation around an axis.
 /**
    \param[in] axis the rotation axis passes through (0,0,0)
    \param[in] angle the rotation angle in radians in the
@@ -427,7 +427,7 @@ get_rotation_about_axis
 IMPALGEBRAEXPORT Rotation3D
     get_rotation_taking_first_to_second(const Vector3D &v1, const Vector3D &v2);
 
-//! Generate a Rotation3D object from a rotation matrix
+//! Generate a Rotation3D object from a rotation matrix.
 /**
    \see Rotation3D
 */
@@ -436,17 +436,17 @@ IMPALGEBRAEXPORT Rotation3D
                              double m11, double m12, double m20, double m21,
                              double m22);
 
-//! Generate a Rotation3D object from a rotation matrix
+//! Generate a Rotation3D object from a rotation matrix.
 /**
    \see Rotation3D
 */
 IMPALGEBRAEXPORT Rotation3D get_rotation_from_matrix(Eigen::Matrix3d m);
 
-//! Pick a rotation at random from all possible rotations
+//! Pick a rotation at random from all possible rotations.
 /** \see Rotation3D */
 IMPALGEBRAEXPORT Rotation3D get_random_rotation_3d();
 
-//! Pick a rotation at random near the provided one
+//! Pick a rotation at random near the provided one.
 /** This method generates a rotation that is within the provided
     distance of center.
     \param[in] center The center of the rotational volume
@@ -461,7 +461,7 @@ IMPALGEBRAEXPORT Rotation3D get_random_rotation_3d();
 IMPALGEBRAEXPORT Rotation3D
     get_random_rotation_3d(const Rotation3D &center, double distance);
 
-//! Cover the space of rotations evenly
+//! Cover the space of rotations evenly.
 /** If you care about the distance between samples instead of the number
     of samples, the "surface area" of the set of rotations is pi^2. If
     you allocate each sample a volume of 4/3 pi d^3 (to space them d apart),
@@ -472,14 +472,14 @@ IMPALGEBRAEXPORT Rotation3D
 IMPALGEBRAEXPORT Rotation3Ds
     get_uniform_cover_rotations_3d(unsigned int num_points);
 
-//! Generates a nondegenerate set of Euler angles with a delta resolution
+//! Generates a nondegenerate set of Euler angles with a delta resolution.
 /**
 \param[in] delta sample every delta angles in radians.
  */
 IMPALGEBRAEXPORT algebra::Rotation3Ds get_uniformly_sampled_rotations(
     double delta);
 
-//! Compute a rotation from an unnormalized quaternion
+//! Compute a rotation from an unnormalized quaternion.
 /** \see Rotation3D */
 inline Rotation3D get_rotation_from_vector4d(const VectorD<4> &v) {
   VectorD<4> uv = v.get_unit_vector();
@@ -500,7 +500,7 @@ inline Rotation3D compose(const Rotation3D &a, const Rotation3D &b) {
 }
 
 #ifndef SWIG
-//! Get adjoint of inputs to `compose` from adjoint of output
+//! Get adjoint of inputs to `compose` from adjoint of output.
 /** Compute the adjoint (reverse-mode sensitivity) of input rotations
     to `compose` from the adjoint of the output rotation.
  */
@@ -509,7 +509,7 @@ compose_adjoint(const Rotation3D &A, const Rotation3D &B, Vector4D DC,
                 Rotation3DAdjoint *DA, Rotation3DAdjoint *DB);
 #endif
 
-//! Get adjoint of inputs to `compose` from adjoint of output
+//! Get adjoint of inputs to `compose` from adjoint of output.
 /** Compute the adjoint (reverse-mode sensitivity) of input rotations
     to `compose` from the adjoint of the output rotation.
  */
@@ -531,7 +531,7 @@ compose_adjoint(const Rotation3D &A, const Rotation3D &B, const Rotation3DAdjoin
     @{
 */
 
-//! Initialize a rotation in x-y-z order from three angles
+//! Initialize a rotation in x-y-z order from three angles.
 /** \param[in] xr Rotation around the X axis in radians
     \param[in] yr Rotation around the Y axis in radians
     \param[in] zr Rotation around the Z axis in radians
@@ -543,7 +543,7 @@ compose_adjoint(const Rotation3D &A, const Rotation3D &B, const Rotation3DAdjoin
 IMPALGEBRAEXPORT Rotation3D
     get_rotation_from_fixed_xyz(double xr, double yr, double zr);
 
-//! Initialize a rotation from Euler angles
+//! Initialize a rotation from Euler angles.
 /**
    \param[in] phi   Rotation around the Z axis in radians
    \param[in] theta Rotation around the X axis in radians
@@ -557,7 +557,7 @@ IMPALGEBRAEXPORT Rotation3D
 IMPALGEBRAEXPORT Rotation3D
     get_rotation_from_fixed_zxz(double phi, double theta, double psi);
 
-//! Generate a rotation object from Euler Angles
+//! Generate a rotation object from Euler Angles.
 /** \note The first rotation is by an angle about the z-axis.
     The second rotation is by an angle about the new y-axis.
     The third rotation is by an angle about the new z-axis.
@@ -569,7 +569,7 @@ IMPALGEBRAEXPORT Rotation3D
 IMPALGEBRAEXPORT Rotation3D
     get_rotation_from_fixed_zyz(double Rot, double Tilt, double Psi);
 
-//! A simple class for returning XYZ Euler angles
+//! A simple class for returning XYZ Euler angles.
 class FixedXYZ : public GeometricPrimitiveD<3> {
   double v_[3];
 
@@ -595,7 +595,7 @@ class FixedXYZ : public GeometricPrimitiveD<3> {
 
 IMP_VALUES(FixedXYZ, FixedXYZs);
 
-//! The inverse of rotation_from_fixed_xyz()
+//! The inverse of rotation_from_fixed_xyz().
 /**
    \see rotation_from_fixed_xyz()
    \see Rotation3D
@@ -605,7 +605,7 @@ IMPALGEBRAEXPORT FixedXYZ get_fixed_xyz_from_rotation(const Rotation3D &r);
 
 /** @}*/
 
-//! Interpolate between two rotations
+//! Interpolate between two rotations.
 /** It f ==0, return b, if f==1 return a.
     \see Rotation3D */
 inline Rotation3D get_interpolated(const Rotation3D &a, const Rotation3D &b,
@@ -622,7 +622,7 @@ inline Rotation3D get_interpolated(const Rotation3D &a, const Rotation3D &b,
 IMPALGEBRAEXPORT Rotation3D
     get_rotation_from_x_y_axes(const Vector3D &x, const Vector3D &y);
 
-//! Decompose a Rotation3D object into a rotation around an axis
+//! Decompose a Rotation3D object into a rotation around an axis.
 /** For all identity rotations, returns the axis [1,0,0] and the angle 0.0.
 
    \note https://en.wikipedia.org/wiki/Rotation_matrix

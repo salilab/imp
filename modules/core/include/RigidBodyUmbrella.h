@@ -1,8 +1,8 @@
 /**
  *  \file IMP/core/RigidBodyUmbrella.h
- *  \brief Distance restraint between two particles.
+ *  \brief Umbrella-like restraint for rigid bodies.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -21,7 +21,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Umbrella-like restraint for rigid bodies
+//! Umbrella-like restraint for rigid bodies.
 /**
  * Let \f$x\f$ be the reduced coordinates (ie centroid+rotation) of some rigid
  * body, relative to a reference rigid body. Let \f$x_0\f$ be the center of the

@@ -2,10 +2,10 @@
  * \file IMP/saxs/WeightedProfileFitter.h
  * \brief  Fitting of multiple profiles to the experimental one.
  * The weights of the profiles are computed analytically using
- * non-negative least squares fitting (NNLS)
+ * non-negative least squares fitting (NNLS).
  *
  * \authors Dina Schneidman
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -28,7 +28,7 @@ template <typename ScoringFunctionT = ChiScore>
 class WeightedProfileFitter : public ProfileFitter<ScoringFunctionT> {
 
  public:
-  //! Constructor
+  //! Constructor.
   /**
      \param[in] exp_profile Experimental profile we want to fit
   */
@@ -58,7 +58,7 @@ class WeightedProfileFitter : public ProfileFitter<ScoringFunctionT> {
 }
 #endif
 
-  //! compute a weighted score that minimizes chi
+  //! compute a weighted score that minimizes chi.
   /**
      it is assumed that the q values of the profiles are the same as
      the q values of the experimental profile. Use Profile::resample to resample
@@ -72,7 +72,7 @@ class WeightedProfileFitter : public ProfileFitter<ScoringFunctionT> {
 %clear Vector<double>& weights;
 #endif
 
-  //! fit profiles by optimization of c1/c2 and weights
+  //! fit profiles by optimization of c1/c2 and weights.
   /**
      it is assumed that the q values of the profiles are the same as
      the q values of the experimental profile. Use Profile::resample to resample
@@ -82,7 +82,7 @@ class WeightedProfileFitter : public ProfileFitter<ScoringFunctionT> {
                                     double min_c2 = -2.0, double max_c2 = 4.0,
                                     bool use_offset = false) const;
 
-  //! write a fit file
+  //! write a fit file.
   void write_fit_file(ProfilesTemp partial_profiles,
                       const WeightedFitParameters& fp,
                       const std::string fit_file_name,

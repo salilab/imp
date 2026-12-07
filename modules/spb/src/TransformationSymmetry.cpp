@@ -1,8 +1,8 @@
 /**
  *  \file TransformationSymmetry.cpp
- *  \brief Transform a particle
+ *  \brief Set coordinates of a particle to transformed reference coordinates.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <IMP/spb/TransformationSymmetry.h>

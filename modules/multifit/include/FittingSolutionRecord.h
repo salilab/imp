@@ -1,8 +1,8 @@
 /**
  *  \file IMP/multifit/FittingSolutionRecord.h
- *  \brief stored a multifit fitting solution
+ *  \brief stored a multifit fitting solution.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -17,13 +17,13 @@
 
 IMPMULTIFIT_BEGIN_NAMESPACE
 
-//! A fitting solution record
+//! A fitting solution record.
 /**
 \todo discuss with Daniel - should it be an object ?
  */
 class IMPMULTIFITEXPORT FittingSolutionRecord {
  public:
-  //! Constructor
+  //! Constructor.
   /**
   \todo consider using better initialization
   */
@@ -56,7 +56,7 @@ class IMPMULTIFITEXPORT FittingSolutionRecord {
   }
   inline Float get_envelope_penetration_score() const { return env_pen_; }
   void set_envelope_penetration_score(Float s) { env_pen_ = s; }
-  //! Show
+  //! Show.
   /**
   \todo consider using initialization mechanism
   */

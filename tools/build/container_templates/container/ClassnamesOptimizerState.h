@@ -1,9 +1,9 @@
 /**
  *  \file IMP/container/ClassnamesOptimizerState.h
  *  \brief Use a ClassnameModifier applied to a PLURALVARIABLETYPE to
- *  maintain an invariant
+ *  maintain an invariant.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCONTAINER_CLASSNAMES_OPTIMIZER_STATE_H
@@ -22,7 +22,7 @@ class ClassnameModifier;
 IMPKERNEL_END_NAMESPACE
 
 IMPCONTAINER_BEGIN_NAMESPACE
-//! Apply a ClassnameFunction to a ClassnameContainer to maintain an invariant
+//! Apply a ClassnameFunction to a ClassnameContainer to maintain an invariant.
 /** \see ClassnameOptimizerState
  */
 class IMPCONTAINEREXPORT ClassnamesOptimizerState : public OptimizerState {

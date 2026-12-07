@@ -2,7 +2,7 @@
  *  \file IMP/cnmultifit/symmetry_utils.h
  *  \brief Symmetry utilities.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -43,7 +43,7 @@ IMPCNMULTIFITEXPORT
 void transform_cn_assembly(atom::Hierarchies mhs,
                            algebra::Transformation3D monomer_t);
 
-//! Fit a symmetric model to its density
+//! Fit a symmetric model to its density.
 IMPCNMULTIFITEXPORT
 em::FittingSolutions fit_cn_assembly(atom::Hierarchies mhs, int dn_symm_deg,
                                      em::DensityMap *dmap, float threshold,
@@ -64,7 +64,7 @@ bool pca_matching(const algebra::PrincipalComponentAnalysis &pca1,
                   const algebra::PrincipalComponentAnalysis &pca2,
                   float resolution);
 
-//! scores an input vector as a symmetry axis
+//! scores an input vector as a symmetry axis.
 IMPCNMULTIFITEXPORT
 float cn_symm_score(atom::Hierarchies mhs, const algebra::Vector3D &center,
                     const algebra::Vector3D &direction, int symm_deg);
@@ -80,7 +80,7 @@ algebra::Transformation3D calc_transformation_around_axis(algebra::Vector3D a,
                                                           algebra::Vector3D b,
                                                           float angle_rad);
 
-//! Find correspondence between the two rings and calculate rmsd
+//! Find correspondence between the two rings and calculate rmsd.
 IMPCNMULTIFITEXPORT
 float get_cn_rmsd(atom::Hierarchies mh1, atom::Hierarchies mh2);
 

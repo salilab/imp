@@ -2,7 +2,7 @@
  *  \file IMP/em/CoarseCC.h
  *  \brief Perform coarse fitting between two density objects.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -70,7 +70,7 @@ algebra::Vector3Ds get_coarse_cc_derivatives(const DensityMap *em_map,
                                              const algebra::Vector3Ds &dv);
 #endif
 
-//! Calculates the cross correlation coefficient between two maps
+//! Calculates the cross correlation coefficient between two maps.
 /** Cross correlation coefficient between the em density and the density of a
     model. The function applied is:
     \f$\frac{\sum_{i=1}^{N}{{td}_i}{{md}_i}-{N}
@@ -105,7 +105,7 @@ double get_coarse_cc_coefficient(const DensityMap *grid1,
                                  bool allow_padding = false,
                                  FloatPair norm_factors = FloatPair(0., 0.));
 
-//! Local cross correlation function
+//! Local cross correlation function.
 IMPEMEXPORT
 double get_coarse_cc_local_coefficient(const DensityMap *em_map,
                                        DensityMap *model_map,

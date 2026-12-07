@@ -1,8 +1,8 @@
 /**
- *  \file  Sphere3D.cpp
- *  \brief simple implementation of spheres in 3D
+ *  \file bounding_sphere.cpp
+ *  \brief Get the bounding sphere of a set of spheres using CGAL.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 #include <IMP/compiler_macros.h>
 

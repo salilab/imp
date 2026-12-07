@@ -1,8 +1,8 @@
 /**
- * \file KMCenetersNode.cpp
- * \brief leaf node of the kc-tree
+ * \file KMCentersNodeLeaf.cpp
+ * \brief leaf node of the kc-tree.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

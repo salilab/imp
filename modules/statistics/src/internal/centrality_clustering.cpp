@@ -1,5 +1,6 @@
 /**
- *  \file KMRectangle.cpp   \brief Orthogonal (axis aligned) rectangle
+ *  \file centrality_clustering.cpp
+ *  \brief Cluster using graph centrality.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

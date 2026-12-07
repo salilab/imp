@@ -2,7 +2,7 @@
  *  \file IMP/em/SpiderReaderWriter.h
  *  \brief Management of Spider Headers Electron Microscopy. Compatible with
  *  Spider and Xmipp formats
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 
 #ifndef IMPEM_SPIDER_READER_WRITER_H
@@ -27,7 +27,7 @@
 
 IMPEM_BEGIN_NAMESPACE
 
-//! Class to read EM maps (3D) in Spider and Xmipp formats
+//! Class to read EM maps (3D) in Spider and Xmipp formats.
 /**
  * \note: Compatible only with Xmipp 2.2 and Spider floating point maps
  * \note: A DensityHeader class must be provided

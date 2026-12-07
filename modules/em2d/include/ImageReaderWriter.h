@@ -15,7 +15,7 @@
 
 IMPEM2D_BEGIN_NAMESPACE
 
-//! Virtual class for reader/writers of images
+//! Virtual class for reader/writers of images.
 class ImageReaderWriter : public IMP::Object {
  public:
   ImageReaderWriter() : Object("ImageReaderWriter%1%") {}

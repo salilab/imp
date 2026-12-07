@@ -1,7 +1,7 @@
 /**
  *  \file test_sphere_cover_4d.cpp
  *  \brief Test uniform covers of 4D spheres (refined with IMP.cgal, if
- *         available)
+ *         available).
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

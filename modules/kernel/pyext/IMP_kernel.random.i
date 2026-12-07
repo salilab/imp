@@ -3,17 +3,17 @@
 namespace IMP {
   class RandomNumberGenerator {
   public:
-    //! Set the random number generator seed
+    //! Set the random number generator seed.
     void seed(int x);
 
-    //! Get the next random value from the generator
+    //! Get the next random value from the generator.
     int operator()();
   };
   const RandomNumberGenerator random_number_generator;
 };
 
 %extend IMP::RandomNumberGenerator {
-  //! Get the current state as a binary blob (for serialization)
+  //! Get the current state as a binary blob (for serialization).
   PyObject *get_state() const {
     std::ostringstream oss;
     cereal::BinaryOutputArchive ba(oss);
@@ -27,7 +27,7 @@ namespace IMP {
     }
   }
 
-  //! Set the current state from a binary blob (for unserialization)
+  //! Set the current state from a binary blob (for unserialization).
   void set_state(PyObject *p) {
     char *buf;
     Py_ssize_t len;

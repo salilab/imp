@@ -2,7 +2,7 @@
  *  \file IMP/core/AngleRestraint.h
  *  \brief Angle restraint between three particles.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -21,7 +21,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Angle restraint between three particles
+//! Angle restraint between three particles.
 /** \see AngleTripletScore
  */
 class IMPCOREEXPORT AngleRestraint : public TripletRestraint {

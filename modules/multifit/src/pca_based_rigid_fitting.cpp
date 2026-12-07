@@ -1,8 +1,8 @@
 /**
  *  \file pca_based_rigid_fitting.cpp
- *  \brief Fast Rigid fitting functionalities
+ *  \brief Fast Rigid fitting functionalities.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

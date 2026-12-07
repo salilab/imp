@@ -20,7 +20,7 @@
 
 IMPKERNEL_BEGIN_NAMESPACE
 
-//! Object used to hold a set of restraints
+//! Object used to hold a set of restraints.
 /** RestraintSets allow one to define a tree of restraints
     and to weight various restraints. Upon evaluation,
     all of the restraints in RestraintSets that have been
@@ -53,12 +53,12 @@ class IMPKERNELEXPORT RestraintSet : public Restraint {
   IMP_OBJECT_SERIALIZE_DECL(RestraintSet);
 
  public:
-  //! Create an empty set that is registered with the model
+  //! Create an empty set that is registered with the model.
   RestraintSet(Model *m, double weight,
                const std::string &name = "RestraintSet %1%");
-  //! Create an empty set that is registered with the model
+  //! Create an empty set that is registered with the model.
   RestraintSet(Model *m, const std::string &name = "RestraintSet %1%");
-  //! Create a set that is registered with the model
+  //! Create a set that is registered with the model.
   RestraintSet(const RestraintsTemp &rs, double weight,
                const std::string &name = "RestraintSet %1%");
   RestraintSet() { is_aggregate_ = true; }

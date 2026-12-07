@@ -1,8 +1,8 @@
 /**
  *  \file IMP/isd/distribution.h
- *  \brief Base class for probability distributions
+ *  \brief Base class for probability distributions.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPISD_DISTRIBUTION_H
@@ -84,7 +84,7 @@ class IMPISDEXPORT OneDimensionalSufficientDistribution : public Distribution {
     virtual double do_get_density() const;
 
   public:
-    //! Constructor
+    //! Constructor.
     OneDimensionalSufficientDistribution(
       std::string name = "OneDimensionalSufficientDistribution %1%")
     : Distribution(name) {}

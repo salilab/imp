@@ -1,7 +1,7 @@
 /**
  *  \file IMP/core/Linear.h    \brief A linear function.
  *
- *  Copyright 2007-2025 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_LINEAR_H
@@ -15,7 +15,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! %Linear function
+//! %Linear function.
 /** \note The offset is not meaningful for optimization, but does
     make the displayed energies nicer.
  */

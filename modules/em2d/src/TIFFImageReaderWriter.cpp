@@ -1,6 +1,6 @@
 /**
  *  \file TIFFImageReaderWriter.cpp
- *  \brief Management of reading/writing TIFF images
+ *  \brief Management of reading/writing TIFF images.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

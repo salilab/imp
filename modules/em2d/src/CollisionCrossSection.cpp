@@ -1,6 +1,6 @@
 /**
- *  \file CollisionCrossSection
- *  \brief Routines for Ion Mobility Mass Spectrometry
+ *  \file CollisionCrossSection.cpp
+ *  \brief Routines for Ion Mobility Mass Spectrometry.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

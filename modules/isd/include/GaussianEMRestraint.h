@@ -1,6 +1,6 @@
 /**
  *  \file IMP/isd/GaussianEMRestraint.h
- *  \brief Restrain two sets of Gaussians (model and GMM derived from EM map)
+ *  \brief Restrain two sets of Gaussians (model and GMM derived from EM map).
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -28,7 +28,7 @@
 
 IMPISD_BEGIN_NAMESPACE
 
-//! Restraint between two Gaussian Mixture Models, "model" and "density"
+//! Restraint between two Gaussian Mixture Models, "model" and "density".
 /** This restrains two sets of GMMs with a density overlap function.
     The function is correlation of the two GMMs \f$f_M\f$ and \f$f_D\f$:
     \f[
@@ -44,7 +44,7 @@ class IMPISDEXPORT GaussianEMRestraint : public Restraint
 {
 
  public:
-  //! Setup the GaussianEMRestraint
+  //! Setup the GaussianEMRestraint.
   /**
      \param[in] mdl the Model object to operate on
      \param[in] model_ps particles for the model GMM
@@ -71,12 +71,12 @@ class IMPISDEXPORT GaussianEMRestraint : public Restraint
                       std::string name="GaussianEMRestraint%1%");
   GaussianEMRestraint() { is_custom_reset_ = true; }
 
-  //! Returns exp(score)
+  //! Returns exp(score).
   double get_probability() const {
     return exp(-unprotected_evaluate(NULL));
   }
 
-  //! Get cross correlation between the model and the map
+  //! Get cross correlation between the model and the map.
   /** This CCC is that calculated from the last scoring function
       evaluation; calling this function before the score is calculated
       results in undefined behavior.
@@ -85,7 +85,7 @@ class IMPISDEXPORT GaussianEMRestraint : public Restraint
     return cross_correlation_;
   }
 
-  //! Set the filename corresponding to the density GMM particles
+  //! Set the filename corresponding to the density GMM particles.
   /** If the density GMM particles were read from a file, this method
       can be used to tell the restraint so that it can track this
       information back to the original EM density file, which is useful
@@ -94,43 +94,43 @@ class IMPISDEXPORT GaussianEMRestraint : public Restraint
     density_fn_ = get_absolute_path(density_fn);
   }
 
-  //! Pre-calculate the density-density and model-model scores
+  //! Pre-calculate the density-density and model-model scores.
   /** This is automatically called by the constructor.
       You only need to call it manually if you change Gaussian variances.
   */
   void compute_initial_scores();
 
-  //! Set restraint slope
+  //! Set restraint slope.
   void set_slope(Float s){slope_=s;}
 
-  //! Get restraint slope
+  //! Get restraint slope.
   Float get_slope() const {return slope_;}
 
-  //! Get the particles for the model GMM
+  //! Get the particles for the model GMM.
   ParticleIndexes get_model_particle_indexes() const { return model_ps_; }
 
-  //! Get the particles for the density GMM
+  //! Get the particles for the density GMM.
   ParticleIndexes get_density_particle_indexes() const { return density_ps_; }
 
-  //! Get the model particles that the slope term acts on
+  //! Get the model particles that the slope term acts on.
   /** This is all model particles, unless backbone_slope was set
       in the constructor. */
   ParticleIndexes get_slope_particle_indexes() const { return slope_ps_; }
 
-  //! Get the cutoff for model-model interactions
+  //! Get the cutoff for model-model interactions.
   double get_model_cutoff_distance() const { return model_cutoff_dist_; }
 
-  //! Get the cutoff for model-density interactions
+  //! Get the cutoff for model-density interactions.
   double get_density_cutoff_distance() const { return density_cutoff_dist_; }
 
-  //! Return true iff only density particles near the model are considered
+  //! Return true iff only density particles near the model are considered.
   bool get_is_local() const { return local_; }
 
-  //! Get the precalculated density-density overlap score
+  //! Get the precalculated density-density overlap score.
   /** \see compute_initial_scores() */
   double get_density_density_score() const { return dd_score_; }
 
-  //! Get the precalculated model-model self-overlap score
+  //! Get the precalculated model-model self-overlap score.
   /** This is the sum of the overlaps of each model Gaussian with itself.
       \see compute_initial_scores() */
   double get_model_self_score() const { return self_mm_score_; }
@@ -170,7 +170,7 @@ class IMPISDEXPORT GaussianEMRestraint : public Restraint
 
   mutable double cross_correlation_;
 
-  //! Create containers of model and density particles
+  //! Create containers of model and density particles.
   void create_containers();
 
   friend class cereal::access;

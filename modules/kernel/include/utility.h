@@ -2,7 +2,7 @@
  *  \file IMP/utility.h
  *  \brief Various general useful functions for IMP.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -24,13 +24,13 @@ inline T square(T t) IMP_NO_SIDEEFFECTS;
 template <class T>
 inline T cube(T t) IMP_NO_SIDEEFFECTS;
 
-//! Compute the square of a number
+//! Compute the square of a number.
 template <class T>
 inline T square(T t) {
   return t * t;
 }
 
-//! Compute the cube of a number
+//! Compute the cube of a number.
 template <class T>
 inline T cube(T t) {
   return t * t * t;
@@ -41,7 +41,7 @@ inline bool is_nan(const T &a) {
   return isnan(a);
 }
 
-//! A version of std::for_each which works with ranges
+//! A version of std::for_each which works with ranges.
 /** This is needed to apply the functor to a range which is a temporary
     object, since you can't call both begin and end on it.
  */
@@ -66,7 +66,7 @@ inline Out get_as(const In &in) {
 /** This is done by replacing %1% with a sequential number.*/
 IMPKERNELEXPORT std::string get_unique_name(std::string templ);
 
-//! Get the IMP copyright notice
+//! Get the IMP copyright notice.
 IMPKERNELEXPORT std::string get_copyright();
 
 IMPKERNEL_END_NAMESPACE

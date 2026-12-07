@@ -1,7 +1,7 @@
 /**
  *  \file  create_single_particle_images.cpp
  *  \brief Generation of projections from models or density maps or pure noisy images
- *  Copyright 2007-2026 IMP Inventors. All rights reserved. 
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 
 
@@ -165,13 +165,13 @@ namespace {
     IMP::em2d::ProjectingOptions opts = IMP::em2d::ProjectingOptions(apix, resolution);
     IMP::em2d::Images projections = IMP::em2d::get_projections(ps, results, rows, cols, opts);
 
-    ///Allocate input and output arrays memory
+    ///Allocate input and output arrays memory.
     double *fftin = (double*)fftw_malloc(sizeof(double)*pwidth*pheight);
     fftw_complex *fftou = (fftw_complex*)fftw_malloc(sizeof(fftw_complex)
                                                      *pwidth*(pheight/2+1));
     double *fftre = (double*)fftw_malloc(sizeof(double)*pwidth*pheight);
 
-    ///Create plan for fftw
+    ///Create plan for fftw.
     fftw_plan p = fftw_plan_dft_r2c_2d(pheight, pwidth, fftin, fftou,
                                        FFTW_MEASURE);
     fftw_plan q = fftw_plan_dft_c2r_2d(pheight, pwidth, fftou, fftre,
@@ -180,7 +180,7 @@ namespace {
     //Create an image file for each projection
     for(int projnum=0; projnum < NoP; projnum++){
       
-      ///Create RNG; stddev here is 
+      /// Create RNG.
       boost::normal_distribution<double> mrng(0.0,stddev*rows*sqrt(2.));
       boost::variate_generator<IMP::RandomNumberGenerator &,
                                boost::normal_distribution<double>>
@@ -258,7 +258,7 @@ namespace {
     int diffw = (int) (pwidth - cols)/2.0;
     int diffh = (int) (pheight - rows)/2.0;
     
-    ///Allocate input and output arrays memory
+    ///Allocate input and output arrays memory.
     double *fftin = (double*)fftw_malloc(sizeof(double)*pwidth*pheight);
     fftw_complex *fftou = (fftw_complex*)fftw_malloc(sizeof(fftw_complex)
                                                      *pwidth*(pheight/2+1));

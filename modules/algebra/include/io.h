@@ -2,7 +2,7 @@
  *  \file IMP/algebra/io.h
  *  \brief Classes to write entities in algebra to files.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -24,25 +24,25 @@ IMPALGEBRA_BEGIN_NAMESPACE
 
     @{
  */
-//! Write a set of 3D vectors to a file
+//! Write a set of 3D vectors to a file.
 /** \see read_pts
     \see VectorD
 */
 IMPALGEBRAEXPORT void write_pts(const Vector3Ds &vs, TextOutput out);
 
-//! Read a set of 3D vectors from a file
+//! Read a set of 3D vectors from a file.
 /** \see write_pts
     \see VectorD
 */
 IMPALGEBRAEXPORT Vector3Ds read_pts(TextInput input);
 
-//! Write a set of 3D spheres to a file
+//! Write a set of 3D spheres to a file.
 /** \see read_pts
     \see SphereD
 */
 IMPALGEBRAEXPORT void write_spheres(const Sphere3Ds &vs, TextOutput out);
 
-//! Read a set of 3D spheres from a file
+//! Read a set of 3D spheres from a file.
 /** \see write_pts
     \see SphereD
 */

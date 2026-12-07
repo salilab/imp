@@ -1,8 +1,8 @@
 /**
  *  \file IMP/container/DynamicListClassnameContainer.h
- *  \brief Store a list of PLURALVARIABLETYPE
+ *  \brief Store a list of PLURALVARIABLETYPE.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCONTAINER_DYNAMIC_LIST_CLASSNAME_CONTAINER_H
@@ -14,7 +14,7 @@
 
 IMPCONTAINER_BEGIN_NAMESPACE
 
-//! Store a PLURALINDEXTYPE
+//! Store a PLURALINDEXTYPE.
 /** In contrast to ListClassnameContainer, this list is designed to act
     as the output of a ScoreState or another container. The key difference
     is that it uses the passed Container to define the list of all

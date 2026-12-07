@@ -14,7 +14,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! A simple steepest descent optimizer
+//! A simple steepest descent optimizer.
 /** Follow the gradient based on the partial derivatives. Multiply by the
     current step size. If the score gets worse, reduce the step size.
     If the score gets better, increase the step size if we are sufficiently
@@ -27,17 +27,17 @@ class IMPCOREEXPORT SteepestDescent : public AttributeOptimizer {
   virtual Float do_optimize(unsigned int max_steps) override;
   IMP_OBJECT_METHODS(SteepestDescent);
 
-  //! Set the minimum gradient threshold
+  //! Set the minimum gradient threshold.
   void set_threshold(Float t) { threshold_ = t; }
-  //! Get the minimum gradient threshold
+  //! Get the minimum gradient threshold.
   Float get_threshold() const { return threshold_; }
-  //! The starting step size
+  //! The starting step size.
   void set_step_size(Float t) { step_size_ = t; }
-  //! Get the starting step size
+  //! Get the starting step size.
   Float get_step_size() const { return step_size_; }
-  //! The maximum step size
+  //! The maximum step size.
   void set_maximum_step_size(Float t) { max_step_size_ = t; }
-  //! Get the maximum step size
+  //! Get the maximum step size.
   Float get_maximum_step_size() const { return max_step_size_; }
 
  private:

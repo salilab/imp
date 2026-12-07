@@ -2,7 +2,7 @@
  *  \file IMP/ScoreAccumulator.h   \brief Class for adding scores from
  *                                         restraints to the model.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -95,7 +95,7 @@ class IMPKERNELEXPORT ScoreAccumulator : public Value {
     IMP_LOG_VERBOSE("Score is now " << score_->score << std::endl);
   }
 
-  //! Return if the score already exceeds the maximum
+  //! Return if the score already exceeds the maximum.
   /** Expensive restraints can check this during evaluation to determine
       if another restraint has aborted evaluation.
   */

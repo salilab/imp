@@ -1,8 +1,8 @@
 /**
  *  \file writers.h
- *  \brief Base class for writing geometry to a file
+ *  \brief Factories for creating Writers.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPDISPLAY_INTERNAL_WRITERS_H

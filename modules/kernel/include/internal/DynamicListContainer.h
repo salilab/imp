@@ -1,8 +1,8 @@
 /**
  *  \file internal/DynamicListContainer.h
- *  \brief Store a dynamic list of objects
+ *  \brief Store a dynamic list of objects.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKERNEL_INTERNAL_DYNAMIC_LIST_CONTAINER_H

@@ -1,8 +1,8 @@
 /**
  *  \file IMP/gsl/ConjugateGradients.h
- *  \brief A conjugate gradients optimizer from GSL
+ *  \brief A conjugate gradients optimizer from GSL.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPGSL_CONJUGATE_GRADIENTS_H
@@ -14,7 +14,7 @@
 
 IMPGSL_BEGIN_NAMESPACE
 
-//! A conjugate gradients optimizer taken from GSL
+//! A conjugate gradients optimizer taken from GSL.
 /** \see IMP::core::ConjugateGradients
  */
 class IMPGSLEXPORT ConjugateGradients : public GSLOptimizer {
@@ -24,7 +24,7 @@ class IMPGSLEXPORT ConjugateGradients : public GSLOptimizer {
   //!
   ConjugateGradients(Model *m);
 
-  //! Set the gradient threshold
+  //! Set the gradient threshold.
   void set_threshold(double mg) { min_gradient_ = mg; }
   virtual Float do_optimize(unsigned int max_steps) override;
   IMP_OBJECT_METHODS(ConjugateGradients);

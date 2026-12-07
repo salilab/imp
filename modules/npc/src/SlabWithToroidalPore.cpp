@@ -1,8 +1,8 @@
 /**
  *  \file SlabWithToroidalPore.cpp
- *  \brief Decorator for slab particle with a toroidal pore
+ *  \brief Decorator for slab particle with a toroidal pore.
  *
- *  Copyright 2007-2018 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

@@ -1,8 +1,8 @@
 /**
  *  \file IMP/core/SerialMover.h
- *  \brief  A mover that applies other movers one at a time
+ *  \brief  A mover that applies other movers one at a time.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -19,7 +19,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Applies a list of movers one at a time
+//! Applies a list of movers one at a time.
 /** Each time a move is requested, only the next mover in the list
     is applied.
  */

@@ -1,8 +1,8 @@
 /**
  *  \file spb_cluster.cpp
- *  \brief SPB Clustering Tool
+ *  \brief SPB Clustering Tool.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

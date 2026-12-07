@@ -1,7 +1,8 @@
 /**
- * \file ForceFieldParameters \brief
+ * \file ForceFieldParameters.cpp
+ * \brief Force field base class.
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

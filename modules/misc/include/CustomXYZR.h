@@ -2,7 +2,7 @@
  *  \file IMP/misc/CustomXYZR.h
  *  \brief Decorator for a sphere-like particle.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -50,19 +50,19 @@ class IMPMISCEXPORT CustomXYZR : public core::XYZ {
   IMP_DECORATOR_TRAITS_SETUP_1(CustomXYZR, double, radius);
   IMP_DECORATOR_TRAITS_SETUP_1(CustomXYZR, algebra::Sphere3D, ball);
 
-  //! Check if the particle has the required attributes
+  //! Check if the particle has the required attributes.
   static bool get_is_setup(Model *m, ParticleIndex pi,
                            FloatKey radius_key = get_default_radius_key()) {
     return m->get_has_attribute(radius_key, pi);
   }
   IMP_DECORATOR_GET_SET(radius, get_decorator_traits(), Float, Float);
 
-  //! Return a sphere object
+  //! Return a sphere object.
   algebra::Sphere3D get_sphere() const {
     return algebra::Sphere3D(get_coordinates(), get_radius());
   }
 
-  //! Set the attributes from a sphere
+  //! Set the attributes from a sphere.
   void set_sphere(const algebra::Sphere3D &s) {
     set_coordinates(s.get_center());
     set_radius(s.get_radius());
@@ -79,7 +79,7 @@ class IMPMISCEXPORT CustomXYZR : public core::XYZ {
 
 IMP_DECORATORS(CustomXYZR, CustomXYZRs, core::XYZs);
 
-//! Compute the distance between a pair of particles
+//! Compute the distance between a pair of particles.
 /** \see XYZR
  */
 inline double get_distance(CustomXYZR a, CustomXYZR b) {

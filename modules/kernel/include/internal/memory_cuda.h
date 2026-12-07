@@ -1,6 +1,6 @@
 /**
  *  \file IMP/internal/memory_cuda.h
- *  \brief CUDA memory allocation functions
+ *  \brief CUDA memory allocation functions.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -13,10 +13,10 @@ namespace IMPcuda {
   namespace kernel {
     namespace internal {
 
-      //! Use CUDA API to allocate unified memory
+      //! Use CUDA API to allocate unified memory.
       void *allocate_unified_cuda(std::size_t n);
 
-      //! Use CUDA API to free unified memory
+      //! Use CUDA API to free unified memory.
       void deallocate_unified_cuda(void *p);
     }
   }

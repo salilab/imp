@@ -1,8 +1,8 @@
 /**
- *  \file TransformSingletonParticle.cpp
- *  \brief Transform a particle
+ *  \file Transform.cpp
+ *  \brief Transform a particle.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <IMP/core/Transform.h>

@@ -1,5 +1,6 @@
 /**
- * \file SolventAccessibleSurface \brief
+ * \file SolventAccessibleSurface.cpp
+ * \brief Estimate the solvent accessibility of atoms.
  *
  * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

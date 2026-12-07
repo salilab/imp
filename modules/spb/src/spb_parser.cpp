@@ -1,8 +1,8 @@
 /**
  *  \file spb_parser.cpp
- *  \brief SPB parser
+ *  \brief SPB parser.
  *
-*  Copyright 2007-2022 IMP Inventors. All rights reserved.
+*  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <boost/program_options.hpp>

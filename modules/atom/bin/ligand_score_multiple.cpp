@@ -1,5 +1,6 @@
 /**
- *  \file ligand_score.cpp   \brief A class for reading mol2 files
+ *  \file ligand_score_multiple.cpp
+ *  \brief Score multiple protein-ligand complexes.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

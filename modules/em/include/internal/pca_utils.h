@@ -16,7 +16,7 @@
 
 IMPEM_BEGIN_INTERNAL_NAMESPACE
 
-//! Get the angle (in radians) between two vectors
+//! Get the angle (in radians) between two vectors.
 /** The cosine is clamped to [-1, 1], since rounding error can put it
     slightly outside that range for (anti)parallel vectors, which would
     make acos return NaN.

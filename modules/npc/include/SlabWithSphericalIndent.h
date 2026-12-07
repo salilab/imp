@@ -2,7 +2,7 @@
  *  \file IMP/npc/SlabWithSphericalIndent.h
  *  \brief A decorator for a particle representing a slab with a spherical cap indent. 
  *
- *  Copyright 2007-2018 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -30,7 +30,7 @@ class IMPNPCEXPORT SlabWithSphericalIndent : public Decorator {
    * perpendicular from the intersecting plane to the edge of the sphere.  
    */ 
   static StringKey get_name_key();
-  //! Returns the name of the particle, which is "SlabWithSphericalIndent" by default
+  //! Returns the name of the particle, which is "SlabWithSphericalIndent" by default.
   /** The create function should take arguments which allow
       the initial state of the Decorator to be reasonable (i.e.
       make sure there is a non-empty name).
@@ -41,7 +41,7 @@ class IMPNPCEXPORT SlabWithSphericalIndent : public Decorator {
 				                double h);
 
  public:
-  //! return true if the particle has a R and h defined
+  //! return true if the particle has a R and h defined.
   static bool get_is_setup(Model *m, ParticleIndex pi) {
     return m->get_has_attribute(get_sphere_radius_key(), pi) && m->get_has_attribute(get_sphere_depth_key(), pi);
   }
@@ -56,12 +56,12 @@ class IMPNPCEXPORT SlabWithSphericalIndent : public Decorator {
       get_particle()->set_value(get_sphere_depth_key(), h);
   }
 
-  //! return the sphere radius
+  //! return the sphere radius.
   Float get_sphere_radius() const {
       return get_particle()->get_value(get_sphere_radius_key());
   }
 
-  //! return the sphere depth
+  //! return the sphere depth.
   Float get_sphere_depth() const {
       return get_particle()->get_value(get_sphere_depth_key());
   }
@@ -70,19 +70,19 @@ class IMPNPCEXPORT SlabWithSphericalIndent : public Decorator {
       //return get_particle()->get_value(get_base_circle_radius());
   //}
 
-  //! get the decorator key for sphere radius
+  //! get the decorator key for sphere radius.
   static FloatKey get_sphere_radius_key();
 
-  //! get the decorator key for the sphere depth
+  //! get the decorator key for the sphere depth.
   static FloatKey get_sphere_depth_key();
 
 
-  //! Get the name added to the particle (Ensures decorator_name to be the same as the name_key)
+  //! Get the name added to the particle (Ensures decorator_name to be the same as the name_key).
   std::string get_decorator_name() const {
     return get_particle()->get_value(get_name_key());
   }
 
-  //! Set the name added to the particle
+  //! Set the name added to the particle.
   void set_decorator_name(std::string nm) {
     // use the usage check macro to check that functions are called properly
     IMP_USAGE_CHECK(!nm.empty(), "The name cannot be empty");

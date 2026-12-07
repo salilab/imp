@@ -1,6 +1,6 @@
 /**
  *  \file IMP/algebra/SphericalVector3D.h
- *  \brief Stores and converts spherical coordinates
+ *  \brief Stores and converts spherical coordinates.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
@@ -19,7 +19,7 @@
 
 IMPALGEBRA_BEGIN_NAMESPACE
 
-//! Class to represent a 3D point in spherical coordinates
+//! Class to represent a 3D point in spherical coordinates.
 /**
   The order assumed for the representation is radial distance, zenith,
   and azimuth (r, theta, psi).
@@ -33,7 +33,7 @@ class IMPALGEBRAEXPORT SphericalVector3D : public GeometricPrimitiveD<3> {
  public:
   SphericalVector3D() {};
 
-  //! Construct from a Cartesian coordinate vector
+  //! Construct from a Cartesian coordinate vector.
   SphericalVector3D(const Vector3D& v) { set_cartesian_coordinates(v); }
 
   //! Construct from provided spherical coordinates.
@@ -65,7 +65,7 @@ class IMPALGEBRAEXPORT SphericalVector3D : public GeometricPrimitiveD<3> {
     return v_[i];
   }
 
-  //! Returns a vector with the Cartesian coordinates
+  //! Returns a vector with the Cartesian coordinates.
   Vector3D get_cartesian_coordinates() const;
 
   IMP_SHOWABLE_INLINE(SphericalVector3D, out << v_[0] << " , " << v_[1] << " , "

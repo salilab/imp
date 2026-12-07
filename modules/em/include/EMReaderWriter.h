@@ -2,7 +2,7 @@
  *  \file IMP/em/EMReaderWriter.h
  *  \brief Classes to read or write density files in EM format.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -20,7 +20,7 @@ IMPEM_BEGIN_NAMESPACE
 class IMPEMEXPORT EMReaderWriter : public MapReaderWriter {
  public:
 #if !defined(DOXYGEN) && !defined(SWIG)
-  //! Reads a density file in EM format and stores the information
+  //! Reads a density file in EM format and stores the information.
   /**
    \param[in] filename name of the file to read
    \param[in] data pointer to the data
@@ -30,7 +30,7 @@ class IMPEMEXPORT EMReaderWriter : public MapReaderWriter {
   void read(const char *filename, float **data,
             DensityHeader &header) override;
 
-  //! Writes a density file in EM format with the header information
+  //! Writes a density file in EM format with the header information.
   /**
      \param[in] filename name of the file to read
      \param[in] data pointer to the data
@@ -47,7 +47,7 @@ class IMPEMEXPORT EMReaderWriter : public MapReaderWriter {
   \param header internal::EMHeader to store the header information
   */
   void read_header(std::ifstream &file, internal::EMHeader &header);
-  //! Reads the data
+  //! Reads the data.
   /**
   \param file ifstream of the file to read
   \param data pointer to store the data
@@ -57,7 +57,7 @@ class IMPEMEXPORT EMReaderWriter : public MapReaderWriter {
   */
   void read_data(std::ifstream &file, float **data,
                  const internal::EMHeader &header);
-  //! Writes the header
+  //! Writes the header.
   /**
      \param[in] s
   \param[in] header internal::EMHeader with the header information

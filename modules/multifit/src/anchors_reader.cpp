@@ -1,8 +1,8 @@
 /**
  *  \file anchors_reader.cpp
- *  \brief handles reading of anchors data
+ *  \brief handles reading of anchors data.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

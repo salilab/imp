@@ -150,7 +150,7 @@ void ModelObject::set_model(Model *m) {
   model_ = m;
 }
 
-///////////////////////////////////////// DEPRECATED
+///////////////////////////////////////// DEPRECATED.
 
 ParticlesTemp get_input_particles(const ModelObjectsTemp &mo) {
   ParticlesTemp ret;

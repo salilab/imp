@@ -112,8 +112,8 @@ class IMPKERNELEXPORT AttributeOptimizer : public Optimizer {
     }
   }
 
-  //! Clear the cache of range information. Do this at the start of
-  // optimization
+  //! Clear the cache of range information.
+  /** Do this at the start of optimization. */
   void clear_range_cache() { widths_.clear(); }
   //!@}
  private:

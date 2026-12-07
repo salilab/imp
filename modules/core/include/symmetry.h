@@ -1,7 +1,7 @@
 /**
- *  \file IMP/core/symmetry.h     \brief Implement various types of symmetry
+ *  \file IMP/core/symmetry.h     \brief Implement various types of symmetry.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -43,7 +43,7 @@ class IMPCOREEXPORT Reference : public Decorator {
 
 IMP_DECORATORS(Reference, References, ParticlesTemp);
 
-//! Set the coordinates of a particle to be a transformed version of a reference
+//! Set the coordinates of a particle to be a transformed version of a reference.
 /** The passed particles must be Reference particles and XYZ particles and must
     not be RigidBody particles.
     \see TransformationSymmetry
@@ -54,7 +54,7 @@ class IMPCOREEXPORT TransformationAndReflectionSymmetry
   algebra::Reflection3D r_;
 
  public:
-  //! Create with both reflection and translation
+  //! Create with both reflection and translation.
   TransformationAndReflectionSymmetry(const algebra::Transformation3D &t,
                                       const algebra::Reflection3D &r);
 
@@ -68,7 +68,7 @@ class IMPCOREEXPORT TransformationAndReflectionSymmetry
   IMP_OBJECT_METHODS(TransformationAndReflectionSymmetry);
 };
 
-//! Set the coordinates of a particle to be a transformed version of a reference
+//! Set the coordinates of a particle to be a transformed version of a reference.
 /** The passed particles must be Reference particles and XYZ particles and
     can be RigidBody particles iff the reference particle is a rigid body.
     \see TransformationAndReflectionSymmetry
@@ -79,9 +79,9 @@ class IMPCOREEXPORT TransformationSymmetry : public SingletonModifier {
   int const_type_;
   algebra::Transformation3D get_internal_transformation(Model *m) const;
  public:
-  //! Create with both rotation and translation
+  //! Create with both rotation and translation.
   TransformationSymmetry(const algebra::Transformation3D &t);
-  //! Create based on a rigid body transformation
+  //! Create based on a rigid body transformation.
   /** \note If the rigid body reference frame changes, the transformation
             used by this Modifier will also change.
    */
@@ -93,7 +93,7 @@ class IMPCOREEXPORT TransformationSymmetry : public SingletonModifier {
     return t_;
   }
 
-  //! Set a new transformation to use
+  //! Set a new transformation to use.
   /** \note the transformation will not be applied until Model.update()
             is called or the model score is evaluated */
   void set_transformation(algebra::Transformation3D t) {
@@ -112,7 +112,7 @@ class IMPCOREEXPORT TransformationSymmetry : public SingletonModifier {
   IMP_OBJECT_METHODS(TransformationSymmetry);
 };
 
-//! Modify the given TransformationSymmetry
+//! Modify the given TransformationSymmetry.
 /** The effect of this Mover is similar to applying a RigidBodyMover to
     every Particle that is affected by the TransformationSymmetry Modifier,
     that is the transformation of the TransformationSymmetry is modified

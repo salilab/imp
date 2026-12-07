@@ -1,8 +1,8 @@
 /**
  *  \file internal/swig.h
- *  \brief Functions for use in swig wrappers
+ *  \brief Functions for use in swig wrappers.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKERNEL_INTERNAL_SWIG_H
@@ -229,7 +229,7 @@ class IMPKERNELEXPORT _LogPairScore : public PairScore {
   mutable boost::unordered_map<ParticlePair, unsigned int> map_;
 
  public:
-  //! create with an empty map
+  //! create with an empty map.
   _LogPairScore() {}
   virtual double evaluate_index(Model *m, const ParticleIndexPair &p,
                                 DerivativeAccumulator *da) const override;
@@ -240,11 +240,11 @@ class IMPKERNELEXPORT _LogPairScore : public PairScore {
   IMP_PAIR_SCORE_METHODS(_LogPairScore);
   IMP_OBJECT_METHODS(_LogPairScore);
 
-  //! Get a list of all pairs (without multiplicity)
+  //! Get a list of all pairs (without multiplicity).
   ParticlePairsTemp get_particle_pairs() const;
-  //! Clear the lst of pairs
+  //! Clear the lst of pairs.
   void clear() { map_.clear(); }
-  //! Return true if the pair is in the list
+  //! Return true if the pair is in the list.
   bool get_contains(const ParticlePair &pp) const {
     return map_.find(pp) != map_.end();
   }

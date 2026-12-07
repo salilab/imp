@@ -1,8 +1,8 @@
 /**
  *  \file IMP/multifit/anchors_reader.h
- *  \brief handles reading of anchors data
+ *  \brief handles reading of anchors data.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -17,7 +17,7 @@
 #include "DataPointsAssignment.h"
 IMPMULTIFIT_BEGIN_NAMESPACE
 
-//! Storage of anchors (points and edges)
+//! Storage of anchors (points and edges).
 class IMPMULTIFITEXPORT AnchorsData {
  public:
   AnchorsData() {}
@@ -59,12 +59,12 @@ class IMPMULTIFITEXPORT AnchorsData {
     out << std::endl;
   }
 
-  //!Check if secondary structure is setup
+  //!Check if secondary structure is setup.
   bool get_secondary_structure_is_set() {
     return (secondary_structure_ps_.size() == points_.size());
   }
 
-  //!Sets up default secondary structure particles for every anchor (run first)
+  //!Sets up default secondary structure particles for every anchor (run first).
   void setup_secondary_structure(Model *mdl);
 
   //!Assign secondary structure particles. Provide indices if out of order.

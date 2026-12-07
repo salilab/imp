@@ -1,8 +1,8 @@
 /**
  *  \file tunneler_helpers.h
- *  \brief Helper functions for rigid body tunneler
+ *  \brief Helper functions for rigid body tunneler.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_TUNNELER_HELPERS_H

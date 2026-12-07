@@ -1,8 +1,8 @@
 /**
  *  \file IMP/atom/Chain.h
- *  \brief Store the chain ID
+ *  \brief Store the chain ID.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPATOM_CHAIN_H
@@ -33,29 +33,29 @@ IMP_VALUES(ChainType, ChainTypes);
 // To add a new chain type, add both here and in src/Chain.cpp.
 // RMF may also need to be updated to understand the new type.
 
-//! Unknown chain type
+//! Unknown chain type.
 IMPATOMEXPORT extern const ChainType UnknownChainType;
-//! Polypeptide(D)
+//! Polypeptide(D).
 IMPATOMEXPORT extern const ChainType DPolypeptide;
-//! Polypeptide(L)
+//! Polypeptide(L).
 IMPATOMEXPORT extern const ChainType LPolypeptide;
-//! DNA
+//! DNA.
 IMPATOMEXPORT extern const ChainType Polydeoxyribonucleotide;
-//! RNA
+//! RNA.
 IMPATOMEXPORT extern const ChainType Polyribonucleotide;
-//! Polysaccharide(D)
+//! Polysaccharide(D).
 IMPATOMEXPORT extern const ChainType DPolysaccharide;
-//! Polysaccharide(L)
+//! Polysaccharide(L).
 IMPATOMEXPORT extern const ChainType LPolysaccharide;
-//! Shorthand for IMP::atom::LPolypeptide
+//! Shorthand for IMP::atom::LPolypeptide.
 IMPATOMEXPORT extern const ChainType Protein;
-//! Shorthand for IMP::atom::Polydeoxyribonucleotide
+//! Shorthand for IMP::atom::Polydeoxyribonucleotide.
 IMPATOMEXPORT extern const ChainType DNA;
-//! Shorthand for IMP::atom::Polyribonucleotide
+//! Shorthand for IMP::atom::Polyribonucleotide.
 IMPATOMEXPORT extern const ChainType RNA;
 
 
-//! Store info for a chain of a protein
+//! Store info for a chain of a protein.
 /** \see Hierarchy
  */
 class IMPATOMEXPORT Chain : public Hierarchy {
@@ -95,34 +95,34 @@ class IMPATOMEXPORT Chain : public Hierarchy {
            Hierarchy::get_is_setup(m, pi);
   }
 
-  //! Return the (author-provided) chain id
+  //! Return the (author-provided) chain id.
   std::string get_id() const {
     return get_model()->get_attribute(get_id_key(), get_particle_index());
   }
 
-  //! Set the (author-provided) chain id
+  //! Set the (author-provided) chain id.
   void set_id(std::string c) {
     get_model()->set_attribute(get_id_key(), get_particle_index(), c);
   }
 
-  //! Return the mmCIF asym ID
+  //! Return the mmCIF asym ID.
   std::string get_label_asym_id() const {
     return get_model()->get_attribute(get_label_asym_id_key(),
                                       get_particle_index());
   }
 
-  //! Set the mmCIF asym ID
+  //! Set the mmCIF asym ID.
   void set_label_asym_id(std::string c) {
     get_model()->set_attribute(get_label_asym_id_key(),
                                get_particle_index(), c);
   }
 
-  //! Return the primary sequence (or any empty string)
+  //! Return the primary sequence (or any empty string).
   std::string get_sequence() const {
     return get_model()->get_attribute(get_sequence_key(), get_particle_index());
   }
 
-  //! Set the primary sequence, as a string
+  //! Set the primary sequence, as a string.
   /** Usually the primary sequence of a chain can be uniquely deduced by
       iterating over all child Residue decorators and querying their type.
       However, this may not be possible in all cases (e.g. if there are gaps
@@ -136,13 +136,13 @@ class IMPATOMEXPORT Chain : public Hierarchy {
                                sequence);
   }
 
-  //! Return the offset from the sequence numbering to residue indexes
+  //! Return the offset from the sequence numbering to residue indexes.
   int get_sequence_offset() const {
     return get_model()->get_attribute(get_sequence_offset_key(),
                                       get_particle_index());
   }
 
-  //! Set the offset from the sequence numbering to residue indexes
+  //! Set the offset from the sequence numbering to residue indexes.
   /** This offset is added to 1-based indexes into the chain primary sequence
       (see set_sequence()) to get corresponding residue indexes. By default,
       the offset is zero, corresponding to residues being numbered from 1.
@@ -154,26 +154,26 @@ class IMPATOMEXPORT Chain : public Hierarchy {
                                offset);
   }
 
-  //! Return the UniProt accession for the chain's sequence
+  //! Return the UniProt accession for the chain's sequence.
   std::string get_uniprot_accession() const {
     return get_model()->get_attribute(get_uniprot_accession_key(),
                                       get_particle_index());
   }
 
-  //! Set the UniProt accession for the chain's sequence
+  //! Set the UniProt accession for the chain's sequence.
   void set_uniprot_accession(std::string accession) {
     get_model()->set_attribute(get_uniprot_accession_key(),
                                get_particle_index(), accession);
   }
 
-  //! Return the chain type
+  //! Return the chain type.
   ChainType get_chain_type() const {
     return ChainType(get_model()->get_attribute(get_chain_type_key(),
                                                   get_particle_index()));
   }
 
 
-  //! Set the chain type, using IMP::atom::ChainType
+  //! Set the chain type, using IMP::atom::ChainType.
   /** Usually the chain type can be uniquely deduced by
       iterating over all child Residue decorators and querying their type.
       However, this may not be possible in all cases.
@@ -188,28 +188,28 @@ class IMPATOMEXPORT Chain : public Hierarchy {
   }
 
 
-  //! The key used to store the author-provided chain ID
+  //! The key used to store the author-provided chain ID.
   static SparseStringKey get_id_key();
 
-  //! The key used to store the mmCIF asym ID
+  //! The key used to store the mmCIF asym ID.
   static SparseStringKey get_label_asym_id_key();
 
-  //! The key used to store the primary sequence
+  //! The key used to store the primary sequence.
   static SparseStringKey get_sequence_key();
 
-  //! The key used to store the sequence offset
+  //! The key used to store the sequence offset.
   static SparseIntKey get_sequence_offset_key();
 
-  //! The key used to store the UniProt accession
+  //! The key used to store the UniProt accession.
   static SparseStringKey get_uniprot_accession_key();
 
-  //! The key used to store the polymer type
+  //! The key used to store the polymer type.
   static SparseIntKey get_chain_type_key();
 };
 
 IMP_DECORATORS(Chain, Chains, Hierarchies);
 
-//! Get the containing chain or Chain() if there is none
+//! Get the containing chain or Chain() if there is none.
 IMPATOMEXPORT Chain get_chain(Hierarchy h);
 
 //! Walk up the hierarchy to determine the chain id.

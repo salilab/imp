@@ -1,6 +1,6 @@
 /**
  *  \file KMterm.h
- *  \brief Include file for kmeans algorithm
+ *  \brief Include file for kmeans algorithm.
 */
 
 #ifndef IMPKMEANS_INTERNAL_KMTERM_H

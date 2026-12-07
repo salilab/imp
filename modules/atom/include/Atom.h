@@ -247,22 +247,22 @@ class IMPATOMEXPORT Atom : public Hierarchy {
   //! Add the required attributes using the passed AtomType.
   IMP_DECORATOR_SETUP_1(Atom, AtomType, atom_type);
 
-  //! return true if the particle has the needed attributes
+  //! return true if the particle has the needed attributes.
   static bool get_is_setup(Model *m, ParticleIndex pi) {
     return m->get_has_attribute(get_atom_type_key(), pi) &&
            Hierarchy::get_is_setup(m, pi);
   }
 
-  //! Get the type of this atom
+  //! Get the type of this atom.
   AtomType get_atom_type() const {
     return AtomType(
         get_model()->get_attribute(get_atom_type_key(), get_particle_index()));
   }
 
-  //! Set the name and corresponding element and mass
+  //! Set the name and corresponding element and mass.
   void set_atom_type(AtomType t);
 
-  //! get element
+  //! get element.
   Element get_element() const {
     return Element(
         get_model()->get_attribute(get_element_key(), get_particle_index()));
@@ -328,7 +328,7 @@ class IMPATOMEXPORT Atom : public Hierarchy {
       use an attribute to search a set of particles.
       @{
    */
-  //! Get the key used to store the type of the atom
+  //! Get the key used to store the type of the atom.
   static IntKey get_atom_type_key();
 
   static IntKey get_element_key();
@@ -347,7 +347,7 @@ IMP_DECORATORS(Atom, Atoms, Hierarchies);
 class Residue;
 #endif
 
-//! Return the Residue containing this atom
+//! Return the Residue containing this atom.
 /** The atom must be part of a molecular hierarchy.
 
     \throw ValueException if no residue is found, unless
@@ -359,7 +359,7 @@ class Residue;
  */
 IMPATOMEXPORT Residue get_residue(Atom d, bool nothrow = false);
 
-//! Return a particle atom from the residue
+//! Return a particle atom from the residue.
 /** The residue must be part of a molecular hierarchy.
     \see Atom
     \see Residue
@@ -367,7 +367,7 @@ IMPATOMEXPORT Residue get_residue(Atom d, bool nothrow = false);
  */
 IMPATOMEXPORT Atom get_atom(Residue rd, AtomType at);
 
-//! Create a new AtomType
+//! Create a new AtomType.
 /** This creates a new AtomType (returned) and sets up the mapping
     between the AtomType and the proper element.
     \note This method has not been tested. If you use it, please

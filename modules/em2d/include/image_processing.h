@@ -1,6 +1,6 @@
 /**
  *  \file IMP/em2d/image_processing.h
- *  \brief Image processing functions
+ *  \brief Image processing functions.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
@@ -18,7 +18,7 @@
 
 IMPEM2D_BEGIN_NAMESPACE
 
-//! Class to provide all the parameters to the segmentation function
+//! Class to provide all the parameters to the segmentation function.
 class IMPEM2DEXPORT SegmentationParameters {
 private:
   friend class cereal::access;
@@ -153,7 +153,7 @@ IMPEM2D_DEPRECATED_FUNCTION_DECL(2.26)
 IMPEM2DEXPORT void do_histogram_stretching(DoubleMatrix &m, int boxes,
                                            int offset);
 
-//! (U. Adiga, 2005)
+//! (U. Adiga, 2005).
 /*!
   \param[in] m binary matrix to dilate and shrink
   \param[in] grayscale grayscale matrix that controls the shrinking
@@ -166,7 +166,7 @@ void IMPEM2DEXPORT do_dilate_and_shrink_warp(DoubleMatrix &m,
                                              const DoubleMatrix &grayscale,
                                              DoubleMatrix &kernel);
 
-//! morphologic grayscale reconstruction (L Vincent, 1993)
+//! morphologic grayscale reconstruction (L Vincent, 1993).
 /*!
   \param[in] mask image to reconstruct
   \param[out] marker this image contains the initial marker points and will
@@ -178,7 +178,7 @@ void IMPEM2DEXPORT do_morphologic_reconstruction(const DoubleMatrix &mask,
                                                  DoubleMatrix &marker,
                                                  int neighbors_mode = 4);
 
-//! Labeling function for a matrix
+//! Labeling function for a matrix.
 /*!
   \param[in] m binary matrix to scan. The matrix needs to contain zeros and
              ones but they can be stored as doubles, floats or ints
@@ -187,7 +187,7 @@ void IMPEM2DEXPORT do_morphologic_reconstruction(const DoubleMatrix &mask,
 */
 IMPEM2DEXPORT int do_labeling(const IntMatrix &m, IntMatrix &mat_to_label);
 
-//! Segmentation of images
+//! Segmentation of images.
 /*!
   \param[in] m The EM image to segment
   \param[in] result The segmented image, with the shape of the molecule
@@ -220,7 +220,7 @@ IMPEM2DEXPORT void apply_diffusion_filter(const DoubleMatrix &m,
 IMPEM2DEXPORT void get_diffusion_filtering_partial_derivative(
     const DoubleMatrix &m, DoubleMatrix &der, double dx, double dy, double ang);
 
-//! Fills the holes in the matrix m of height h
+//! Fills the holes in the matrix m of height h.
 /*!
   \param[in] m the input matrix
   \param[in] result the result matrix
@@ -230,7 +230,7 @@ IMPEM2DEXPORT void get_diffusion_filtering_partial_derivative(
 IMPEM2DEXPORT void do_fill_holes(const DoubleMatrix &m, DoubleMatrix &result,
                                  double h);
 
-//! Gets the domes of m with height h
+//! Gets the domes of m with height h.
 /*!
   \param[in] m the input matrix
   \param[in] result the result matrix
@@ -241,7 +241,7 @@ IMPEM2DEXPORT void do_fill_holes(const DoubleMatrix &m, DoubleMatrix &result,
 IMPEM2D_DEPRECATED_FUNCTION_DECL(2.26)
 IMPEM2DEXPORT void get_domes(DoubleMatrix &m, DoubleMatrix &result, double h);
 
-//! Combines the fill holes and thresholding operations together with normalize
+//! Combines the fill holes and thresholding operations together with normalize.
 /*!
   \param[in] m Input matrix
   \param[out] result the result matrix
@@ -308,7 +308,7 @@ IMPEM2DEXPORT void do_resample_polar(
     const DoubleMatrix &input, DoubleMatrix &resampled,
     const PolarResamplingParameters &polar_params);
 
-//! Normalize a matrix to mean 0 and stddev 1. It is done in place
+//! Normalize a matrix to mean 0 and stddev 1. It is done in place.
 IMPEM2DEXPORT void do_normalize(DoubleMatrix &m);
 
 //! Applies a transformation to a matrix. First rotates the matrix using the

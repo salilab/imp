@@ -1,6 +1,6 @@
 /**
  *  \file PCAFitRestraint.cpp
- *  \brief Calculate match between density and particle PCA
+ *  \brief Calculate match between density and particle PCA.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

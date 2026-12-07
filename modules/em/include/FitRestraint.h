@@ -2,7 +2,7 @@
  *  \file IMP/em/FitRestraint.h
  *  \brief Calculate score based on fit to EM map.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -25,7 +25,7 @@
 
 IMPEM_BEGIN_NAMESPACE
 
-//! Calculate score based on fit to EM map
+//! Calculate score based on fit to EM map.
 /** The score is a function of the cross correlation between the
     EM map and the map simulated from the particles. This is calculated
     by means of a double sum over the two sets of voxels.
@@ -36,7 +36,7 @@ IMPEM_BEGIN_NAMESPACE
  */
 class IMPEMEXPORT FitRestraint : public Restraint {
  public:
-  //! Constructor
+  //! Constructor.
   /**
     \param[in] ps The particles participating in the fitting score
     \param[in] em_map  The density map used in the fitting score
@@ -61,7 +61,7 @@ class IMPEMEXPORT FitRestraint : public Restraint {
                FloatKey weight_key = atom::Mass::get_mass_key(),
                float scale = 1, bool use_rigid_bodies = true,
                KernelType kt = GAUSSIAN);
-  //! Return the predicted density map of the model
+  //! Return the predicted density map of the model.
   SampledDensityMap *get_model_dens_map() const { return model_dens_map_; }
   void set_scale_factor(float scale) { scalefac_ = scale; }
   float get_scale_factor() const { return scalefac_; }
@@ -74,9 +74,9 @@ class IMPEMEXPORT FitRestraint : public Restraint {
   IMP_LIST(private, Particle, particle, Particle *, Particles);
 #endif
  private:
-  //! Store particles
+  //! Store particles.
   void store_particles(ParticlesTemp ps);
-  //! Resample the model density map
+  //! Resample the model density map.
   void resample() const;
   //! Create density maps: one for each rigid body and one for the rest.
   void initialize_model_density_map(FloatKey weight_key);

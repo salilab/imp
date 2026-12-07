@@ -1,6 +1,6 @@
 /**
  *  \file IMP/atom/LoopStatisticalPairScore.h
- *  \brief Fiser/Melo loop modeling statistical potential
+ *  \brief Fiser/Melo loop modeling statistical potential.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -29,7 +29,7 @@ IMPATOM_BEGIN_NAMESPACE
 class LoopStatisticalPairScore;
 typedef score_functor::LoopStatisticalType LoopStatisticalType;
 
-//! Score atoms based on the Fiser/Melo loop modeling statistical potential
+//! Score atoms based on the Fiser/Melo loop modeling statistical potential.
 /**
     See Fiser et al, Modeling of loops in protein structures.
     Protein Science 9, 1753-1773, 2000.

@@ -1,6 +1,6 @@
 /**
  *  \file  Sphere3D.cpp
- *  \brief simple implementation of spheres in 3D
+ *  \brief simple implementation of spheres in 3D.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */

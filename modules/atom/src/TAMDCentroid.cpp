@@ -1,7 +1,7 @@
 /**
- *  \file TAMDCentroid.cpp   \brief A centroid for TAMD simulations
+ *  \file TAMDCentroid.cpp   \brief A centroid for TAMD simulations.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

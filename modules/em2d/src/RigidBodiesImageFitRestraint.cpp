@@ -1,6 +1,6 @@
 /**
- *  \file RigidBodiesImageFitRestraint
- *  \brief
+ *  \file RigidBodiesImageFitRestraint.cpp
+ *  \brief Fit rigid bodies to an image.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

@@ -28,7 +28,7 @@ class IMPEM2DEXPORT JPGImageReaderWriter : public ImageReaderWriter {
     this->write_to_ints(filename, header, data);
   }
 
-  //! Reads an image file in JPG format
+  //! Reads an image file in JPG format.
   /*!
     \param[in] filename file to read
     \param[in] header header to store the info
@@ -47,7 +47,7 @@ class IMPEM2DEXPORT JPGImageReaderWriter : public ImageReaderWriter {
   void read_from_floats(const String &, em::ImageHeader &,
                         DoubleMatrix &) const override {}
 
-  //! Writes an EM image in JPG format
+  //! Writes an EM image in JPG format.
   /*!
     \param[in] filename file to write
     \param[in] header header with the image info

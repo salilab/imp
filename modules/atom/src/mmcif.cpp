@@ -1,6 +1,6 @@
 /**
  *  \file mmcif.cpp
- *  \brief Functions to read PDBs in mmCIF format
+ *  \brief Functions to read PDBs in mmCIF format.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

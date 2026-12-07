@@ -36,7 +36,7 @@
 
 IMPCONTAINER_BEGIN_NAMESPACE
 
-//! Applies a ClassnameScore to each Classname in a list based on a predicate
+//! Applies a ClassnameScore to each Classname in a list based on a predicate.
 /** This restraint uses a passed predicate to choose which score to apply
     to each tuple in the input container. The selections are cached, making it
     substantially faster than using a core::TypedPairScore.

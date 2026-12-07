@@ -1,6 +1,6 @@
 /**
  *  \file Model_dependencies.cpp
- *  \brief Logic to track dependencies between ModelObjects
+ *  \brief Logic to track dependencies between ModelObjects.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

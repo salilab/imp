@@ -1,8 +1,8 @@
 /**
  *  \file IMP/symmetry/BallMover.h
- *  \brief A mover that keeps a particle in a box
+ *  \brief Move a particle, keeping it in the primitive cell of a lattice.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -16,7 +16,7 @@
 
 IMPSYMMETRY_BEGIN_NAMESPACE
 
-//! Move a particle and keep it in the primitive cell of a periodic lattice
+//! Move a particle and keep it in the primitive cell of a periodic lattice.
 class IMPSYMMETRYEXPORT BallMover : public core::MonteCarloMover {
  public:
   /** The particle is moved within a primitive cell of a periodic lattice
@@ -36,15 +36,15 @@ class IMPSYMMETRYEXPORT BallMover : public core::MonteCarloMover {
   IMP_OBJECT_METHODS(BallMover);
 
  private:
-  //! Master particle
+  //! Master particle.
   IMP::PointerMember<Particle> p_;
-  //! List of slave particles
+  //! List of slave particles.
   Particles ps_;
-  //! Maximum translation
+  //! Maximum translation.
   Float max_tr_;
-  //! List of centers of all (including primitive) cells
+  //! List of centers of all (including primitive) cells.
   algebra::Vector3Ds ctrs_;
-  //! List of transformations from primitive to all (including primitive) cells
+  //! List of transformations from primitive to all (including primitive) cells.
   algebra::Transformation3Ds trs_;
   // master particle old coordinates
   algebra::Vector3D oldcoord_;

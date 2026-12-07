@@ -1,6 +1,6 @@
 /**
  * \file IMP/algebra/LinearFit.h
- * \brief Linear fit of data points
+ * \brief Linear fit of data points.
  *
  * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -16,12 +16,12 @@
 
 IMPALGEBRA_BEGIN_NAMESPACE
 
-//! Calculate line that fits best the input data points (Linear least squares)
+//! Calculate line that fits best the input data points (Linear least squares).
 class IMPALGEBRAEXPORT LinearFit2D : public GeometricPrimitiveD<2> {
  public:
   LinearFit2D() {}
 
-  //! Constructor
+  //! Constructor.
   /**
      \param[in] data vector of pairs (VectorD<2>) with x and their
      corresponding y values (linear least squares)
@@ -30,16 +30,16 @@ class IMPALGEBRAEXPORT LinearFit2D : public GeometricPrimitiveD<2> {
    */
   LinearFit2D(const Vector2Ds& data, const Floats& error_bars = Floats());
 
-  //! fit error
+  //! fit error.
   double get_fit_error() const { return error_; }
 
-  //! get a value (a*x)
+  //! get a value (a*x).
   double get_a() const { return a_; }
 
-  //! get b value (constant)
+  //! get b value (constant).
   double get_b() const { return b_; }
 
-  //! show equation
+  //! show equation.
   IMP_SHOWABLE_INLINE(LinearFit2D, {
     out << "y = " << a_ << "x + " << b_ << std::endl;
     out << "Error = " << error_ << std::endl;

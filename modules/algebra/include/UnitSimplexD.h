@@ -38,7 +38,7 @@ class UnitSimplexBaseD : public GeometricPrimitiveD<D> {
     return get_ones_vector_kd<D>(get_dimension(), ci);
   }
 
-  //! Get whether the point is on the unit simplex
+  //! Get whether the point is on the unit simplex.
   /**
     \param[in] p Point
     \param[in] atol Absolute tolerance of error for each element. Total

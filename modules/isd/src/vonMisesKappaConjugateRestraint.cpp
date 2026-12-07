@@ -1,8 +1,8 @@
 /**
  *  \file isd/vonMisesKappaConjugateRestraint.cpp
- *  \brief Restrain a scale particle with log(scale)
+ *  \brief Conjugate prior for the concentration of the von Mises distribution.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

@@ -1,7 +1,8 @@
 /**
- *  \file IMP/isd/CysteineCrossLinkData.h \brief Normal distribution of Function
+ *  \file IMP/isd/CysteineCrossLinkData.h
+ *  \brief Data for cysteine cross-link restraints.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPISD_CYSTEINE_CROSS_LINK_DATA_H
@@ -17,7 +18,7 @@
 
 IMPISD_BEGIN_NAMESPACE
 
-//! CysteineCrossLinkData
+//! CysteineCrossLinkData.
 /**
  */
 

@@ -1,8 +1,8 @@
 /**
  * \file IMP/em/EnvelopeScore.h
- * \brief class for envelope based scoring using MapDistanceTransform
+ * \brief class for envelope based scoring using MapDistanceTransform.
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -17,7 +17,7 @@
 
 IMPEM_BEGIN_NAMESPACE
 
-//! class for envelope based scoring using MapDistanceTransform
+//! class for envelope based scoring using MapDistanceTransform.
 class IMPEMEXPORT EnvelopeScore : public IMP::Object {
  public:
   // init with MapDistanceTransform

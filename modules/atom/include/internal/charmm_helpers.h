@@ -97,12 +97,12 @@ class CHARMMDihedralNames {
   }
 };
 
-//! Create a Dihedral on the given Particles, and add it to the list
+//! Create a Dihedral on the given Particles, and add it to the list.
 IMPATOMEXPORT void add_dihedral_to_list(
     const CHARMMParameters *param, Particle *p1, Particle *p2,
     Particle *p3, Particle *p4, Particles &ps);
 
-//! A visitor to get chains of connected residues from a Hierarchy
+//! A visitor to get chains of connected residues from a Hierarchy.
 /** When called via visit_depth_first(), it calls the given functor
     for each such set. \see visit_connected_chains() */
 template<class Inserter>
@@ -158,7 +158,7 @@ public:
   }
 
 private:
-  //! Return true iff two fragments are adjacent in sequence
+  //! Return true iff two fragments are adjacent in sequence.
   /** This is taken to be the case only if the last residue in the first
       fragment and the first residue in the second fragment are contiguous */
   bool fragments_adjacent(Fragment f1, Fragment f2) {

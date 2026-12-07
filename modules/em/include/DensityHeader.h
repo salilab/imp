@@ -2,7 +2,7 @@
  *  \file IMP/em/DensityHeader.h
  *  \brief Metadata for a density file.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -34,7 +34,7 @@ class IMPEMEXPORT DensityHeader {
   // But if the class has pointer variables and has some dynamic memory
   // allocations, then it is a must to have a copy constructor.
 
-  //! gets the upper bound of the grid
+  //! gets the upper bound of the grid.
   /** \param[in] ind The dimension index x:=0,y:=1,z:=2
       \return the coordinate value in angstroms
    */
@@ -73,11 +73,11 @@ class IMPEMEXPORT DensityHeader {
   static const unsigned short COMMENT_FIELD_NUM_OF = 10;
   static const unsigned short COMMENT_FIELD_SINGLE_SIZE = 80;
 
-  //! number of first columns in map (x-dimension)
+  //! number of first columns in map (x-dimension).
   int nxstart;
-  //! number of first columns in map (y-dimension)
+  //! number of first columns in map (y-dimension).
   int nystart;
-  //! number of first columns in map (z-dimension)
+  //! number of first columns in map (z-dimension).
   int nzstart;
 
   int mx, my, mz;            // Number of intervals along each dimension
@@ -122,15 +122,15 @@ class IMPEMEXPORT DensityHeader {
   float MarkerY;            // Marker_Y coordinate
   int lswap;
 
-  //! Returns the resolution of the map
+  //! Returns the resolution of the map.
   inline float get_resolution() const {
     IMP_INTERNAL_CHECK(is_resolution_set_, "The resolution was not set"
                                                << std::endl);
     return resolution_;
   }
-  //! Return if the resolution has been set
+  //! Return if the resolution has been set.
   inline bool get_has_resolution() const { return is_resolution_set_; }
-  //! Sets the resolution of the map
+  //! Sets the resolution of the map.
   inline void set_resolution(float resolution) {
     is_resolution_set_ = true;
     resolution_ = resolution;
@@ -138,13 +138,13 @@ class IMPEMEXPORT DensityHeader {
   /** \note Use DensityMap::update_voxel_size() to set the spacing value.
   */
   inline float get_spacing() const { return Objectpixelsize_; }
-  //! Returns the origin on the map (x-coordinate)
+  //! Returns the origin on the map (x-coordinate).
   inline float get_xorigin() const { return xorigin_; }
-  //! Returns the origin on the map (y-coordinate)
+  //! Returns the origin on the map (y-coordinate).
   inline float get_yorigin() const { return yorigin_; }
-  //! Returns the origin on the map (z-coordinate)
+  //! Returns the origin on the map (z-coordinate).
   inline float get_zorigin() const { return zorigin_; }
-  //! Returns the origin on the map
+  //! Returns the origin on the map.
   /**
   \param[in] i the relevant coordinate (0:x, 1:y, 2:z)
   \exception ValueException if the value of i is out of range.
@@ -169,7 +169,7 @@ class IMPEMEXPORT DensityHeader {
     xorigin_ = x;
     top_calculated_ = false;
   }
-  //! Sets the origin on the map (y-coordinate)
+  //! Sets the origin on the map (y-coordinate).
   /**
     \note This is an absolute position in space.
   */
@@ -177,7 +177,7 @@ class IMPEMEXPORT DensityHeader {
     yorigin_ = y;
     top_calculated_ = false;
   }
-  //! Sets the origin on the map (z-coordinate)
+  //! Sets the origin on the map (z-coordinate).
   /**
    \note This is an absolute position in space.
   */
@@ -185,19 +185,19 @@ class IMPEMEXPORT DensityHeader {
     zorigin_ = z;
     top_calculated_ = false;
   }
-  //! True if the top coordinates (bounding-box) are calculated
+  //! True if the top coordinates (bounding-box) are calculated.
   inline bool is_top_calculated() const { return top_calculated_; }
   float Objectpixelsize_;  // this is the actual pixelsize
 
   // get/set functions
-  //! Get the number of voxels in the x dimension
+  //! Get the number of voxels in the x dimension.
   inline int get_nx() const { return nx_; }
-  //! Get the number of voxels in the y dimension
+  //! Get the number of voxels in the y dimension.
   inline int get_ny() const { return ny_; }
-  //! Get the number of voxels in the z dimension
+  //! Get the number of voxels in the z dimension.
   inline int get_nz() const { return nz_; }
   inline int get_number_of_voxels() const { return nx_ * ny_ * nz_; }
-  //! Get the number of bits that used to store the density of a single voxel
+  //! Get the number of bits that used to store the density of a single voxel.
   inline int get_data_type() const { return data_type_; }
   inline void set_data_type(int data_type) { data_type_ = data_type; }
 
@@ -229,7 +229,7 @@ private:
   }
 };
 
-//! Create a header from a bounding box in 3D
+//! Create a header from a bounding box in 3D.
 /** \see DensityHeader
 */
 IMPEMEXPORT DensityHeader

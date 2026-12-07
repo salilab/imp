@@ -1,8 +1,8 @@
 /**
  *  \file internal/SimpleTimer.h
- *  \brief Simple subsecond timer for benchmarking or logging
+ *  \brief Simple subsecond timer for benchmarking or logging.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKERNEL_INTERNAL_SIMPLE_TIMER_H

@@ -1,6 +1,6 @@
 /**
  *  \file ReplicaExchange.cpp
- *  \brief Replica Exchange
+ *  \brief Replica Exchange.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

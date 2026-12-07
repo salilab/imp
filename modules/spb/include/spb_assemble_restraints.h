@@ -1,8 +1,8 @@
 /**
  *  \file IMP/spb/spb_assemble_restraints.h
- *  \brief Assemble SPB restraints
+ *  \brief Assemble SPB restraints.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

@@ -1,9 +1,9 @@
 /**
  \file IMP/kinematics/UniformBackboneSampler.h
- \brief A class for uniform sampling of backbone angles
+ \brief A class for uniform sampling of backbone angles.
 
  \authors Dina Schneidman, Barak Raveh
- Copyright 2007-2022 IMP Inventors. All rights reserved.
+ Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKINEMATICS_UNIFORM_BACKBONE_SAMPLER_H
@@ -18,7 +18,7 @@ IMPKINEMATICS_BEGIN_NAMESPACE
 
 // TODO: is it necessarily backbone? could be any dihedrals too?
 
-//! Sample uniformly over a set of backbone dihedral joints
+//! Sample uniformly over a set of backbone dihedral joints.
 class IMPKINEMATICSEXPORT UniformBackboneSampler : public DOFsSampler {
  public:
   /**

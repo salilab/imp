@@ -1,7 +1,7 @@
 /**
  *  \file IMP/container/ClassnamesConstraint.h
  *  \brief Use a ClassnameModifier applied to a PLURALVARIABLETYPE to
- *  maintain an invariant
+ *  maintain an invariant.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
@@ -25,7 +25,7 @@ class ClassnameModifier;
 IMPKERNEL_END_NAMESPACE
 
 IMPCONTAINER_BEGIN_NAMESPACE
-//! Apply a ClassnameFunction to a ClassnameContainer to maintain an invariant
+//! Apply a ClassnameFunction to a ClassnameContainer to maintain an invariant.
 /** The score state is passed up to two ClassnameModifiers, one to
     apply before evaluation and the other after. The one after
     should take a DerivativeAccumulator as its last argument for
@@ -67,13 +67,13 @@ class IMPCONTAINEREXPORT ClassnamesConstraint :
 
   ClassnamesConstraint() {}
 
-  //! Get the ClassnameModifier object used in this constraint
+  //! Get the ClassnameModifier object used in this constraint.
   ClassnameModifier *get_before_modifier() const {
     return P::get_before_modifier();
   }
 
 #if defined(IMP_DOXYGEN) || defined(SWIG)
-  //! Get the ClassnameContainer object used in this constraint
+  //! Get the ClassnameContainer object used in this constraint.
   ClassnameContainer *get_container() const;
 
  protected:

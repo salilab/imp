@@ -172,7 +172,7 @@ class IMPKERNELEXPORT Object : public NonCopyable {
   static std::map<std::string, LoadFunc> &get_input_serializers();
 
  protected:
-  //! Construct an object with the given name
+  //! Construct an object with the given name.
   /** An instance of "%1%" in the string will be replaced by a unique
       index.
    */
@@ -183,7 +183,7 @@ class IMPKERNELEXPORT Object : public NonCopyable {
   // needed for Python to make sure all wrapper objects are equivalent
   IMP_HASHABLE_INLINE(Object, return boost::hash_value(this););
 
-  //! Set the logging level used in this object
+  //! Set the logging level used in this object.
   /** Each object can be assigned a different log level in order to,
       for example, suppress messages for verbose and uninteresting
       objects. If set to DEFAULT, the global level as returned by
@@ -204,7 +204,7 @@ class IMPKERNELEXPORT Object : public NonCopyable {
   LogLevel get_log_level() const;
   CheckLevel get_check_level() const;
 
-  //! Get information about the module and version of the object
+  //! Get information about the module and version of the object.
   virtual VersionInfo get_version_info() const {
     return VersionInfo("none", "none");
   }
@@ -232,7 +232,7 @@ class IMPKERNELEXPORT Object : public NonCopyable {
   IMP_SHOWABLE(Object);
 
 #ifndef IMP_DOXYGEN
-  //! Return a string version of the object, can be used in the debugger
+  //! Return a string version of the object, can be used in the debugger.
   std::string get_string() const {
     std::ostringstream oss;
     show(oss);
@@ -251,16 +251,16 @@ class IMPKERNELEXPORT Object : public NonCopyable {
   static bool register_serialize(const std::type_info &t, std::string name,
                                  SaveFunc save_func, LoadFunc load_func);
 
-  //! Save the most-derived Object subclass to the given binary archive
+  //! Save the most-derived Object subclass to the given binary archive.
   void poly_serialize(cereal::BinaryOutputArchive &ar);
 
-  //! Create most-derived Object subclass from the given binary archive
+  //! Create most-derived Object subclass from the given binary archive.
   static Object *poly_unserialize(cereal::BinaryInputArchive &ar);
 #endif
 
   void _on_destruction();
 
-  //! Return whether the object already been freed
+  //! Return whether the object already been freed.
   bool get_is_valid() const;
 
   unsigned int get_ref_count() const { return count_; }

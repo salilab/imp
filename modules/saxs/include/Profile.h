@@ -1,8 +1,8 @@
 /**
  *  \file IMP/saxs/Profile.h
- *  \brief A class for profile storing and computation
+ *  \brief A class for profile storing and computation.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -35,7 +35,7 @@ class IMPSAXSEXPORT Profile : public Object {
  public:
   // Constructors
 
-  //! init from file
+  //! init from file.
   /**
      \param[in] file_name profile file name
      \param[in] fit_file if true, intensities are read from column 3
@@ -44,12 +44,12 @@ class IMPSAXSEXPORT Profile : public Object {
   */
   Profile(const std::string& file_name, bool fit_file = false, double max_q = 0.0, int units = 1);
 
-  //! init for theoretical profile
+  //! init for theoretical profile.
   Profile(double qmin = 0.0, double qmax = 0.5, double delta = 0.005);
 
   // Various ways to compute a profile
 
-  //! computes theoretical profile
+  //! computes theoretical profile.
   void calculate_profile(const Particles& particles,
                          FormFactorType ff_type = HEAVY_ATOMS,
                          bool reciprocal = false) {
@@ -59,7 +59,7 @@ class IMPSAXSEXPORT Profile : public Object {
       calculate_profile_reciprocal(particles, ff_type);
   }
 
-  //! compute profile for fitting with hydration layer and excluded volume
+  //! compute profile for fitting with hydration layer and excluded volume.
   /**
     A partial profile is a pre-computed profile, where intensities are
     split into 6 parts that can be summed up into a regular profile
@@ -70,7 +70,7 @@ class IMPSAXSEXPORT Profile : public Object {
                                  const Vector<double>& surface = Vector<double>(),
                                  FormFactorType ff_type = HEAVY_ATOMS);
 
-  //! compute profile for fitting with hydration layer and excluded volume
+  //! compute profile for fitting with hydration layer and excluded volume.
   void calculate_profile_partial(const Particles& particles1,
                                  const Particles& particles2,
                                  const Vector<double>& surface1 = Vector<double>(),
@@ -90,11 +90,11 @@ class IMPSAXSEXPORT Profile : public Object {
     calculate_profile_real(particles1, particles2, ff_type);
   }
 
-  //! calculate Intensity at zero (= squared number of electrons)
+  //! calculate Intensity at zero (= squared number of electrons).
   double calculate_I0(const Particles& particles,
                       FormFactorType ff_type = HEAVY_ATOMS);
 
-  //! calculate profile for any type of Particles that have coordinates
+  //! calculate profile for any type of Particles that have coordinates.
   void calculate_profile_constant_form_factor(const Particles& particles,
                                               double form_factor = 1.0);
 
@@ -106,32 +106,32 @@ class IMPSAXSEXPORT Profile : public Object {
                                    unsigned int n,
                                    FormFactorType ff_type = HEAVY_ATOMS);
 
-  //! convert to real space P(r) function P(r) = 1/2PI^2 Sum(I(q)*qr*sin(qr))
+  //! convert to real space P(r) function P(r) = 1/2PI^2 Sum(I(q)*qr*sin(qr)).
   void profile_2_distribution(RadialDistributionFunction& rd,
                               double max_distance) const;
 
-  //! convert to reciprocal space I(q) = Sum(P(r)*sin(qr)/qr)
+  //! convert to reciprocal space I(q) = Sum(P(r)*sin(qr)/qr).
   void distribution_2_profile(const RadialDistributionFunction& r_dist);
 
-  //! return a profile that is sampled on the q values of the exp_profile
+  //! return a profile that is sampled on the q values of the exp_profile.
   void resample(const Profile* exp_profile, Profile* resampled_profile) const;
 
-  //! downsample the profile to a given number of points
+  //! downsample the profile to a given number of points.
   void downsample(Profile* downsampled_profile,
                   unsigned int point_number) const;
 
-  //! compute radius of gyration with Guinier approximation
+  //! compute radius of gyration with Guinier approximation.
   /** ln[I(q)]=ln[I(0)] - (q^2*rg^2)/3
      \param[in] end_q_rg determines the range of profile used for approximation:
       i.e. q*rg < end_q_rg. Use 1.3 for globular proteins, 0.8 for elongated
   */
   double radius_of_gyration(double end_q_rg = 1.3) const;
 
-  //! calculate mean intensity
+  //! calculate mean intensity.
   double mean_intensity() const;
 
 
-  //! reads SAXS profile from file
+  //! reads SAXS profile from file.
   /**
      \param[in] file_name profile file name
      \param[in] fit_file if true, intensities are read from column 3
@@ -140,27 +140,27 @@ class IMPSAXSEXPORT Profile : public Object {
    */
   void read_SAXS_file(const std::string& file_name, bool fit_file = false, double max_q = 0.0, int units = 1);
 
-  //! print to file
+  //! print to file.
   /** \param[in] file_name output file name
       \param[in] max_q output till maximal q value = max_q, or all if max_q<=0
   */
   void write_SAXS_file(const std::string& file_name, double max_q = 0.0) const;
 
-  //! read a partial profile from file (7 columns)
+  //! read a partial profile from file (7 columns).
   void read_partial_profiles(const std::string& file_name);
 
-  //! write a partial profile to file
+  //! write a partial profile to file.
   void write_partial_profiles(const std::string& file_name) const;
 
   // Access functions
 
-  //! return sampling resolution
+  //! return sampling resolution.
   double get_delta_q() const { return delta_q_; }
 
-  //! return minimal sampling point
+  //! return minimal sampling point.
   double get_min_q() const { return min_q_; }
 
-  //! return maximal sampling point
+  //! return maximal sampling point.
   double get_max_q() const { return max_q_; }
 
   double get_intensity(unsigned int i) const { return intensity_(i); }
@@ -177,10 +177,10 @@ class IMPSAXSEXPORT Profile : public Object {
 
   double get_average_radius() const { return average_radius_; }
 
-  //! return number of entries in SAXS profile
+  //! return number of entries in SAXS profile.
   unsigned int size() const { return q_.size(); }
 
-  //! checks the sampling of experimental profile
+  //! checks the sampling of experimental profile.
   bool is_uniform_sampling() const;
 
   bool is_partial_profile() const { return (partial_profiles_.size()>0); }
@@ -196,7 +196,7 @@ class IMPSAXSEXPORT Profile : public Object {
 
   void set_intensity(unsigned int i, double iq) { intensity_(i) = iq; }
 
-  //! required for reciprocal space calculation
+  //! required for reciprocal space calculation.
   void set_ff_table(FormFactorTable* ff_table) { ff_table_ = ff_table; }
 
   void set_average_radius(double r) { average_radius_ = r; }
@@ -211,36 +211,36 @@ class IMPSAXSEXPORT Profile : public Object {
     beam_profile_ = new Profile(beam_profile_file);
   }
 
-  //! add simulated error
+  //! add simulated error.
   void add_errors();
 
-  //! add simulated noise
+  //! add simulated noise.
   void add_noise(double percentage = 0.03);
 
-  //! computes full profile for given fitting parameters
+  //! computes full profile for given fitting parameters.
   void sum_partial_profiles(double c1, double c2, bool check_cashed = true);
 
-  //! add another profile - useful for rigid bodies
+  //! add another profile - useful for rigid bodies.
   void add(const Profile* other_profile, double weight = 1.0);
 
-  //! add partial profiles
+  //! add partial profiles.
   void add_partial_profiles(const Profile* other_profile, double weight = 1.0);
 
-  //! add other profiles - useful for weighted ensembles
+  //! add other profiles - useful for weighted ensembles.
   void add(const Vector<Profile*>& profiles,
            const Vector<double>& weights = Vector<double>());
 
-  //! add other partial profiles
+  //! add other partial profiles.
   void add_partial_profiles(const Vector<Profile*>& profiles,
                             const Vector<double>& weights = Vector<double>());
 
-  //! background adjustment option
+  //! background adjustment option.
   void background_adjust(double start_q);
 
-  //! scale
+  //! scale.
   void scale(double c);
 
-  //! offset profile by c, I(q) = I(q) - c
+  //! offset profile by c, I(q) = I(q) - c.
   void offset(double c);
 
   // copy error bars from the matching experimental profile

@@ -1,8 +1,8 @@
 /**
  *  \file IMP/em2d/model_interaction.h
- *  \brief operations implying interaction of models and the EM module
+ *  \brief operations implying interaction of models and the EM module.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 
 #ifndef IMPEM2D_MODEL_INTERACTION_H

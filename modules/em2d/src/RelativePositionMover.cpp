@@ -1,8 +1,8 @@
 /**
  *  \file RelativePositionMover.cpp
- *  \brief Mover for Rigid Bodies moving respect to each other
+ *  \brief Mover for Rigid Bodies moving respect to each other.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

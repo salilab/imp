@@ -1,8 +1,8 @@
 /**
- *  \file  Sphere3D.cpp
- *  \brief simple implementation of spheres in 3D
+ *  \file errors.cpp
+ *  \brief Handle CGAL errors.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 #include <IMP/exception.h>
 #include <CGAL/assertions_behaviour.h>

@@ -1,8 +1,8 @@
 /**
  *  \file RestraintInfo.cpp
- *  \brief Report key:value information on restraints
+ *  \brief Report key:value information on restraints.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

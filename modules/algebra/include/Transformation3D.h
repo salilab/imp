@@ -29,7 +29,7 @@ typedef std::pair<Vector3D, Transformation3DAdjoint> TransformedVector3DAdjoint;
 typedef std::pair<Transformation3DAdjoint, Transformation3DAdjoint>
     ComposeTransformation3DAdjoint;
 
-//! Simple 3D transformation class
+//! Simple 3D transformation class.
 /** The rotation is applied first, and then the point is translated.
     \see IMP::core::Transform
     \geometry
@@ -37,22 +37,22 @@ typedef std::pair<Transformation3DAdjoint, Transformation3DAdjoint>
 class IMPALGEBRAEXPORT Transformation3D : public GeometricPrimitiveD<3> {
  public:
   IMP_CXX11_DEFAULT_COPY_CONSTRUCTOR(Transformation3D);
-  //! Default construct (makes an invalid transformation)
+  //! Default construct (makes an invalid transformation).
   Transformation3D() {}
-  //! Basic constructor
+  //! Basic constructor.
   Transformation3D(const Rotation3D &r, const Vector3D &t = Vector3D(0, 0, 0))
       : trans_(t), rot_(r) {}
   //! Construct a transformation with an identity rotation.
   Transformation3D(const Vector3D &t)
       : trans_(t), rot_(get_identity_rotation_3d()) {}
   ~Transformation3D();
-  //! Transform
+  //! Transform.
   Vector3D get_transformed(const Vector3D &o) const {
     return rot_.get_rotated(o) + trans_;
   }
 
 #ifndef SWIG
-  //! Get adjoint of inputs to `get_transformed` from adjoint of output
+  //! Get adjoint of inputs to `get_transformed` from adjoint of output.
   /** Compute the adjoint (reverse-mode sensitivity) of input vector
       to `get_transformed` and this transformation from the adjoint of the
       output vector.
@@ -61,7 +61,7 @@ class IMPALGEBRAEXPORT Transformation3D : public GeometricPrimitiveD<3> {
                                Vector3D *Dv, Transformation3DAdjoint *DT) const;
 #endif
 
-  //! Get adjoint of inputs to `get_transformed` from adjoint of output
+  //! Get adjoint of inputs to `get_transformed` from adjoint of output.
   /** Compute the adjoint (reverse-mode sensitivity) of input vector
       to `get_transformed` and this transformation from the adjoint of the
       output vector.
@@ -69,7 +69,7 @@ class IMPALGEBRAEXPORT Transformation3D : public GeometricPrimitiveD<3> {
   TransformedVector3DAdjoint
   get_transformed_adjoint(const Vector3D &v, const Vector3D &Dw) const;
 
-  //! Apply transformation (rotate and then translate)
+  //! Apply transformation (rotate and then translate).
   Vector3D operator*(const Vector3D &v) const { return get_transformed(v); }
   /** Compose two rigid transformation such that for any vector v
       (rt1*rt2)*v = rt1*(rt2*v) */
@@ -95,10 +95,10 @@ class IMPALGEBRAEXPORT Transformation3D : public GeometricPrimitiveD<3> {
     return *this;
   }
 
-  //! Return the rotation associated with this transformation
+  //! Return the rotation associated with this transformation.
   const Rotation3D &get_rotation() const { return rot_; }
 
-  //! Return the translation vector associated with this transformation
+  //! Return the translation vector associated with this transformation.
   const Vector3D &get_translation() const { return trans_; }
 
   IMP_SHOWABLE_INLINE(Transformation3D, {
@@ -129,13 +129,13 @@ private:
 
 IMP_VALUES(Transformation3D, Transformation3Ds);
 
-//! Return a transformation that does not do anything
+//! Return a transformation that does not do anything.
 /** \see Transformation3D */
 inline Transformation3D get_identity_transformation_3d() {
   return Transformation3D(get_identity_rotation_3d(), Vector3D(0.0, 0.0, 0.0));
 }
 
-//! Generate a Transformation3D object from a rotation around a point
+//! Generate a Transformation3D object from a rotation around a point.
 /** Rotate about a point rather than the origin.
   \param[in] point Center to rotate about
   \param[in] rotation The rotation to perform
@@ -147,7 +147,7 @@ inline Transformation3D get_rotation_about_point(const Vector3D &point,
   return Transformation3D(rotation, (rotation * (-point) + point));
 }
 
-//! Compose two transformations
+//! Compose two transformations.
 /** For any vector v (a*b)*v = a*(b*v).
     \see Transformation3D
  */
@@ -160,7 +160,7 @@ inline Transformation3D compose(const Transformation3D &a,
 }
 
 #ifndef SWIG
-//! Get adjoint of inputs to `compose` from adjoint of output
+//! Get adjoint of inputs to `compose` from adjoint of output.
 /** Compute the adjoint (reverse-mode sensitivity) of input transformations
     to `compose` from the adjoint of the output transformation.
  */
@@ -170,7 +170,7 @@ compose_adjoint(const Transformation3D &TA, const Transformation3D &TB,
                 Transformation3DAdjoint *DTA, Transformation3DAdjoint *DTB);
 #endif
 
-//! Get adjoint of inputs to `compose` from adjoint of output
+//! Get adjoint of inputs to `compose` from adjoint of output.
 /** Compute the adjoint (reverse-mode sensitivity) of input transformations
     to `compose` from the adjoint of the output transformation.
  */
@@ -188,7 +188,7 @@ class Transformation2D;
 IMPALGEBRAEXPORT Transformation3D
     get_transformation_3d(const Transformation2D &t2d);
 
-//! Get a local transformation
+//! Get a local transformation.
 /**
   \note randomly select an axis that passes through the input point
   and rotate around it
@@ -201,7 +201,7 @@ IMPALGEBRAEXPORT Transformation3D
                                     double max_translation = 5.,
                                     double max_angle_in_rad = 0.26);
 
-//! Return a bounding box containing the transformed box
+//! Return a bounding box containing the transformed box.
 inline BoundingBoxD<3> get_transformed(const BoundingBoxD<3> &bb,
                                        const Transformation3D &tr) {
   BoundingBoxD<3> nbb;

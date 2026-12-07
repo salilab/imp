@@ -1,8 +1,8 @@
 /**
- * \file KMCenetersNodeSplit.cpp
- * \brief a split node in the kc-tree with two children
+ * \file KMCentersNodeSplit.cpp
+ * \brief a split node in the kc-tree with two children.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

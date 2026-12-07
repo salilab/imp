@@ -1,8 +1,8 @@
 /**
  * \file KMFilterCenters.h
- * \brief Provides efficient algorithm for compuing distortions
+ * \brief Provides efficient algorithm for compuing distortions.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -25,7 +25,7 @@ IMPSTATISTICS_BEGIN_INTERNAL_NAMESPACE
 class IMPSTATISTICSEXPORT KMFilterCenters : public KMCenters {
  public:
   KMFilterCenters();
-  //! Constructor
+  //! Constructor.
   /**
   \param[in] k     number of centers
   \param[in] data  the data points
@@ -37,7 +37,7 @@ class IMPSTATISTICSEXPORT KMFilterCenters : public KMCenters {
   virtual ~KMFilterCenters();
 
  public:
-  //! Returns sums
+  //! Returns sums.
   KMPointArray *get_sums(bool auto_update = true) {
     if (auto_update && !valid_) compute_distortion();
     return sums_;
@@ -47,27 +47,27 @@ class IMPSTATISTICSEXPORT KMFilterCenters : public KMCenters {
     if (auto_update && !valid_) compute_distortion();
     return &sum_sqs_;
   }
-  //! Return weights
+  //! Return weights.
   Ints *get_weights(bool auto_update = true) {
     if (auto_update && !valid_) compute_distortion();
     return &weights_;
   }
-  //! Returns total distortion
+  //! Returns total distortion.
   double get_distortion(bool auto_update = true) {
     if (auto_update && !valid_) compute_distortion();
     return curr_dist_;
   }
-  //! Returns average distortion
+  //! Returns average distortion.
   double get_average_distortion(bool auto_update = true) {
     if (auto_update && !valid_) compute_distortion();
     return curr_dist_ / double(get_number_of_points());
   }
-  //! Returns individual distortions
+  //! Returns individual distortions.
   Floats *get_distortions(bool auto_update = true) {
     if (auto_update && !valid_) compute_distortion();
     return &dists_;
   }
-  //! Compute the assignment of points to centers
+  //! Compute the assignment of points to centers.
   /**  The request is calculated by the tree
   Even though this makes a full traversal of the kc-tree, it does not update
   the sum or sum of squares, etc., but it does not modify them either.
@@ -76,10 +76,10 @@ class IMPSTATISTICSEXPORT KMFilterCenters : public KMCenters {
   */
   void get_assignments(Ints &close_center);
 
-  //! Generate random centers
+  //! Generate random centers.
   virtual void generate_random_centers(int k);
   void show(std::ostream &out = std::cout) const override;
-  //!  move centers to cluster centroids
+  //!  move centers to cluster centroids.
   /** Moves each center point to the centroid of its associated cluster.
       We call compute_distortion() if necessary to compute the weights
       and sums.  The centroid is the weighted average of the sum of neighbors.
@@ -93,7 +93,7 @@ class IMPSTATISTICSEXPORT KMFilterCenters : public KMCenters {
 
  protected:
   void clear_data();
-  //!  Compute distortions
+  //!  Compute distortions.
   /**  A distortion of a set of points from a set of centers is defined as the
   the sum of squared distances from each point to its closest center.
   To accelerate this calculation we make use of intermediate terms, such that
@@ -107,7 +107,7 @@ class IMPSTATISTICSEXPORT KMFilterCenters : public KMCenters {
   */
   void compute_distortion();
   void validate() { valid_ = true; }
-  //! Make invalid
+  //! Make invalid.
   /** The function should be called after center update
    */
   void invalidate();
@@ -128,7 +128,7 @@ class IMPSTATISTICSEXPORT KMFilterCenters : public KMCenters {
 class IMPSTATISTICSEXPORT KMFilterCentersResults : public KMCenters {
  public:
   KMFilterCentersResults() {};
-  //! Constructor
+  //! Constructor.
   /**
   \param[in] k     number of centers
   \param[in] data  the data points
@@ -187,21 +187,21 @@ class IMPSTATISTICSEXPORT KMFilterCentersResults : public KMCenters {
   ~KMFilterCentersResults() { deallocate_points(sums_); }
 
  public:
-  //! Returns sums
+  //! Returns sums.
   KMPointArray *get_sums() const { return sums_; }
   // Returns sums of squares
   const Floats *get_sum_sqs() const { return &sum_sqs_; }
-  //! Return weights
+  //! Return weights.
   const Ints *get_weights() const { return &weights_; }
-  //! Returns total distortion
+  //! Returns total distortion.
   double get_distortion() const { return curr_dist_; }
-  //! Returns average distortion
+  //! Returns average distortion.
   double get_average_distortion() const {
     return curr_dist_ / double(get_number_of_points());
   }
-  //! Returns individual distortions
+  //! Returns individual distortions.
   const Floats *get_distortions() const { return &dists_; }
-  //! Get the assignment of points to centers
+  //! Get the assignment of points to centers.
   const Ints *get_assignments() const { return &close_center_; }
 
   void show(std::ostream &out = std::cout) const override {

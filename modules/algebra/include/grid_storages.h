@@ -219,7 +219,7 @@ class SparseGridStorageD : public Base {
       : Base(counts), default_(default_value) {}
   IMP_SHOWABLE_INLINE(SparseGridStorage3D, out << "Sparse grid with "
                                                << data_.size() << " cells set");
-  //! Add a voxel to the storage, this voxel will now have a GridIndex3D
+  //! Add a voxel to the storage, this voxel will now have a GridIndex3D.
   GridIndexD<D> add_voxel(const ExtendedGridIndexD<D> &i, const VT &gi) {
     IMP_USAGE_CHECK(Base::get_has_index(i), "Out of grid domain " << i);
     GridIndexD<D> ret(i.begin(), i.end());
@@ -233,7 +233,7 @@ class SparseGridStorageD : public Base {
   using Base::get_number_of_voxels;
 #endif
   unsigned int get_number_of_voxels() const { return data_.size(); }
-  //! Return true if the voxel has been added
+  //! Return true if the voxel has been added.
   bool get_has_index(const ExtendedGridIndexD<D> &i) const {
     return data_.find(GridIndexD<D>(i.begin(), i.end())) != data_.end();
   }
@@ -352,7 +352,7 @@ class SparseGridStorageD : public Base {
     return f;
   }
 #ifndef IMP_DOXYGEN
-  //! Return the index which has no lower index in each coordinate
+  //! Return the index which has no lower index in each coordinate.
   ExtendedGridIndexD<D> get_minimum_extended_index() const {
     IMP_USAGE_CHECK(!data_.empty(), "No voxels in grid.");
     GridIndexD<D> reti = data_.begin()->first;
@@ -364,7 +364,7 @@ class SparseGridStorageD : public Base {
     }
     return ret;
   }
-  //! Return the index that has no higher index in each coordinate
+  //! Return the index that has no higher index in each coordinate.
   ExtendedGridIndexD<D> get_maximum_extended_index() const {
     IMP_USAGE_CHECK(!data_.empty(), "No voxels in grid.");
     GridIndexD<D> reti = data_.begin()->first;

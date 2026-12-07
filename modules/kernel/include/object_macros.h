@@ -16,7 +16,7 @@
 #include "WeakPointer.h"
 #include "SetLogState.h"
 
-//! Define the basic things needed by any Object
+//! Define the basic things needed by any Object.
 /** This defines
     - IMP::Object::get_version_info()
     - IMP::Object::get_type_name()
@@ -34,7 +34,7 @@
                                                                               \
  public:
 
-//! Define the types for storing lists of object pointers
+//! Define the types for storing lists of object pointers.
 /** The macro defines the types PluralName and PluralNameTemp,
     which are vectors of either reference-counting or non reference-counting
     pointers to Name objects, respectively.
@@ -47,7 +47,7 @@
   /** A vector of weak (non reference-counting) pointers to specified objects. \see Name */                          \
   typedef IMP::Vector<IMP::WeakPointer<Name>> PluralName##Temp;
 
-//! Typedefs a default instantiation for a generic (templated) object 
+//! Typedefs a default instantiation for a generic (templated) object.
 /**
  Define type [Name] to be an instantiation of Generic[Name] with
  template targument, and a function create_[lcname]() that generates a
@@ -64,7 +64,7 @@
     return new Generic##Name<targument> cparguments;                         \
   }
 
-//! Declare a ref counted pointer to a new object
+//! Declare a ref counted pointer to a new object.
 /** \param[in] Typename The namespace qualified type being declared
     \param[in] varname The name for the ref counted pointer
     \param[in] args The arguments to the constructor, or ()
@@ -74,7 +74,7 @@
 #define IMP_NEW(Typename, varname, args) \
   IMP::Pointer<Typename> varname(new Typename args)
 
-//! Declare methods needed for serialization of Object pointers
+//! Declare methods needed for serialization of Object pointers.
 /** When an Object subclass is serialized via an IMP::Pointer, the
     serialization subsystem needs to know the most derived type so that
     the full information is saved/loaded. This macro ensures that the
@@ -98,7 +98,7 @@ private:                                                                \
   static void save_cereal(Object *o, cereal::BinaryOutputArchive &ar);  \
   static Object *load_cereal(cereal::BinaryInputArchive &ar);
 
-//! Add machinery needed for serialization of Object pointers
+//! Add machinery needed for serialization of Object pointers.
 /** \see IMP_OBJECT_SERIALIZE_DECL
 
     The serialization functions are defined here (rather than inline in
@@ -111,7 +111,7 @@ private:                                                                \
 #define IMP_OBJECT_SERIALIZE_IMPL(Name)                                 \
   IMP_OBJECT_SERIALIZE_IMPL_INTERNAL(, Name)
 
-//! Add machinery needed for serialization of Object pointers
+//! Add machinery needed for serialization of Object pointers.
 /** This is the same as IMP_OBJECT_SERIALIZE_IMPL, but should be used for
     explicit specializations of templated classes (the template<> prefix
     is added automatically).

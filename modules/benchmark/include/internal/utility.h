@@ -1,8 +1,8 @@
 /**
  *  \file benchmark/utility.h
- *  \brief Various utilities for benchmarking
+ *  \brief Various utilities for benchmarking.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -14,7 +14,7 @@
 
 IMPBENCHMARK_BEGIN_INTERNAL_NAMESPACE
 
-//! get the name to use for this set of benchmarks from argv[0]
+//! get the name to use for this set of benchmarks from argv[0].
 IMPBENCHMARKEXPORT std::string get_benchmarks_name(const char* name);
 
 IMPBENCHMARK_END_INTERNAL_NAMESPACE

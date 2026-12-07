@@ -25,10 +25,10 @@ IMPKERNEL_BEGIN_NAMESPACE
 class IMPKERNELEXPORT DerivativeAccumulator {
  public:
   IMP_CXX11_DEFAULT_COPY_CONSTRUCTOR(DerivativeAccumulator);
-  //! the weight is one by default
+  //! the weight is one by default.
   DerivativeAccumulator(double weight = 1.0) : weight_(weight) {}
 
-  //! The weight is multiplied by the new weight
+  //! The weight is multiplied by the new weight.
   DerivativeAccumulator(const DerivativeAccumulator &copy, double weight)
       : weight_(copy.weight_ * weight) {}
 

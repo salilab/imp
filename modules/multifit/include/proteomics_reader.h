@@ -1,8 +1,8 @@
 /**
  *  \file IMP/multifit/proteomics_reader.h
- *  \brief handles reading of proteomics data
+ *  \brief handles reading of proteomics data.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -246,7 +246,7 @@ class IMPMULTIFITEXPORT ProteomicsData : public Object {
   int num_allowed_violated_ev_;
 };
 
-//! Proteomics reader
+//! Proteomics reader.
 /**
 \todo consider using TextInput
  */

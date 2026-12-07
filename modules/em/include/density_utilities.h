@@ -1,8 +1,8 @@
 /**
  *  \file IMP/em/density_utilities.h
- *  \brief density map manipulations
+ *  \brief density map manipulations.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -15,7 +15,7 @@
 
 IMPEM_BEGIN_NAMESPACE
 
-//! Return a masked density, and normalize the output map within the mask region
+//! Return a masked density, and normalize the output map within the mask region.
 /**
 \param[in] dmap the density map to mask
 \param[in] mask the mask

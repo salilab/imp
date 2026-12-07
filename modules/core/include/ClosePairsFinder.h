@@ -25,7 +25,7 @@ class MovedSingletonContainer;
 }
 #endif
 
-//! A base class for algorithms to find spatial proximities
+//! A base class for algorithms to find spatial proximities.
 /** In general, the algorithm should make sure it returns all
     pairs of appropriate objects which are within the distance
     of one another (including their radius). They are free to
@@ -49,10 +49,10 @@ class IMPCOREEXPORT ClosePairsFinder : public ParticleInputs,
   ClosePairsFinder() : IMP::Object("") {}
   ~ClosePairsFinder();
 
-  //! return all close pairs among pc in model m
+  //! return all close pairs among pc in model m.
   virtual ParticleIndexPairs get_close_pairs(
       Model *m, const ParticleIndexes &pc) const = 0;
-  //! return all close pairs among pc in model m
+  //! return all close pairs among pc in model m.
   virtual ParticleIndexPairs get_close_pairs(
       Model *m, const ParticleIndexes &pca,
       const ParticleIndexes &pcb) const = 0;
@@ -83,7 +83,7 @@ class IMPCOREEXPORT ClosePairsFinder : public ParticleInputs,
   IMP_LIST(public, PairFilter, pair_filter, PairPredicate *, PairPredicates);
 /**@}*/
 #if !defined(SWIG) && !defined(IMP_DOXYGEN)
-  //! Return a container of all particles which moved more than threshold
+  //! Return a container of all particles which moved more than threshold.
   virtual internal::MovedSingletonContainer *get_moved_singleton_container(
       SingletonContainer *in, double threshold) const;
 #endif

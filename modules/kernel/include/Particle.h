@@ -1,9 +1,9 @@
 /**
  *  \file IMP/Particle.h
  *  \brief Classes to handle individual model particles.
- *         (Note that implementation of inline functions is in internal)
+ *         (Note that implementation of inline functions is in internal).
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -52,10 +52,10 @@ class IMPKERNELEXPORT Particle : public ModelObject {
   IMP_OBJECT_METHODS(Particle);
 
  public:
-  //! Construct a particle and add it to the Model
+  //! Construct a particle and add it to the Model.
   Particle(Model *m, std::string name);
 
-  //! Construct a particle and add it to the Model
+  //! Construct a particle and add it to the Model.
   Particle(Model *m);
 
 #ifndef IMP_DOXYGEN
@@ -133,18 +133,18 @@ class IMPKERNELEXPORT Particle : public ModelObject {
   void set_is_optimized(Vector3DDerivKey k, bool tf);
   void set_is_optimized(Vector4DDerivKey k, bool tf);
 
-  //! returns true if key k is marked by model as optimized
+  //! returns true if key k is marked by model as optimized.
   inline bool get_is_optimized(FloatKey k) const;
   inline bool get_is_optimized(Vector3DDerivKey k) const;
   inline bool get_is_optimized(Vector4DDerivKey k) const;
 
-  //! returns the derivative of the specified particle attribute
+  //! returns the derivative of the specified particle attribute.
   inline Float get_derivative(FloatKey k) const;
 
-  //! returns the derivative of the specified particle attribute
+  //! returns the derivative of the specified particle attribute.
   inline Vector3D get_derivative(Vector3DDerivKey k) const;
 
-  //! returns the derivative of the specified particle attribute
+  //! returns the derivative of the specified particle attribute.
   inline Vector4D get_derivative(Vector4DDerivKey k) const;
   /** @} */
 
@@ -159,7 +159,7 @@ class IMPKERNELEXPORT Particle : public ModelObject {
   ParticleIndexKeys get_particle_keys() const;
   /** @} */
 
-  //! Print out all the attributes
+  //! Print out all the attributes.
   void show(std::ostream &out = std::cout) const;
 
   //! Get whether the particle is active.
@@ -170,7 +170,7 @@ class IMPKERNELEXPORT Particle : public ModelObject {
   bool get_is_active() const;
 #endif
 
-  //! returns the particle index of this particle in its model
+  //! returns the particle index of this particle in its model.
   ParticleIndex get_index() const;
 
 #if !defined(IMP_DOXYGEN)
@@ -205,9 +205,9 @@ class IMPKERNELEXPORT ParticleAdaptor : public InputAdaptor {
 
  public:
   ParticleAdaptor() : m_(nullptr), pi_() {}
-  //! convert p to itself
+  //! convert p to itself.
   ParticleAdaptor(Particle *p) : m_(p->get_model()), pi_(p->get_index()) {}
-  //! convert d to the particle it decorates
+  //! convert d to the particle it decorates.
   ParticleAdaptor(const Decorator &d);
 #ifndef SWIG
   ParticleAdaptor(IMP::Pointer<Particle> p)

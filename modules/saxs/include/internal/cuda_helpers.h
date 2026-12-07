@@ -1,8 +1,8 @@
 /**
  * \file cuda_helpers.h
- * \brief GPU implementations of some SAXS operations
+ * \brief GPU implementations of some SAXS operations.
  *
- * Copyright 2007-2023 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

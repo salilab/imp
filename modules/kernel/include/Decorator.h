@@ -1,7 +1,7 @@
 /**
  *  \file IMP/Decorator.h    \brief The base class for decorators.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -25,7 +25,7 @@
 IMPKERNEL_BEGIN_NAMESPACE
 class ParticleAdaptor;
 
-//! Interface to specialized Particle types (e.g. atoms)
+//! Interface to specialized Particle types (e.g. atoms).
 /**
 Representation of the structure in \imp is via a collection of
 Particle objects. However, since particles are general purpose, they

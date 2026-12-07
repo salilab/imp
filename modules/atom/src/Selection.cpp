@@ -54,7 +54,7 @@ namespace {
     else return internal::SelectionPredicate::MISMATCH;
   }
 
-  //! Reverse a match
+  //! Reverse a match.
   class NotSelectionPredicate : public internal::SelectionPredicate {
     Pointer<SelectionPredicate> predicate_;
   public:
@@ -110,7 +110,7 @@ namespace {
     IMP_OBJECT_METHODS(NotSelectionPredicate);
   };
 
-  //! Match only if every subpredicate matches (or there are no subpredicates)
+  //! Match only if every subpredicate matches (or there are no subpredicates).
   class AndSelectionPredicate : public internal::ListSelectionPredicate {
   public:
     AndSelectionPredicate(std::string name = "AndSelectionPredicate%1%")
@@ -159,7 +159,7 @@ namespace {
     IMP_OBJECT_METHODS(AndSelectionPredicate);
   };
 
-  //! Match if any subpredicate matches (or there are no subpredicates)
+  //! Match if any subpredicate matches (or there are no subpredicates).
   class OrSelectionPredicate : public internal::ListSelectionPredicate {
   public:
     OrSelectionPredicate(std::string name = "OrSelectionPredicate%1%")
@@ -202,7 +202,7 @@ namespace {
     IMP_OBJECT_METHODS(OrSelectionPredicate);
   };
 
-  //! Match if an odd number of subpredicates match (or there are none)
+  //! Match if an odd number of subpredicates match (or there are none).
   class XorSelectionPredicate : public internal::ListSelectionPredicate {
   public:
     XorSelectionPredicate(std::string name = "XorSelectionPredicate%1%")

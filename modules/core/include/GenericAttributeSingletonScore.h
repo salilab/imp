@@ -26,7 +26,7 @@ class GenericAttributeSingletonScore : public SingletonScore {
   FloatKey k_;
 
  public:
-  //! Apply function f to attribute k
+  //! Apply function f to attribute k.
   GenericAttributeSingletonScore(UF *f, FloatKey k);
   virtual double evaluate_index(Model *m, ParticleIndex p,
                                 DerivativeAccumulator *da) const override;
@@ -34,9 +34,9 @@ class GenericAttributeSingletonScore : public SingletonScore {
       Model *m, const ParticleIndexes &pis) const override {
     return IMP::get_particles(m, pis);
   }
-  //! get access to the unary function object used for scoring the attribute
+  //! get access to the unary function object used for scoring the attribute.
   UF* get_unary_function() {return f_;};
-  //! Get the attribute key used
+  //! Get the attribute key used.
   FloatKey get_key() const {return k_;};
   IMP_SINGLETON_SCORE_METHODS(GenericAttributeSingletonScore);
   IMP_OBJECT_METHODS(GenericAttributeSingletonScore);

@@ -40,7 +40,7 @@ class IMPCOREEXPORT ClosedCubicSpline : public UnaryFunction {
   Float get_spacing() const { return spacing_; }
   Floats get_values() const { return values_; }
 
-  //! Get the calculated second derivatives corresponding to the spline values
+  //! Get the calculated second derivatives corresponding to the spline values.
   Floats get_second_derivatives() const { return second_derivs_; }
 
  private:

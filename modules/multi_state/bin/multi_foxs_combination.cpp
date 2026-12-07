@@ -1,7 +1,7 @@
 /**
- * \file multi_foxs.cpp
+ * \file multi_foxs_combination.cpp
  *
- * \brief Multiple states generation for multiple SAXS profiles
+ * \brief Multiple states generation for multiple SAXS profiles.
  *
  * Author: Dina Schneidman
  * Copyright 2007-2026 IMP Inventors. All rights reserved.

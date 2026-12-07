@@ -1,4 +1,4 @@
-\brief Interface to the GPL [k-means clustering library](http://www.cs.umd.edu/~mount/Projects/KMeans/)
+\brief Interface to the GPL [k-means clustering library](http://www.cs.umd.edu/~mount/Projects/KMeans/).
 
 This module allows clustering of multi-dimensional data points using the k-means algorithms, based on the GPL [kmeans library](http://www.cs.umd.edu/~mount/Projects/KMeans/).
 

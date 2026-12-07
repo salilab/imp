@@ -1,5 +1,5 @@
 /**
- * \file IMP/atom/ForceFieldParameters.h \brief force field base class
+ * \file IMP/atom/ForceFieldParameters.h \brief force field base class.
  *
  * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -16,14 +16,14 @@
 
 IMPATOM_BEGIN_NAMESPACE
 
-//! Storage and access to force field
+//! Storage and access to force field.
 class IMPATOMEXPORT ForceFieldParameters : public IMP::Object {
  public:
   ForceFieldParameters() : Object("ForceFieldParameters%1%") {}
-  //! get radius
+  //! get radius.
   Float get_radius(Atom atom) const;
 
-  //! get epsilon for non bonded vdW
+  //! get epsilon for non bonded vdW.
   Float get_epsilon(Atom atom) const;
 
   //! Add or replace radii in the structure defined in the hierarchy.
@@ -32,11 +32,11 @@ class IMPATOMEXPORT ForceFieldParameters : public IMP::Object {
   void add_radii(Hierarchy mhd, double scale = 1.0,
                  FloatKey radius_key = FloatKey("radius")) const;
 
-  //! Add Lennard-Jones types to the structure
+  //! Add Lennard-Jones types to the structure.
   /** This adds LennardJonesTyped decorators to all applicable particles. */
   void add_lennard_jones_types(Hierarchy mhd) const;
 
-  //! add bonds to the structure defined in the hierarchy
+  //! add bonds to the structure defined in the hierarchy.
   void add_bonds(Hierarchy mhd) const;
 
   IMP_REF_COUNTED_DESTRUCTOR(ForceFieldParameters);

@@ -1,9 +1,9 @@
 /**
  * \file IMP/integrative_docking/CrossLinkingResult.h
- * \brief A class that stores one docking model with cross linking scores
+ * \brief A class that stores one docking model with cross linking scores.
  *
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

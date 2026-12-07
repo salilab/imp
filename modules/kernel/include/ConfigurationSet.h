@@ -2,7 +2,7 @@
  *  \file IMP/ConfigurationSet.h
  *  \brief Store a set of configurations of the model.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -20,7 +20,7 @@
 
 IMPKERNEL_BEGIN_NAMESPACE
 
-//! A class to store a set of configurations of a model
+//! A class to store a set of configurations of a model.
 /** The class maintains a set of structures found by a Sampler
     protocol and allows them to be queried and loaded and saved.
     \include basic_optimization.py
@@ -32,10 +32,10 @@ class IMPKERNELEXPORT ConfigurationSet : public IMP::Object {
 
  public:
   ConfigurationSet(Model *m, std::string name = "ConfigurationSet %1%");
-  //! Save the current configuration of the Model
+  //! Save the current configuration of the Model.
   void save_configuration();
   unsigned int get_number_of_configurations() const;
-  //! Load the ith configuration into the Model
+  //! Load the ith configuration into the Model.
   /** Passing -1 returns it to the base configuration. */
   void load_configuration(int i) const;
   void remove_configuration(unsigned int i);

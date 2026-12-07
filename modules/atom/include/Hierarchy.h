@@ -225,10 +225,10 @@ class IMPATOMEXPORT Hierarchy : public core::Hierarchy {
   Hierarchy(ParticleAdaptor pi)
       : H(pi.get_model(), pi.get_particle_index(), get_traits()) {}
 
-  //! Null constructor
+  //! Null constructor.
   Hierarchy() {}
 
-  //! The traits must match
+  //! The traits must match.
   explicit Hierarchy(IMP::core::Hierarchy h) : H(h) {
     IMP_USAGE_CHECK(
         h != IMP::core::Hierarchy() || h.get_decorator_traits() == get_traits(),
@@ -251,7 +251,7 @@ class IMPATOMEXPORT Hierarchy : public core::Hierarchy {
     return ret;
   }
 
-  //! Check if the particle has the needed attributes for a cast to succeed
+  //! Check if the particle has the needed attributes for a cast to succeed.
   static bool get_is_setup(Model *m, ParticleIndex p) {
     return H::get_is_setup(m, p, get_traits());
   }
@@ -263,7 +263,7 @@ class IMPATOMEXPORT Hierarchy : public core::Hierarchy {
       found; it can't check everything.*/
   bool get_is_valid(bool print_info=false) const;
 
-  //! Add a child and check that the types are appropriate
+  //! Add a child and check that the types are appropriate.
   /** A child must have a type that is listed before the parent in the
       Type enum list.
    */
@@ -281,7 +281,7 @@ class IMPATOMEXPORT Hierarchy : public core::Hierarchy {
     H hd = H::get_child(i);
     return Hierarchy(hd);
   }
-  //! Return the children in the order they were added
+  //! Return the children in the order they were added.
   Hierarchies get_children() const {
     Hierarchies ret(get_number_of_children());
     for (unsigned int i = 0; i < get_number_of_children(); ++i) {
@@ -290,7 +290,7 @@ class IMPATOMEXPORT Hierarchy : public core::Hierarchy {
     return ret;
   }
 
-  //! Get the children in a container of your choosing, eg ParticlesTemp
+  //! Get the children in a container of your choosing, eg ParticlesTemp.
   template <class C>
   C get_children() const {
     C ret(get_number_of_children());
@@ -320,7 +320,7 @@ class IMPATOMEXPORT Hierarchy : public core::Hierarchy {
 IMP_DECORATORS_DEF(Hierarchy, Hierarchies);
 
 #ifdef IMP_DOXYGEN
-//! The different types which can be passed to get_by_type()
+//! The different types which can be passed to get_by_type().
 enum GetByType {
   ATOM_TYPE,
   RESIDUE_TYPE,
@@ -343,7 +343,7 @@ enum GetByType {
 /** \relates Hierarchy */
 IMPATOMEXPORT Hierarchies get_by_type(Hierarchy mhd, GetByType t);
 
-//! Get the residue with the specified index
+//! Get the residue with the specified index.
 /** Find the leaf containing the residue with the appropriate index.
     This is the PDB index, not the offset in the chain (if they are different).
 
@@ -358,7 +358,7 @@ IMPATOMEXPORT Hierarchies get_by_type(Hierarchy mhd, GetByType t);
  */
 IMPATOMEXPORT Hierarchy get_residue(Hierarchy mhd, unsigned int index);
 
-//! Create a fragment containing the specified nodes
+//! Create a fragment containing the specified nodes.
 /** A particle representing the fragment is created and initialized.
 
     The Fragment is inserted as a child of the parent (and the particles are
@@ -369,7 +369,7 @@ IMPATOMEXPORT Hierarchy get_residue(Hierarchy mhd, unsigned int index);
  */
 IMPATOMEXPORT Hierarchy create_fragment(const Hierarchies &ps);
 
-//! Get the bonds internal to this tree
+//! Get the bonds internal to this tree.
 /**
     @param mhd The Hierarchy to traverse for bond endpoints.
     @param with_representations If true then bond endpoints in non-default
@@ -381,7 +381,7 @@ IMPATOMEXPORT Hierarchy create_fragment(const Hierarchies &ps);
 IMPATOMEXPORT Bonds get_internal_bonds(Hierarchy mhd,
                                        bool with_representations=false);
 
-//! Return the root of the hierarchy
+//! Return the root of the hierarchy.
 /** \relates Hierarchy */
 inline Hierarchy get_root(Hierarchy h) {
   while (h.get_parent()) {
@@ -405,7 +405,7 @@ inline Hierarchies get_leaves(const Hierarchies &h) {
   return get_as<Hierarchies>(ret);
 }
 
-//! Print out a molecular hierarchy
+//! Print out a molecular hierarchy.
 /** \relates Hierarchy
  */
 inline void show(Hierarchy h, std::ostream &out = std::cout) {
@@ -443,7 +443,7 @@ IMPATOMEXPORT IMP::core::RigidBody create_rigid_body(Hierarchy h);
 IMPATOMEXPORT IMP::core::RigidBody create_compatible_rigid_body(
     Hierarchy h, Hierarchy reference);
 
-//! Return true if the piece of hierarchy should be classified as a heterogen
+//! Return true if the piece of hierarchy should be classified as a heterogen.
 /** For the purposes of classification, a heterogen is anything that
     - is a heterogen atom (one whose name starts with HET:)
     - is or is part of a Residue that is not a normal protein, rna or
@@ -455,7 +455,7 @@ IMPATOMEXPORT IMP::core::RigidBody create_compatible_rigid_body(
 */
 IMPATOMEXPORT bool get_is_heterogen(Hierarchy h);
 
-//! Clone the Hierarchy
+//! Clone the Hierarchy.
 /** This method copies the Bond, Bonded, Atom,
     Residue, Domain, Mass, and provenance data and the particle name to the
     new copies in addition to the Hierarchy relationships.
@@ -468,7 +468,7 @@ IMPATOMEXPORT bool get_is_heterogen(Hierarchy h);
 */
 IMPATOMEXPORT Hierarchy create_clone(Hierarchy d, Model *m=nullptr);
 
-//! Clone the node in the Hierarchy
+//! Clone the node in the Hierarchy.
 /** This method copies the Atom,
     Residue, Chain, Domain, Mass, and provenance data and the particle name.
 
@@ -480,7 +480,7 @@ IMPATOMEXPORT Hierarchy create_clone(Hierarchy d, Model *m=nullptr);
 */
 IMPATOMEXPORT Hierarchy create_clone_one(Hierarchy d, Model *m=nullptr);
 
-//! Delete the Hierarchy
+//! Delete the Hierarchy.
 /** All bonds connecting to these atoms are destroyed as are
     hierarchy links in the Hierarchy and the particles are
     removed from the Model. If this particle has a parent, it is
@@ -494,7 +494,7 @@ IMPATOMEXPORT Hierarchy create_clone_one(Hierarchy d, Model *m=nullptr);
 */
 IMPATOMEXPORT void destroy(Hierarchy d);
 
-//! Get a bounding box for the Hierarchy
+//! Get a bounding box for the Hierarchy.
 /** This bounding box is that of the highest (in the CS sense of a tree
     growing down from the root) cut
     through the tree where each node in the cut has x,y,z, and r.

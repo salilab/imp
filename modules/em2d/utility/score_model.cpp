@@ -1,6 +1,6 @@
 /**
- *  \file main.cpp
- *  \brief Scoring of models against 2D-EM projections
+ *  \file score_model.cpp
+ *  \brief Scoring of models against 2D-EM projections.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */

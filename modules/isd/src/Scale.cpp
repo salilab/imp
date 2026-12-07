@@ -1,8 +1,8 @@
 /**
- *  \file Scale.h
- *  \brief A decorator for scale parameters particles
+ *  \file Scale.cpp
+ *  \brief A decorator for scale parameters particles.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <IMP/isd/Scale.h>

@@ -2,7 +2,7 @@
  *  \file IMP/npc/SlabWithToroidalPore.h
  *  \brief A decorator for a particle that's a slab with a toroidal pore.
  *
- *  Copyright 2007-2018 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -92,7 +92,7 @@ class IMPNPCEXPORT SlabWithToroidalPore
 			double, major_radius,
                         double, minor_radius_h2v_aspect_ratio);
 
-  //! Return true if the particle is an instance of SlabWithToroidalPore
+  //! Return true if the particle is an instance of SlabWithToroidalPore.
   static bool get_is_setup(Model *m, ParticleIndex pi) {
     return SlabWithPore::get_is_setup(m, pi) &&
       m->get_has_attribute(get_minor_radius_h2v_aspect_ratio_key(), pi) &&
@@ -127,10 +127,10 @@ class IMPNPCEXPORT SlabWithToroidalPore
       ( rh/ get_vertical_minor_radius() );
   }
 
-  //! Get the decorator key for the ratio between horizontal and vertical aspect ratio
+  //! Get the decorator key for the ratio between horizontal and vertical aspect ratio.
   static FloatKey get_minor_radius_h2v_aspect_ratio_key();
 
-  //! Get the decorator key indicating a toroidal pore
+  //! Get the decorator key indicating a toroidal pore.
   static IntKey get_toroidal_pore_key();
 
 };

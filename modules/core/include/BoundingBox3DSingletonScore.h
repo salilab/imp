@@ -1,6 +1,6 @@
 /**
  *  \file IMP/core/BoundingBox3DSingletonScore.h
- *  \brief Score particles based on a bounding box
+ *  \brief Score particles based on a bounding box.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */

@@ -71,9 +71,9 @@ int XplorReaderWriter::read_header(std::ifstream &XPLORstream,
     }
   }
 
-  ////////////////////
+  ////////////////////.
   // read the unit cell dimensions
-  ////////////////////
+  ////////////////////.
   {
     std::istringstream iss(get_xplor_line(XPLORstream));
     for (int j = 0; j < 3; j++) {
@@ -95,10 +95,10 @@ int XplorReaderWriter::read_header(std::ifstream &XPLORstream,
     header.translateGrid[j] = header.orig[j] * header.voxelsize[j];
   }
 
-  //////////////
+  //////////////.
   // read the grid order
   //  we do not use this data. We use the user input for the grid order.
-  //////////////
+  //////////////.
   get_xplor_line(XPLORstream);
 
   return 0;

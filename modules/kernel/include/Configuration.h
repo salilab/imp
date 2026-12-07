@@ -18,7 +18,7 @@
 
 IMPKERNEL_BEGIN_NAMESPACE
 
-//! A class to store a configuration of a model
+//! A class to store a configuration of a model.
 class IMPKERNELEXPORT Configuration : public IMP::Object {
   mutable Pointer<Model> model_;
   Pointer<Object> base_;
@@ -62,7 +62,7 @@ class IMPKERNELEXPORT Configuration : public IMP::Object {
 
  public:
   Configuration(Model *m, std::string name = "Configuration %1%");
-  //! Only store parts of the configuration that have changed from base
+  //! Only store parts of the configuration that have changed from base.
   /** At the moment, this does not play well with adding and removing
       attributes.*/
   Configuration(Model *m, Configuration *base,
@@ -71,7 +71,7 @@ class IMPKERNELEXPORT Configuration : public IMP::Object {
   Configuration() : Object("") {}
 
   void load_configuration() const;
-  //! Swap the current configuration with that in the Model
+  //! Swap the current configuration with that in the Model.
   /** This should be faster than loading (or at least not slower).
    */
   void swap_configuration();

@@ -1,9 +1,8 @@
 /**
  *  \file IMP/isd/GaussianRestraint.h
- *  \brief A lognormal restraint that uses the ISPA model to model NOE-derived
- *  distance fit.
+ *  \brief Normal probability distribution as a restraint.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -17,7 +16,7 @@
 
 IMPISD_BEGIN_NAMESPACE
 
-//! Normal probability distribution as a restraint
+//! Normal probability distribution as a restraint.
 class IMPISDEXPORT GaussianRestraint : public Restraint {
  private:
   PointerMember<FNormal> normal_;
@@ -36,7 +35,7 @@ class IMPISDEXPORT GaussianRestraint : public Restraint {
   void create_normal();
 
  public:
-  //! Gaussian restraint
+  //! Gaussian restraint.
   /** The restraint is a 3-particle restraint, linking together the mean,
    * observed value and variance, which can all be either Nuisances or doubles.
    * If F is the identity function, this is a gaussian (e.g. harmonic)

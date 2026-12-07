@@ -1,8 +1,8 @@
 /**
  *  \file spb_analysis.cpp
- *  \brief SPB Analysis Tool
+ *  \brief SPB Analysis Tool.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

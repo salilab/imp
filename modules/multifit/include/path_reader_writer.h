@@ -2,7 +2,7 @@
  *  \file IMP/multifit/path_reader_writer.h
  *  \brief Read and write paths.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -14,7 +14,7 @@
 
 IMPMULTIFIT_BEGIN_NAMESPACE
 
-//! Read paths
+//! Read paths.
 /**
 \note Notice that for the function to read the last line it should end with \n
  */

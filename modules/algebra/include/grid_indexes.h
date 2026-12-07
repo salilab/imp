@@ -1,7 +1,8 @@
 /**
- *  \file IMP/algebra/grid_indexes.h   \brief A class to represent a voxel grid.
+ *  \file IMP/algebra/grid_indexes.h
+ *  \brief Indexes into grids.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -21,7 +22,7 @@
 
 IMPALGEBRA_BEGIN_NAMESPACE
 
-//! An index in an infinite grid on space
+//! An index in an infinite grid on space.
 /* The index entries can be positive or negative and do not need to correspond
    directly to cells in the grid. They get mapped on to actual grid cells
    by various functions.
@@ -67,7 +68,7 @@ class ExtendedGridIndexD : public Value {
   }
   IMP::internal::VectorData<int, D, true>& access_data() { return data_; }
 #endif
-//! Create a grid cell from three arbitrary indexes
+//! Create a grid cell from three arbitrary indexes.
 /** \note Only use this from Python. */
 #ifndef SWIG
   IMP_DEPRECATED_ATTRIBUTE
@@ -114,7 +115,7 @@ class ExtendedGridIndexD : public Value {
   ExtendedGridIndexD() {}
   unsigned int get_dimension() const { return data_.get_dimension(); }
   IMP_COMPARISONS(ExtendedGridIndexD);
-  //! Get the ith component (i=0,1,2)
+  //! Get the ith component (i=0,1,2).
   IMP_BRACKET(int, unsigned int, i < get_dimension(),
               IMP_USAGE_CHECK(!data_.get_is_null(),
                               "Using uninitialized grid index");
@@ -162,7 +163,7 @@ inline std::size_t hash_value(const ExtendedGridIndexD<D>& ind) {
 }
 #endif
 
-//! Represent a real cell in a grid (one within the bounding box)
+//! Represent a real cell in a grid (one within the bounding box).
 /* These indexes represent an actual cell in the grid.
    They can only be constructed by the grid (since only it knows what
    are the actual cells).
@@ -242,7 +243,7 @@ class GridIndexD : public Value {
   unsigned int get_dimension() const { return data_.get_dimension(); }
 
 #ifndef IMP_DOXYGEN
-  //! Get the ith component (i=0,1,2)
+  //! Get the ith component (i=0,1,2).
   IMP_CONST_BRACKET(int, unsigned int, i < get_dimension(),
                     IMP_USAGE_CHECK(!data_.get_is_null(),
                                     "Using uninitialized grid index");

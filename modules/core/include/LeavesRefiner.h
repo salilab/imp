@@ -2,7 +2,7 @@
  *  \file IMP/core/LeavesRefiner.h
  *  \brief Return the hierarchy leaves under a particle.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_LEAVES_REFINER_H
@@ -26,7 +26,7 @@ class IMPCOREEXPORT LeavesRefiner : public Refiner {
   HierarchyTraits traits_;
 
  public:
-  //! Create a refiner for a particular type of hierarchy
+  //! Create a refiner for a particular type of hierarchy.
   LeavesRefiner(HierarchyTraits tr);
 
   virtual bool get_can_refine(Particle *) const override;

@@ -1,5 +1,6 @@
 /**
- * \file Element \brief
+ * \file element.cpp
+ * \brief Define the elements used in \imp.
  *
  * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

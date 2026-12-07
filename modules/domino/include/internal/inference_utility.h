@@ -2,7 +2,7 @@
  *  \file internal/inference_utility.h
  *  \brief Inference utilities.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -129,7 +129,7 @@ inline Assignment get_sub_assignment(const Assignment &ss0, const Ints &i0) {
   return Assignment(ret);
 }
 
-//! return true if the two states are equal on the entries in the lists
+//! return true if the two states are equal on the entries in the lists.
 inline bool get_are_equal(const Assignment &ss0, const Ints &i0,
                           const Assignment &ss1, const Ints &i1) {
   IMP_USAGE_CHECK(i0.size() == i1.size(), "Sizes don't match");

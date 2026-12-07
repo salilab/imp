@@ -1,8 +1,8 @@
 /**
  *  \file IMP/multifit/density_analysis.h
- *  \brief density analysis tools, such as segmentation
+ *  \brief density analysis tools, such as segmentation.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -18,7 +18,7 @@
 
 IMPMULTIFIT_BEGIN_NAMESPACE
 
-//! Returns a map containing all density without the background
+//! Returns a map containing all density without the background.
 /**
 \param[in] dmap the density map to segment
 \param[in] threshold consider only voxels above this threshold
@@ -29,7 +29,7 @@ IMPMULTIFITEXPORT em::DensityMap *remove_background(em::DensityMap *dmap,
                                                     float threshold,
                                                     float edge_threshold);
 
-//! Return connected components based on density values
+//! Return connected components based on density values.
 /**
    \param[in] dmap the density map to analyze
    \param[in] threshold consider only voxels above this threshold

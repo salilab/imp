@@ -1,8 +1,8 @@
 /**
  *  \file domino_filters.cpp
- *  \brief SubsetFilter for checking overlap between projections and images
+ *  \brief SubsetFilter for checking overlap between projections and images.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

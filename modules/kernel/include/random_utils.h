@@ -2,7 +2,7 @@
  *  \file IMP/random_utils.h
  *  \brief Random number utility functions used by IMP.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -104,28 +104,28 @@ void get_random_numbers_uniform
 #endif
 }
 
-//! Return a uniformly distributed float number in range [0..1)
+//! Return a uniformly distributed float number in range [0..1).
 /** @note the random number is retrieved from a cache of random
     numbers generated using GPU if compiled with CUDA, or from boost
     without a cache otherwise.
  */
 float get_random_float_uniform();
 
-//! Return a uniformly distributed float number in range [min..max)
+//! Return a uniformly distributed float number in range [min..max).
 /** @note the random number is retrieved from a cache of random
     numbers generated using GPU if compiled with CUDA, or from boost
     without a cache otherwise.
  */
 float get_random_float_uniform(float min, float max);
 
-//! Return a uniformly distributed double number in range [0..1)
+//! Return a uniformly distributed double number in range [0..1).
 /** @note the random number is retrieved from a cache of random
     numbers generated using GPU if compiled with CUDA, or from boost
     without a cache otherwise.
  */
 double get_random_double_uniform();
 
-//! Return a uniformly distributed double number in range [min..max)
+//! Return a uniformly distributed double number in range [min..max).
 /** @note the random number is retrieved from a cache of random
     numbers generated using GPU if compiled with CUDA, or from boost
     without a cache otherwise.

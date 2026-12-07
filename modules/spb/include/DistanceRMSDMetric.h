@@ -1,6 +1,6 @@
 /**
  *  \file IMP/spb/DistanceRMSDMetric.h
- *  \brief Distance RMSD Metric
+ *  \brief Distance RMSD Metric.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */

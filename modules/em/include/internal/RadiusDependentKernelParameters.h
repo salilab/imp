@@ -2,7 +2,7 @@
  *  \file IMP/em/internal/RadiusDependentKernelParameters.h
  *  \brief Calculates kernel parameters as a function of a specific radius.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -48,31 +48,31 @@ class RadiusDependentKernelParameters {
     }
   }
 
-  //! Gets the value of the volume sigma
+  //! Gets the value of the volume sigma.
   inline float get_vsig() const { return vsig_; }
-  //! Gets the value of volume sigma squared
+  //! Gets the value of volume sigma squared.
   inline float get_vsigsq() const { return vsigsq_; }
-  //! Gets the inverse sigma squared
+  //! Gets the inverse sigma squared.
   inline float get_inv_sigsq() const { return inv_sigsq_; }
-  //! Gets the sigma value
+  //! Gets the sigma value.
   inline float get_sig() const { return sig_; }
-  //! Gets the value of kdist parameter
+  //! Gets the value of kdist parameter.
   inline float get_kdist() const { return kdist_; }
-  //! Gets the value of normfac parameter
+  //! Gets the value of normfac parameter.
   inline float get_normfac() const { return normfac_; }
 
 private:
-  //! vsig
+  //! vsig.
   float vsig_;
-  //! square of vsig
+  //! square of vsig.
   float vsigsq_;
-  //! the inverse of sigma square
+  //! the inverse of sigma square.
   float inv_sigsq_;
-  //! the sigma
+  //! the sigma.
   float sig_;
-  //! the kernel distance (= elements for summation)
+  //! the kernel distance (= elements for summation).
   float kdist_;
-  //! normalization factor
+  //! normalization factor.
   float normfac_;
 };
 

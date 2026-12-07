@@ -26,7 +26,7 @@ IMPKERNELEXPORT std::string get_data_path(std::string module_name,
 IMPKERNELEXPORT std::string get_example_path(std::string module_name,
                                            std::string file_name);
 
-//! If data is not found in a normal location, it is searched for here
+//! If data is not found in a normal location, it is searched for here.
 /** The module part of the expected path is not used. Use of this
     requires boost file system.
  */

@@ -21,20 +21,20 @@
 
 IMPEM2D_BEGIN_NAMESPACE
 
-//! Matrix of doubles, used to store the data of an image
+//! Matrix of doubles, used to store the data of an image.
 /** Elements are accessed as m(row, column), and stored in row-major order.
  */
 typedef Eigen::Array<double, Eigen::Dynamic, Eigen::Dynamic, Eigen::RowMajor>
     DoubleMatrix;
 
-//! Matrix of ints, used for masks and labels
+//! Matrix of ints, used for masks and labels.
 typedef Eigen::Array<int, Eigen::Dynamic, Eigen::Dynamic, Eigen::RowMajor>
     IntMatrix;
 
-//! Prints a matrix
+//! Prints a matrix.
 IMPEM2DEXPORT void show(const DoubleMatrix &m, std::ostream &out = std::cout);
 
-//! Quick and dirty way of writing a matrix to a Spider image
+//! Quick and dirty way of writing a matrix to a Spider image.
 IMPEM2DEXPORT void write_matrix(const DoubleMatrix &m, std::string name);
 
 IMPEM2D_END_NAMESPACE
@@ -42,7 +42,7 @@ IMPEM2D_END_NAMESPACE
 #ifndef SWIG
 IMPEM2D_BEGIN_INTERNAL_NAMESPACE
 
-//! A matrix of elements of type T, stored in row-major order
+//! A matrix of elements of type T, stored in row-major order.
 template <class T>
 using RowMajorArray =
     Eigen::Array<T, Eigen::Dynamic, Eigen::Dynamic, Eigen::RowMajor>;
@@ -50,7 +50,7 @@ using RowMajorArray =
 IMPEM2D_END_INTERNAL_NAMESPACE
 
 namespace cereal {
-//! Serialize a matrix as its number of rows and columns, then its data
+//! Serialize a matrix as its number of rows and columns, then its data.
 template <class Archive, class T>
 inline void save(Archive &ar,
                  const IMP::em2d::internal::RowMajorArray<T> &m) {

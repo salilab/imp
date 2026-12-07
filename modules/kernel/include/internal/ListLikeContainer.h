@@ -1,9 +1,9 @@
 /**
  *  \file internal/ListLikeContainer.h
  *  \brief a templated list-like container of Base::ContainedIndexTypes
- * (e.g. ParticlePairIndexes)
+ * (e.g. ParticlePairIndexes).
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKERNEL_INTERNAL_LIST_LIKE_CONTAINER_H
@@ -19,7 +19,7 @@
 
 IMPKERNEL_BEGIN_INTERNAL_NAMESPACE
 
-//! a list-like container of Base::ContainedIndexTypes (e.g. ParticlePairIndexes)
+//! a list-like container of Base::ContainedIndexTypes (e.g. ParticlePairIndexes).
 template <class Base>
 class ListLikeContainer : public Base {
  private:
@@ -40,7 +40,7 @@ class ListLikeContainer : public Base {
   }
 
  protected:
-  //! swap internal data_ with data in cur - effectively make the container contain cur
+  //! swap internal data_ with data in cur - effectively make the container contain cur.
   void swap(typename Base::ContainedIndexTypes &cur) {
     ++version_;
     IMP::swap(data_, cur);
@@ -110,23 +110,23 @@ class ListLikeContainer : public Base {
     apply_generic_moved(sm, moved_pis, reset_pis);
   }
 
-  //! returns a copy of list indexes of appropriate type
+  //! returns a copy of list indexes of appropriate type.
   typename Base::ContainedIndexTypes get_indexes() const override {
     return data_;
   }
   bool do_get_provides_access() const override { return true; }
 
-  //! direct access to contained data (which may or may not be properly updated)
+  //! direct access to contained data (which may or may not be properly updated).
   const typename Base::ContainedIndexTypes &get_access() const override {
     return data_;
   }
 
   typedef typename Base::ContainedIndexTypes::const_iterator const_iterator;
 
-  //! get first item in list
+  //! get first item in list.
   const_iterator begin() const { return data_.begin(); }
 
-  //! get last item in list
+  //! get last item in list.
   const_iterator end() const { return data_.end(); }
   IMP_OBJECT_METHODS(ListLikeContainer);
 };

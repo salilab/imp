@@ -1,8 +1,8 @@
 /**
  *  \file IMP/check_macros.h
- *  \brief Helper macros for throwing and handling exceptions
+ *  \brief Helper macros for throwing and handling exceptions.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -37,7 +37,7 @@
     exit(1);                                                       \
   }
 
-//! Throw an exception with a message
+//! Throw an exception with a message.
 /** The exception thrown must inherit from Exception and not be
     UsageException or InternalException as those are reserved for
     disableable checks (the IMP_INTERNAL_CHECK() and IMP_USAGE_CHECK()
@@ -54,7 +54,7 @@
     throw exception_name(imp_throw_oss.str().c_str()); \
   } while (true)
 
-//! Throw an exception if a check fails
+//! Throw an exception if a check fails.
 /** Do IMP_THROW() if the check as the first argument fails. Unlike
     IMP_USAGE_CHECK() and IMP_INTERNAL_CHECK() these checks are
     always present.*/
@@ -77,7 +77,7 @@
     throw IMP::InternalException(imp_failure_oss.str().c_str()); \
   } while (true)
 
-//! Use this to mark that the method is not implemented yet
+//! Use this to mark that the method is not implemented yet.
 #define IMP_NOT_IMPLEMENTED                                     \
   do {                                                          \
     IMP::handle_error("This method is not implemented."); \
@@ -86,7 +86,7 @@
 
 #ifdef IMP_DOXYGEN
 
-//! Execute the code block if a certain level checks are on
+//! Execute the code block if a certain level checks are on.
 /**
    The next code block (delimited by { }) is executed if
    get_check_level() <= level.
@@ -103,7 +103,7 @@
 */
 #define IMP_IF_CHECK(level)
 
-//! Only compile the code if checks are enabled
+//! Only compile the code if checks are enabled.
 /** For example
     \code
     IMP_CHECK_CODE({
@@ -273,7 +273,7 @@
 #endif  // IMP_DOXYGEN
 
 #if defined(IMP_DOXYGEN) || IMP_HAS_CHECKS == IMP_NONE
-//! Perform some basic validity checks on the object for memory debugging
+//! Perform some basic validity checks on the object for memory debugging.
 #define IMP_CHECK_OBJECT(obj) IMP_UNUSED(obj)
 #define IMP_CHECK_OBJECT_IF_NOT_nullptr(obj) IMP_UNUSED(obj)
 #else

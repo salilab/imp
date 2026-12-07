@@ -2,7 +2,7 @@
  *  \file IMP/display/PymolWriter.h
  *  \brief Write a CGO file with the geometry.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPDISPLAY_PYMOL_WRITER_H
@@ -17,7 +17,7 @@
 
 IMPDISPLAY_BEGIN_NAMESPACE
 
-//! Write a CGO file with the geometry
+//! Write a CGO file with the geometry.
 /** The CGO file format is a simple format for displaying geometry in Pymol.
     The CGO writer supports points, spheres, cylinders, and segments.
     The file name should end in ".pym".

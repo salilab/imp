@@ -2,7 +2,7 @@
  *  \file IMP/atom/CHARMMAtom.h
  *  \brief A decorator for an atom that has a defined CHARMM type.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -38,7 +38,7 @@ class IMPATOMEXPORT CHARMMAtom : public Atom {
 
   IMP_DECORATOR_GET_SET(charmm_type, get_charmm_type_key(), String, String);
 
-  //! Return true if the particle is an instance of a CHARMMAtom
+  //! Return true if the particle is an instance of a CHARMMAtom.
   static bool get_is_setup(Model *m, ParticleIndex pi) {
     return Atom::get_is_setup(m, pi) &&
            m->get_has_attribute(get_charmm_type_key(), pi);

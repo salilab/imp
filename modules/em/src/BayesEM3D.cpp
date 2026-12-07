@@ -18,14 +18,14 @@
 IMPEM_BEGIN_NAMESPACE
 
 namespace {
-  //! Quick function for extracting first element of pair to a vector of floats
+  //! Quick function for extracting first element of pair to a vector of floats.
   template <typename M, typename V>
   void bayesem3d_map_first_to_floats(const M &m, V &v) {
     for (typename M::const_iterator it = m.begin(); it != m.end(); ++it)
       v.push_back(it->first);
   }
 
-  //! Quick function for extracting second element of pair to a vector of floats
+  //! Quick function for extracting second element of pair to a vector of floats.
   template <typename M, typename V>
   void bayesem3d_map_second_to_floats(const M &m, V &v) {
     for (typename M::const_iterator it = m.begin(); it != m.end(); ++it)

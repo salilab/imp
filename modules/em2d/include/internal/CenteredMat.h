@@ -16,12 +16,12 @@
 
 IMPEM2D_BEGIN_INTERNAL_NAMESPACE
 
-//! Decorator for a matrix to use coordinates with respect to a point
+//! Decorator for a matrix to use coordinates with respect to a point.
 /** Almost always that point is the center */
 class CenteredMat {
 
  public:
-  //! Creates a CenteredMat for the matrix
+  //! Creates a CenteredMat for the matrix.
   /** @param m The matrix
       @note The center pixel is not provided. It is assumed
             to be the center of the matrix. */
@@ -36,7 +36,7 @@ class CenteredMat {
     set_starts_and_ends();
   }
 
-  //! Creates a CenteredMat for the matrix
+  //! Creates a CenteredMat for the matrix.
   /** @param m The matrix
       @param center_row - The row for the point used as center of CenteredMat
       @param center_col - The column for the point used as center of CenteredMat
@@ -94,7 +94,7 @@ class CenteredMat {
     return (*centered_)(center_row_ + i, center_col_ + j);
   }
 
-  //! Shows information about the class
+  //! Shows information about the class.
   /** @param out Stream used to show the information
    */
   void do_show(std::ostream &out) const {

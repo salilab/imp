@@ -1,6 +1,6 @@
 /**
  *  \file IMP/atom/hierarchy_tools.h
- *  \brief A set of useful functionality on IMP::atom::Hierarchy decorators
+ *  \brief A set of useful functionality on IMP::atom::Hierarchy decorators.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
@@ -21,7 +21,7 @@
 
 IMPATOM_BEGIN_NAMESPACE
 
-//! Create a coarse grained molecule
+//! Create a coarse grained molecule.
 /** The coarse grained model is created with a number of spheres
     based on the resolution and the volume. If the volume is not provided
     it is estimated based on the number of residues. The protein is

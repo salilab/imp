@@ -1,8 +1,8 @@
 /**
  *  \file SlabWithPore.cpp
- *  \brief Decorator for slab particle with a cylindrical pore
+ *  \brief Decorator for slab particle with a cylindrical pore.
  *
- *  Copyright 2007-2018 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

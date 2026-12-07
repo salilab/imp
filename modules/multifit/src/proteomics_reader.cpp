@@ -1,8 +1,8 @@
 /**
  *  \file proteomics_reader.cpp
- *  \brief handles reading proteomics data
+ *  \brief handles reading proteomics data.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

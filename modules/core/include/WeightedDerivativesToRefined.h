@@ -20,7 +20,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Copy the derivatives from a coarse particle to its refined particles
+//! Copy the derivatives from a coarse particle to its refined particles.
 /** \see DerivativesFromRefined
     \see DerivativesToRefined
     \see Centroid
@@ -52,7 +52,7 @@ class IMPCOREEXPORT WeightedDerivativesToRefined : public SingletonModifier {
                                FloatKey w = FloatKey(),
                                FloatKeys keys = XYZ::get_xyz_keys());
 
-  //! Copies weighted derivatives to fine particles
+  //! Copies weighted derivatives to fine particles.
   /**
      Copy ks to the particles returned by the refiner r, using weights w,
      divided by weight of pi, all as indicated in the constructor

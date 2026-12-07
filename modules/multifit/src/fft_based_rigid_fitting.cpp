@@ -1,6 +1,6 @@
 /**
- *  \file FFTFitting.cpp
- *  \brief FFT based fitting
+ *  \file fft_based_rigid_fitting.cpp
+ *  \brief FFT based fitting.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -968,7 +968,7 @@ void FFTFitting::prepare_poslist_flipped(em::DensityMap *dmap) {
       }
   mask_inside3 = static_cast<em::DensityMap *>(nullptr);
 }
-//! get the unwrapped index
+//! get the unwrapped index.
 /**
 The convolution result is in a wrapped around order,
 which indicates the translation to apply

@@ -1,10 +1,10 @@
 /**
  *  \file ProfileClustering.cpp
  *
- * \brief A class for profiles clustering
+ * \brief A class for profiles clustering.
  *
  * Author: Dina Schneidman
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <IMP/saxs/ProfileClustering.h>

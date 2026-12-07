@@ -1,9 +1,9 @@
 /**
  *  \file IMP/em2d/internal/Projection.cpp
- *  \brief A class for generation and storage of projections
+ *  \brief A class for generation and storage of projections.
  *
  *  \authors Dina Schneidman
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

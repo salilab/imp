@@ -1,6 +1,6 @@
 /**
  *  \file internal/restraint_evaluation.cpp
- *  \brief Utility functions to get restraint scores
+ *  \brief Utility functions to get restraint scores.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

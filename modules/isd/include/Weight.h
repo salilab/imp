@@ -2,7 +2,7 @@
  *  \file IMP/isd/Weight.h
  *  \brief Add weights constrained to the unit simplex to a particle.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -54,37 +54,37 @@ class IMPISDEXPORT Weight : public Decorator {
   //! Set up Weight from the provided weight vector.
   IMP_DECORATOR_SETUP_1(Weight, const algebra::VectorKD&, w);
 
-  //! Get number of weights key
+  //! Get number of weights key.
   static IntKey get_number_of_weights_key();
 
-  //! Get ith weight key
+  //! Get ith weight key.
   static FloatKey get_weight_key(int i);
 
-  //! Get all weight keys
+  //! Get all weight keys.
   FloatKeys get_weight_keys() const;
 
-  //! Get the ith weight
+  //! Get the ith weight.
   Float get_weight(int i) const;
 
-  //! Get all weights
+  //! Get all weights.
   algebra::VectorKD get_weights() const;
 
   //! Set the ith weight lazily.
   /** Delay enforcing the simplex constraint until Model::update(). */
   void set_weight_lazy(int i, Float wi);
 
-  //! Set all the weights
+  //! Set all the weights.
   /** Delay enforcing the simplex constraint until Model::update(). */
   void set_weights_lazy(const algebra::VectorKD& w);
 
-  //! Set all weights, enforcing the simplex constraint
+  //! Set all weights, enforcing the simplex constraint.
   /** \see algebra::get_projected */
   void set_weights(const algebra::VectorKD& w);
 
-  //! Get weights are optimized
+  //! Get weights are optimized.
   bool get_weights_are_optimized() const;
 
-  //! Set weights are optimized
+  //! Set weights are optimized.
   void set_weights_are_optimized(bool tf);
 
   //! Get derivative wrt ith weight.
@@ -121,7 +121,7 @@ class IMPISDEXPORT Weight : public Decorator {
   //! Get unit simplex on which weight vector lies.
   algebra::UnitSimplexKD get_unit_simplex() const;
 
-  //! Set number of weights lazily
+  //! Set number of weights lazily.
   /** This should only be called during set-up and cannot be called
       for an optimized Weight. New weights are initialized to 0.
       This version delays enforcing the simplex constraint until

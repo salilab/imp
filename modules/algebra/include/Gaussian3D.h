@@ -1,8 +1,8 @@
 /**
  *  \file IMP/algebra/Gaussian3D.h
- *  \brief Gaussian shape
+ *  \brief Gaussian shape.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

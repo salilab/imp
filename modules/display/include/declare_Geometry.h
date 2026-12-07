@@ -2,7 +2,7 @@
  *  \file IMP/display/declare_Geometry.h
  *  \brief Implement geometry for the basic shapes from IMP.algebra.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPDISPLAY_DECLARE_GEOMETRY_H
@@ -44,7 +44,7 @@ class IMPDISPLAYEXPORT Geometry : public IMP::Object {
     color_ = c;
   }
 
-  //! Return a set of geometry composing this one
+  //! Return a set of geometry composing this one.
   virtual Geometries get_components() const { return Geometries(); }
 
   IMP_REF_COUNTED_DESTRUCTOR(Geometry);

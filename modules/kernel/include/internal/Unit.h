@@ -231,7 +231,7 @@ class Unit {
   IMP_COMPARISONS_1(Unit, v_);
 
 #ifndef IMP_DOXYGEN
-  //! Get the current value
+  //! Get the current value.
   /** \note The value returned is the value before it is multiplied
       by the appropriate power of 10. That means, 1 Angstrom returns 1,
       as does 1 Meter.

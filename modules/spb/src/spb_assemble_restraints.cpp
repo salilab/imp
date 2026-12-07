@@ -1,6 +1,6 @@
 /**
- *  \file spb_create_restraints.cpp
- *  \brief Assemble the restraints
+ *  \file spb_assemble_restraints.cpp
+ *  \brief Assemble the restraints.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

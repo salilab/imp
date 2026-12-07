@@ -1,6 +1,6 @@
 /**
  *  \file IMP/atom/DopePairScore.h
- *  \brief Dope scoring
+ *  \brief Dope scoring.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

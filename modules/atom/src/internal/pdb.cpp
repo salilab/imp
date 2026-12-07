@@ -1,6 +1,6 @@
 /**
- *  \file PDBParser.h
- *  \brief A class with static functions for parsing PDB files
+ *  \file pdb.cpp
+ *  \brief A class with static functions for parsing PDB files.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

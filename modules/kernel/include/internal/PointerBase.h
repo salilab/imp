@@ -268,16 +268,16 @@ class PointerBase {
   }
 
  public:
-  //! initialize to nullptr
+  //! initialize to nullptr.
   PointerBase() : o_(nullptr) {}
   /** drop control of the object */
   ~PointerBase() {
     // to make sure it is cleared
     set_pointer(nullptr);
   }
-  //! Return true if the pointer is not nullptr
+  //! Return true if the pointer is not nullptr.
   bool operator!() const { return !o_; }
-  //! convert to the raw pointer
+  //! convert to the raw pointer.
   operator O*() const { return o_; }
   IMP_HASHABLE_INLINE(PointerBase, return boost::hash_value(o_););
   const O& operator*() const {
@@ -296,7 +296,7 @@ class PointerBase {
     check_non_null(o_);
     return o_;
   }
-  //! get the raw pointer
+  //! get the raw pointer.
   O* get() const {
     check_non_null(o_);
     return o_;
@@ -372,7 +372,7 @@ class PointerBase {
     OO*);*/
   PointerBase(const PointerBase& o) : o_(nullptr) { set_pointer(o.o_); }
 
-  //! Relinquish control of the pointer
+  //! Relinquish control of the pointer.
   /** This must be the only pointer pointing to the object. Its
       reference count will be 0 after the function is called, but
       the object will not be destroyed. Use this to safely return

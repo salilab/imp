@@ -1,6 +1,6 @@
 /**
  *  \file IMP/em2d/CollisionCrossSection.h
- *  \brief
+ *  \brief Determine the collision cross section of particles.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -17,7 +17,7 @@
 
 IMPEM2D_BEGIN_NAMESPACE
 
-//! Determine the collision cross section for some projections of particles
+//! Determine the collision cross section for some projections of particles.
 class IMPEM2DEXPORT CollisionCrossSection : public IMP::Object {
  public:
   /*!
@@ -45,7 +45,7 @@ class IMPEM2DEXPORT CollisionCrossSection : public IMP::Object {
    */
   double get_ccs() const;
 
-  //! Shows information about the class
+  //! Shows information about the class.
   /** @param out Stream used to show the information
    */
   void show(std::ostream &out) const {
@@ -54,7 +54,7 @@ class IMPEM2DEXPORT CollisionCrossSection : public IMP::Object {
   IMP_OBJECT_METHODS(CollisionCrossSection);
 
  protected:
-  //! Gets the sum of the values in the pixels with value > 0
+  //! Gets the sum of the values in the pixels with value > 0.
   /** \param[in] m The projected area is computed for this matrix
       \return Values of the area
   */

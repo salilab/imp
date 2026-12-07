@@ -2,7 +2,7 @@
  *  \file IMP/atom/LennardJonesType.h
  *  \brief Parameters for a Lennard-Jones interaction.
  *
- *  Copyright 2007-2025 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPATOM_LENNARD_JONES_TYPE_H
@@ -83,7 +83,7 @@ public:
   }
 };
 
-//! Get the singleton object that stores all parameters
+//! Get the singleton object that stores all parameters.
 IMPATOMEXPORT LennardJonesParameters* get_lj_params();
 
 } // namespace internal

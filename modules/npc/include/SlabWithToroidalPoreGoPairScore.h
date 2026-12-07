@@ -1,9 +1,9 @@
 /**
  *  \file IMP/npc/SlabWithToroidalPoreGoPairScore.h
- *  \brief a go-like score for a slab with a toroidal pore
+ *  \brief a go-like score for a slab with a toroidal pore.
  *
 
- *  Copyright 2007-2018 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -21,7 +21,7 @@
 
 IMPNPC_BEGIN_NAMESPACE
 
-//! apply a harmonic to the distance between a particle and the normal to toroidal membrane
+//! apply a harmonic to the distance between a particle and the normal to toroidal membrane.
 /** The source code is as follows:
  * \include SlabWithToroidalPoreGoPairScore.h
  * \include SlabWithToroidalPoreGoPairScore.cpp

@@ -2,7 +2,7 @@
  *  \file IMP/exception.h
  *  \brief Exception definitions and assertions.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -42,7 +42,7 @@ typedef std::runtime_error ExceptionBase;
     @{
  */
 
-//! The general base class for \imp exceptions
+//! The general base class for \imp exceptions.
 /** Exceptions should be used to report all errors that occur within \imp.
 */
 class IMPKERNELEXPORT Exception
@@ -65,7 +65,7 @@ class IMPKERNELEXPORT Exception
 IMPKERNELEXPORT std::string get_context_message();
 #endif
 
-//! Control runtime checks in the code
+//! Control runtime checks in the code.
 /** The default level of checks is USAGE for release builds and
     USAGE_AND_INTERNAL for debug builds.
 */
@@ -74,7 +74,7 @@ inline void set_check_level(CheckLevel tf) {
   internal::check_level = std::min<CheckLevel>(tf, CheckLevel(IMP_HAS_CHECKS));
 }
 
-//! Get the current audit mode
+//! Get the current audit mode.
 /**
  */
 inline CheckLevel get_check_level() {
@@ -109,7 +109,7 @@ struct IMPKERNELEXPORT InternalException
   ~InternalException() noexcept;
 };
 
-//! An exception for an invalid usage of \imp
+//! An exception for an invalid usage of \imp.
 /** It is thrown by the IMP_USAGE_CHECK() macro. It should never be
     caught internally to \imp, but it one may be able to recover from
     it being thrown.
@@ -130,7 +130,7 @@ class IMPKERNELEXPORT UsageException
   ~UsageException() noexcept;
 };
 
-//! An exception for an invalid value being passed to \imp
+//! An exception for an invalid value being passed to \imp.
 /** The equivalent Python type also derives from Python's ValueError.
  */
 class IMPKERNELEXPORT ValueException : public Exception {
@@ -140,7 +140,7 @@ class IMPKERNELEXPORT ValueException : public Exception {
   ~ValueException() noexcept;
 };
 
-//! An exception for an invalid type being passed to \imp
+//! An exception for an invalid type being passed to \imp.
 /** The equivalent Python type also derives from Python's TypeError.
  */
 class IMPKERNELEXPORT TypeException : public Exception {
@@ -150,18 +150,18 @@ class IMPKERNELEXPORT TypeException : public Exception {
   ~TypeException() noexcept;
 };
 
-//! An exception for a request for an invalid member of a container
+//! An exception for a request for an invalid member of a container.
 /** The equivalent Python type also derives from Python's IndexError.
  */
 class IMPKERNELEXPORT IndexException : public Exception {
  public:
   IMP_CXX11_DEFAULT_COPY_CONSTRUCTOR(IndexException);
-  //! Create exception with an error message
+  //! Create exception with an error message.
   IndexException(const char *t) : Exception(t) {}
   ~IndexException() noexcept;
 };
 
-//! An input/output exception
+//! An input/output exception.
 /** This exception should be used when an IO
     operation fails in a way that leaves the internal state OK. For
     example, failure to open a file should result in an IOException.
@@ -188,7 +188,7 @@ class IMPKERNELEXPORT IOException : public Exception {
 class IMPKERNELEXPORT ModelException : public Exception {
  public:
   IMP_CXX11_DEFAULT_COPY_CONSTRUCTOR(ModelException);
-  //! Create exception with an error message
+  //! Create exception with an error message.
   ModelException(const char *t) : Exception(t) {}
   ~ModelException() noexcept;
 };
@@ -203,7 +203,7 @@ class IMPKERNELEXPORT ModelException : public Exception {
 class IMPKERNELEXPORT EventException : public Exception {
  public:
   IMP_CXX11_DEFAULT_COPY_CONSTRUCTOR(EventException);
-  //! Create exception with an error message
+  //! Create exception with an error message.
   EventException(const char *t = "") : Exception(t) {}
   ~EventException() noexcept;
 };

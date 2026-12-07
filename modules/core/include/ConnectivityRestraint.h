@@ -4,7 +4,7 @@
  *  Restrict max distance between at least one pair of particles of any
  *  two distinct types.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -41,17 +41,17 @@ class IMPCOREEXPORT ConnectivityRestraint : public Restraint {
   IMP::PointerMember<SingletonContainer> sc_;
 
  public:
-  //! Use the given PairScore
+  //! Use the given PairScore.
   ConnectivityRestraint(PairScore *ps, SingletonContainerAdaptor sc);
 
-  //! Return the set of pairs which are connected by the restraint
+  //! Return the set of pairs which are connected by the restraint.
   /** This set of pairs reflects the current configuration at the time of
       the get_connected_pairs() call, not the set at the time of the last
       evaluate() call.
   */
   ParticleIndexPairs get_connected_index_pairs() const;
 
-  //! Return the pair score used for scoring
+  //! Return the pair score used for scoring.
   PairScore *get_pair_score() const { return ps_; }
 
   Restraints do_create_current_decomposition() const override;

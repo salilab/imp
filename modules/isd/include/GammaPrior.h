@@ -2,7 +2,7 @@
  *  \file IMP/isd/GammaPrior.h
  *  \brief A restraint on a scale parameter.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -15,7 +15,7 @@
 
 IMPISD_BEGIN_NAMESPACE
 
-//! Uniform distribution with harmonic boundaries
+//! Uniform distribution with harmonic boundaries.
 
 class IMPISDEXPORT GammaPrior : public Restraint
 {

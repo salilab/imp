@@ -171,7 +171,7 @@ multifit::FittingSolutionRecords build_symmetric_assemblies(
 }
 #endif
 
-//! Given a set of cyclic models, fit them to the density map
+//! Given a set of cyclic models, fit them to the density map.
 /**
 \note only models that fit the density are returned
  */

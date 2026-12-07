@@ -1,5 +1,5 @@
 /**
- *  \file pdb.cpp   \brief A class for reading PDB files
+ *  \file pdb.cpp   \brief A class for reading PDB files.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

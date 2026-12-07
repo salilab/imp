@@ -3,10 +3,10 @@
  *  \brief functionality for defining various revolute kinematic
  *         joints between rigid bodies as part of a kinematic tree,
  *         including RevoluteJoint, DihedralAngleRevoluteJoint, and
- *         BondAngleRevoluteJoint
+ *         BondAngleRevoluteJoint.
  *  \authors Dina Schneidman, Barak Raveh
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <IMP/kinematics/KinematicForest.h>

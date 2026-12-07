@@ -1,9 +1,9 @@
 /**
  * \file IMP/em2d/PCAFitRestraint.cpp
- * \brief fast scoring of fit between Particles in 3D and 2D class averages
+ * \brief fast scoring of fit between Particles in 3D and 2D class averages.
  *
  * \authors Dina Schneidman
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

@@ -1,8 +1,8 @@
 /**
  *  \file IMP/display/Writer.h
- *  \brief Base class for writing geometry to a file
+ *  \brief Base class for writing geometry to a file.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPDISPLAY_WRITER_H
@@ -30,10 +30,10 @@ class IMPDISPLAYEXPORT Writer : public GeometryProcessor,
   int frame_;
 
  public:
-  //! Create a writer opening the file with the passed name
+  //! Create a writer opening the file with the passed name.
   Writer(std::string name);
 
-  //! Write the data and close the file
+  //! Write the data and close the file.
   virtual ~Writer();
 
   /** \name Frames
@@ -70,11 +70,11 @@ class IMPDISPLAYEXPORT Writer : public GeometryProcessor,
   /** @} */
 
  protected:
-  //! A hook for implementation classes to use to take actions on file close
+  //! A hook for implementation classes to use to take actions on file close.
   virtual void do_close() = 0;
-  //! A hook for implementation classes to use to take actions on file open
+  //! A hook for implementation classes to use to take actions on file open.
   virtual void do_open() = 0;
-  //! in case you want to take action on a new frame
+  //! in case you want to take action on a new frame.
   virtual void do_set_frame() {}
 };
 
@@ -95,19 +95,19 @@ class IMPDISPLAYEXPORT TextWriter : public Writer {
 
  protected:
   void open();
-  //! Get the stream for inheriting classes to write to
+  //! Get the stream for inheriting classes to write to.
   std::ostream& get_stream() { return out_; }
 
   virtual void do_set_frame() override;
 
  public:
-  //! Create a writer opening the file with the passed sink
+  //! Create a writer opening the file with the passed sink.
   /** Frames are not supported with this constructor when using a format
       such as CMM or Chimera that writes multiple frames to different
       files.
   */
   TextWriter(TextOutput fn);
-  //! Create a write for a file or files with the passed name or pattern
+  //! Create a write for a file or files with the passed name or pattern.
   /** The name should contain %1% if you want to write different frames
       to separate files. Otherwise, it will either write all frames to the
       same file (Pymol) or overwrite the file with each new frame,
@@ -115,7 +115,7 @@ class IMPDISPLAYEXPORT TextWriter : public Writer {
   */
   TextWriter(std::string name);
 
-  //! get the name of the current file being written
+  //! get the name of the current file being written.
   std::string get_current_file_name() const {
     if (file_name_.find("%1%") != std::string::npos) {
       IMP_USAGE_CHECK(get_frame() >= 0, "No frame set");
@@ -126,7 +126,7 @@ class IMPDISPLAYEXPORT TextWriter : public Writer {
       return file_name_;
     }
   }
-  //! Write the data and close the file
+  //! Write the data and close the file.
   virtual ~TextWriter();
 };
 

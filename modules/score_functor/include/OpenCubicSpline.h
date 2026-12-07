@@ -1,6 +1,6 @@
 /**
  *  \file IMP/score_functor/OpenCubicSpline.h
- *  \brief A Score on the distance between a pair of particles.
+ *  \brief Open cubic spline function.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
@@ -110,7 +110,7 @@ class OpenCubicSpline : public Score {
 
   Floats get_values() const { return spline_.get_values(); }
 
-  //! Get the calculated second derivatives corresponding to the spline values
+  //! Get the calculated second derivatives corresponding to the spline values.
   Floats get_second_derivatives() const {
     return spline_.get_second_derivatives();
   }

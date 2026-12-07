@@ -1,8 +1,8 @@
 /**
  *  \file test_serialize.cpp
- *  \brief Test of serialize/deserialize functionality
+ *  \brief Test of serialize/deserialize functionality.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <sstream>

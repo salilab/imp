@@ -2,7 +2,7 @@
  *  \file IMP/npc/SlabWithPore.h
  *  \brief A decorator for a particle that's a slab with a pore.
  *
- *  Copyright 2007-2018 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -69,13 +69,13 @@ class IMPNPCEXPORT SlabWithPore
 			double, thickness,
 			double, pore_radius);
 
-  //! Return true if the particle is an instance of SlabWithPore
+  //! Return true if the particle is an instance of SlabWithPore.
   static bool get_is_setup(Model *m, ParticleIndex pi) {
     return m->get_has_attribute(get_pore_radius_key(), pi) &&
       m->get_has_attribute(get_thickness_key(), pi);
   }
 
-  //! sets slab thickness
+  //! sets slab thickness.
   void set_thickness(double thickness) {
     get_particle()->set_value(get_thickness_key(),
                               thickness);
@@ -87,12 +87,12 @@ class IMPNPCEXPORT SlabWithPore
     return get_particle()->get_value(get_thickness_key());
   }
 
-  //! get cylindrical pore radius
+  //! get cylindrical pore radius.
   Float get_pore_radius() const {
     return get_particle()->get_value(get_pore_radius_key());
   }
 
-  //! set cylindrical pore radius
+  //! set cylindrical pore radius.
   void set_pore_radius(double r) const {
     get_particle()->set_value(get_pore_radius_key(), r);
   }
@@ -106,7 +106,7 @@ class IMPNPCEXPORT SlabWithPore
   bool get_pore_radius_is_optimized() const {
     return get_particle()->get_is_optimized(get_pore_radius_key());
   }
-  //! Set whether the pore radius is optimized
+  //! Set whether the pore radius is optimized.
   void set_pore_radius_is_optimized(bool tf) const {
     get_particle()->set_is_optimized(get_pore_radius_key(), tf);
   }

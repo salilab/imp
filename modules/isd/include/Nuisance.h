@@ -1,6 +1,6 @@
 /**
  *  \file IMP/isd/Nuisance.h
- *  \brief A decorator for nuisance parameters particles
+ *  \brief A decorator for nuisance parameters particles.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
@@ -17,7 +17,7 @@
 
 IMPISD_BEGIN_NAMESPACE
 
-//! Add nuisance parameter to particle
+//! Add nuisance parameter to particle.
 /** The value of the nuisance parameter may express data
     or theory uncertainty. It can be initialized with or without
     specifying its value. Default is 1. On construction, the Nuisance is
@@ -96,7 +96,7 @@ class IMPISDEXPORT Nuisance : public Decorator {
 
 IMP_DECORATORS(Nuisance, Nuisances, ParticlesTemp);
 
-//! Constrain a Nuisance to lie within its bounds
+//! Constrain a Nuisance to lie within its bounds.
 class IMPISDEXPORT NuisanceScoreState : public ScoreState {
   ParticleIndex pi_;
 

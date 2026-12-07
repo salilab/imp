@@ -1,7 +1,7 @@
 /**
  *  \file multi_array_helpers.h    \brief helpers for multi_array.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -18,7 +18,7 @@ class MultiArray;
 IMPALGEBRA_END_NAMESPACE
 IMPALGEBRA_BEGIN_INTERNAL_NAMESPACE
 
-//! Return the next set of indices within an array of given shape
+//! Return the next set of indices within an array of given shape.
 /**
  * The indices are increased from last to first, and the increment is always +1
  * If the last set of indices has been reached, false is returned.

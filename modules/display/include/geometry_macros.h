@@ -1,8 +1,8 @@
 /**
  *  \file IMP/display/geometry_macros.h
- *  \brief macros for display classes
+ *  \brief macros for display classes.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPDISPLAY_GEOMETRY_MACROS_H
@@ -11,7 +11,7 @@
 #include <IMP/singleton_macros.h>
 #include <IMP/pair_macros.h>
 
-//! Define information for an Geometry object
+//! Define information for an Geometry object.
 #define IMP_DISPLAY_GEOMETRY_DEF(Name, Type)                     \
   Name::Name(std::string name) : display::Geometry(name) {}      \
   Name::Name(const Type &v) : display::Geometry(#Name), v_(v) {} \
@@ -27,7 +27,7 @@
   IMP_REQUIRE_SEMICOLON_NAMESPACE
 
 #if defined(IMP_DOXYGEN) || defined(SWIG)
-//! Define a geometric object using an IMP::algebra one
+//! Define a geometric object using an IMP::algebra one.
 #define IMP_DISPLAY_GEOMETRY_DECL(Name, Names, Type)                      \
   /** Display a geometric object.*/                                       \
   class IMPDISPLAYEXPORT Name : public display::Geometry {                \
@@ -66,7 +66,7 @@
 
 #else
 
-//! Define a geometric object using an IMP::algebra one
+//! Define a geometric object using an IMP::algebra one.
 #define IMP_DISPLAY_GEOMETRY_DECL(Name, Names, Type)                      \
   /** Display a geometric object.*/                                       \
   class IMPDISPLAYEXPORT Name : public display::Geometry {                \

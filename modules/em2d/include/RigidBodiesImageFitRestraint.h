@@ -2,7 +2,7 @@
  *  \file IMP/em2d/RigidBodiesImageFitRestraint.h
  *  \brief Fit rigid bodies to an image.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -61,7 +61,7 @@ class IMPEM2DEXPORT RigidBodiesImageFitRestraint : public Restraint {
   unsigned int get_rigid_body_index(const core::RigidBody &rb) const;
 
  public:
-  //! Initialize the class
+  //! Initialize the class.
   /**
     \param[in] scf Score function used to compute the value of the restraint
     \param[in] rbs Rigid bodies that are restrained
@@ -86,7 +86,7 @@ class IMPEM2DEXPORT RigidBodiesImageFitRestraint : public Restraint {
 };
 IMP_OBJECTS(RigidBodiesImageFitRestraint, RigidBodiesImageFitRestraints);
 
-//! Map a rotation to a list of 4 "unique" integers
+//! Map a rotation to a list of 4 "unique" integers.
 /** Each integer is simply the integer part and the first 2 decimal places
     of the floating point value from the quaternion. This list of integers
     can then be used as a key for rotations.

@@ -1,7 +1,7 @@
 /**
  *  \file BrownianDynamics.cpp  \brief Simple Brownian dynamics optimizer.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -266,7 +266,7 @@ BrownianDynamics::do_advance_chunk
   }
 }
 
-//! regenerate pool of random numbers
+//! regenerate pool of random numbers.
 void
 BrownianDynamics::reset_random_pool()
 {

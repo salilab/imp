@@ -1,8 +1,8 @@
 /**
  *  \file IMP/saxs/RadiusOfGyrationRestraint.h
- *  \brief Calculate score based on fit to SAXS profile.
+ *  \brief Calculate score based on radius of gyration, taken from SAXS profile.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -19,10 +19,10 @@
 
 IMPSAXS_BEGIN_NAMESPACE
 
-//! Calculate score based on radius of gyration, taken from saxs profile
+//! Calculate score based on radius of gyration, taken from saxs profile.
 class IMPSAXSEXPORT RadiusOfGyrationRestraint : public Restraint {
  public:
-  //! Constructor
+  //! Constructor.
   /**
      \param[in] particles The particles participating in the fitting score
      \param[in] exp_profile  The experimental profile used in the fitting score

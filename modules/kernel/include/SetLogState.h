@@ -1,7 +1,7 @@
 /**
- *  \file IMP/SetLogState.h     \brief A class to change and restore log state
+ *  \file IMP/SetLogState.h     \brief A class to change and restore log state.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -16,7 +16,7 @@
 IMPKERNEL_BEGIN_NAMESPACE
 class Object;
 
-//! A class to change and restore log state
+//! A class to change and restore log state.
 /**
    To use, create an instance of this class with the log level you
    want. When it goes out of scope, it will restore the old level.
@@ -38,7 +38,7 @@ class IMPKERNELEXPORT SetLogState : public RAII {
                                                  },
   { do_set(o, l); }, { if (level_ != DEFAULT) do_reset(); }, do_show(out););
 
-  //! Construct with the desired level and target
+  //! Construct with the desired level and target.
   SetLogState(LogLevel l) {
     obj_ = nullptr;
     level_ = DEFAULT;

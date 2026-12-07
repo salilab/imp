@@ -21,7 +21,7 @@ Image::Image() : Object("Image%1%") {
   set_defaults();
 }
 
-//! Constructor with size
+//! Constructor with size.
 Image::Image(int rows, int cols) : Object("Image%1%") {
   set_size_data(rows, cols);
   header_.set_header();

@@ -40,7 +40,7 @@ class IMPATOMEXPORT LangevinThermostatOptimizerState : public OptimizerState {
 
   void set_gamma(double gamma) { gamma_ = gamma; }
 
-  //! Rescale the velocities now
+  //! Rescale the velocities now.
   void rescale_velocities() const;
 
   IMP_OBJECT_METHODS(LangevinThermostatOptimizerState);

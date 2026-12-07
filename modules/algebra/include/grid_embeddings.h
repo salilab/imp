@@ -88,7 +88,7 @@ class DefaultEmbeddingD {
     inverse_unit_cell_ = VectorD<D>(iuc.begin(), iuc.end());
   }
 #ifndef IMP_DOXYGEN
-  //! Return the vector (1/u[0], 1/u[1], 1/u[2])
+  //! Return the vector (1/u[0], 1/u[1], 1/u[2]).
   const VectorD<D> &get_inverse_unit_cell() const { return inverse_unit_cell_; }
 #endif
   //! Return the unit cell, relative to the origin.
@@ -98,7 +98,7 @@ class DefaultEmbeddingD {
       \endcode
   */
   const VectorD<D> &get_unit_cell() const { return unit_cell_; }
-  //! Return the index that would contain the voxel if the grid extended there
+  //! Return the index that would contain the voxel if the grid extended there.
   /** For example vectors below the "lower left" corner of the grid have
       indexes with all negative components. This operation will always
       succeed.
@@ -312,7 +312,7 @@ class LogEmbeddingD {
       \endcode
   */
   const VectorD<D> &get_unit_cell() const { return unit_cell_; }
-  //! Return the index that would contain the voxel if the grid extended there
+  //! Return the index that would contain the voxel if the grid extended there.
   /** For example vectors below the "lower left" corner of the grid have
       indexes with all negative components. This operation will always
       succeed.

@@ -1,6 +1,6 @@
 /**
  *  \file rigid_fitting.cpp
- *  \brief Rigid fitting functionality
+ *  \brief Rigid fitting functionality.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

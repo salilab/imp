@@ -1,8 +1,8 @@
 /**
  *  \file container/include/internal/CloseBipartitePairContainer.h
- *  \brief Internal class of close bipartite pair container
+ *  \brief Internal class of close bipartite pair container.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCONTAINER_INTERNAL_CONTAINER_CLOSE_BIPARTITE_PAIR_CONTAINER_H
@@ -23,7 +23,7 @@
 IMPCONTAINER_BEGIN_INTERNAL_NAMESPACE
 
 /** \brief Return all close unordered pairs of particles taken from
-    the SingletonContainer
+    the SingletonContainer.
 
     See ClosePairContainer for a more detailed description. This
     container lists all close pairs of particles where one particle is
@@ -73,13 +73,13 @@ class IMPCONTAINEREXPORT CloseBipartitePairContainer
 
  public:
   ModelObjectsTemp get_score_state_inputs() const;
-  //! Get the individual particles from the passed SingletonContainer
+  //! Get the individual particles from the passed SingletonContainer.
   CloseBipartitePairContainer(SingletonContainer *a, SingletonContainer *b,
                                   double distance, double slack = 1,
                                   std::string name =
                                       "CoreBipartiteClosePairContainer%1%");
 
-  //! make sure you know what you are doing
+  //! make sure you know what you are doing.
   CloseBipartitePairContainer(SingletonContainer *a, SingletonContainer *b,
                                   ParticleIndex cover_a,
                                   ParticleIndex cover_b, ObjectKey key,

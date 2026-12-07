@@ -1,7 +1,7 @@
 /**
- *  \file IMP/atom/bond_decorators.h     \brief Contains decorators for a bond
+ *  \file IMP/atom/bond_decorators.h     \brief Contains decorators for a bond.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -28,7 +28,7 @@ class Bonded;
     \brief A set of classes and functions for manipulating bonds.
  */
 
-//! A decorator for wrapping a particle representing a molecular bond
+//! A decorator for wrapping a particle representing a molecular bond.
 /**
    As with Atom, the types of bonds will eventually be run-time
    expandable.
@@ -48,7 +48,7 @@ class IMPATOMEXPORT Bond : public Decorator {
                                               internal::get_bond_data().graph_);
   }
 
-  //! The types a bond can have right now
+  //! The types a bond can have right now.
   enum Type {
     UNKNOWN = -1,
     NONBIOLOGICAL,
@@ -62,7 +62,7 @@ class IMPATOMEXPORT Bond : public Decorator {
     AROMATIC
   };
 
-  //! Get the atom i of the bond
+  //! Get the atom i of the bond.
   /** \param[in] i 0 or 1
       \return Bonded for the atom in question
   */
@@ -127,7 +127,7 @@ class IMPATOMEXPORT Bonded : public Decorator {
     return graph_get_edges(get_particle(), internal::get_bond_data().graph_);
   }
 
-  //! Get a Bond of the ith bond
+  //! Get a Bond of the ith bond.
   /** \return decorator of the ith child, or throw an exception if there
               is no such bond
   */
@@ -137,7 +137,7 @@ class IMPATOMEXPORT Bonded : public Decorator {
     return Bond(p);
   }
 
-  //! Get a Bonded of the ith bonded particle
+  //! Get a Bonded of the ith bonded particle.
   /** \return decorator of the ith child, or throw an exception if there
               is no such bond
 

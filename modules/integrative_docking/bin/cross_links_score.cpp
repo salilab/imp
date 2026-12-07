@@ -1,6 +1,6 @@
 /**
- *  \file cross_link_score.cpp \brief A program for scoring of docking models
- *  with cross linking data
+ *  \file cross_links_score.cpp \brief A program for scoring of docking models
+ *  with cross linking data.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

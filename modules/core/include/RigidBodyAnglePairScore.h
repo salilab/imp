@@ -1,8 +1,8 @@
 /**
  *  \file IMP/core/RigidBodyAnglePairScore.h
- *  \brief A Score on the crossing angle between two rigid bodies
+ *  \brief A Score on the crossing angle between two rigid bodies.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_RIGID_BODY_ANGLE_PAIR_SCORE_H
@@ -17,7 +17,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Score on the crossing angle between two rigid bodies
+//! Score on the crossing angle between two rigid bodies.
 class IMPCOREEXPORT RigidBodyAnglePairScore : public PairScore
 {
   IMP::PointerMember<UnaryFunction> f_;

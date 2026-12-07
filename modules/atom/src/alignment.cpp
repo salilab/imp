@@ -1,8 +1,8 @@
 /**
  *  \file alignment.cpp
- *  \brief Alignment of structures
+ *  \brief Alignment of structures.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

@@ -1,6 +1,6 @@
 /**
  *  \file rotation_helper.h
- *  \brief Functions related with rotations in em2d
+ *  \brief Functions related with rotations in em2d.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
@@ -37,7 +37,7 @@ IMPEM2DEXPORT
 algebra::Rotation3D get_rotation_from_projection_direction(
     const algebra::SphericalVector3D &v);
 
-//! Extract the euler angles from a rotation
+//! Extract the euler angles from a rotation.
 /**
   This code assumes than the 1st and 3rd axes are the same
   a1 is the 1st and 3rd axis and a2 is the 2nd. x=0, y=1, z=2.

@@ -1,8 +1,8 @@
 /**
  *  \file IMP/spb/AttributeDistancePairScore.h
- *  \brief A score based on the unmodified value of an attribute.
+ *  \brief Apply a function to the distance between attributes.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPSPB_ATTRIBUTE_DISTANCE_PAIR_SCORE_H
@@ -26,7 +26,7 @@ class IMPSPBEXPORT AttributeDistancePairScore : public PairScore {
   FloatKey k_;
 
  public:
-  //! Apply function f to attribute k
+  //! Apply function f to attribute k.
   AttributeDistancePairScore(UnaryFunction *f, FloatKey k);
 
   virtual double evaluate_index(IMP::Model *m, const IMP::ParticleIndexPair &p,

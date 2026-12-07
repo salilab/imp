@@ -1,8 +1,8 @@
 /**
  *  \file IMP/statistics/DataPoints.h
- *  \brief Handling of data for anchor points segmentation
+ *  \brief Handling of data for anchor points segmentation.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -28,7 +28,7 @@ typedef Eigen::VectorXd Array1DD;
 typedef std::vector<Array1DD> Array1DD_VEC;
 
 // density grid (to remove once DensityMap is grid3d)
-//! Holds the data points to be used in the clustering procedure
+//! Holds the data points to be used in the clustering procedure.
 /** \unstable{DataPoints} */
 class IMPSTATISTICSEXPORT DataPoints : public IMP::Object {
  public:

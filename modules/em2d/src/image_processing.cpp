@@ -818,7 +818,7 @@ void do_normalize(DoubleMatrix &m) {
   m = (m - mean) * (1. / stddev);
 }
 
-//! Transform a matrix (the translation is interpreted as cols,rows)
+//! Transform a matrix (the translation is interpreted as cols,rows).
 void get_transformed(const DoubleMatrix &input, DoubleMatrix &transformed,
                      const algebra::Transformation2D &T) {
   /* The transformation maps the input to the output with (x, y) coordinates,

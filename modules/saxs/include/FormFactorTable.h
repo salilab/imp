@@ -1,8 +1,8 @@
 /**
  *  \file IMP/saxs/FormFactorTable.h   \brief A class for computation of
- * atomic and residue level form factors for SAXS calculations
+ * atomic and residue level form factors for SAXS calculations.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -23,7 +23,7 @@
 
 IMPSAXS_BEGIN_NAMESPACE
 
-//! type of the form factors for profile calculations
+//! type of the form factors for profile calculations.
 /*
  ALL_ATOMS - all atoms including hydrogens
  HEAVY_ATOMS - no hydrogens, all other atoms included
@@ -49,76 +49,76 @@ enum FormFactorType {
 */
 class IMPSAXSEXPORT FormFactorTable {
  public:
-  //! default constructor
+  //! default constructor.
   FormFactorTable();
 
-  //! constructor with form factor table file (required for full form factors)
+  //! constructor with form factor table file (required for full form factors).
   FormFactorTable(const std::string& table_name, double min_q, double max_q,
                   double delta_q);
 
   // 1. Zero form factors
 
-  //! get f(0), ie q=0 for real space profile calculation
+  //! get f(0), ie q=0 for real space profile calculation.
   double get_form_factor(Particle* p,
                          FormFactorType ff_type = HEAVY_ATOMS) const;
 
-  //! f(0) in vacuum
+  //! f(0) in vacuum.
   double get_vacuum_form_factor(Particle* p,
                                 FormFactorType ff_type = HEAVY_ATOMS) const;
 
-  //! f(0) for solvent
+  //! f(0) for solvent.
   double get_dummy_form_factor(Particle* p,
                                FormFactorType ff_type = HEAVY_ATOMS) const;
 
-  //! f(0) for water
+  //! f(0) for water.
   double get_water_form_factor() const { return zero_form_factors_[OH2]; }
 
-  //! f(0) for water in vacuum
+  //! f(0) for water in vacuum.
   double get_vacuum_water_form_factor() const {
     return vacuum_zero_form_factors_[OH2];
   }
 
-  //! f(0) for water (solvent)
+  //! f(0) for water (solvent).
   double get_dummy_water_form_factor() const {
     return dummy_zero_form_factors_[OH2];
   }
 
   // 2. Full form factors
 
-  //! full form factor for reciprocal space profile calculation
+  //! full form factor for reciprocal space profile calculation.
   const Vector<double>& get_form_factors(Particle* p,
                                  FormFactorType ff_type = HEAVY_ATOMS) const;
 
-  //! for reciprocal space profile calculation
+  //! for reciprocal space profile calculation.
   const Vector<double>& get_vacuum_form_factors(Particle* p,
                                  FormFactorType ff_type = HEAVY_ATOMS) const;
 
-  //! for reciprocal space profile calculation
+  //! for reciprocal space profile calculation.
   const Vector<double>& get_dummy_form_factors(Particle* p,
                                  FormFactorType ff_type = HEAVY_ATOMS) const;
 
-  //! full water form factor
+  //! full water form factor.
   const Vector<double>& get_water_form_factors() const {
     return form_factors_[OH2];
   }
 
-  //! full water vacuum form factor
+  //! full water vacuum form factor.
   const Vector<double>& get_water_vacuum_form_factors() const {
     return vacuum_form_factors_[OH2];
   }
 
-  //! full water dummy form factor
+  //! full water dummy form factor.
   const Vector<double>& get_water_dummy_form_factors() const {
     return dummy_form_factors_[OH2];
   }
 
-  //! radius
+  //! radius.
   double get_radius(Particle* p, FormFactorType ff_type = HEAVY_ATOMS) const;
 
-  //! volume
+  //! volume.
   double get_volume(Particle* p, FormFactorType ff_type = HEAVY_ATOMS) const;
 
-  //! print tables
+  //! print tables.
   void show(std::ostream& out = std::cout, std::string prefix = "") const;
 
   // electron density of solvent - default=0.334 e/A^3 (H2O)

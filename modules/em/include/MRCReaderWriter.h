@@ -2,7 +2,7 @@
  *  \file IMP/em/MRCReaderWriter.h
  *  \brief Classes to read or write MRC files.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -19,18 +19,18 @@ IMPEM_BEGIN_NAMESPACE
 /** A class to read and write MRC files. */
 class IMPEMEXPORT MRCReaderWriter : public MapReaderWriter {
  public:
-  //! Empty constructor
+  //! Empty constructor.
   MRCReaderWriter() {}
-  //! Constructor
+  //! Constructor.
   /**
    * \param[in] fn name of the file to open or write
    */
   MRCReaderWriter(std::string fn) { filename = fn; }
 #if !defined(DOXYGEN) && !defined(SWIG)
-  //! Reads an MRC file and translates the header to the general DensityHeader
+  //! Reads an MRC file and translates the header to the general DensityHeader.
   void read(const char *fn_in, float **data, DensityHeader &head) override;
 
-  //! Writes an MRC file from the data and the general DensityHeader
+  //! Writes an MRC file from the data and the general DensityHeader.
   void write(const char *fn_out, const float *data,
              const DensityHeader &head) override;
 #endif
@@ -41,47 +41,47 @@ class IMPEMEXPORT MRCReaderWriter : public MapReaderWriter {
   void read() { read(&grid); }
 
   void read(float **pt);
-  //! reads the header
+  //! reads the header.
   void read_header();
-  //! reads the data
+  //! reads the data.
   void read_data(float *pt);
-  //! Transpose data from section/row/col to z/y/x if needed
+  //! Transpose data from section/row/col to z/y/x if needed.
   void transpose_data_to_zyx(float **pt);
-  //! reads data of size 8-bit
+  //! reads data of size 8-bit.
   void read_8_data(float *pt);
-  //! reads data of size 32-bit
+  //! reads data of size 32-bit.
   void read_32_data(float *pt);
   void read_grid(void *pt, size_t size, size_t n);
   void seek_to_data();
-  //! Write function
+  //! Write function.
   /**
    * \param[in] fn name of the file to write
    */
   void write(const char *fn) { return write(fn, grid); }
 
-  //! Write function
+  //! Write function.
   /**
    * \param[in] fn name of the file to write
    * \param[in] pt pointer to the data to write
    */
   void write(const char *fn, const float *pt);
-  //! Writes the header
+  //! Writes the header.
   /**
    * \param[in] s stream to write the header
    */
   void write_header(std::ofstream &s);
-  //! Writes data
+  //! Writes data.
   /**
    * \param[in] s stream to write the data
    * \param[in] pt pointer to the data
    */
   void write_data(std::ofstream &s, const float *pt);
 
-  //! Name of the file
+  //! Name of the file.
   std::string filename;
-  //! file stream for the file read
+  //! file stream for the file read.
   std::fstream fs;
-  //! The header of the file
+  //! The header of the file.
   internal::MRCHeader header;
   //! The grid of data. The data is stored in the grid with the convention
   //! that the order of indexes is z,y,x

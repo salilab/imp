@@ -1,8 +1,8 @@
 /**
  * \file KMCentersNodeSplit.h
- * \brief a split node in the kc-tree with two children
+ * \brief a split node in the kc-tree with two children.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -28,7 +28,7 @@ IMPSTATISTICS_BEGIN_INTERNAL_NAMESPACE
 class IMPSTATISTICSEXPORT KMCentersNodeSplit : public KMCentersNode {
  public:
   KMCentersNodeSplit() {}
-  //! Constructor
+  //! Constructor.
   /**
 \param[in] dim the dimension of the points
 \param[in] bb the bounding box
@@ -53,7 +53,7 @@ class IMPSTATISTICSEXPORT KMCentersNodeSplit : public KMCentersNode {
       on that dimension.
    */
   void compute_sums() override;
-  //! Compute neighbors for centers
+  //! Compute neighbors for centers.
   void get_neighbors(const Ints &cands, KMPointArray *sums, KMPoint *sum_sqs,
                      Ints *weights) override;
   void get_assignments(const Ints &cands, Ints &close_center) override;
@@ -73,7 +73,7 @@ class IMPSTATISTICSEXPORT KMCentersNodeSplit : public KMCentersNode {
     */
   KMPoint sample_center() override;
 
-  //! Print node
+  //! Print node.
   void show(std::ostream &out = std::cout) const override;
 
  protected:

@@ -1,6 +1,6 @@
 /**
  *  \file rigid_body_constraints.h
- *  \brief Constraints to keep rigid bodies rigid
+ *  \brief Constraints to keep rigid bodies rigid.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
@@ -39,7 +39,7 @@ class NullSDM : public SingletonModifier {
 
 inline void NullSDM::apply_index(Model *, ParticleIndex) const {}
 
-/** \brief Update global coordinates of all members of a given rigid body
+/** \brief Update global coordinates of all members of a given rigid body.
 
     It is rarely necessary to use this modifier explicitly; one is
     automatically added for every rigid body that is created.
@@ -58,7 +58,7 @@ class IMPCOREEXPORT _UpdateRigidBodyMembers : public SingletonModifier {
   IMP_OBJECT_METHODS(_UpdateRigidBodyMembers);
 };
 
-//! Accumulate the derivatives from the refined particles in the rigid body
+//! Accumulate the derivatives from the refined particles in the rigid body.
 /** It is rarely necessary to use this modifier explicitly; one is
     automatically added for every rigid body that is created.
     It is applied after evaluate to map derivatives from the body's rigid

@@ -1,7 +1,8 @@
 /**
- *  \file IMP/isd/vonMisesSufficient.h    \brief Normal distribution of Function
+ *  \file IMP/isd/vonMisesSufficient.h
+ *  \brief Von Mises distribution with sufficient statistics.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPISD_VON_MISES_SUFFICIENT_H
@@ -16,7 +17,7 @@
 
 IMPISD_BEGIN_NAMESPACE
 
-//! vonMisesSufficient
+//! vonMisesSufficient.
 /** Probability density function and -log(p) of von Mises distribution
     of N iid von Mises observations, provided through their sufficient
     statistics.

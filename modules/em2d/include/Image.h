@@ -23,7 +23,7 @@
 
 IMPEM2D_BEGIN_NAMESPACE
 
-//! 2D Electron Microscopy images in IMP
+//! 2D Electron Microscopy images in IMP.
 class IMPEM2DEXPORT Image : public IMP::Object {
  public:
   Image();
@@ -147,7 +147,7 @@ class IMPEM2DEXPORT Image : public IMP::Object {
     header_.show(out);
   }
 
-  //! Define the basic things needed by any Object
+  //! Define the basic things needed by any Object.
   //  IMP_OBJECT_METHODS(Image)
   IMP_OBJECT_METHODS(Image);
 
@@ -174,16 +174,16 @@ class IMPEM2DEXPORT Image : public IMP::Object {
   void set_size_data(int rows, int cols);
   void set_defaults();
 
-  //! Name of the image. Frequently it will be the name of the file
+  //! Name of the image. Frequently it will be the name of the file.
   String name_;
-  //! Matrix with the data for the image
+  //! Matrix with the data for the image.
   DoubleMatrix data_;
-  //! Header for the image with all the pertinent information
+  //! Header for the image with all the pertinent information.
   em::ImageHeader header_;
 
 };  // Image
 
-//! A vector of reference counted pointers to EM images of type double
+//! A vector of reference counted pointers to EM images of type double.
 IMP_OBJECTS(Image, Images);
 
 //! Reads images from files (For compatibility with SPIDER format,
@@ -205,7 +205,7 @@ IMPEM2DEXPORT Images
 IMPEM2DEXPORT void save_images(Images images, const Strings &names,
                                const ImageReaderWriter *rw);
 
-//! Cross correlation between two images
+//! Cross correlation between two images.
 /**
  * Get the cross correlation coefficient between 2 images
  * @param im1 First image

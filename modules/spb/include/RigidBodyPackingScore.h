@@ -1,8 +1,8 @@
 /**
  *  \file IMP/spb/RigidBodyPackingScore.h
- *  \brief A Score on the crossing angle between two rigid bodies
+ *  \brief A Score on the crossing angle between two rigid bodies.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPSPB_RIGID_BODY_PACKING_SCORE_H
@@ -16,7 +16,7 @@
 
 IMPSPB_BEGIN_NAMESPACE
 
-//! Score on the crossing angles between two helices
+//! Score on the crossing angles between two helices.
 class IMPSPBEXPORT RigidBodyPackingScore : public PairScore {
   IMP::PointerMember<core::TableRefiner> tbr_;
   Floats omb_, ome_, ddb_, dde_;

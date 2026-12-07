@@ -1,6 +1,6 @@
 /**
  *  \file IMP/core/rigid_bodies.h
- *  \brief functionality for defining rigid bodies
+ *  \brief functionality for defining rigid bodies.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
@@ -25,7 +25,7 @@ IMPCORE_BEGIN_NAMESPACE
 IMP_DECORATORS_DECL(RigidMember, RigidMembers);
 IMP_DECORATORS_DECL(RigidBodyMember, RigidBodyMembers);
 
-//! A decorator for a rigid body
+//! A decorator for a rigid body.
 /** A rigid body particle describes a set of particles, known
     as the members, which move rigidly together. The rigid body
     is represented as an algebra::ReferenceFrame3D coupled
@@ -191,7 +191,7 @@ class IMPCOREEXPORT RigidBody : public XYZ {
   IMP_CXX11_DEFAULT_COPY_CONSTRUCTOR(RigidBody);
   ~RigidBody();
 
-  //! Return true if the particle is a rigid body
+  //! Return true if the particle is a rigid body.
   static bool get_is_setup(Model *m, ParticleIndex pi) {
     return internal::get_has_required_attributes_for_body(m, pi);
   }
@@ -227,7 +227,7 @@ class IMPCOREEXPORT RigidBody : public XYZ {
         algebra::Transformation3D(rot, get_coordinates()));
   }
 
-  //! Set the current reference frame
+  //! Set the current reference frame.
   /** All members of the rigid body will have their coordinates updated
       immediately.
       \see IMP::core::transform(RigidBody,const algebra::Transformation3D&)
@@ -235,7 +235,7 @@ class IMPCOREEXPORT RigidBody : public XYZ {
    */
   void set_reference_frame(const IMP::algebra::ReferenceFrame3D &tr);
 
-  //! Change the reference, delay updating the members until evaluate
+  //! Change the reference, delay updating the members until evaluate.
   /** \see set_reference_frame()
    */
   inline void set_reference_frame_lazy
@@ -408,28 +408,28 @@ class IMPCOREEXPORT RigidBody : public XYZ {
   }
 
 #if !defined(SWIG) && !defined(IMP_DOXYGEN)
-  //! expert method for fast const-access to internal torque table
+  //! expert method for fast const-access to internal torque table.
   static algebra::Vector3D const* access_torque_data(IMP::Model const* m)
   {
     Vector3DDerivKey k = internal::rigid_body_data().torque_;
     return m->access_derivative_data(k);
   }
 
-  //! expert method for fast access to internal torque table
+  //! expert method for fast access to internal torque table.
   static algebra::Vector3D *access_torque_data(IMP::Model *m)
   {
     Vector3DDerivKey k = internal::rigid_body_data().torque_;
     return m->access_derivative_data(k);
   }
 
-  //! expert method for fast const-access to internal quaternion table
+  //! expert method for fast const-access to internal quaternion table.
   static algebra::Vector4D const* access_quaternion_data(IMP::Model const* m)
   {
     Vector4DDerivKey k = internal::rigid_body_data().quaternion_;
     return m->::IMP::internal::Vector4DDerivAttributeTable::access_attribute_data(k);
   }
 
-  //! expert method for fast access to internal quaternion table
+  //! expert method for fast access to internal quaternion table.
   static algebra::Vector4D *access_quaternion_data(IMP::Model *m)
   {
     Vector4DDerivKey k = internal::rigid_body_data().quaternion_;
@@ -447,14 +447,14 @@ class IMPCOREEXPORT RigidBody : public XYZ {
   //! for Optimizer objects
   void set_coordinates_are_optimized(bool tf);
 
-  //! Normalize the quaternion
+  //! Normalize the quaternion.
   void normalize_rotation();
 
   //! Update the global coordinates of the members based on
   //! their local coordinates and this rigid body's reference frame
   void update_members();
 
-  //! Get the derivatives of the quaternion
+  //! Get the derivatives of the quaternion.
   algebra::VectorD<4> get_rotational_derivatives() const;
 
 #ifndef IMP_DOXYGEN
@@ -536,13 +536,13 @@ void RigidBody::add_to_torque(const algebra::Vector3D &torque_local,
 */
 void IMPCOREEXPORT add_rigid_body_cache_key(ObjectKey k);
 
-//! A member of a rigid body, it has internal (local) coordinates
+//! A member of a rigid body, it has internal (local) coordinates.
 class IMPCOREEXPORT RigidBodyMember : public XYZ {
   IMP_DECORATOR_METHODS(RigidBodyMember, XYZ);
 
   RigidBody get_rigid_body() const;
 
-  //! Return the internal (local) coordinates of this member
+  //! Return the internal (local) coordinates of this member.
   /** These coordinates are relative to the reference frame of the
       rigid body that owns it
   */
@@ -550,7 +550,7 @@ class IMPCOREEXPORT RigidBodyMember : public XYZ {
     return get_model()->get_internal_coordinates(get_particle_index());
   }
 
-  //! set the internal (local) coordinates for this member
+  //! set the internal (local) coordinates for this member.
   void set_internal_coordinates(const algebra::Vector3D &v) const {
     get_model()->get_internal_coordinates(get_particle_index()) = v;
     get_rigid_body().get_model()->clear_particle_caches(get_particle_index());
@@ -595,7 +595,7 @@ class IMPCOREEXPORT RigidBodyMember : public XYZ {
   }
 
   ~RigidBodyMember();
-  //! sets the global coordinates of this member using XYZ::set_coordinates()
+  //! sets the global coordinates of this member using XYZ::set_coordinates().
   // this is here since SWIG doesn't like "using" statements
   void set_coordinates(const algebra::Vector3D &center) {
     XYZ::set_coordinates(center);
@@ -610,7 +610,7 @@ class IMPCOREEXPORT RigidBodyMember : public XYZ {
 #endif
   IMP_CXX11_DEFAULT_COPY_CONSTRUCTOR(RigidBodyMember);
 
-  //! return true if it is a rigid member
+  //! return true if it is a rigid member.
   static bool get_is_setup(Model *m, ParticleIndexAdaptor p) {
     return internal::get_has_required_attributes_for_member(m, p);
   }
@@ -642,13 +642,13 @@ class IMPCOREEXPORT RigidMember : public RigidBodyMember {
   IMP_CXX11_DEFAULT_COPY_CONSTRUCTOR(RigidMember);
   ~RigidMember();
 
-  //! return true if it is a rigid member
+  //! return true if it is a rigid member.
   static bool get_is_setup(Model *m, ParticleIndexAdaptor p) {
     return internal::get_has_required_attributes_for_rigid_member(m, p);
   }
 };
 
-//! A decorator for a particle that is part of a rigid body but not rigid
+//! A decorator for a particle that is part of a rigid body but not rigid.
 /** NonRigidMembers, like RigidMembers, have internal coordinates and move
     along with the rigid body. However, it is expected that their internal
     coordinates will change, and so they are not part of structures that
@@ -662,7 +662,7 @@ class IMPCOREEXPORT NonRigidMember : public RigidBodyMember {
   IMP_CXX11_DEFAULT_COPY_CONSTRUCTOR(NonRigidMember);
   ~NonRigidMember();
 
-  //! return true if it is a rigid member
+  //! return true if it is a rigid member.
   static bool get_is_setup(Model *m, ParticleIndex p) {
     return internal::get_has_required_attributes_for_non_member(m, p);
   }
@@ -737,7 +737,7 @@ IMPCOREEXPORT RigidMembersRefiner *get_rigid_members_refiner();
 }
 #endif
 
-//! Transform a rigid body
+//! Transform a rigid body.
 /** The transformation is applied current conformation of the rigid
     body, as opposed to replacing the current conformation, as in
     RigidBody::set_reference_frame().

@@ -1,8 +1,8 @@
 /**
  *  \file ToroidalPoreSurfaceDepthPairScore.cpp
- *  \brief A Harmonic Score on the z distance above a surface with a spherical indent
+ *  \brief Repulsion between a particle and a toroidal membrane.
  *
- *  Copyright 2007-2018 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <IMP/npc/ToroidalPoreSurfaceDepthPairScore.h>

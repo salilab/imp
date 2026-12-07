@@ -1,8 +1,8 @@
 /**
  *  \file SpiderReaderWriter.cpp
- *  \brief Reader and Writer for Spider volumes
+ *  \brief Reader and Writer for Spider volumes.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 
 #include "IMP/em/SpiderReaderWriter.h"

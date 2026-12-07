@@ -2,7 +2,7 @@
  *  \file internal/close_pairs_helpers.h
  *  \brief Helper functions for close pairs.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_INTERNAL_CLOSE_PAIRS_HELPERS_H
@@ -24,7 +24,7 @@
 
 IMPCORE_BEGIN_INTERNAL_NAMESPACE
 
-//! The default close pair finder engine of close pair finders
+//! The default close pair finder engine of close pair finders.
 inline ClosePairsFinder *default_cpf(unsigned int) {
   return new GridClosePairsFinder();
 }
@@ -43,7 +43,7 @@ inline void filter_close_pairs(C *c, ParticleIndexPairs &pips) {
   }
 }
 
-//! canonize pairs index order in pips, such that pi1>=pi0 for each pair (pi0,pi1)
+//! canonize pairs index order in pips, such that pi1>=pi0 for each pair (pi0,pi1).
 inline void fix_order(ParticleIndexPairs &pips) {
   for (unsigned int i = 0; i < pips.size(); ++i) {
     if (std::get<0>(pips[i]) > std::get<1>(pips[i])) {

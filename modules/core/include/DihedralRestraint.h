@@ -20,7 +20,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Dihedral restraint between four particles
+//! Dihedral restraint between four particles.
 /** \see DihedralQuadScore
  */
 class IMPCOREEXPORT DihedralRestraint : public QuadRestraint {

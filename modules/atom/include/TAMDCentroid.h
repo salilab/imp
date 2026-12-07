@@ -2,7 +2,7 @@
  *  \file IMP/atom/TAMDCentroid.h
  *  \brief A decorator for a particle that is a centroid of TAMD simulations.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -88,7 +88,7 @@ class IMPATOMEXPORT TAMDCentroid : public IMP::core::Centroid  {
                                   static_cast<Int>(t) );
   }
 
-    //! Get the is_tamd_centroid key
+    //! Get the is_tamd_centroid key.
     static IntKey get_is_tamd_centroid_key();
 
 };

@@ -1,6 +1,6 @@
 /**
  *  \file CellMover.cpp
- *  \brief A mover that transforms a rigid body
+ *  \brief A mover that transforms a rigid body.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

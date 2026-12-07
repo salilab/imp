@@ -2,7 +2,7 @@
  *  \file IMP/spb/MolecularDynamicsWithWte.h
  *  \brief Simple molecular dynamics optimizer.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -70,7 +70,7 @@ class IMPSPBEXPORT MolecularDynamicsWithWte : public atom::Simulator {
    */
   Float get_kinetic_temperature(Float ekinetic) const;
 
-  //! Set maximum velocity in A/fs
+  //! Set maximum velocity in A/fs.
   /** At each dynamics time step, the absolute value of each velocity
       component is capped at this value. This prevents spurious strong forces
       (occasionally encountered with frustrated conformations) from causing
@@ -82,10 +82,10 @@ class IMPSPBEXPORT MolecularDynamicsWithWte : public atom::Simulator {
    */
   void set_velocity_cap(Float velocity_cap) { velocity_cap_ = velocity_cap; }
 
-  //! Assign velocities representative of the given temperature
+  //! Assign velocities representative of the given temperature.
   virtual void assign_velocities(Float temperature);
 
-  //! Rescale velocities
+  //! Rescale velocities.
   void rescale_velocities(Float rescale);
 
   // IMP_SIMULATOR(MolecularDynamicsWithWte);
@@ -98,11 +98,11 @@ class IMPSPBEXPORT MolecularDynamicsWithWte : public atom::Simulator {
 
   virtual void setup_degrees_of_freedom(const ParticleIndexes &ps);
 
-  //! First part of velocity Verlet (update coordinates and half-step velocity)
+  //! First part of velocity Verlet (update coordinates and half-step velocity).
   virtual void propagate_coordinates(const ParticleIndexes &ps,
                                      double step_size);
 
-  //! Second part of velocity Verlet (update velocity)
+  //! Second part of velocity Verlet (update velocity).
   virtual void propagate_velocities(const ParticleIndexes &ps,
                                     double step_size);
 
@@ -115,13 +115,13 @@ class IMPSPBEXPORT MolecularDynamicsWithWte : public atom::Simulator {
     }
   }
 
-  //! Keys of the xyz velocities
+  //! Keys of the xyz velocities.
   FloatKey vs_[3];
 
-  //! Number of degrees of freedom in the system
+  //! Number of degrees of freedom in the system.
   int degrees_of_freedom_;
 
-  //! Maximum absolute value of a single velocity component
+  //! Maximum absolute value of a single velocity component.
   Float velocity_cap_;
 };
 

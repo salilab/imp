@@ -1,7 +1,8 @@
 /**
- *  \file IMP/isd/vonMises.h    \brief Normal distribution of Function
+ *  \file IMP/isd/vonMises.h
+ *  \brief Von Mises distribution.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPISD_VON_MISES_H
@@ -16,7 +17,7 @@
 
 IMPISD_BEGIN_NAMESPACE
 
-//! vonMises
+//! vonMises.
 /** Probability density function and -log(p) of von Mises distribution
     \f[ f(x|\mu,\kappa) = \frac{\exp \left(\kappa \cos (x-\mu)\right)}{2\pi
     I_0(\kappa)} \f]

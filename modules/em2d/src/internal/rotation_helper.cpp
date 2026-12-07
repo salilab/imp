@@ -1,6 +1,6 @@
 /**
- *  \file rotation_helper.cp
- *  \brief Functions related with rotations in em2d
+ *  \file rotation_helper.cpp
+ *  \brief Functions related with rotations in em2d.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */

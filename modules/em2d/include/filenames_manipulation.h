@@ -1,7 +1,7 @@
 /**
  *  \file IMP/em2d/filenames_manipulation.h
  *  \brief Generation of projections using the central section theorem
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPEM2D_FILENAMES_MANIPULATION_H
@@ -18,7 +18,7 @@
 
 IMPEM2D_BEGIN_NAMESPACE
 
-//! Reads a selection file
+//! Reads a selection file.
 /*!
   \param[in] fn Name of the selection file. First column is are file names
             and second are 1 (file is selected) or 0 (file ignored)

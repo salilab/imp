@@ -2,7 +2,7 @@
  *  \file IMP/atom/BrownianDynamics.h
  *  \brief Simple Brownian dynamics optimizer.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -88,7 +88,7 @@ class IMPATOMEXPORT BrownianDynamics : public Simulator {
 
  public:
 
-  //! Create the optimizer
+  //! Create the optimizer.
   /** If sc is not null, that container will be used to find particles
       to move, otherwise the model will be searched.
       @param m model associated with bd
@@ -107,25 +107,25 @@ class IMPATOMEXPORT BrownianDynamics : public Simulator {
   BrownianDynamics(Model *m, std::string name = "BrownianDynamics%1%",
                    double wave_factor = 1.0,
                    unsigned int random_pool_size=IMP_ATOM_DEFAULT_BD_RANDOM_POOL_SIZE);
-  //! sets the maximum move in A along either x,y or z axes
+  //! sets the maximum move in A along either x,y or z axes.
   void set_maximum_move(double ms_in_A) { max_step_in_A_ = ms_in_A; }
 
-  //! Get the maximum move in A along either x,y or z axes
+  //! Get the maximum move in A along either x,y or z axes.
   double get_maximum_move() const { return max_step_in_A_; }
 
-  //! Set whether to use the stochastic Runge Kutta scheme
+  //! Set whether to use the stochastic Runge Kutta scheme.
   void set_use_stochastic_runge_kutta(bool tf) { srk_ = tf; }
 
-  //! Get whether to use the stochastic Runge Kutta scheme
+  //! Get whether to use the stochastic Runge Kutta scheme.
   bool get_use_stochastic_runge_kutta() const { return srk_; }
 
   IMP_OBJECT_METHODS(BrownianDynamics);
 
  protected:
-  //! a set of setup operations before a series of simulation steps
+  //! a set of setup operations before a series of simulation steps.
   virtual void setup(const ParticleIndexes &ps) override;
 
-  //! Calls do_advance_chunk() to advance ps in chunks
+  //! Calls do_advance_chunk() to advance ps in chunks.
   /** @param sc particles to simulate in this step
       @param dt_fs step size in femtoseconds
 
@@ -139,7 +139,7 @@ class IMPATOMEXPORT BrownianDynamics : public Simulator {
       override;
 
  protected:
-  //! advances a chunk of ps from index begin to end
+  //! advances a chunk of ps from index begin to end.
   /** @param dtfs time step in femtoseconds
       @param ikt inverse kT for current chunk step
       @param ps particle indexes to advance
@@ -161,7 +161,7 @@ class IMPATOMEXPORT BrownianDynamics : public Simulator {
   bool get_is_srk() const { return srk_; }
 
 
-  //! regenerate internal cached pool of random numbers
+  //! regenerate internal cached pool of random numbers.
   void reset_random_pool();
 
   //! returns a normally distributed sample with
@@ -176,16 +176,16 @@ class IMPATOMEXPORT BrownianDynamics : public Simulator {
 
 
 #ifndef SWIG
-  //! set the force felt on particle i to f
+  //! set the force felt on particle i to f.
   void set_force(unsigned int i, algebra::Vector3D const& f)
   { forces_[i]=f; }
 #endif
 
-  //! get the force vectors felt on each particle in kCal/mol/A
+  //! get the force vectors felt on each particle in kCal/mol/A.
   algebra::Vector3Ds const& get_forces() const
     { return forces_; }
 
-  //! get the force felt on particle i in kCal/mol/A
+  //! get the force felt on particle i in kCal/mol/A.
   algebra::Vector3D const& get_force(unsigned int i) const
     { return forces_[i]; }
 

@@ -2,7 +2,7 @@
  *  \file internal/RawOpenCubicSpline.h
  *  \brief Implementation of a non-periodic cubic spline.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPSCORE_FUNCTOR_RAW_OPEN_CUBIC_SPLINE_H
@@ -68,7 +68,7 @@ class IMPSCOREFUNCTOREXPORT RawOpenCubicSpline {
 
   Floats get_values() const { return values_; }
 
-  //! Get the calculated second derivatives corresponding to the spline values
+  //! Get the calculated second derivatives corresponding to the spline values.
   Floats get_second_derivatives() const { return second_derivs_; }
 };
 

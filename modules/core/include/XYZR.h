@@ -2,7 +2,7 @@
  *  \file IMP/core/XYZR.h
  *  \brief Decorator for a sphere-like particle.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -53,7 +53,7 @@ class IMPCOREEXPORT XYZR : public XYZ {
   /** Add the coordinates and radius from the sphere to the particle.
    */
 
-  //! Check if the particle has the required attributes
+  //! Check if the particle has the required attributes.
   static bool get_is_setup(Model *m, ParticleIndex pi) {
     return m->get_has_attribute(get_radius_key(), pi);
   }
@@ -63,19 +63,19 @@ class IMPCOREEXPORT XYZR : public XYZ {
     get_model()->get_sphere(get_particle_index())[3] = r;
   }
 
-  //! Return a sphere object
+  //! Return a sphere object.
   const algebra::Sphere3D &get_sphere() const {
     return get_model()->get_sphere(get_particle_index());
   }
 
-  //! Set the attributes from a sphere
+  //! Set the attributes from a sphere.
   void set_sphere(const algebra::Sphere3D &s) {
     get_model()->get_sphere(get_particle_index()) = s;
   }
   //! Get the key for the radius.
   static FloatKey get_radius_key() { return IMP::internal::xyzr_keys[3]; }
 
-  //! add v to the derivative of the radius attribute
+  //! add v to the derivative of the radius attribute.
   void add_to_radius_derivative(double v, DerivativeAccumulator &d) {
     get_particle()->add_to_derivative(get_radius_key(), v, d);
   }
@@ -83,14 +83,14 @@ class IMPCOREEXPORT XYZR : public XYZ {
 
 IMP_DECORATORS(XYZR, XYZRs, XYZs);
 
-//! Compute the sphere distance between a and b
+//! Compute the sphere distance between a and b.
 /** \see XYZR
  */
 inline double get_distance(XYZR a, XYZR b) {
   return IMP::algebra::get_distance(a.get_sphere(), b.get_sphere());
 }
 
-//! Set the coordinates and radius of the first to enclose the list
+//! Set the coordinates and radius of the first to enclose the list.
 /** \param[in] v The vector of XYZ or XYZR particles to enclose
     \param[out] b The one whose values should be set
     \param[in] slack An amount to add to the radius.
@@ -104,7 +104,7 @@ inline double get_distance(XYZR a, XYZR b) {
 IMPCOREEXPORT void set_enclosing_sphere(XYZR b, const XYZs &v,
                                         double slack = 0);
 
-//! Set the radius of the first to enclose the list
+//! Set the radius of the first to enclose the list.
 /** \param[in] v The vector of XYZ or XYZR particles to enclose
     \param[out] b The one whose radius should be set
     Any particle which does not have the attribute b.get_radius()
@@ -114,7 +114,7 @@ IMPCOREEXPORT void set_enclosing_sphere(XYZR b, const XYZs &v,
  */
 IMPCOREEXPORT void set_enclosing_radius(XYZR b, const XYZs &v);
 
-//! Get a sphere enclosing the set of XYZRs
+//! Get a sphere enclosing the set of XYZRs.
 /** \param[in] v The one whose radius should be set
     Any particle which does not have the attribute b.get_radius()
     is assumed to have a radius of 0.
@@ -123,7 +123,7 @@ IMPCOREEXPORT void set_enclosing_radius(XYZR b, const XYZs &v);
  */
 IMPCOREEXPORT algebra::Sphere3D get_enclosing_sphere(const XYZs &v);
 
-//! Create a set of particles with random coordinates
+//! Create a set of particles with random coordinates.
 /** This function is mostly to be used to keep demo code brief.
     \param[in] m The model to add them to.
     \param[in] num The number of particles to create.

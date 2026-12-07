@@ -1,8 +1,8 @@
 /**
- *  \file FormFactorTable.h   \brief A class for computation of
- * atomic and residue level form factors for SAXS calculations
+ *  \file FormFactorTable.cpp   \brief A class for computation of
+ * atomic and residue level form factors for SAXS calculations.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -542,7 +542,7 @@ FormFactorTable::FormFactorAtomType FormFactorTable::get_nitrogen_atom_type(
     if (residue_type == atom::PRO) { return N; }
     return NH;
   }
-  //// ND
+  //// ND.
   // if(atom_type == atom::AT_ND) return N;
   // ND1
   if (atom_type == atom::AT_ND1) {

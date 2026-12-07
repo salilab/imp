@@ -1,9 +1,9 @@
 /**
  \file IMP/kinematics/FibrilSampler.h
- \brief A class for simultaneous sampling of diheral angles and fibril symmetry operations
+ \brief A class for simultaneous sampling of diheral angles and fibril symmetry operations.
 
  \authors Daniel Saltzberg
- Copyright 2007-2018 IMP Inventors. All rights reserved.
+ Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKINEMATICS_FIBRIL_SAMPLER_H
@@ -21,7 +21,7 @@
 
 IMPKINEMATICS_BEGIN_NAMESPACE
 
-//! Simultaneous sampling of diheral angles and fibril symmetry operations
+//! Simultaneous sampling of diheral angles and fibril symmetry operations.
 class IMPKINEMATICSEXPORT FibrilSampler : public DOFsSampler {
  public:
   /**

@@ -1,8 +1,8 @@
 /**
  *  \file spb.cpp
- *  \brief SPB MonteCarlo
+ *  \brief SPB MonteCarlo.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <stdio.h>

@@ -1,5 +1,5 @@
 /**
- *  \file bond_graph.cpp     \brief Decorators for a bond
+ *  \file bond_graph.cpp     \brief Decorators for a bond.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

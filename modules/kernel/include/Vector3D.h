@@ -44,7 +44,7 @@ inline Vector3D get_vector_product(const Vector3D &p1, const Vector3D &p2) {
 /*   return sigma; */
 /* } */
 
-//! Return a vector that is perpendicular to the given vector
+//! Return a vector that is perpendicular to the given vector.
 /** \see Vector3D
 */
 inline Vector3D get_orthogonal_vector(const Vector3D &v) {
@@ -61,7 +61,7 @@ inline Vector3D get_orthogonal_vector(const Vector3D &v) {
   }
 }
 
-//! Return the centroid of a set of vectors
+//! Return the centroid of a set of vectors.
 /** \see Vector3D
  */
 inline Vector3D get_centroid(const Vector3Ds &ps) {
@@ -69,7 +69,7 @@ inline Vector3D get_centroid(const Vector3Ds &ps) {
          ps.size();
 }
 
-//! Return the radius of gyration of a set of points
+//! Return the radius of gyration of a set of points.
 /**
    \see IMP::atom::get_radius_of_gyration()
  */

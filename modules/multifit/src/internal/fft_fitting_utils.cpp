@@ -1,7 +1,7 @@
 /**
- *  \file fft_fitting_utils.cpp   \brief masking function for fft fitting
+ *  \file fft_fitting_utils.cpp   \brief masking function for fft fitting.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -34,7 +34,7 @@ double *convolve_array(double *in_arr, unsigned int nx, unsigned int ny,
       }
   return out_arr;
 }
-//! Generates a nondegenerate set of Euler angles with a delta resolution
+//! Generates a nondegenerate set of Euler angles with a delta resolution.
 EulerAnglesList get_uniformly_sampled_rotations(
     double angle_sampling_internal_rad) {
   double delta = angle_sampling_internal_rad / IMP::PI * 180.0;

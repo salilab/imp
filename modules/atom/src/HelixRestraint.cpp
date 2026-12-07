@@ -1,6 +1,6 @@
 /**
  * \file IMP/atom/HelixRestraint.cpp
- * \brief Class to maintain helix shape (dihedrals + elastic network)
+ * \brief Class to maintain helix shape (dihedrals + elastic network).
  *
  * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
