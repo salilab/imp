@@ -1,7 +1,7 @@
 /**
  *  \file IMP/core/XYZ.h     \brief Simple XYZ decorator.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -19,8 +19,7 @@
 IMPCORE_BEGIN_NAMESPACE
 
 //! A decorator for a particle with x,y,z coordinates.
-/** Using the decorator one can
-    get and set coordinates and modify derivatives.
+/** Using the decorator one can get and set coordinates and modify derivatives.
 
     \ingroup helper
     \ingroup decorators
@@ -73,7 +72,7 @@ class IMPCOREEXPORT XYZ : public Decorator {
   //! add_to_derivative()
   Float get_derivative(int i) const { return get_derivatives()[i]; }
 
-  //! Add v to the derivative of the ith coordinate, used by various
+  //! Add v to the derivative of the ith coordinate
   //! 
   void add_to_derivative(int i, Float v, DerivativeAccumulator &d) {
     get_particle()->add_to_derivative(get_coordinate_key(i), v, d);
@@ -104,15 +103,11 @@ class IMPCOREEXPORT XYZ : public Decorator {
   }
 
   //! Convert it to a vector.
-  /** Somewhat suspect based on wanting a Point/Vector differentiation
-      but we don't have points */
   const algebra::Vector3D &get_coordinates() const {
     return get_model()->get_sphere(get_particle_index()).get_center();
   }
 
   //! Get the vector of derivatives accumulated by add_to_derivatives().
-  /** Somewhat suspect based on wanting a Point/Vector differentiation
-      but we don't have points */
   algebra::Vector3D get_derivatives() const {
     return get_model()->get_coordinate_derivatives(get_particle_index());
   }
