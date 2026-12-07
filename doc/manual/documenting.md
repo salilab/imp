@@ -10,6 +10,20 @@ You are encouraged to use Doxygen's
 Python code should provide Python doc strings. We automatically convert these
 into a form Doxygen can parse, so you can use Doxygen commands in them.
 
+For consistency, please follow these punctuation conventions:
+
+- Brief descriptions (`\\brief`, or a single-line `//!` comment) should be
+  a single sentence ending with a period,
+  e.g. `\\brief Restrain the distance between two particles.`
+  (This also matches the convention for Python doc strings.)
+
+- Descriptions of function parameters and return values (`\\param`,
+  `\\tparam`, `\\return`) are generally phrases rather than full sentences,
+  so should not end with a period,
+  e.g. `\\param radius the radius of the sphere, in angstroms`.
+  If such a description consists of more than one sentence, end every
+  sentence with a period.
+
 All headers not in internal directories are parsed through
 `doxygen`. Any function that you do not want documented (for example,
 because it is not well tested), hide by surrounding with
