@@ -107,7 +107,7 @@ class IMPISDEXPORT MultivariateFNormalSufficient : public Object {
 
  public:
   //! Initialize with all observed data.
-  /** \param [in] FX F(X) matrix of observations with M columns and N rows.
+  /** \param [in] FX F(X) matrix of observations with M columns and N rows
       \param [in] JF J(F) determinant of Jacobian of F with respect to
                       observation matrix X.
       \param [in] FM F(M) mean vector \f$F(\mu)\f$ of size M.
@@ -120,7 +120,7 @@ class IMPISDEXPORT MultivariateFNormalSufficient : public Object {
                                 double factor = 1);
 
   //! Initialize with sufficient statistics.
-  /** \param [in] Fbar M-dimensional vector of mean observations.
+  /** \param [in] Fbar M-dimensional vector of mean observations
       \param [in] JF J(F) determinant of Jacobian of F with respect to
                   observation matrix X.
       \param [in] FM F(M) : M-dimensional true mean vector \f$\mu\f$.

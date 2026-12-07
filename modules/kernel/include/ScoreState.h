@@ -116,7 +116,7 @@ class IMPKERNELEXPORT ScoreState : public ModelObject {
   //! Do any necessary updates after the model score is calculated.
   /** \param[in] accpt The object used to scale derivatives in the score
                        calculation, or nullptr if derivatives were not
-                       requested.
+                       requested
    */
   virtual void do_after_evaluate(DerivativeAccumulator *accpt) = 0;
 

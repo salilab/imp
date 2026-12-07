@@ -50,18 +50,18 @@
 
 //! Write a warning to a log.
 /** \param[in] expr An expression to be output to the log. It is prefixed
-                    by "WARNING"
+                    by "WARNING".
  */
 #define IMP_WARN(expr)
 
 //! Write a warning to standard error.
 /** \param[in] expr An expression to be output to std::cerr. It is prefixed
-                    by "ERROR"
+                    by "ERROR".
  */
 #define IMP_ERROR(expr)
 
 /** \param[in] expr A stream expression to be sent to the output stream if the
-    log level is at least TERSE.
+    log level is at least TERSE
 
     Usage:
     \code
@@ -72,7 +72,7 @@
 #define IMP_LOG_TERSE(expr)
 
 /** \param[in] expr A stream expression to be sent to the output stream if the
-    log level is at least VERBOSE.
+    log level is at least VERBOSE
 
     Usage:
     \code
@@ -83,7 +83,7 @@
 #define IMP_LOG_VERBOSE(expr)
 
 /** \param[in] expr A stream expression to be sent to the output stream if the
-    log level is at least PROGRESS.
+    log level is at least PROGRESS
 
     Usage:
     \code

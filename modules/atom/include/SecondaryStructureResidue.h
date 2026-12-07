@@ -119,7 +119,7 @@ IMPATOMEXPORT SecondaryStructureResidues
         int start_res_num, bool winner_takes_all_per_res = false);
 
 //! Compares the secondary structure probabilities of two residues.
-/** \returns the RMSD of the three probabilities (lower is better match).
+/** \returns the RMSD of the three probabilities (lower is better match)
  */
 IMPATOMEXPORT Float
     get_secondary_structure_match_score(SecondaryStructureResidue ssr1,

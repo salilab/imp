@@ -72,7 +72,7 @@ class IMPKINEMATICSEXPORT CompositeJoint : public Joint {
 
   //! Sets the list of inner joints instead of the existing one.
   /** @param joints the new joints, ordered from the parent rigid body
-                   downstream to the child rigid body.
+                   downstream to the child rigid body
 
      @note All joints must have the same parent and child as the composite
            joint

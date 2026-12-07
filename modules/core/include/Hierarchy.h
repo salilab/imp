@@ -129,7 +129,7 @@ class IMPCOREEXPORT Hierarchy : public Decorator {
   static TriggerKey get_changed_key();
 
   /** \return the parent particle, or Hierarchy()
-      if it has no parent.
+      if it has no parent
    */
   Hierarchy get_parent() const {
     if (get_model()->get_has_attribute(get_decorator_traits().get_parent_key(),

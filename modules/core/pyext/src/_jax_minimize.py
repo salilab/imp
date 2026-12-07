@@ -58,12 +58,12 @@ class _OptimizedAttributes:
        optimized attribute cannot affect the score, so its derivative
        is zero and neither optimizer would change its value.
 
-       @param m The IMP Model.
-       @param jm A JAX Model (only its keys are used).
+       @param m The IMP Model
+       @param jm A JAX Model (only its keys are used)
        @param scaled If True, values are divided by the width of the
               attribute's range (as for
               AttributeOptimizer::get_scaled_value()) so that the vector,
-              and derivatives with respect to it, are scaled.
+              and derivatives with respect to it, are scaled
     """
 
     def __init__(self, m, jm, scaled):

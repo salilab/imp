@@ -49,7 +49,7 @@ class IMPATOMEXPORT CHARMMAtom : public Atom {
 
 //! Get all atoms in the Hierarchy that do not have CHARMM types.
 /** \return a list of every Atom in the given Hierarchy that is not also
-            a CHARMMAtom.
+            a CHARMMAtom
     \see remove_charmm_untyped_atoms
  */
 IMPATOMEXPORT Atoms get_charmm_untyped_atoms(Hierarchy hierarchy);

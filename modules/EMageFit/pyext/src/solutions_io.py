@@ -69,11 +69,11 @@ def gather_best_solution_results(fns, fn_output, max_number=50000,
        @param raisef Ratio of problematic database files tolerated before
             raising an error. This option is to tolerate some files
             of the databases being broken because the cluster fails,
-            fill the disks, etc
+            fill the disks, etc.
        @param orderby Criterion used to sort the records
        NOTE:
        Makes sure to reorder all column names if necessary before merging
-       The record for the native solution is only added once (from first file).
+       The record for the native solution is only added once (from first file)
     """
     tbl = "results"
     # Get names and types of the columns from first database file
@@ -558,7 +558,7 @@ class ResultsDB(database.Database2):
             Recover solutions for a specific list of results
             @param fields Fields to recover from the database
             @param solutions_ids A list with the desired solutions.
-                   E.g. [0,3,6]
+                   E.g. [0,3,6].
         """
         sql_command = """ SELECT %s FROM %s WHERE solution_id IN (%s) """
         f = self.get_fields_string(fields)
@@ -615,7 +615,7 @@ class ResultsDB(database.Database2):
                 placement_angles_mean - The mean placement angle for each
                                             component
                 placement_angles_stddev - The standard deviation of the
-                                           placement angle for each component.
+                                           placement angle for each component
         """
 
         self.check_if_is_connected()
@@ -657,7 +657,7 @@ class ResultsDB(database.Database2):
                 plca_mean - Average of the placement angle for the entire
                             complex over all the solutions.
                 plca_std - Standard deviation of the placement angle for
-                            the entire complex over all the solutions.
+                            the entire complex over all the solutions
         """
         [placement_distances_mean, placement_distances_stddev,
             placement_angles_mean, placement_angles_stddev] = \

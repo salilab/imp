@@ -109,7 +109,7 @@ class IMPALGEBRAEXPORT Transformation3D : public GeometricPrimitiveD<3> {
 
   /** @return true if the 3D transformation is valid; false if the
         transformation was initialized only with the empty constructor,
-        or it was initialized with an invalid rotation.
+        or it was initialized with an invalid rotation
   */
   bool get_is_valid() const {
     return rot_.get_is_valid();

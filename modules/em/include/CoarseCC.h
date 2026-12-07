@@ -50,7 +50,7 @@ double get_coarse_cc_score(DensityMap *data, SampledDensityMap *model_map,
 
 #if !defined(IMP_DOXYGEN) && !defined(SWIG)
 //! Computes the derivatives of the cross correlation term at each voxel.
-/** \param[in] em_map the target density map.
+/** \param[in] em_map the target density map
     \param[in] model_map the density map of the model
     \param[in] model_ps the particles sampled in model_map
     \param[in] mass_key the key of the mass attribute of the particles

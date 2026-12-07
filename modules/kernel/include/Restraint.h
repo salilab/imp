@@ -176,7 +176,7 @@ class IMPKERNELEXPORT Restraint : public ModelObject {
 
 /** @} */
 
-  //! \return static key:value information about this restraint, or null.
+  //! \return static key:value information about this restraint, or null
   /** \return a set of key:value pairs that contain static information
       about this restraint (i.e. information that doesn't change during
       a sampling run, such as the type of restraint or filename from
@@ -190,7 +190,7 @@ class IMPKERNELEXPORT Restraint : public ModelObject {
     return nullptr;
   }
 
-  //! \return dynamic key:value information about this restraint, or null.
+  //! \return dynamic key:value information about this restraint, or null
   /** \return a set of key:value pairs that contain dynamic information
       about this restraint (i.e. information that changes during a sampling
       run, such as scores or cross correlations).

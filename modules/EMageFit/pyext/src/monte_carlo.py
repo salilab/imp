@@ -67,7 +67,7 @@ class MonteCarloRelativeMoves:
             optimizations.
             @param temperatures  List of temperature values
             @param iterations List with the iterations to do for each of the
-                temperatures.
+                temperatures
             @param cycles Number of repetitions of the
                 pattern of temperatures and iterations
         """

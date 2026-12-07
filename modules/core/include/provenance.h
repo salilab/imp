@@ -41,7 +41,7 @@ public:
     return m->get_has_attribute(get_previous_key(), pi);
   }
 
-  //! \return the previous provenance, or Provenance() if none exists.
+  //! \return the previous provenance, or Provenance() if none exists
   Provenance get_previous() const {
     ParticleIndex pi = get_model()->get_attribute(get_previous_key(),
                                                   get_particle_index());
@@ -662,7 +662,7 @@ IMPCOREEXPORT void add_provenance(Model *m, ParticleIndex pi,
                                   Provenance p);
 
 //! Clone provenance (including previous provenance).
-/** @param p The Provenance to clone.
+/** @param p The Provenance to clone
     @param m The Model to create the clone in (if not specified, it will
            be created in the same Model as the original Provenance).
  */

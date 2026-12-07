@@ -210,7 +210,7 @@ IMPEM2DEXPORT void save_images(Images images, const Strings &names,
  * Get the cross correlation coefficient between 2 images
  * @param im1 First image
  * @param im2 Second image
- * @return The value of the coefficient. Ranges from 0 to 1
+ * @return The value of the coefficient. Ranges from 0 to 1.
  */
 IMPEM2DEXPORT double get_cross_correlation_coefficient(Image *im1, Image *im2);
 
@@ -257,7 +257,7 @@ inline Floats get_histogram(Image *img, int bins) {
  * @param input Input image
  * @param filtered The image containing the result
  * @param kernelsize The size of the kernel to use. The matrix used as kernel
- * will have the same number of rows and columns
+ * will have the same number of rows and columns.
  *
  */ inline void apply_variance_filter(Image *input, Image *filtered,
                                       int kernelsize) {
@@ -323,7 +323,7 @@ IMPEM2DEXPORT void do_resample_polar(
     Image *im1, Image *im2, const PolarResamplingParameters &polar_params);
 
 /** Crops an image.
- * @param[in] img Image to crop. It is modified in place
+ * @param[in] img Image to crop. It is modified in place.
  * @param[in] center The pixel used as the center for cropping
  * @param[in] size The size of the new image
  */
@@ -332,7 +332,7 @@ IMPEM2DEXPORT void crop(Image *img, const IntPair &center, int size);
 /**
  * Fills the values that are outside a circle centered at the center of the
  * image with the mean of the values inside the circle the matrix center
- * @param[in] img Image. It is modified in situ
+ * @param[in] img Image. It is modified in situ.
  * @param[in] radius of the circle
 */
 IMPEM2DEXPORT void apply_mean_outside_mask(Image *img, double radius);

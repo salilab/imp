@@ -43,7 +43,7 @@ class IMPEM2DEXPORT ProjectionParameters : public Decorator {
   static bool get_is_setup(Model *m, ParticleIndex pi);
 
   //! Get whether the parameters are optimized.
-  /** \return true only if all of them are optimized.
+  /** \return true only if all of them are optimized
     */
   bool get_parameters_optimized() const {
     for (int i = 0; i < 6; ++i) {

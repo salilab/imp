@@ -991,7 +991,7 @@ inline double SpacefillingVolumetric<Gt>::capInter3and2_V(Wpoint const &i,
  * \param kk a third sphere
  * \param ll a fourth sphere
  * \param surf the external surface of the element from which we want to compute
- * the volume (capInter3and2_A)
+ * the volume (capInter3and2_A).
  * When this has been computed before it is no use to compute it again.
  * \return the volume of the intersection of the three caps less the volumes of
  * the three intersections of two caps:
@@ -1543,7 +1543,7 @@ inline double SpacefillingVolumetric<Gt>::sector_L(Wpoint const &p, double a) {
  * \param[in] j a second disk
  * \return half the area of the intersection of two coplanar disks issued from i
  * and j,
- * returns 0 when the spheres do not intersect.
+ * returns 0 when the spheres do not intersect
  *
  * let a plane cross the two spheres i and j in their centers, we compute half
  * the area of these two delineated disks.

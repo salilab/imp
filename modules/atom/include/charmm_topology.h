@@ -416,7 +416,7 @@ class IMPATOMEXPORT CHARMMPatch : public CHARMMResidueTopologyBase {
   }
 
   //! Get the element of the named atom in the patch.
-  /** \return UNKNOWN_ELEMENT if no element was set for this atom.
+  /** \return UNKNOWN_ELEMENT if no element was set for this atom
    */
   Element get_atom_element(std::string name) const {
     std::map<std::string, Element>::const_iterator it =

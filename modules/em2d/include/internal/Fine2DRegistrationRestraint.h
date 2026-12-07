@@ -1,7 +1,7 @@
 /**
  *  \file IMP/em2d/internal/Fine2DRegistrationRestraint.h
  *  \brief Alignment of 2D projections of a 3D volume
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 
 #ifndef IMPEM2D_INTERNAL_FINE_2DREGISTRATION_RESTRAINT_H
@@ -35,10 +35,10 @@ class IMPEM2DEXPORT Fine2DRegistrationRestraint : public Restraint {
    * restraint
    * @param ps The particles used for the registration
    * @param params The parameters used to project the images
-   * @param scoring_model The model that is projected.
+   * @param scoring_model The model that is projected
    * @param score_function The function that is used to score the similarity
    * between a projection of the model and the EM image
-   * @param masks A manager containing the masks used for projecting.
+   * @param masks A manager containing the masks used for projecting
    */
   void setup(ParticlesTemp &ps, const ProjectingParameters &params,
              Model *scoring_model, ScoreFunction *score_function,

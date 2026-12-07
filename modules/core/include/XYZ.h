@@ -83,7 +83,7 @@ class IMPCOREEXPORT XYZ : public Decorator {
     get_model()->add_to_coordinate_derivatives(get_particle_index(), v, d);
   }
   //! Get whether the coordinates are optimized.
-  /** \return true only if all of them are optimized.
+  /** \return true only if all of them are optimized
     */
   bool get_coordinates_are_optimized() const {
     return get_particle()->get_is_optimized(get_coordinate_key(0)) &&

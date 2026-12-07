@@ -28,7 +28,7 @@ def prepare_protein_library(times, exp_comp_map, expected_subcomplexes,
             and location assignment.
 
         @param times: list of strings, the times at which the stoicheometery
-           data should be read.
+           data should be read
         @param exp_comp_map: dictionary, which describes protein
            stoicheometery.
            The key describes the protein, which should correspond to names
@@ -44,24 +44,24 @@ def prepare_protein_library(times, exp_comp_map, expected_subcomplexes,
            in the model. Should be a list without duplicates of
            all components in the subcomplex configuration files.
         @param nmodels: int, number of models with different protein copy
-           numbers to generate at each time point.
+           numbers to generate at each time point
         @param output_dir: string, directory where the output will be written.
            Empty string assumes the current working directory.
         @param template_topology: string, name of the topology file
             for the complete complex.
-            (default: '', no topology files are output)
+            (default: '', no topology files are output).
         @param template_dict: dictionary for connecting the spatiotemporal
             model to the topology file. The keys (string) are the names of
             the proteins, defined by the expected_complexes variable.
             The values (list) are the names of all proteins in the topology
             file that should have the same copy number
             as the labeled protein, specifically the "molecule_name."
-            (default: {}, no topology files are output)
+            (default: {}, no topology files are output).
         @param match_final_state: Boolean, determines whether to fix the
             final state to the state defined by expected_subcomplexes.
             True enforces this match and thus ensures that the final
             time has only one state.
-            (default: True)
+            (default: True).
         """
     # Assert that all inputs are the correct variable type
     if not isinstance(times, list):

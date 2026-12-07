@@ -82,7 +82,7 @@ class FreeSpace(Space):
 class PeriodicSpace(Space):
     """A space with periodic boundary conditions.
 
-       @param side A 3D vector of the periodic boundary box dimensions.
+       @param side A 3D vector of the periodic boundary box dimensions
     """
 
     def __init__(self, side):
@@ -112,11 +112,11 @@ class _Remap:
        This is used in _CompactArray, below. It is hashed by identity so
        that it (unlike the arrays it contains) can be used as pytree aux data.
 
-       @param full_view A NumPy view of the entire IMP Model.
+       @param full_view A NumPy view of the entire IMP Model
        @param indexes A NumPy array of indexes of the particles that
-              have the attribute.
+              have the attribute
        @param mapping A NumPy array that maps original Particle indexes
-              to indexes into the `data` array.
+              to indexes into the `data` array
        """
     def __init__(self, full_view, indexes, mapping):
         self.full_view, self.indexes = full_view, indexes
@@ -133,9 +133,9 @@ class _CompactArray:
        more performant since only the compacted array needs to be transferred
        to and from the GPU.
 
-       @param data Compact array of only the used particles.
+       @param data Compact array of only the used particles
        @param remap A _Remap object that maps full particle indexes to and
-              from the compact array.
+              from the compact array
        """
 
     def __init__(self, data, remap):

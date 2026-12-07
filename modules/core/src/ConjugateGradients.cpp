@@ -44,7 +44,7 @@ void ConjugateGradients::failure() {
 }
 
 //! Get the score for a given model state.
-/** \param[in] model The model to score.
+/** \param[in] model The model to score
     \param[in] model_data The corresponding ModelData.
     \param[in] float_indices Indices of optimizable variables.
     \param[in] x Current value of optimizable variables.

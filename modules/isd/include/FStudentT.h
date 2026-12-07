@@ -68,7 +68,7 @@ class IMPISDEXPORT FStudentT : public OneDimensionalSufficientDistribution {
   public:
     //! Create from observations vectors.
     /** \param [in] FXs Vector of N \f$F(x)\f$ observations drawn
-                        independently from the same F-t distribution.
+                        independently from the same F-t distribution
         \param [in] JXs Vector of N derivatives of \f$F(x)\f$ with respect to
                         \f$X\f$ vector.
         \param [in] FM Center of F-Student t with respect to \f$F(x)\f$.
@@ -80,7 +80,7 @@ class IMPISDEXPORT FStudentT : public OneDimensionalSufficientDistribution {
               std::string name = "FStudentT %1%");
 
     //! Create from sufficient statistics.
-    /** \param [in] sumFX Sum of observations of \f$F(x)\f$.
+    /** \param [in] sumFX Sum of observations of \f$F(x)\f$
         \param [in] sumFX2 Sum of observations of \f$F(x)^2\f$.
         \param [in] N Number of observations.
         \param [in] LogJX Log of \f$J(X)\f$.

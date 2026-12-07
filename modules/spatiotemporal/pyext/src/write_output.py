@@ -85,7 +85,7 @@ def write_final_npaths(npaths, npath_fn, graph_scores, graph_prob):
     @param graph_scores: list of tuples, where the first object is the path
            (list of graphNode objects for each state along the trajectory),
            and the second object is the score of the path, which can be used
-           to calculate the probability. (path_scores from score_graph())
+           to calculate the probability. (path_scores from score_graph()).
     @param graph_prob: list of probabilities for each path, (path_prob from
            score_graph())
     """
@@ -117,7 +117,7 @@ def draw_dag_in_graphviz(nodes, coloring=None, draw_label=True,
 
     @param nodes: list of graphNode objects
     @param coloring: list of RGBA strings to specify the color of each node.
-           Expected to be the same length as nodes
+           Expected to be the same length as nodes.
     @param draw_label: bool, whether or not to draw graph labels
     @param fontname: string, name of font for graph labels
     @param fontsize: string, size of font for graph labels

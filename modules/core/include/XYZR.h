@@ -117,7 +117,7 @@ IMPCOREEXPORT void set_enclosing_radius(XYZR b, const XYZs &v);
 //! Get a sphere enclosing the set of XYZRs.
 /** \param[in] v The one whose radius should be set
     Any particle which does not have the attribute b.get_radius()
-    is assumed to have a radius of 0.
+    is assumed to have a radius of 0
 
     \see XYZR
  */

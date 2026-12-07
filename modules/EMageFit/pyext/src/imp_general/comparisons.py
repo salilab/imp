@@ -44,12 +44,12 @@ def get_components_placement_scores(assembly, native_assembly, align=False):
         @param assembly An IMP.atom.Molecule object
         @param native_assembly An IMP.atom.Molecule object with the native
                                conformation. Obviously the atoms in assembly
-                               and native assembly must be the same
+                               and native assembly must be the same.
         @param align If True, assembly is aligned to native_assembly before
                     calculating the placement score
         @return The function returns 2 lists. The first list contains the
                 placement distances of the children. The second list contains
-                the placement angles
+                the placement angles.
     """
     model_coords_per_child = [get_coordinates(c)
                               for c in assembly.get_children()]

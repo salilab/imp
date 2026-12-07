@@ -669,7 +669,7 @@ class IMPCOREEXPORT NonRigidMember : public RigidBodyMember {
 
   //! Add to derivatives of local coordinates.
   /** @param deriv_parent   The derivative vector in local coordinates of the
-                            parent rigid body.
+                            parent rigid body
       @param da             Accumulates the derivative over the local translation.
   */
   void add_to_internal_derivatives(const algebra::Vector3D &deriv_parent,

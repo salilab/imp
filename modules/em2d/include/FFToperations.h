@@ -22,7 +22,7 @@ IMPEM2DEXPORT int get_optimal_dft_size(int n);
 /**
  * Transforms a matrix as is given by FFT functions, into a image
  * interpretation. Works the opposite way too.
- * @param m The matrix to flip. The it is changed in situ
+ * @param m The matrix to flip. The it is changed in situ.
  */
 IMPEM2DEXPORT void do_matrix_to_image_flip(DoubleMatrix &m);
 

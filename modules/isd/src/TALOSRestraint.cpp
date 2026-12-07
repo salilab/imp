@@ -2,7 +2,7 @@
  *  \file TALOSRestraint.cpp \brief TALOS dihedral restraint between four
  *                                     particles.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -89,7 +89,7 @@ TALOSRestraint::TALOSRestraint(Model *m, Particle *p1,
 //! Calculate the score for this dihedral restraint.
 /** \param[in] accum If not nullptr, use this object to accumulate
     partial first
-    derivatives.
+    derivatives
     \return Current score.
  */
 double TALOSRestraint::unprotected_evaluate(DerivativeAccumulator *accum)

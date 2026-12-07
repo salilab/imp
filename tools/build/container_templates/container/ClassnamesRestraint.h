@@ -48,7 +48,7 @@ class ClassnamesRestraint :
 
  public:
   //! Create the restraint with a shared container.
-  /** \param[in] ss The function to apply to each particle.
+  /** \param[in] ss The function to apply to each particle
       \param[in] pc The container containing the stored particles. This
       container is not copied.
       \param[in] name The object name

@@ -57,7 +57,7 @@ enum BoundDirection {
 template <int DIRECTION>
 class TruncatedHarmonic : public UnaryFunction {
  public:
-  /** \param[in] center The center point for the truncated harmonic.
+  /** \param[in] center The center point for the truncated harmonic
    \param[in] k The spring constant for the truncated harmonic.
    \param[in] threshold How far the harmonic term extends from the center.
    \param[in] limit The value to which the function converges above the

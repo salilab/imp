@@ -2,7 +2,7 @@
  *  \file IMP/isd/PenalizedComplexityPrior.h
  *  \brief Penalized complexity prior.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPISD_PENALIZED_COMPLEXITY_PRIOR_H
@@ -58,7 +58,7 @@ class IMPISDEXPORT PenalizedComplexityPrior : public OneDimensionalSufficientDis
 
   public:
     //! Create from normalized KL divergence.
-    /** \param [in] Dxi Normalized KL divergence \f$D(\xi)\f$.
+    /** \param [in] Dxi Normalized KL divergence \f$D(\xi)\f$
         \param [in] Jxi Derivative \f$J(\xi)\f$ of normalized KL divergence.
         \param [in] alpha Density in tail.
         \param [in] name Name of prior.
@@ -81,7 +81,7 @@ class IMPISDEXPORT PenalizedComplexityPrior : public OneDimensionalSufficientDis
     double evaluate_derivative_alpha() const;
 
     //! Evaluate derivative of negative log-density wrt parameter \f$\xi\f$.
-    /** \param [in] JJxi Second derivative of normalized KL divergence wrt \f$\xi\f$.
+    /** \param [in] JJxi Second derivative of normalized KL divergence wrt \f$\xi\f$
      */
     double evaluate_derivative_xi(double JJxi) const;
 

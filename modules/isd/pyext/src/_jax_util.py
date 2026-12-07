@@ -42,8 +42,8 @@ def get_segment_prod(segment_ids, num_segments):
        that are zero.
 
        @param segment_ids A sorted NumPy array of segment IDs, one for
-              each element of axis 0 of `data`.
-       @param num_segments The number of segments.
+              each element of axis 0 of `data`
+       @param num_segments The number of segments
     """
     segment_ids = numpy.asarray(segment_ids)
     # Flag the first and last element of each segment
@@ -82,11 +82,11 @@ def get_gaussian_overlap(v, covar, mass12, xp=jnp):
        is faster than a general solver on accelerators.
 
        @param v Displacement vectors between the Gaussian centers,
-              shape (..., 3).
+              shape (..., 3)
        @param covar Sum of the two Gaussians' covariance matrices,
-              shape (..., 3, 3).
-       @param mass12 Product of the two Gaussians' masses, shape (...).
-       @param xp The array module to use (jax.numpy or numpy).
+              shape (..., 3, 3)
+       @param mass12 Product of the two Gaussians' masses, shape (...)
+       @param xp The array module to use (jax.numpy or numpy)
     """
     a, b, c = covar[..., 0, 0], covar[..., 0, 1], covar[..., 0, 2]
     d, e, f = covar[..., 1, 1], covar[..., 1, 2], covar[..., 2, 2]

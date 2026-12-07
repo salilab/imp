@@ -2,7 +2,7 @@
  *  \file IMP/core/TypedPairScore.h
  *  \brief Delegate to another PairScore depending on particle types.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_TYPED_PAIR_SCORE_H
@@ -38,7 +38,7 @@ class IMPCOREEXPORT TypedPairScore : public PairScore {
 
  public:
   //! Constructor.
-  /** \param[in] typekey The IntKey used to denote the type of each particle.
+  /** \param[in] typekey The IntKey used to denote the type of each particle
       \param[in] allow_invalid_types Desired behavior for particle pairs that
                  have types not covered by set_pair_score(). If true, the score
                  returned for these pairs is zero. If false, evaluate() raises
@@ -55,7 +55,7 @@ class IMPCOREEXPORT TypedPairScore : public PairScore {
   virtual void set_particle_type(Particle *) const {}
 
   //! Set the PairScore to delegate to for a given pair of particle types.
-  /** \param[in] ps PairScore to use at evaluate time.
+  /** \param[in] ps PairScore to use at evaluate time
       \param[in] atype First particle type.
       \param[in] btype Second particle type.
    */

@@ -21,7 +21,7 @@ IMPCORE_BEGIN_NAMESPACE
  */
 class IMPCOREEXPORT ClosedCubicSpline : public UnaryFunction {
  public:
-  /** \param[in] values   Score value at each spline point.
+  /** \param[in] values   Score value at each spline point
       \param[in] minrange Feature value at first spline point.
       \param[in] spacing  Distance (in feature space) between points
    */

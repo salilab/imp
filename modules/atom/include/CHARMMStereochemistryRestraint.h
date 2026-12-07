@@ -59,13 +59,13 @@ class IMPATOMEXPORT CHARMMStereochemistryRestraint : public Restraint {
 
   //! Get a PairFilter that excludes all stereochemical pairs.
   /** \return a StereochemistryPairFilter that excludes all 1-2 (bond),
-              1-3 (angle) and 1-4 (dihedral) pairs.
+              1-3 (angle) and 1-4 (dihedral) pairs
    */
   StereochemistryPairFilter *get_pair_filter();
 
   //! Get a PairFilter including everything from original topology.
   /** \return a StereochemistryPairFilter that excludes all 1-2 (bond),
-              1-3 (angle) and 1-4 (dihedral) pairs before limiting to selection.
+              1-3 (angle) and 1-4 (dihedral) pairs before limiting to selection
    */
   StereochemistryPairFilter *get_full_pair_filter();
 

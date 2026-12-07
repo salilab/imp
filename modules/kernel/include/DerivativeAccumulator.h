@@ -33,7 +33,7 @@ class IMPKERNELEXPORT DerivativeAccumulator {
       : weight_(copy.weight_ * weight) {}
 
   //! Scale a float value appropriately.
-  /** \param[in] value Value to add to the float attribute derivative.
+  /** \param[in] value Value to add to the float attribute derivative
    */
   double operator()(const double value) const {
     IMP_INTERNAL_CHECK(!isnan(value), "Can't set derivative to NaN.");
@@ -41,7 +41,7 @@ class IMPKERNELEXPORT DerivativeAccumulator {
   }
 
   //! Scale a Vector3D value appropriately.
-  /** \param[in] value Value to add to the Vector3D attribute derivative.
+  /** \param[in] value Value to add to the Vector3D attribute derivative
    */
   Vector3D operator()(const Vector3D &value) const {
     return Vector3D(operator()(std::get<0>(value)),
@@ -50,7 +50,7 @@ class IMPKERNELEXPORT DerivativeAccumulator {
   }
 
   //! Scale a Vector4D value appropriately.
-  /** \param[in] value Value to add to the Vector4D attribute derivative.
+  /** \param[in] value Value to add to the Vector4D attribute derivative
    */
   Vector4D operator()(const Vector4D &value) const {
     return Vector4D(operator()(std::get<0>(value)),

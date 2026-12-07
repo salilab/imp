@@ -53,7 +53,7 @@ class IMPCOREEXPORT BallMover : public MonteCarloMover {
   BallMover(Model *m, ParticleIndex pi, double radius);
 
   //! Move specified variables of particles within a ball of specified radius.
-  /** \param[in] m The model containing the particles.
+  /** \param[in] m The model containing the particles
       \param[in] pis The set of particles to perturb.
       \param[in] vars The variables to use (normally the keys for x,y,z)
       \param[in] radius The radius deviation to use.

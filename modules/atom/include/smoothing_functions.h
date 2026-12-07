@@ -35,13 +35,13 @@ class IMPATOMEXPORT SmoothingFunction : public IMP::Object {
   SmoothingFunction();
 
   //! Smooth the score at a given distance.
-  /** \return the smoothed score.
+  /** \return the smoothed score
    */
   virtual double operator()(double score, double distance) const = 0;
 
   //! Smooth the score and its first derivative at a given distance.
   /** \return a DerivativePair containing the smoothed score and its
-              first derivative.
+              first derivative
    */
   virtual DerivativePair operator()(double score, double deriv,
                                     double distance) const = 0;

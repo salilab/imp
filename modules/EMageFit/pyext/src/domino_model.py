@@ -63,7 +63,7 @@ class DominoModel:
             @param weight Weight for the restraint
             @param max_score Maximum score allowed for the restraint. If
             max_score is False, there is no limit for the value of
-            the restraint
+            the restraint.
         """
         log.info("Adding restraint %s weight %s max_score %s",
                  name, weight, max_score)
@@ -151,7 +151,7 @@ class DominoModel:
             @param id2 Name of the second component
             @param chain2
             @param residue2 Residue number for the aminoacid in the second
-              component.
+              component
             @param distance Maximum distance tolerated
             @param weight Weight of the restraint
             @param stddev Standard deviation used to approximate the
@@ -242,7 +242,7 @@ class DominoModel:
               generating the solutions afterwards
               The mode "assignments_heap_container" selects the best solutions
               after each merging in DOMINO, discarding the rest.
-              In practice I used the mode "assignments_heap_container"
+              In practice I used the mode "assignments_heap_container".
             @param params
         """
         t0 = time.time()
@@ -442,7 +442,7 @@ class DominoModel:
             Add a set of reference frames as possible states for a rigid body
             @param rb The rigid body
             @param transformations Transformations are used to build the
-                                      reference frames for the rigid body.
+                                      reference frames for the rigid body
         """
         log.info("Set rigid body states for %s", rb.get_name())
         RFs = [alg.ReferenceFrame3D(T) for T in transformations]
@@ -474,7 +474,7 @@ class DominoModel:
             Sets the components of an assembly, each one given as a separate
             PDB file.
             @param fn_pdbs List with the names of the pdb files
-            @param names List with the names of the components of the assembly.
+            @param names List with the names of the components of the assembly
         """
         if len(fn_pdbs) != len(names):
             raise ValueError("Each PDB file needs a name")
@@ -699,7 +699,7 @@ class DominoModel:
             @param max_score - Maximum value tolerated for the restraint
             @param n_projections - Number of projections to generate
                     when projecting the model to do the coarse alignments
-            @param mode - Mode used for computing the restraints.
+            @param mode - Mode used for computing the restraints
             @param n_optimized - number of results from the coarse
                 alignment that are refined with the Simplex algorithm
                 to get a more accurate value for the restraint
@@ -741,7 +741,7 @@ class DominoModel:
                   particles that are tolerated to overlap. The maximum
                   score is modified according to this ratio.
                   I have found that ratios of 0.05-0.1 work well allowing for
-                  some interpenetration
+                  some interpenetration.
             @param stddev Standard deviation used to approximate the
                    HarmonicUpperBound function to a Gaussian
         """
@@ -926,7 +926,7 @@ class DominoModel:
         """
             Write a file with a configuration for the model (configuration
             here means a configuration in DOMINO)
-            @param n Index of the configuration desired.
+            @param n Index of the configuration desired
             @param fn_pdb
         """
         if not self.configuration_sampling_done:
@@ -977,7 +977,7 @@ class DominoModel:
         """
             Write the solution of a MonteCarlo run
             @param fn_database Database file with the solution.
-                                The database will contain only one record
+                                The database will contain only one record.
         """
         total_score = 0
         rnames = []
@@ -1022,7 +1022,7 @@ def anchor_assembly(components_rbs, anchored):
                components of the assembly are anchored. The function sets the
                FIRST anchored component in the (0,0,0) coordinate and moves
                the other components with the same translation. If all the
-               values are False, the function does not do anything
+               values are False, the function does not do anything.
     """
     if True in anchored:
         anchored_rb = None

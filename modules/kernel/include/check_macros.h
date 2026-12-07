@@ -149,7 +149,7 @@
 #define IMP_INTERNAL_CHECK_FLOAT_EQUAL(expra, exprb, message)
 
 //! A runtime test for incorrect usage of a class or method.
-/** \param[in] expr The assertion expression.
+/** \param[in] expr The assertion expression
     \param[in] message Write this message if the assertion fails.
 
     It should be used to check arguments to function. For example

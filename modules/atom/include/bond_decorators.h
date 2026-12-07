@@ -264,7 +264,7 @@ IMPATOMEXPORT inline Bond create_bond(Bonded a, Bonded b, Bond o) {
 }
 
 //! Destroy the bond connecting two particles.
-/** \param[in] b The bond.
+/** \param[in] b The bond
     \ingroup bond
     \see Bond
     \see Bonded

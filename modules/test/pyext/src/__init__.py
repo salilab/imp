@@ -75,7 +75,7 @@ def temporary_directory(dir=None):
        @param dir If given, the temporary directory is made as a subdirectory
                   of that directory, rather than in the default temporary
                   directory location (e.g. /tmp)
-       @return the full path to the temporary directory.
+       @return the full path to the temporary directory
     """
     tmpdir = tempfile.mkdtemp(dir=dir)
     yield tmpdir
@@ -967,7 +967,7 @@ class ApplicationTestCase(TestCase):
     def run_application(self, app, args, cwd=None):
         """Run an application with the given list of arguments.
            @return a subprocess.Popen-like object containing the child stdin,
-                   stdout and stderr.
+                   stdout and stderr
         """
         filename = self._get_application_file_name(app)
         if sys.platform == 'win32':
@@ -982,7 +982,7 @@ class ApplicationTestCase(TestCase):
            The Python application should be self-runnable (i.e. it should
            be executable and with a #! on the first line).
            @return a subprocess.Popen-like object containing the child stdin,
-                   stdout and stderr.
+                   stdout and stderr
         """
         # Handle platforms where /usr/bin/python doesn't work
         if sys.executable != '/usr/bin/python' and 'IMP_BIN_DIR' in os.environ:
@@ -995,7 +995,7 @@ class ApplicationTestCase(TestCase):
     def import_python_application(self, app):
         """Import an installed Python application, rather than running it.
            This is useful to directly test components of the application.
-           @return the Python module object."""
+           @return the Python module object"""
         import importlib.machinery
         import importlib.util
         name = os.path.splitext(app)[0]
@@ -1012,7 +1012,7 @@ class ApplicationTestCase(TestCase):
     def run_script(self, app, args):
         """Run an application with the given list of arguments.
            @return a subprocess.Popen-like object containing the child stdin,
-                   stdout and stderr.
+                   stdout and stderr
         """
         return _SubprocessWrapper(sys.executable, [app]+args)
 

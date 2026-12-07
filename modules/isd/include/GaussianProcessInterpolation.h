@@ -41,7 +41,7 @@ class IMPISDEXPORT GaussianProcessInterpolation : public Object {
    * \param [in] mean_function \f$m\f$ : a pointer to the prior mean function
    *                                    to use.  Should be compatible with
    *                                    the size of x(i).
-   * \param [in] covariance_function \f$w\f$: prior covariance function.
+   * \param [in] covariance_function \f$w\f$: prior covariance function
    * \param [in] sigma : ISD Scale (proportionality factor to S)
    * \param [in] sparse_cutoff : when to consider that a matrix entry is zero
    *

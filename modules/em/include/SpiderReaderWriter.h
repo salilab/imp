@@ -69,7 +69,7 @@ class IMPEMEXPORT SpiderMapReaderWriter : public MapReaderWriter {
    *  \param[in] filename file to read
    *  \param[in] data pointer to the structure where to store the data
    *  \param[in] header DensityHeader class where to store the info
-   *  from the header.
+   *  from the header
    */
   void read(const char *filename, float **data,
             DensityHeader &header) override;
@@ -79,7 +79,7 @@ class IMPEMEXPORT SpiderMapReaderWriter : public MapReaderWriter {
    *  \param[in] filename file to write
    *  \param[in] data pointer to the structure where data are stored
    *  \param[in] header DensityHeader class where the header info is stored
-   *  data from the header.
+   *  data from the header
    */
   void write(const char *filename, const float *data,
              const DensityHeader &header) override;

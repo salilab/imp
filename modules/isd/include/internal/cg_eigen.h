@@ -85,9 +85,9 @@ class ConjugateGradientEigen : public Object {
 
   //! CG optimization.
   /*
-   * \param[in] precond a preconditionner matrix.
+   * \param[in] precond a preconditionner matrix
    * \param[in] the maximum number of steps which will be performed
-   * returns: the X matrix.
+   * returns: the X matrix
    */
   Eigen::MatrixXd optimize(const Eigen::MatrixXd& precond,
                            unsigned max_steps_per_column) {

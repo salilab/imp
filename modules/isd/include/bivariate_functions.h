@@ -113,7 +113,7 @@ class IMPISDEXPORT BivariateFunction : public Object {
  * \param[in] J is some jitter. Try J=0.01 if you get NANs.
  * \param[in] cutoff is a positive double indicating when to consider that
  * values are zero (to avoid computing exponentials). cutoff is relative to the
- * value when x=x', and affects only the call get_derivative_matrix.
+ * value when x=x', and affects only the call get_derivative_matrix
  */
 class IMPISDEXPORT Covariance1DFunction : public BivariateFunction {
  public:

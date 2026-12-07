@@ -61,7 +61,7 @@ class OrientedSoap : public ScoreWithCache {
 
  public:
   //! Constructor.
-  /** \param[in] library The HDF5 file containing the SOAP library.
+  /** \param[in] library The HDF5 file containing the SOAP library
    */
   OrientedSoap(std::string library) : library_(library) {
 #ifdef IMP_SCORE_FUNCTOR_USE_HDF5

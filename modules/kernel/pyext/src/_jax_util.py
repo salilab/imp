@@ -109,7 +109,7 @@ class JAXRestraintInfo:
        @param weight The multiplication factor on the restraint(s)
        @param keys If given, a list of particle attribute Keys that the
                    scoring function uses (other than xyz and r), such
-                   as Bayesian nuisances."""
+                   as Bayesian nuisances"""
     def __init__(self, m, score_func, weight, keys=None):
         self.m = m
         if weight == 1.0:
@@ -138,7 +138,7 @@ class JAXScoreInfo:
        @param score_func The JAX scoring function
        @param keys If given, a list of particle attribute Keys that the
                    scoring function uses (other than xyz and r), such
-                   as Bayesian nuisances."""
+                   as Bayesian nuisances"""
     def __init__(self, m, score_func, keys=None):
         self.m = m
         self.score_func = score_func
@@ -158,10 +158,10 @@ class JAXScoreStateInfo:
 
        @param m The IMP::Model that apply_func acts on
        @param apply_func A JAX function that, given the current JAX Model,
-                         returns a new JAX Model.
+                         returns a new JAX Model
        @param keys If given, a list of particle attribute Keys that the
                    ScoreState uses (other than xyz and r), such
-                   as mass."""
+                   as mass"""
     def __init__(self, m, apply_func, keys=None):
         self.m = m
         self.apply_func = apply_func

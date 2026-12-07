@@ -1,7 +1,7 @@
 /**
  *  \file IMP/UnaryFunction.h    \brief Single variable function.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKERNEL_UNARY_FUNCTION_H
@@ -29,7 +29,7 @@ class IMPKERNELEXPORT UnaryFunction : public IMP::Object {
   UnaryFunction(std::string name = "UnaryFunction%1%");
 
   //! Calculate score with respect to the given feature.
-  /** \param[in] feature Value of feature being tested.
+  /** \param[in] feature Value of feature being tested
       \return Score
    */
   virtual double evaluate(double feature) const
@@ -43,7 +43,7 @@ class IMPKERNELEXPORT UnaryFunction : public IMP::Object {
 #endif
 
   //! Calculate score and derivative with respect to the given feature.
-  /** \param[in] feature Value of feature being tested.
+  /** \param[in] feature Value of feature being tested
       \return a DerivativePair containing the score and its partial derivative
               with respect to the given feature.
    */

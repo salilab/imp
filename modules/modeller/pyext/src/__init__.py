@@ -35,9 +35,9 @@ class IMPRestraints(modeller.terms.EnergyTerm):
     def __init__(self, particles, scoring_function=None):
         """Constructor.
            @param particles A list of the IMP atoms (as Particle objects),
-                            same order as the Modeller atoms.
+                            same order as the Modeller atoms
            @param scoring_function An IMP::ScoringFunction object that will
-                            be incorporated into the Modeller score (molpdf).
+                            be incorporated into the Modeller score (molpdf)
            @note since Modeller, unlike IMP, is sensitive to the ordering
                  of atoms, it usually makes sense to create the model in
                  Modeller and then use ModelLoader to load it into IMP,
@@ -80,10 +80,10 @@ class ModellerRestraints(IMP.Restraint):
 
     def __init__(self, model, modeller_model, particles):
         """Constructor.
-           @param model The IMP Model object.
-           @param modeller_model The Modeller model object.
+           @param model The IMP Model object
+           @param modeller_model The Modeller model object
            @param particles A list of the IMP atoms (as Particle objects),
-                            in the same order as the Modeller atoms.
+                            in the same order as the Modeller atoms
            @note since Modeller, unlike IMP, is sensitive to the ordering
                  of atoms, it usually makes sense to create the model in
                  Modeller and then use ModelLoader to load it into IMP,
@@ -404,7 +404,7 @@ class ModelLoader:
     def __init__(self, modeller_model):
         """Constructor.
            @param modeller_model The Modeller model or alignment structure
-                                 object to read.
+                                 object to read
         """
         self._modeller_model = modeller_model
 
@@ -418,7 +418,7 @@ class ModelLoader:
 
            @param model The IMP::Model object in which the hierarchy will be
                         created. The highest level hierarchy node is a PROTEIN.
-           @return the newly-created root IMP::atom::Hierarchy.
+           @return the newly-created root IMP::atom::Hierarchy
         """
         pp = IMP.Particle(model)
         hpp = IMP.atom.Hierarchy.setup_particle(pp)
@@ -471,7 +471,7 @@ class ModelLoader:
 
            You must call load_atoms() prior to using this function.
            @see load_angles(), load_dihedrals(), load_impropers()
-           @return A generator listing all of the bonds.
+           @return A generator listing all of the bonds
         """
         if not hasattr(self, '_modeller_hierarchy'):
             raise ValueError("Call load_atoms() first.")
@@ -525,7 +525,7 @@ class ModelLoader:
                   in this file are assumed to act upon the model read in by
                   load_atoms(); no checking is done to enforce this.
            @return A Python generator of the newly-created IMP::Restraint
-                   objects.
+                   objects
         """
         if not hasattr(self, '_modeller_hierarchy'):
             raise ValueError("Call load_atoms() first.")
@@ -536,7 +536,7 @@ class ModelLoader:
            equivalent IMP::Restraints. load_atoms() must have been called
            first to read in the atoms that the restraints will act upon.
            @return A Python generator of the newly-created IMP::Restraint
-                   objects.
+                   objects
         """
         class _RestraintGenerator:
             """Simple generator wrapper"""
@@ -591,7 +591,7 @@ class ModelLoader:
            @note Currently only soft-sphere, electrostatic and Lennard-Jones
                  restraints are loaded.
            @return A Python generator of the newly-created IMP::Restraint
-                   objects.
+                   objects
         """
         if not hasattr(self, '_modeller_hierarchy'):
             raise ValueError("Call load_atoms() first.")

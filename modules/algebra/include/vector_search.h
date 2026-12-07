@@ -120,7 +120,7 @@ class NearestNeighborD : public IMP::Object {
     return ret[1];
   }
   //! Search using the ith point in the input set.
-  /** \return the k nearest neighbors. */
+  /** \return the k nearest neighbors */
   Ints get_nearest_neighbors(unsigned int i, unsigned int k) const {
     IMP_OBJECT_LOG;
     set_was_used(true);
