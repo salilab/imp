@@ -1,5 +1,5 @@
-IMP Reference Guide
-===================
+%IMP Reference Guide
+====================
 
 This reference guide shows the modules, classes and functions that make
 up the %IMP API. It is targeted mainly at more advanced users and developers;
