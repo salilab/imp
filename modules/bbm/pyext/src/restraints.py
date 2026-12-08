@@ -428,7 +428,8 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
             self, root_hier, selection1, selection2, params,
             weight=1.0, label=None,
             resolution=IMP.bbm.interface_cluster.DEFAULT_RESOLUTION,
-            ambiguity="explicit", beta=1.0):
+            ambiguity="explicit", beta=1.0,
+            well=False, kd=None, depth=None, tail_fraction=0.75):
 
         """ PMI restraint that implements a Gaussian-VMF product mixture model
         for the degrees of freedom between two rigid bodies.
@@ -460,9 +461,31 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
 
         @param ambiguity "explicit" (default) when copies are in the
             selection, "single" when one copy of each species is restrainted,
-            and "all" when the restraint is applied once per copy
+            and "all" when every copy of the scarcer species must find a
+            partner of its own (both species with equal counts); the
+            surplus of the other species stays free. When both species
+            are saturated, or a species is paired with itself, every
+            interface satisfies two groups, so each group weighs 1/2 and
+            an interface counts once.
 
         @param beta
+
+        @param well False (default) for the original score, -log p(pose).
+            True for a plateaued well: the original score shifted by a
+            constant near the binding modes, decaying smoothly to 0 beyond
+            (see GaussianVMFMixturePairRestraint.set_well_depth()), so
+            that a pair far from its binding modes is not restrained.
+
+        @param kd Dissociation constant (M) that sets the well depth,
+            ln(V0 / Z_site) - ln(kd / 1 M). Only with well=True.
+
+        @param depth Well depth (kT), given directly. Only with well=True.
+            With neither kd nor depth, the depth comes from the geometry
+            of the binding modes alone, ln(V0 / Z_site): the narrower the
+            predictions, the deeper the well. It is the depth for kd = 1 M.
+
+        @param tail_fraction Fraction of the depth over which the well
+            follows the original score before turning into the tail.
         """
 
         self._include_in_rmf = True
@@ -492,6 +515,13 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
             )
         self.ambiguity = ambiguity
         self.beta = float(beta)
+
+        if not well and (kd is not None or depth is not None):
+            raise ValueError("kd and depth set the well depth; pass "
+                             "well=True to use them")
+        if kd is not None and depth is not None:
+            raise ValueError("Give either kd or depth, not both")
+        self.params = params
 
         # number of copies of each molecule
         n_copies = {name: len(mols) for name, mols in
@@ -561,6 +591,9 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
         # since it aligns onto ref_coords_0.
         self.copy_pairs = []
         ifaces = []
+        # the groove of a pair is its selection2 copy, identified by its
+        # particles (see GaussianVMFMixtureGrooveRestraint)
+        self._groove_keys = []
         for (a, psa), (b, psb) in itertools.product(zip(copies_0, ps_0),
                                                     zip(copies_1, ps_1)):
             # skip itself
@@ -568,6 +601,9 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
                     [p.get_particle_index() for p in psb]:
                 continue
             self.copy_pairs.append((a, b))
+            self._groove_keys.append(
+                tuple(sorted(int(p.get_particle_index())
+                             for p in psb)))
 
             # create interface object
             iface = IMP.bbm.RigidInterface(self.model, psa, psb)
@@ -588,6 +624,15 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
                 f"copies."
             )
 
+        # a species with itself: both sides select the same particles in
+        # every copy (molecule names alone would also match two different
+        # domains of one molecule)
+        keys_0 = {tuple(sorted(int(p.get_particle_index()) for p in ps))
+                  for ps in ps_0}
+        keys_1 = {tuple(sorted(int(p.get_particle_index()) for p in ps))
+                  for ps in ps_1}
+        self._self_pair = keys_0 == keys_1
+
         # how the pairs are grouped decides how many interfaces are driven:
         # one group is satisfied by whichever pair fits best, one group per
         # copy makes each of those copies find a partner of its own
@@ -607,9 +652,31 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
                 self.beta,
                 name if key is None else f"{name}_copy{key}"
             )
+            r.set_weight(self.group_weight)
 
             self._restraints.append(r)
             self.rs.add_restraint(r)
+        self._ifaces = ifaces
+
+        # the depth depends only on the binding modes, the same for every
+        # group
+        self.well_depth = None
+        self.tail_fraction = float(tail_fraction)
+        if well:
+            r0 = self._restraints[0]
+            if depth is not None:
+                self.well_depth = float(depth)
+            elif kd is not None:
+                self.well_depth = r0.get_depth_from_kd(float(kd))
+            else:
+                self.well_depth = r0.get_geometric_depth()
+            if self.well_depth <= 0.0:
+                raise ValueError(
+                    f"Well depth {self.well_depth:.2f} for {self.label} is "
+                    f"not positive: the binding modes are too broad to "
+                    f"define a well from their geometry. Give kd or depth.")
+            for r in self._restraints:
+                r.set_well_depth(self.well_depth, self.tail_fraction)
 
     def _pmi_item_fn(self, hier, item):
         """
@@ -638,6 +705,13 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
         only are converted into selections with a residue range
         """
         items = spec if isinstance(spec, list) else [spec]
+        for item in items:
+            if not isinstance(item, str) and len(item) == 4:
+                raise ValueError(
+                    f"{label} names copy {item[3]} of '{item[2]}', but "
+                    f"ambiguity={self.ambiguity!r} enumerates every copy. "
+                    f"Drop the copy index, or use ambiguity=\"explicit\"."
+                )
 
         counts = {n_copies.get(item if isinstance(item, str) else item[2], 1)
                   for item in items}
@@ -688,13 +762,15 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
         One group per copy makes that copy find a partner of its own, so
         the restraint is driven once for each.
         """
+        names_0 = self._get_molecule_names(selection1)
+        names_1 = self._get_molecule_names(selection2)
+        self.group_weight = 1.0
+
         if self.ambiguity in ("explicit", "single"):
             return [(None, list(range(len(self.copy_pairs))))]
 
-        names_0 = self._get_molecule_names(selection1)
-        names_1 = self._get_molecule_names(selection2)
-
-        if sorted(names_0) == sorted(names_1):
+        both_sides = False
+        if self._self_pair:
             # A species with itself. Saturating a role rather than a copy
             # would be wrong: with ordered pairs a chain leaves its last
             # member without a side-0 partner, so requiring one closes the
@@ -707,20 +783,50 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
                 for k in keys
             ]
         else:
-            # Saturate the species with fewer copies: it is the one that can
-            # be fully engaged. Saturating the more abundant side instead
-            # would demand more interfaces than there are partners to go
-            # round. Ties resolve to side 0, which is arbitrary but gives
-            # the same number of groups either way.
-            side = 0 if len(cidx_0) <= len(cidx_1) else 1
-            keys = cidx_0 if side == 0 else cidx_1
-            groups = [
-                (k, [i for i, pair in enumerate(self.copy_pairs)
-                     if pair[side] == k])
-                for k in keys
-            ]
+            # Saturate a species only if every one of its copies can have a
+            # partner of its own, i.e. if it has no more copies than the
+            # other. With 4 of A and 6 of B, every A binds and two B stay
+            # free; requiring every B to bind would force two of them onto
+            # an A that is already taken. With equal counts both species
+            # are saturated, so an unbound copy on either side is pulled
+            # towards a partner.
+            groups = []
+            both_sides = len(cidx_0) == len(cidx_1)
+            for side, cidx, names in ((0, cidx_0, names_0),
+                                      (1, cidx_1, names_1)):
+                other = cidx_1 if side == 0 else cidx_0
+                if len(cidx) > len(other):
+                    continue
+                # the two species can have the same copy indexes, so the
+                # keys carry the molecule name to tell their groups apart,
+                # and the side when both are domains of one molecule
+                label = "+".join(dict.fromkeys(names))
+                if dict.fromkeys(names_0) == dict.fromkeys(names_1):
+                    label += f".s{side + 1}"
+                groups += [
+                    (f"{label}.{k}",
+                     [i for i, pair in enumerate(self.copy_pairs)
+                      if pair[side] == k])
+                    for k in cidx
+                ]
 
-        return [(k, m) for k, m in groups if m]
+        # identical groups score the same interface twice: one copy of
+        # each species (A.0 and B.0), or two copies of a species with
+        # itself. Keep the first
+        seen, unique = set(), []
+        for k, m in groups:
+            if m and tuple(m) not in seen:
+                seen.add(tuple(m))
+                unique.append((k, m))
+
+        # Each bound interface satisfies two groups when both species are
+        # saturated, or both copies of a species with itself: each group
+        # then weighs 1/2, so an interface counts once, as with unequal
+        # counts. Not when deduplication left a single group (1:1, or two
+        # copies of a species with itself)
+        if (self._self_pair or both_sides) and len(unique) > 1:
+            self.group_weight = 0.5
+        return unique
 
     @staticmethod
     def _get_molecule_names(spec):
@@ -739,7 +845,7 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
         Returns a list of (group_key, [(copy_pair, probability), ...]).
         There is one group under ambiguity "explicit" and "single",
         whose probabilities sum to 1. Under "all" there is one group
-        per copy of the saturating species, each summing to 1 on its own,
+        per copy of each saturated species, each summing to 1 on its own,
         because each is scored independently.
         """
         out = []
@@ -760,11 +866,19 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
     def get_number_of_interfaces(self):
         """How many interfaces of this type the restraint drives
 
-        One under "explicit" and "single". Under "all" it is the number of
-        copies of the saturating species, i.e. the count set by whichever
-        species has fewer copies.
+        One under "explicit" and "single". Under "all" it is the smaller copy
+        count for two species, since every copy of the scarcer species gets
+        a partner, and half the copies, rounded up, for a species with
+        itself. This is not the number of groups: with equal counts both
+        species are grouped, and one interface satisfies two groups.
         """
-        return len(self.pair_groups)
+        if self.ambiguity != "all":
+            return 1
+        if self._self_pair:
+            n = len({c for pair in self.copy_pairs for c in pair})
+            return (n + 1) // 2
+        return min(len({a for a, b in self.copy_pairs}),
+                   len({b for a, b in self.copy_pairs}))
 
     def _check_resolution(self, resolution, params):
         """
@@ -836,6 +950,17 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
                 f"  parameters ({len(ref_seq)} residues): {ref_seq}"
             )
 
+    def evaluate(self):
+        """Evaluate the score of the restraint, with the group weights.
+
+        RestraintSet.unprotected_evaluate(), which RestraintBase uses,
+        ignores the weights of its members; scoring functions (and so
+        sampling) apply them.
+        """
+        self._label_is_set = True
+        return self.weight * sum(r.get_weight() * r.unprotected_evaluate(None)
+                                 for r in self._restraints)
+
     def get_output(self):
         output = {}
         score = self.evaluate()
@@ -857,3 +982,110 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
 
     def __repr__(self):
         return "GaussianVMFMixturePairRestraint_%s" % self.label
+
+
+class GaussianVMFMixtureGrooveRestraint(IMP.pmi.restraints.RestraintBase):
+    def __init__(self, pair_restraints, weight=1.0, label=None):
+        """ One motif per groove over several BBM pair restraints.
+
+        Each pair restraint (built with well=True) describes a motif
+        (selection1) binding a groove (selection2). Every copy pair is a
+        candidate motif in one groove; a groove holds at most one motif, so
+        candidates for the same groove compete instead of adding up:
+
+            score = sum_g -log(1 + sum_{c in g} (exp(-E_c) - 1))
+
+        A groove is one copy of a selection2, identified by its particles:
+        restraints whose selection2 select the same particles (e.g. two
+        motif types binding the same PDZ domain) share its grooves. Copy
+        pairs are all scored once each, whatever the ambiguity of the pair
+        restraint, and its copy-pair priors and beta are not used.
+
+        Add only this restraint to the model, not the pair restraints.
+
+        A groove holds one motif, but nothing here stops two grooves from
+        sitting on the same motif: that is left to excluded volume between
+        the groove domains (or to fixed grooves). Without it, e.g. in a
+        first sampling stage with no excluded volume, mobile grooves can
+        pile onto one motif.
+
+        @param pair_restraints GaussianVMFMixturePairRestraint objects, all
+            with well=True.
+        @param weight Weight for this restraint.
+        @param label Restraint label that is used in RMF and stat files.
+        """
+        self._include_in_rmf = True
+        if not pair_restraints:
+            raise ValueError("At least one pair restraint is required")
+        for pr in pair_restraints:
+            if pr.well_depth is None:
+                raise ValueError(f"{pr} has no well; build it with "
+                                 f"well=True")
+        labels = [pr.label for pr in pair_restraints]
+        if len(set(labels)) < len(labels):
+            raise ValueError(f"Pair restraint labels {labels} repeat; give "
+                             f"each a label of its own, they name its "
+                             f"output")
+        self.model = pair_restraints[0].model
+        if any(pr.model is not self.model for pr in pair_restraints):
+            raise ValueError("The pair restraints belong to different "
+                             "models")
+        if label is None:
+            label = "+".join(labels)
+        name = "GaussianVMFMixtureGrooveRestraint_%s" % label
+        super().__init__(self.model, name=name, label=label, weight=weight)
+
+        # one C++ pair restraint per definition, over all its copy pairs
+        groove_of = {}
+        self.pair_restraints = list(pair_restraints)
+        self._pairs, grooves = [], []
+        for pr in pair_restraints:
+            n = len(pr._ifaces)
+            p = pr.params
+            r = IMP.bbm.GaussianVMFMixturePairRestraint(
+                self.model, pr._ifaces, [1.0 / n] * n, p.weights,
+                p.mu_q, p.kappa, p.mu_t, p.sigma, 1.0,
+                f"{name}_{pr.label}")
+            r.set_well_depth(pr.well_depth, pr.tail_fraction)
+            self._pairs.append(r)
+            grooves.append([groove_of.setdefault(k, len(groove_of))
+                            for k in pr._groove_keys])
+        self._grooves = grooves
+
+        self.restraint = IMP.bbm.GaussianVMFMixtureGrooveRestraint(
+            self.model, self._pairs, grooves, name)
+        self.rs.add_restraint(self.restraint)
+
+    def get_number_of_grooves(self):
+        return self.restraint.get_number_of_grooves()
+
+    def get_groove_occupancies(self):
+        """Probability that each groove holds a motif"""
+        return list(self.restraint.get_groove_occupancies())
+
+    def get_bound_motifs(self):
+        """Expected number of bound motifs of each pair restraint
+
+        Returns a list of (label, number), in the order given.
+        """
+        occ = list(self.restraint.get_candidate_occupancies())
+        out, i = [], 0
+        for pr in self.pair_restraints:
+            n = len(pr._ifaces)
+            out.append((pr.label, sum(occ[i:i + n])))
+            i += n
+        return out
+
+    def get_output(self):
+        output = {}
+        score = self.evaluate()
+        output["_TotalScore"] = str(score)
+        output["GaussianVMFMixtureGrooveScore_" + self.label] = str(score)
+        output["GaussianVMFMixtureGrooveOccupied_" + self.label] = \
+            "%.3f" % sum(self.get_groove_occupancies())
+        for lab, n in self.get_bound_motifs():
+            output["GaussianVMFMixtureGrooveBound_" + lab] = "%.3f" % n
+        return output
+
+    def __repr__(self):
+        return "GaussianVMFMixtureGrooveRestraint_%s" % self.label

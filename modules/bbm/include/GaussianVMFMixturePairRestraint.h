@@ -22,6 +22,13 @@ IMPBBM_BEGIN_NAMESPACE
 #define BESSEL_I_XMIN 0.1
 #define BESSEL_I_XMAX 750.0
 
+//! Standard-state volume (A^3) of one molecule at 1 M, 1 / (N_A * 1e-27)
+#define BBM_STANDARD_VOLUME 1660.5390666
+
+//! Default fraction of the well depth over which the well follows the
+//! original score before it turns into the tail
+#define BBM_DEFAULT_TAIL_FRACTION 0.75
+
 
 class IMPBBMEXPORT GaussianVMFMixturePairRestraint : public Restraint {    
     public:
@@ -60,6 +67,57 @@ class IMPBBMEXPORT GaussianVMFMixturePairRestraint : public Restraint {
         //! protein-protein interaction
         Floats get_copy_pair_probabilities() const;
 
+        /** \name Plateaued well (optional; off by default)
+            By default the restraint scores -log p(pose), which keeps
+            rising with the distance from the binding modes. With a well
+            depth set, each copy pair c scores instead
+            \f[
+            E_c = -\epsilon + \Delta_c \quad (\Delta_c \le \Delta_t),
+            \qquad
+            E_c = -(\epsilon - \Delta_t)
+                  e^{-(\Delta_c - \Delta_t)/(\epsilon - \Delta_t)}
+                  \quad (\Delta_c > \Delta_t)
+            \f]
+            with \f$\Delta_c = u_c - u_{min} \ge 0\f$ the original score
+            above its best pose and \f$\Delta_t = f \epsilon\f$. Inside
+            the well the score is the original one shifted by a constant;
+            beyond, it decays smoothly (value and slope continuous) to 0,
+            so a pair far from its binding modes is not restrained. The
+            copy pairs combine as
+            \f$-\frac{1}{\beta}\log\sum_c \pi_c e^{-\beta E_c}\f$.
+            @{
+        */
+        //! Turn the well on, with depth epsilon (kT) and tail fraction f
+        //! (0 < f < 1)
+        void set_well_depth(double depth,
+                            double tail_fraction=BBM_DEFAULT_TAIL_FRACTION);
+        //! Back to the original score
+        void clear_well() { has_well_ = false; }
+        bool get_has_well() const { return has_well_; }
+        double get_well_depth() const { return well_depth_; }
+        double get_tail_fraction() const { return tail_fraction_; }
+        //! The mixture log-likelihood (without the normalization
+        //! constant) at the best binding-mode centre; Delta_c is measured
+        //! from it
+        double get_log_peak() const { return log_peak_; }
+
+        //! log of the bound-state volume of the binding modes, Z_site (A^3
+        //! times the fraction of rotation space): exp(u_min) / pi^2
+        double get_log_site_volume() const;
+        //! Depth from the geometry of the binding modes alone,
+        //! ln(V0 / Z_site), V0 the volume per molecule at 1 M. It is the
+        //! depth for a dissociation constant of 1 M
+        double get_geometric_depth() const;
+        //! Depth for a dissociation constant kd (M):
+        //! ln(V0 / Z_site) - ln(kd / 1 M)
+        double get_depth_from_kd(double kd) const;
+
+        //! Delta_c, the original score of each copy pair above its minimum
+        Floats get_pose_excesses() const;
+        //! E_c, the well energy of each copy pair (requires a well)
+        Floats get_well_energies() const;
+        /** @} */
+
         IMP_OBJECT_METHODS(GaussianVMFMixturePairRestraint);
     
     private:
@@ -75,11 +133,27 @@ class IMPBBMEXPORT GaussianVMFMixturePairRestraint : public Restraint {
         unsigned int num_components_; 
         double logconst_;
 
+        // the plateaued well; log_peak_ is the mixture log-likelihood
+        // (without logconst_) at the best binding-mode centre
+        bool has_well_;
+        double well_depth_;
+        double tail_fraction_;
+        double log_peak_;
+
         void init(const Floats &pair_priors);
 
         double get_distance_measure(
             const algebra::Transformation3D tr,
             const unsigned int i) const;
+
+        double get_distance_measure(
+            const algebra::Vector4D &q, const algebra::Vector3D &t,
+            const unsigned int i) const;
+
+        //! Mixture log-likelihood of a pose (rotation q, translation t),
+        //! without logconst_
+        double get_log_mixture(const algebra::Vector4D &q,
+                               const algebra::Vector3D &t) const;
 
         //! Log-likelihood of one copy pair, marginalized over the binding
         //! modes
@@ -87,7 +161,23 @@ class IMPBBMEXPORT GaussianVMFMixturePairRestraint : public Restraint {
 
         Floats get_weighted_log_terms() const;
 };
-        
+
+IMP_OBJECTS(GaussianVMFMixturePairRestraint, GaussianVMFMixturePairRestraints);
+
+//! Plateaued well energy for an excess delta over the best pose (see
+//! GaussianVMFMixturePairRestraint::set_well_depth())
+inline double get_plateaued_well_energy(
+        double delta, double depth,
+        double tail_fraction=BBM_DEFAULT_TAIL_FRACTION) {
+    const double d = std::max(delta, 0.0);
+    const double dt = tail_fraction * depth;
+    if (d <= dt) {
+        return -depth + d;
+    }
+    const double a = depth - dt;
+    return -a * std::exp(-(d - dt) / a);
+}
+
 
 // calculate log safely by accounting for 0 or small -ve input
 inline double safe_log(double x) {

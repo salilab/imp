@@ -2,6 +2,9 @@ IMP_SWIG_VALUE(IMP::bbm, RigidInterface, RigidInterfaces);
 
 IMP_SWIG_OBJECT(IMP::bbm,
     GaussianVMFMixturePairRestraint, GaussianVMFMixturePairRestraints);
+IMP_SWIG_OBJECT(IMP::bbm,
+    GaussianVMFMixtureGrooveRestraint, GaussianVMFMixtureGrooveRestraints);
 
 %include "IMP/bbm/RigidInterface.h"
 %include "IMP/bbm/GaussianVMFMixturePairRestraint.h"
+%include "IMP/bbm/GaussianVMFMixtureGrooveRestraint.h"
