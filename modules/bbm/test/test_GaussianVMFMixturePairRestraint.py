@@ -18,7 +18,7 @@ import IMP.bbm.restraints
 # when performing the test.
 # These are absolute values that were last regenerated when the pose
 # translation moved from the alignment transform to the difference of centroids.
-TF_LOG_PROBS = [-18.570402145385742, -18.564451217651367]
+TF_LOG_PROBS = [-19.2635498046875, -19.257598876953125]
 IMPL_ATOL = 1e-4
 
 # Models 1 and 2 are different structures of the same complex, so their

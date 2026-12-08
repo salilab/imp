@@ -102,7 +102,7 @@ class IMPBBMEXPORT GaussianVMFMixturePairRestraint : public Restraint {
         double get_log_peak() const { return log_peak_; }
 
         //! log of the bound-state volume of the binding modes, Z_site (A^3
-        //! times the fraction of rotation space): exp(u_min) / pi^2
+        //! times the fraction of rotation space): exp(u_min) / (2 pi^2)
         double get_log_site_volume() const;
         //! Depth from the geometry of the binding modes alone,
         //! ln(V0 / Z_site), V0 the volume per molecule at 1 M. It is the
@@ -182,6 +182,36 @@ inline double get_plateaued_well_energy(
 // calculate log safely by accounting for 0 or small -ve input
 inline double safe_log(double x) {
     return std::log(std::max(EPS, x));
+}
+
+/** log(cosh(x)), computed without overflowing.
+
+    This is the rotational term of the antipodally symmetric VMF. A unit
+    quaternion and its negative are the same rotation, but the VMF density
+    is not antipodally symmetric, so p(q) and p(-q) differ: with the plain
+    exponent kappa*(q.mu) the same physical pose scores +kappa or -kappa
+    depending only on which of the two equivalent quaternions the pose
+    extraction happened to produce. Canonicalizing to q0 >= 0 does not fix
+    it, because the q0 == 0 equator stays double covered, which is exactly
+    where a binding mode near a 180 degree relative rotation sits.
+
+    Replacing the component density by the equal-weight mixture
+    0.5*VMF(mu) + 0.5*VMF(-mu) removes the asymmetry:
+
+        0.5*exp(kappa*q.mu) + 0.5*exp(-kappa*q.mu) = cosh(kappa*q.mu)
+
+    so the exponent becomes log(cosh(kappa*q.mu)). Both halves are proper
+    VMF densities, so the mixture still integrates to 1 and the
+    normalizing constant logconst_ is unchanged.
+
+    Direct std::log(std::cosh(x)) overflows for |x| beyond about 710, and
+    kappa*(q.mu) reaches that for a sharply peaked mode. Factoring out
+    exp(|x|) gives log(cosh(x)) = |x| + log1p(exp(-2|x|)) - log(2), which
+    is exact at x = 0 and degrades gracefully to |x| for large |x|.
+*/
+inline double log_cosh(const double x) {
+    const double ax = std::abs(x);
+    return ax + std::log1p(std::exp(-2.0 * ax)) - std::log(2.0);
 }
 
 /** calculate the log of modified bessel function of first kind

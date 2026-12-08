@@ -110,7 +110,7 @@ class WellTests(IMP.test.TestCase):
         self.assertFalse(r.get_has_well())
         s0 = r.unprotected_evaluate(None)
         # the value stored by test_GaussianVMFMixturePairRestraint
-        self.assertAlmostEqual(-s0, -18.570402145385742, delta=1e-4)
+        self.assertAlmostEqual(-s0, -19.2635498046875, delta=1e-4)
         r.set_well_depth(5.0)
         self.assertNotEqual(r.unprotected_evaluate(None), s0)
         r.clear_well()
@@ -163,15 +163,15 @@ class WellTests(IMP.test.TestCase):
         self.assertAlmostEqual(well, 0.0, delta=1e-6)
 
     def test_geometric_depth_single_mode(self):
-        """ln Z_site = ln[(2 pi)^1.5 prod sigma] + ln[4 I1(k) / (k e^k)]"""
+        """ln Z_site = ln[(2 pi)^1.5 prod sigma] + ln[2 I1(k) / (k cosh k)]"""
         iface = self._iface()
         for sigma, kappa in (((3.0, 3.0, 3.0), 50.0),
                              ((1.0, 2.0, 4.0), 5.0),
                              ((0.5, 0.5, 0.5), 300.0)):
             r = self._fitted([iface], (0, 0, 0), sigma, kappa)
             ln_t = 1.5 * math.log(2 * math.pi) + sum(map(math.log, sigma))
-            ln_r = (math.log(4.0) + math.log(scipy.special.ive(1, kappa))
-                    - math.log(kappa))
+            ln_r = (math.log(2.0) + math.log(scipy.special.ive(1, kappa))
+                    + kappa - math.log(kappa) - IMP.bbm.log_cosh(kappa))
             self.assertAlmostEqual(r.get_log_site_volume(), ln_t + ln_r,
                                    delta=1e-6)
             self.assertAlmostEqual(r.get_geometric_depth(),
@@ -188,9 +188,9 @@ class WellTests(IMP.test.TestCase):
         rng = np.random.default_rng(0)
         q = rng.normal(size=(400000, 4))
         q /= np.linalg.norm(q, axis=1)[:, None]
-        # each rotation is q and -q; the well holds one of them, so the
-        # fraction of rotations is twice the fraction of S^3
-        frac = 2.0 * np.mean(np.exp(kappa * (q @ mu - 1.0)))
+        # the symmetric VMF scores q and -q alike, so the fraction of
+        # rotations is the fraction of S^3
+        frac = np.mean(np.cosh(kappa * (q @ mu)) / np.cosh(kappa))
         ln_t = 1.5 * math.log(2 * math.pi) + sum(map(math.log, sigma))
         self.assertAlmostEqual(r.get_log_site_volume() - ln_t,
                                math.log(frac), delta=0.02)

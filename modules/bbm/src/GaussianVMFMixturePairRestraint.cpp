@@ -116,12 +116,12 @@ void GaussianVMFMixturePairRestraint::set_well_depth(double depth,
 
 
 double GaussianVMFMixturePairRestraint::get_log_site_volume() const {
-    // Z_site = int exp(-(u - u_min)) d(pose) / |SO(3)| = exp(u_min) / pi^2,
-    // since the density integrates to 1 over R^3 x S^3. The VMF here puts
-    // its mass on one of the two quaternions of each rotation, so rotation
-    // space is half of S^3 (pi^2 of its 2 pi^2)
+    // Z_site = int exp(-(u - u_min)) d(pose) / |S^3| = exp(u_min) / (2 pi^2),
+    // since the density integrates to 1 over R^3 x S^3. The symmetric VMF
+    // (log_cosh) gives q and -q the same density, so the fraction of
+    // rotations in the well is its fraction of S^3
     const double u_min = -(logconst_ + log_peak_);
-    return u_min - 2.0 * std::log(algebra::PI);
+    return u_min - std::log(2.0) - 2.0 * std::log(algebra::PI);
 }
 
 
@@ -279,7 +279,11 @@ Float GaussianVMFMixturePairRestraint::get_distance_measure(
     const algebra::Vector4D &q, const algebra::Vector3D &t,
     const unsigned int i) const {
 
-    // rotation
+    // rotation. The component is the antipodally symmetric VMF,
+    // 0.5*VMF(mu) + 0.5*VMF(-mu) = cosh(kappa*q.mu) up to the shared
+    // normalizer, so that q and -q -- the same rotation -- always score
+    // the same. See log_cosh() in the header for why this is needed and
+    // why logconst_ does not change.
     const double d_rot = q * mu_q_[i];
     
     // translation
@@ -290,7 +294,7 @@ Float GaussianVMFMixturePairRestraint::get_distance_measure(
         d_trans += (y[j] * y[j]) / (sigma_[j]*sigma_[j] + EPS);
     }
 
-    return kappa_ * d_rot - 0.5 * d_trans;
+    return log_cosh(kappa_ * d_rot) - 0.5 * d_trans;
 }
 
 
