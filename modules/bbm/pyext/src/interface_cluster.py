@@ -954,13 +954,15 @@ class GaussianVMFMixtureModel(tf.Module):
         self._init_method = "kmeans"
         self.init_dict(params)
 
-    def init_dbscan(self, data, **kwargs):
+    def init_dbscan(self, data, weight_policy="learn", **kwargs):
         """
         Initialize the parameters using dbscan clustering on the intitial data
         (as extracted from a InterfacePoseEnsemble object)
 
         Args:
             data (numpy ndarray): 2D array containing interface poses.
+
+            weight_policy (str): Must be learn (Uniform weights; optimized), population (Proportional to DBSCAN populations; optimized), or fixed (Proportional to DBSCAN populations; fixed)
 
             kwargs (dict): Any other kwargs will be passed on to the DBScan
             API from sklearn.cluster
@@ -1007,7 +1009,18 @@ class GaussianVMFMixtureModel(tf.Module):
 
         # weights
         # params["weights"] = np.array([s/sum(sizes) for s in sizes])
-        params["weights"] = np.ones(n_clusters) / n_clusters
+        if weight_policy not in ("learn", "population", "fixed"):
+            raise ValueError("weight_policy must be learn, population, or fixed")
+        if n_clusters == 0:
+            raise ValueError("DBSCAN found no clusters; adjust eps/min_samples")
+        # DBSCAN outliers are excluded from population normalization.
+        self.dbscan_cluster_sizes = np.asarray(sizes, dtype=int)
+        self.dbscan_population_weights = self.dbscan_cluster_sizes.astype(float)
+        self.dbscan_population_weights /= self.dbscan_population_weights.sum()
+        if weight_policy in ("population", "fixed"):
+            params["weights"] = self.dbscan_population_weights.copy()
+        else:
+            params["weights"] = np.ones(n_clusters) / n_clusters
 
         # cluster centers and std. deviations
         mu_q, mu_t = [], []
@@ -1251,7 +1264,7 @@ class GeneralizedExpectationMaximization:
         lr=LR, lrq=LRQ, M_steps=1,
         check=False, check_tol=CHECK_TOL,
         early_stop=True, conv_tol=CONV_TOL,
-        use_riemopt=False
+        use_riemopt=False, weight_policy="learn"
     ):
 
         """
@@ -1300,6 +1313,7 @@ class GeneralizedExpectationMaximization:
             "check": check, "check_tol": check_tol,
             "early_stop": early_stop, "conv_tol": conv_tol
         }
+        self._config["weight_policy"] = weight_policy
 
         self.model = model
         self.data = tf.cast(data, dtype=TF_DTYPE)
@@ -1307,8 +1321,18 @@ class GeneralizedExpectationMaximization:
 
         self.vardict = {v.name.split(":0")[0]: v
                         for v in self.model.trainable_variables}
+        if weight_policy not in ("learn", "population", "fixed"):
+            raise ValueError("weight_policy must be learn, population, or fixed")
+        if weight_policy == "fixed":
+            # Exclude the transformed categorical-weight variables from Adam updates.
+            frozen_ids = {id(v) for v in self.model.weights.trainable_variables}
+            model_ids = {id(v) for v in self.vardict.values()}
+            if not frozen_ids or not (frozen_ids & model_ids):
+                raise RuntimeError("Could not locate mixture-weight variables to freeze")
+        else:
+            frozen_ids = set()
         self._other_vars = [v for vname, v in self.vardict.items()
-                            if vname != "mu_q"]
+                            if vname != "mu_q" and id(v) not in frozen_ids]
 
         self._use_riemopt = use_riemopt
 

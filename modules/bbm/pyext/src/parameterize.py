@@ -170,7 +170,7 @@ def params_from_inferred_binding_modes(
     lr=LR, lrq=LRQ, check_tol=CHECK_TOL, conv_tol=CONV_TOL,
     n_m_steps=N_M_STEPS, n_steps=N_STEPS,
     write_json=False,
-    **kwargs
+    weight_policy="learn", **kwargs
 ):
 
     """
@@ -274,12 +274,14 @@ def params_from_inferred_binding_modes(
     # build mixture model with dbscan init
     mm = ifc.GaussianVMFMixtureModel()
     mm.init_dbscan(
+        weight_policy=weight_policy,
         data=poses, eps=dbscan_eps, min_samples=dbscan_min_samples
     )
     mm.build()
 
     # max likelihood estimation of gvmf mixture model params
     gem = ifc.GeneralizedExpectationMaximization(
+        weight_policy=weight_policy,
         model=mm, data=poses, out_prefix=out_prefix,
         lr=lr, lrq=lrq, M_steps=n_m_steps,
         check=True, check_tol=check_tol,
