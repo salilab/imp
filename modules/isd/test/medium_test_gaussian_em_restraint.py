@@ -7,6 +7,7 @@ import IMP.test
 import numpy as np
 from math import pi, sqrt, exp, log
 import pickle
+import sys
 
 
 def create_test_points(mu, radii):
@@ -250,6 +251,42 @@ class Tests(IMP.test.TestCase):
                 self.assertXYZDerivativesInTolerance(
                     self.sf, d, tolerance=1e-2, percentage=10.0)
         self.gem.set_slope(0.0)
+
+    def test_gem_score_no_overlap(self):
+        """Test that GMM score is capped if model and data do not overlap"""
+        # Suppress warnings (we don't use the objects set up above)
+        self.sf.set_was_used(True)
+        self.gem.set_was_used(True)
+        reset_coords(self.model_ps, self.orig_coords)
+        # Move the model far away from the density, beyond the cutoff
+        for p in self.model_ps:
+            d = IMP.core.XYZ(p)
+            d.set_coordinates(d.get_coordinates()
+                              + IMP.algebra.Vector3D(1000., 0., 0.))
+        psigma = IMP.Particle(self.m)
+        IMP.isd.Scale.setup_particle(psigma, 1.0)
+        slope = 0.1
+        gem = IMP.isd.GaussianEMRestraint(self.m, self.model_ps,
+                                          self.density_ps, psigma,
+                                          0., 0., slope, True, False)
+        sf = IMP.core.RestraintsScoringFunction([gem])
+        score = sf.evaluate(True)
+        self.assertAlmostEqual(gem.get_cross_correlation_coefficient(), 0.,
+                               delta=1e-8)
+        # Score should be -log(DBL_MIN) plus the slope term
+        slope_score = slope * sum(
+            IMP.core.get_distance(IMP.core.XYZ(mp), IMP.core.XYZ(dp))
+            for mp in self.model_ps for dp in self.density_ps)
+        self.assertAlmostEqual(score,
+                               -log(sys.float_info.min) + slope_score,
+                               delta=1e-2)
+        # Derivatives should be finite, from the slope term only
+        for p in self.model_ps:
+            d = IMP.core.XYZ(p)
+            self.assertTrue(np.all(np.isfinite(list(d.get_derivatives()))))
+            self.assertXYZDerivativesInTolerance(
+                sf, d, tolerance=1e-2, percentage=10.0)
+        reset_coords(self.model_ps, self.orig_coords)
 
     def test_rasterize(self):
         """Test making a map from a GMM"""

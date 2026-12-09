@@ -13,6 +13,8 @@
 #include <IMP/algebra/BoundingBoxD.h>
 #include <IMP/algebra/vector_generators.h>
 #include <IMP/isd/em_utilities.h>
+#include <algorithm>
+#include <limits>
 
 IMPISD_BEGIN_NAMESPACE
 
@@ -216,14 +218,27 @@ double GaussianEMRestraint::unprotected_evaluate(DerivativeAccumulator *accum)
 
   /* distance calculation */
   cross_correlation_ = 2*md_score.sum/(mm_score.sum+dd_score);
-  double log_score=-std::log(cross_correlation_) + slope_score;
+  // If there is no overlap at all between model and data (e.g. the model
+  // lies entirely outside of the density cutoff) the cross correlation is
+  // zero and -log would be infinite; clamp it to the smallest positive
+  // double instead so that samplers can still compare (and move out of)
+  // such configurations
+  const double min_cc = std::numeric_limits<double>::min();
+  bool clamped = !(cross_correlation_ > min_cc);
+  double log_score = -std::log(std::max(cross_correlation_, min_cc))
+                     + slope_score;
 
   /* energy calculation */
 
   if (accum){
     for (ParticleIndexes::const_iterator it=model_ps_.begin();
          it!=model_ps_.end();++it){
-      if (IMP::isinf(log_score) || log_score==0.0) {
+      if (clamped) {
+        // Only the slope term contributes
+        algebra::Vector3D d(slope_md[*it].sum[0], slope_md[*it].sum[1],
+                            slope_md[*it].sum[2]);
+        core::XYZ(get_model(),*it).add_to_derivatives(d, *accum);
+      } else if (IMP::isinf(log_score) || log_score==0.0) {
         core::XYZ(get_model(),*it).add_to_derivatives(algebra::Vector3D(0,0,0),
                                                       *accum);
       }

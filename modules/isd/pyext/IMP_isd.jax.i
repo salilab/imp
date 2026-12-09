@@ -417,7 +417,13 @@
             else:
                 dd = dd_score
 
-            score = -jnp.log(2. * md_score / (mm_score + dd))
+            # Clamp the cross correlation (as in the C++ implementation) so
+            # that the score is not infinite if there is no overlap between
+            # model and data. Use the smallest value for the float type
+            # actually used (float32 by default in JAX), since the float64
+            # value would underflow to zero.
+            cc = 2. * md_score / (mm_score + dd)
+            score = -jnp.log(jnp.maximum(cc, jnp.finfo(cc.dtype).tiny))
             if slope > 0.:
                 # Clamp the distance so that the gradient is not NaN for
                 # coincident model and density particles

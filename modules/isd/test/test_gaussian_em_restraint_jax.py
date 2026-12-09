@@ -151,6 +151,36 @@ class Tests(IMP.test.TestCase):
         self.assertAlmostEqual(exp_score, jax_score,
                                delta=1e-5 * abs(exp_score))
 
+    def test_jax_no_overlap(self):
+        """Test JAX GaussianEMRestraint with no model-data overlap"""
+        slope = 0.1
+        m, model_ps, density_ps, r = self.make_system(
+            model_cutoff=0., density_cutoff=0., slope=slope)
+        # Move the model far away from the density, beyond the cutoff
+        for p in model_ps:
+            IMP.core.transform(IMP.core.RigidBody(p),
+                               IMP.algebra.Transformation3D(
+                                   IMP.algebra.Vector3D(1000., 0., 0.)))
+        sf = IMP.core.RestraintsScoringFunction([r])
+        sf.evaluate(True)
+        cpp_derivs = np.array([IMP.core.XYZ(p).get_derivatives()
+                               for p in model_ps])
+        jax_score, jax_derivs = self.get_jax_score_and_derivs(r, model_ps)
+        # Score should be finite: the cross correlation is clamped to the
+        # smallest float (which depends on the precision JAX is using)
+        tiny = jax.numpy.finfo(jax.numpy.asarray(1.).dtype).tiny
+        slope_score = slope * sum(
+            IMP.core.get_distance(IMP.core.XYZ(mp), IMP.core.XYZ(dp))
+            for mp in model_ps for dp in density_ps)
+        exp_score = -np.log(float(tiny)) + slope_score
+        self.assertAlmostEqual(jax_score, exp_score,
+                               delta=1e-5 * abs(exp_score))
+        # Derivatives should be finite, from the slope term only
+        self.assertTrue(np.all(np.isfinite(jax_derivs)))
+        scale = np.max(np.abs(cpp_derivs))
+        self.assertLess(np.max(np.abs(cpp_derivs - jax_derivs)),
+                        1e-4 * scale)
+
     def test_jax_weight(self):
         """Test that JAX GaussianEMRestraint respects restraint weight"""
         m, model_ps, density_ps, r = self.make_system()
