@@ -26,8 +26,8 @@ class RestraintBase:
                     This is used for outputs and particle/restraint names
                     and should be set by the child class.
         @param label A unique label to be used in outputs and
-                     particle/restraint names.
-        @param weight The weight to apply to all internal restraints.
+                     particle/restraint names
+        @param weight The weight to apply to all internal restraints
         @param restraint_set_class The class to use for the restraint set
         """
         self.model = m
@@ -183,7 +183,7 @@ class _RestraintNuisanceMixin:
 class _NuisancesBase:
 
     """This base class is used to provide nuisance setup and interface
-    for the ISD cross-link restraints"""
+    for the ISD cross-link restraints."""
 
     sigma_dictionary = {}
     psi_dictionary = {}

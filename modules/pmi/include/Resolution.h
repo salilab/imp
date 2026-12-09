@@ -1,8 +1,8 @@
 /**
  *  \file IMP/pmi/Resolution.h
- *  \brief A decorator for particles with resolution
+ *  \brief A decorator for particles with resolution.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPPMI_RESOLUTION_H
@@ -17,7 +17,7 @@
 
 IMPPMI_BEGIN_NAMESPACE
 
-//! Add resolution to a particle
+//! Add resolution to a particle.
 /** The resolution of the particle is assumed to be in number of residues
     (see \ref pmi_resolution).
  */

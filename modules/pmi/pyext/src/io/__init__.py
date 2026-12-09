@@ -1,5 +1,5 @@
 """@namespace IMP.pmi.io
-   Utility classes and functions for reading and storing PMI files
+   Utility classes and functions for reading and storing PMI files.
 """
 
 import IMP
@@ -24,7 +24,7 @@ def parse_dssp(dssp_fn, limit_to_chains='', name_map=None):
     @param limit_to_chains Only read/return these chain IDs
     @param name_map If passed, return tuples organized by molecule name
            (name_map should be a dictionary with chain IDs as keys and
-           molecule names as values).
+           molecule names as values)
 
     @return a dictionary with keys 'helix', 'beta', 'loop'.
             Each contains a list of SSEs.
@@ -132,7 +132,8 @@ def save_best_models(model, out_dir, stat_files,
     """Given a list of stat files, read them all and find the best models.
     Save to a single RMF along with a stat file.
     @param model The IMP Model
-    @param out_dir The output directory. Will save 3 files (RMF, stat, summary)
+    @param out_dir The output directory. Will save 3 files (RMF, stat,
+    summary).
     @param stat_files List of all stat files to collect
     @param number_of_best_scoring_models Num best models to gather
     @param get_every Skip frames
@@ -564,7 +565,7 @@ class _TotalScorer:
 
 
 class TotalScoreOutput:
-    """A helper output for model evaluation"""
+    """A helper output for model evaluation."""
     def __init__(self, total_score_obj):
         self._total_score_obj = total_score_obj
 

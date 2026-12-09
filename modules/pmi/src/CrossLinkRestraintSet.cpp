@@ -1,8 +1,8 @@
 /**
- *  \file IMP/pmi/CrossLinkRestraintSet.cpp
+ *  \file CrossLinkRestraintSet.cpp
  *  \brief A RestraintSet subclass to track cross-link metadata.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

@@ -19,9 +19,9 @@ import warnings
 class ConnectivityRestraint:
 
     '''
-    generate a connectivity restraint between domains
-    setting up the restraint
-    example:
+    Generate a connectivity restraint between domains.
+
+    Setting up the restraint, for example:
     sel1 = IMP.atom.Selection(root_hier, molecule="Rpb3",
                               residue_indexes=range(1,100))
     sel2 = IMP.atom.Selection(root_hier, molecule="Rpb4",
@@ -78,8 +78,9 @@ class ConnectivityRestraint:
 class CompositeRestraint:
 
     '''
+    Set up a composite restraint, wrapping an IMP::pmi::CompositeRestraint.
     handleparticles a list of particles
-    compositeparticles is a list of list of particles
+    compositeparticles is a list of list of particles.
     '''
 
     def __init__(self, handle_particles, composite_particles, cut_off=5.0,
@@ -137,9 +138,9 @@ class CompositeRestraint:
 class AmbiguousCompositeRestraint:
 
     '''
-    this restraint allows ambiguous cross-linking between multiple copies
-    excluding between symmetric copies
-    It allows name ambiguity
+    This restraint allows ambiguous cross-linking between multiple copies
+    excluding between symmetric copies.
+    It allows name ambiguity.
     '''
 
     def __init__(self, root_hier, restraints_file, cut_off=5.0, lam=1.0,
@@ -460,8 +461,9 @@ class SimplifiedPEMAP:
 class SetupConnectivityNetworkRestraint:
 
     '''
-    generates and wraps a IMP.pmi.ConnectivityRestraint between domains
-    example:
+    Generate and wrap an IMP.pmi.ConnectivityRestraint between domains.
+
+    For example:
     cr=restraints.ConnectivityNetworkRestraint(
         simo,["CCC",(1,100,"TTT"),(100,150,"AAA")])
     cr.add_to_model()
@@ -526,15 +528,16 @@ class SetupConnectivityNetworkRestraint:
 class ConnectivityNetworkRestraint(IMP.Restraint):
 
     '''
-    a python restraint that computes the score for a composite of proteins
+    A python restraint that computes the score for a composite of proteins.
     Authors: G. Bouvier, R. Pellarin. Pasteur Institute.
     '''
 
     def __init__(self, m, slope=1.0, theta=0.0, plateau=0.0000000001,
                  linear_slope=0.015):
         '''
-        input a list of particles, the slope and theta of the sigmoid potential
-        theta is the cutoff distance for a protein-protein contact
+        Input a list of particles, the slope and theta of the sigmoid
+        potential.
+        theta is the cutoff distance for a protein-protein contact.
         '''
         # Import networkx here so that we don't introduce it as a dependency
         # for *every* proteomics restraint, only this one
@@ -560,7 +563,7 @@ class ConnectivityNetworkRestraint(IMP.Restraint):
 
     def get_full_graph(self):
         '''
-        get the full graph of distances between every particle pair
+        Get the full graph of distances between every particle pair.
         '''
         import scipy.spatial
         pdist_array = numpy.array(
@@ -573,7 +576,7 @@ class ConnectivityNetworkRestraint(IMP.Restraint):
 
     def get_minimum_spanning_tree(self):
         """
-        return the minimum spanning tree
+        Return the minimum spanning tree.
         """
         graph = self.get_full_graph()
         graph = self.networkx.minimum_spanning_tree(graph)
@@ -581,8 +584,8 @@ class ConnectivityNetworkRestraint(IMP.Restraint):
 
     def sigmoid(self, x):
         '''
-        a sigmoid function that scores the probability of a contact
-        between two proteins
+        A sigmoid function that scores the probability of a contact
+        between two proteins.
         '''
         # return 1 - (x)**self.slope/ float(((x)**self.slope +
         # self.theta**self.slope))
@@ -606,14 +609,15 @@ class ConnectivityNetworkRestraint(IMP.Restraint):
 class FuzzyBoolean:
 
     '''
-    Fully Ambiguous Restraint that can be built using boolean logic
+    Fully Ambiguous Restraint that can be built using boolean logic.
     R. Pellarin. Pasteur Institute.
     '''
 
     def __init__(self, p1, operator=None, p2=None):
         '''
-        input a list of particles, the slope and theta of the sigmoid potential
-        theta is the cutoff distance for a protein-protein contact
+        Input a list of particles, the slope and theta of the sigmoid
+        potential.
+        theta is the cutoff distance for a protein-protein contact.
         '''
         if isinstance(p1, FuzzyBoolean) and isinstance(p2, FuzzyBoolean):
             self.operations = [p1, operator, p2]
@@ -646,7 +650,7 @@ class FuzzyBoolean:
 class FuzzyRestraint(IMP.Restraint):
 
     '''
-    Fully Ambiguous Restraint that can be built using boolean logic
+    Fully Ambiguous Restraint that can be built using boolean logic.
     R. Pellarin. Pasteur Institute.
     '''
     plateau = 0.00000000000001
@@ -656,8 +660,9 @@ class FuzzyRestraint(IMP.Restraint):
 
     def __init__(self, m, p1, p2, operator=None):
         '''
-        input a list of particles, the slope and theta of the sigmoid potential
-        theta is the cutoff distance for a protein-protein contact
+        Input a list of particles, the slope and theta of the sigmoid
+        potential.
+        theta is the cutoff distance for a protein-protein contact.
         '''
         super().__init__(m, "FuzzyRestraint %1%")
         self.m = m

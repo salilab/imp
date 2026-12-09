@@ -1,11 +1,9 @@
 /**
- *  \file pmi/CompositeRestraint.h
- *  \brief A sigmoid shaped restraint between
- *  residues with discrete classifier
- *  and ambiguous assignment. To be used with
- *  cross-linking mass-spectrometry data.
+ *  \file CompositeRestraint.cpp
+ *  \brief A restraint for ambiguous cross-linking MS data and multiple
+ *         state approach.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

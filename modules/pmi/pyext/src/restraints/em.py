@@ -16,7 +16,7 @@ from math import sqrt
 
 class GaussianEMRestraint:
     """Fit Gaussian-decorated particles to an EM map
-    (also represented with a set of Gaussians)
+    (also represented with a set of Gaussians).
     @note This class wraps an isd::GaussianEMRestraint
     """
     def __init__(self, densities,
@@ -46,14 +46,15 @@ class GaussianEMRestraint:
                pair container
         @param cutoff_dist_model_data  Distance in model-data close pair
                container. Usually can set to zero because we multiply the
-               target radii
+               target radii.
         @param target_mass_scale Scale up the target densities so that
                the mass is accurate.
                Needed if the GMM you generated was not already scaled.
-               To make it the same as model mass, set scale_to_target_mass=True
+               To make it the same as model mass, set
+               scale_to_target_mass=True.
         @param target_mass Sets the mass of the target density to the given
                value. Default is None. This will override target_mass_scale
-               argument
+               argument.
         @param target_radii_scale Scale the target density radii -
                only used for the close pair container.
                If you keep this at 3.0 or so you don't have to use cutoff dist.
@@ -65,7 +66,7 @@ class GaussianEMRestraint:
                to do a matrix multiplication if they rotate.)
         @param close_pair_container    Pass a close pair container for
                the model if you already have one (e.g. for an excluded
-               volume restraint.) May give a speed bonus.
+               volume restraint.) May give a speed bonus
         @param backbone_slope Only apply slope to backbone particles -
                only matters for atomic
         @param scale_target_to_mass    Set True if you would need to scale
@@ -176,7 +177,7 @@ class GaussianEMRestraint:
         self.set_weight(weight)
 
     def _set_dataset(self, target_fn):
-        """Set the dataset to point to the input file"""
+        """Set the dataset to point to the input file."""
         p = IMP.pmi.mmcif.GMMParser()
         self.dataset = p.parse_file(target_fn)['dataset']
 
@@ -208,7 +209,7 @@ class GaussianEMRestraint:
         # IMP.pmi.tools.translate_hierarchies(self.densities,v)
 
     def get_center_of_mass(self, target=True):
-        '''Returns the geometric center of the GMM particles
+        '''Returns the geometric center of the GMM particles.
         @param target = True - returns target map gmm COM
         @param target = False - returns model gmm COM'''
         com = IMP.algebra.Vector3D(0, 0, 0)
@@ -358,7 +359,7 @@ class GaussianEMRestraint:
         return output
 
     def get_likelihood(self):
-        """Get the unweighted likelihood of the restraint"""
+        """Get the unweighted likelihood of the restraint."""
         likelihood = self.gaussianEM_restraint.get_probability()
         return likelihood
 
@@ -366,7 +367,7 @@ class GaussianEMRestraint:
         return self.weight * self.rs.unprotected_evaluate(None)
 
     def write_target_gmm_to_mrc(self, fileout=None, voxel_size=5.0):
-        '''Writes target GMM file to MRC'''
+        '''Writes target GMM file to MRC.'''
         if fileout is None:
             fileout = "Gaussian_map_" + self.label + ".mrc"
         IMP.isd.gmm_tools.write_gmm_to_map(self.target_ps, fileout, voxel_size)

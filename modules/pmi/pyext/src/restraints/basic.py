@@ -26,7 +26,7 @@ class ExternalBarrier(IMP.pmi.restraints.RestraintBase):
         @param center Center of the external barrier
                (IMP.algebra.Vector3D object)
         @param label A unique label to be used in outputs and
-                     particle/restraint names.
+                     particle/restraint names
         """
         hiers = IMP.pmi.tools.input_adaptor(hierarchies, resolution,
                                             flatten=True)
@@ -55,7 +55,7 @@ class ExternalBarrier(IMP.pmi.restraints.RestraintBase):
 
 
 class DistanceRestraint(IMP.pmi.restraints.RestraintBase):
-    """A simple distance restraint"""
+    """A simple distance restraint."""
 
     def __init__(self, root_hier, tuple_selection1, tuple_selection2,
                  distancemin=0, distancemax=100, resolution=1.0, kappa=1.0,
@@ -199,7 +199,7 @@ class CylinderRestraint(IMP.Restraint):
 
 
 class BiStableDistanceRestraint(IMP.Restraint):
-    '''Distance restraint with bistable potential
+    '''Distance restraint with bistable potential.
     Authors: G. Bouvier, R. Pellarin. Pasteur Institute.
     '''
     import numpy as np
@@ -208,8 +208,8 @@ class BiStableDistanceRestraint(IMP.Restraint):
     def __init__(self, m, p1, p2, dist1, dist2, sigma1, sigma2, weight1,
                  weight2):
         '''
-        input two particles, the two equilibrium distances, their amplitudes,
-        and their weights (populations)
+        Input two particles, the two equilibrium distances, their amplitudes,
+        and their weights (populations).
         '''
         super().__init__(m, "BiStableDistanceRestraint %1%")
         self.dist1 = dist1
@@ -325,7 +325,7 @@ class MembraneRestraint(IMP.pmi.restraints.RestraintBase):
                at the plateau phase of the sigmoid
         @param weight Weight of restraint
         @param label A unique label to be used in outputs and
-                     particle/restraint names.
+                     particle/restraint names
         """
 
         self.hier = hier
@@ -468,12 +468,12 @@ class MembraneRestraint(IMP.pmi.restraints.RestraintBase):
 
 
 class ResidueProteinProximityRestraint(IMP.pmi.restraints.RestraintBase):
-    """Restrain residue/residues to bind to unknown location in a target"""
+    """Restrain residue/residues to bind to unknown location in a target."""
 
     def __init__(self, hier, selection, cutoff=6., sigma=3., xi=0.01,
                  resolution=1.0, weight=1.0, label=None):
         """
-        Constructor
+        Constructor.
         @param hier        Hierarchy of the system
         @param selection   Selection of residues and target;
                            syntax is (prot, r1, r2, target_prot) or
@@ -591,7 +591,7 @@ class ResidueProteinProximityRestraint(IMP.pmi.restraints.RestraintBase):
         self.restraint_sets = [self.rs] + self.restraint_sets[1:]
 
     def get_container_pairs(self):
-        """ Get particles in the close pair container """
+        """ Get particles in the close pair container. """
         return self.cpc.get_indexes()
 
     def get_output(self):
@@ -670,7 +670,7 @@ class PMFRestraint(IMP.pmi.restraints.RestraintBase):
             ps, self.cpc, "PMFRestraint" + self._label_suffix))
 
     def get_pmf(self, distance):
-        """Get the PMF (in kT) that is applied at a given distance"""
+        """Get the PMF (in kT) that is applied at a given distance."""
         return self.spline.evaluate(distance)
 
     @staticmethod

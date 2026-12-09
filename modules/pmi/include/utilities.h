@@ -1,8 +1,8 @@
 /**
  *  \file IMP/pmi/utilities.h
- *  \brief Useful utilities
+ *  \brief Useful utilities.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPPMI_UTILITIES_H
@@ -22,7 +22,7 @@
 
 IMPPMI_BEGIN_NAMESPACE
 
-//! Create an elastic network restraint set
+//! Create an elastic network restraint set.
 RestraintSet * create_elastic_network(const Particles &ps,
                                       Float dist_cutoff,
                                       Float strength){
@@ -81,7 +81,7 @@ inline Floats get_list_of_bipartite_minimum_sphere_distance(const ParticlesTemps
   return mindistances;
 }
 
-//! Walk up a PMI2 hierarchy/representations and get the "molname.copynum"
+//! Walk up a PMI2 hierarchy/representations and get the "molname.copynum".
 inline std::string get_molecule_name_and_copy(atom::Hierarchy h){
   return atom::get_molecule_name(h) + "." +
     boost::lexical_cast<std::string>(atom::get_copy_index(h));

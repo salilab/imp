@@ -68,7 +68,7 @@ class _SamplerBase:
 
 
 class MonteCarlo(_SamplerBase):
-    """Sample using Monte Carlo"""
+    """Sample using Monte Carlo."""
 
     # check that isd is installed
     try:
@@ -79,7 +79,7 @@ class MonteCarlo(_SamplerBase):
 
     def __init__(self, model, objects=None, temp=1.0, filterbyname=None,
                  score_moved=False, start_frame=0):
-        """Setup Monte Carlo sampling
+        """Setup Monte Carlo sampling.
         @param model         The IMP Model
         @param objects       What to sample (a list of Movers)
         @param temp The MC temperature
@@ -175,7 +175,7 @@ class MonteCarlo(_SamplerBase):
 
     def apply_self_adaptive(self):
         """Modify parameters of individual movers to try to keep acceptance
-           rate around 50%"""
+           rate around 50%."""
         if self.use_jax:
             raise NotImplementedError(
                 "Adaptive protocol is not yet implemented for JAX")
@@ -254,13 +254,13 @@ class MonteCarlo(_SamplerBase):
 
 
 class MolecularDynamics(_SamplerBase):
-    """Sample using molecular dynamics"""
+    """Sample using molecular dynamics."""
 
     def __init__(self, model, objects, kt, gamma=0.01, maximum_time_step=1.0,
                  sf=None, use_jax=False, start_frame=0):
-        """Setup MD
+        """Setup MD.
         @param model The IMP Model
-        @param objects What to sample. Use flat list of particles
+        @param objects What to sample. Use flat list of particles.
         @param kt Temperature
         @param gamma Viscosity parameter
         @param maximum_time_step MD max time step
@@ -315,7 +315,7 @@ class MolecularDynamics(_SamplerBase):
 
 
 class ConjugateGradients:
-    """Sample using conjugate gradients"""
+    """Sample using conjugate gradients."""
 
     def __init__(self, model, objects):
         self.model = model
@@ -373,12 +373,12 @@ class _ReplicaExchangeStats:
 
 
 class ReplicaExchange:
-    """Sample using replica exchange"""
+    """Sample using replica exchange."""
 
     def __init__(self, model, tempmin, tempmax, samplerobjects, test=True,
                  replica_exchange_object=None):
         '''
-        samplerobjects can be a list of MonteCarlo or MolecularDynamics
+        The samplerobjects can be a list of MonteCarlo or MolecularDynamics.
         '''
 
         self.model = model
@@ -479,7 +479,7 @@ class ReplicaExchange:
 class MPI_values:
     def __init__(self, replica_exchange_object=None):
         """Query values (ie score, and others)
-        from a set of parallel jobs"""
+        from a set of parallel jobs."""
 
         if replica_exchange_object is None:
             # initialize Replica Exchange class

@@ -1,6 +1,6 @@
 /**
- * \file IMP/pmi/MembraneRestraint.h
- * \brief membrane restraint
+ * \file MembraneRestraint.cpp
+ * \brief Favor configurations where target is in the membrane.
  *
  */
 #include "../include/MembraneRestraint.h"

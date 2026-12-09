@@ -42,7 +42,7 @@ def _handle_string_input(inp):
 class _CrossLinkDataBaseStandardKeys:
     '''
     This class setup all the standard keys needed to
-    identify the cross-link features from the data sets
+    identify the cross-link features from the data sets.
     '''
     def __init__(self):
         self.type = {}
@@ -133,7 +133,7 @@ class _ProteinsResiduesArray(tuple):
 
     def __new__(self, input_data):
         '''
-        @input_data can be a dict or a tuple
+        @param input_data can be a dict or a tuple
         '''
         self.cldbsk = _CrossLinkDataBaseStandardKeys()
         if type(input_data) is dict:
@@ -184,7 +184,7 @@ class _ProteinsResiduesArray(tuple):
     def get_inverted(self):
         '''
         Returns a _ProteinsResiduesArray instance with protein1 and
-        protein2 inverted
+        protein2 inverted.
         '''
         return _ProteinsResiduesArray((self[1], self[0], self[3], self[2]))
 
@@ -204,7 +204,9 @@ class _ProteinsResiduesArray(tuple):
 class FilterOperator:
     '''
     This class allows to create filter functions that can be passed to
-    the CrossLinkDataBase in this way:
+    the CrossLinkDataBase.
+
+    For example:
 
     fo=FilterOperator(cldb.protein1_key,operator.eq,"AAA")|FilterOperator(cldb.protein2_key,operator.eq,"BBB")
 
@@ -223,7 +225,7 @@ class FilterOperator:
         '''
         (argument1,operator,argument2) can be either a
         (keyword,operator.eq|lt|gt...,value)
-        or  (FilterOperator1,operator.or|and...,FilterOperator2)
+        or  (FilterOperator1,operator.or|and...,FilterOperator2).
         '''
         if isinstance(argument1, FilterOperator):
             self.operations = [argument1, operator, argument2]
@@ -257,7 +259,7 @@ class FilterOperator:
 class CrossLinkDataBaseKeywordsConverter(_CrossLinkDataBaseStandardKeys):
     '''
     This class is needed to convert the keywords from a generic database
-    to the standard ones
+    to the standard ones.
     '''
 
     def __init__(self, list_parser=None):
@@ -281,7 +283,7 @@ class CrossLinkDataBaseKeywordsConverter(_CrossLinkDataBaseStandardKeys):
 
     def check_keys(self):
         '''
-        Is a function that check whether necessary keys are setup
+        Is a function that check whether necessary keys are setup.
         '''
         setup_keys = set(self.get_setup_keys())
         if self.compulsory_keys & setup_keys != self.compulsory_keys:
@@ -290,14 +292,14 @@ class CrossLinkDataBaseKeywordsConverter(_CrossLinkDataBaseStandardKeys):
 
     def get_setup_keys(self):
         '''
-        Returns the keys that have been setup so far
+        Returns the keys that have been setup so far.
         '''
         return list(self.backward_converter.keys())
 
     def set_standard_keys(self):
         """
         This sets up the standard compulsory keys as defined by
-        _CrossLinkDataBaseStandardKeys
+        _CrossLinkDataBaseStandardKeys.
         """
         for ck in self.compulsory_keys:
             self.converter[ck] = ck
@@ -365,14 +367,14 @@ class CrossLinkDataBaseKeywordsConverter(_CrossLinkDataBaseStandardKeys):
 
     def get_converter(self):
         '''
-        Returns the dictionary that convert the old keywords to the new ones
+        Returns the dictionary that convert the old keywords to the new ones.
         '''
         self.check_keys()
         return self.converter
 
     def get_backward_converter(self):
         '''
-        Returns the dictionary that convert the new keywords to the old ones
+        Returns the dictionary that convert the new keywords to the old ones.
         '''
         self.check_keys()
         return self.backward_converter
@@ -497,7 +499,7 @@ class ResiduePairListParser(_CrossLinkDataBaseStandardKeys):
 class FixedFormatParser(_CrossLinkDataBaseStandardKeys):
     '''
     A class to handle different XL format with fixed format
-    currently support ProXL
+    currently support ProXL.
     '''
     def __init__(self, format):
         super().__init__()
@@ -522,7 +524,7 @@ class FixedFormatParser(_CrossLinkDataBaseStandardKeys):
 
 class CrossLinkDataBase(_CrossLinkDataBaseStandardKeys):
     '''
-    this class handles a cross-link dataset and do filtering
+    This class handles a cross-link dataset and do filtering
     operations, adding cross-links, merge datasets...
     '''
 
@@ -535,7 +537,7 @@ class CrossLinkDataBase(_CrossLinkDataBaseStandardKeys):
                new database on
         @param fasta_seq an instance of IMP.pmi.topology.Sequences containing
                protein fasta sequences to check cross-link consistency.
-               If not given consistency will not be checked
+               If not given consistency will not be checked.
         @param linkable_aa a tuple containing one-letter amino acids which
                are linkable by the cross-linker; only used if the database
                DOES NOT provide a value for a certain residueX_amino_acid_key
@@ -567,7 +569,7 @@ class CrossLinkDataBase(_CrossLinkDataBaseStandardKeys):
 
     def _update(self):
         '''
-        Update the whole dataset after changes
+        Update the whole dataset after changes.
         '''
         self.update_cross_link_unique_sub_index()
         self.update_cross_link_redundancy()
@@ -608,8 +610,8 @@ class CrossLinkDataBase(_CrossLinkDataBaseStandardKeys):
     def create_set_from_file(self, file_name, converter=None,
                              FixedFormatParser=None, encoding=None):
         '''
-        if FixedFormatParser is not specified, the file is
-        comma-separated-values
+        If FixedFormatParser is not specified, the file is
+        comma-separated-values.
 
         @param file_name a txt file to be parsed
         @param converter an instance of CrossLinkDataBaseKeywordsConverter
@@ -781,7 +783,7 @@ class CrossLinkDataBase(_CrossLinkDataBaseStandardKeys):
 
     def check_cross_link_consistency(self):
         """This function checks the consistency of the dataset with the
-           amino acid sequence"""
+           amino acid sequence."""
         if self.cldbkc and self.fasta_seq:
             cnt_matched, cnt_matched_file = 0, 0
             matched = {}
@@ -923,7 +925,7 @@ class CrossLinkDataBase(_CrossLinkDataBaseStandardKeys):
         return cdb
 
     def filter_score(self, score):
-        '''Get all cross-links with score greater than an input value'''
+        '''Get all cross-links with score greater than an input value.'''
         FilterOperator = IMP.pmi.io.crosslink.FilterOperator(
             self.id_score_key, operator.gt, score)
         return self.filter(FilterOperator)
@@ -933,7 +935,7 @@ class CrossLinkDataBase(_CrossLinkDataBaseStandardKeys):
         This function merges two cross-link datasets so that if two
         conflicting cross-links have the same cross-link UniqueIDS,
         the cross-links will be appended under the same UniqueID slots
-        with different SubIDs
+        with different SubIDs.
         '''
         raise NotImplementedError()
 
@@ -953,8 +955,8 @@ class CrossLinkDataBase(_CrossLinkDataBaseStandardKeys):
 
     def set_value(self, key, new_value, filter_operator=None):
         '''
-        This function changes the value for a given key in the database
-        For instance one can change the name of a protein
+        This function changes the value for a given key in the database.
+        For instance one can change the name of a protein.
         @param key: the key in the database that must be changed
         @param new_value: the new value of the key
         @param filter_operator: optional FilterOperator to change the value to
@@ -974,8 +976,8 @@ class CrossLinkDataBase(_CrossLinkDataBaseStandardKeys):
 
     def get_values(self, key):
         '''
-        this function returns the list of values for a given key in the
-        database alphanumerically sorted
+        This function returns the list of values for a given key in the
+        database alphanumerically sorted.
         '''
         values = set()
         for xl in self:
@@ -985,7 +987,7 @@ class CrossLinkDataBase(_CrossLinkDataBaseStandardKeys):
     def offset_residue_index(self, protein_name, offset):
         '''
         This function offset the residue indexes of a given protein by
-        a specified value
+        a specified value.
         @param protein_name: the protein name that need to be changed
         @param offset: the offset value
         '''
@@ -1001,7 +1003,7 @@ class CrossLinkDataBase(_CrossLinkDataBaseStandardKeys):
         '''
         This function creates a new keyword for the whole database and
         set the values from and existing keyword (optional), otherwise the
-        values are set to None
+        values are set to None.
         @param keyword the new keyword name:
         @param values_from_keyword the keyword from which we are copying
                the values:
@@ -1017,7 +1019,7 @@ class CrossLinkDataBase(_CrossLinkDataBaseStandardKeys):
                         protein_to_rename="both"):
         '''
         This function renames all proteins contained in the input dictionary
-        from the old names (keys) to the new name (values)
+        from the old names (keys) to the new name (values).
         @param old_to_new_names_dictionary dictionary for converting old
                to new names
         @param protein_to_rename specify whether to rename both or protein1
@@ -1211,7 +1213,7 @@ class CrossLinkDataBase(_CrossLinkDataBaseStandardKeys):
     def filter_out_same_residues(self):
         '''
         This function remove cross-links applied to the same residue
-        (ie, same chain name and residue number)
+        (ie, same chain name and residue number).
         '''
         for id in list(self.data_base.keys()):
             new_data_base = []
@@ -1226,7 +1228,7 @@ class CrossLinkDataBase(_CrossLinkDataBaseStandardKeys):
 
     def jackknife(self, percentage):
         '''
-        this method returns a CrossLinkDataBase class containing
+        This method returns a CrossLinkDataBase class containing
         a random subsample of the original cross-link database.
         @param percentage float between 0 and 1, is the percentage of
                           of spectra taken from the original list
@@ -1390,7 +1392,7 @@ class CrossLinkDataBase(_CrossLinkDataBaseStandardKeys):
 
     def get_number_of_unique_crosslinked_sites(self):
         """
-        Returns the number of non redundant cross-link sites
+        Returns the number of non redundant cross-link sites.
         """
         praset = set()
         for xl in self:
@@ -1402,10 +1404,11 @@ class CrossLinkDataBase(_CrossLinkDataBaseStandardKeys):
 
 
 class JaccardDistanceMatrix:
-    """This class allows to compute and plot the distance between datasets"""
+    """This class allows to compute and plot the distance between datasets."""
 
     def __init__(self, cldb_dictionary):
-        """Input a dictionary where keys are cldb names and values are cldbs"""
+        """Input a dictionary where keys are cldb names and values are
+           cldbs."""
         import scipy.spatial.distance
         self.dbs = cldb_dictionary
         self.keylist = list(self.dbs.keys())
@@ -1422,8 +1425,8 @@ class JaccardDistanceMatrix:
         return 1.0 - self.jaccard_index(self.dbs[key1], self.dbs[key2])
 
     def jaccard_index(self, CrossLinkDataBase1, CrossLinkDataBase2):
-        """Similarity index between two datasets
-        https://en.wikipedia.org/wiki/Jaccard_index"""
+        """Similarity index between two datasets.
+        See https://en.wikipedia.org/wiki/Jaccard_index"""
 
         set1 = set()
         set2 = set()
@@ -1487,7 +1490,7 @@ class JaccardDistanceMatrix:
 class MapCrossLinkDataBaseOnStructure:
     '''
     This class maps a CrossLinkDataBase on a given structure
-    and save an rmf file with color-coded cross-links
+    and save an rmf file with color-coded cross-links.
     '''
 
     def __init__(self, CrossLinkDataBase, rmf_or_stat_handler):
@@ -1551,7 +1554,7 @@ class MapCrossLinkDataBaseOnStructure:
                 xl["MinAmbiguousDistance"] = min(group_dists)
 
     def _get_distance_and_particle_pair(self, r1, c1, r2, c2):
-        '''more robust and slower version of above'''
+        '''More robust and slower version of above.'''
         sel = IMP.atom.Selection(self.prots, molecule=c1, residue_index=r1,
                                  resolution=1)
         selpart_1 = sel.get_selected_particles()
@@ -1692,7 +1695,7 @@ class MapCrossLinkDataBaseOnStructure:
 
 class CrossLinkDataBaseFromStructure:
     '''
-    This class generates a CrossLinkDataBase from a given structure
+    This class generates a CrossLinkDataBase from a given structure.
     '''
     def __init__(self, system, residue_types_1=["K"],
                  residue_types_2=["K"], reactivity_range=[0, 1], kt=1.0):

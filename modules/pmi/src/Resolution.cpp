@@ -1,8 +1,8 @@
 /**
  *  \file Resolution.cpp
- *  \brief XXXX.
+ *  \brief A decorator for particles with resolution.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

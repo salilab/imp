@@ -1,8 +1,8 @@
 /**
  *  \file IMP/pmi/Symmetric.h
- *  \brief A decorator for symmetric particles 
+ *  \brief A decorator for symmetric particles.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPPMI_SYMMETRIC_H
@@ -17,7 +17,7 @@
 
 IMPPMI_BEGIN_NAMESPACE
 
-//! Add symmetric attribute to a particle
+//! Add symmetric attribute to a particle.
 /** False means the particle is reference or non symmetric.
  */
 class IMPPMIEXPORT Symmetric : public Decorator {

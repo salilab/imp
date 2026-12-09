@@ -14,7 +14,7 @@ _AT_HET_CA = IMP.atom.AtomType("HET: CA ")
 
 
 def resnums2str(res):
-    """Take iterable of TempResidues and return compatified string"""
+    """Take iterable of TempResidues and return compatified string."""
     if len(res) == 0:
         return ''
     idxs = [r.get_index() for r in res]
@@ -36,7 +36,7 @@ def resnums2str(res):
 
 
 def _select_ca_or_p(hiers, **kwargs):
-    """Select all CA (amino acids) or P (nucleic acids) as appropriate"""
+    """Select all CA (amino acids) or P (nucleic acids) as appropriate."""
     sel_p = IMP.atom.Selection(hiers, atom_type=IMP.atom.AT_P, **kwargs)
     ps = sel_p.get_selected_particles()
     if ps:
@@ -52,7 +52,7 @@ def _select_ca_or_p(hiers, **kwargs):
 
 def get_structure(model, pdb_fn, chain_id, res_range=None, offset=0,
                   model_num=None, ca_only=False):
-    """read a structure from a PDB file and return a list of residues
+    """Read a structure from a PDB file and return a list of residues.
     @param model The IMP model
     @param pdb_fn  The file to read (in mmCIF, BinaryCIF, or legacy PDB format)
     @param chain_id  Chain ID to read
@@ -107,7 +107,7 @@ def get_structure(model, pdb_fn, chain_id, res_range=None, offset=0,
 
 
 def build_bead(model, residues, input_coord=None):
-    """Generates a single bead"""
+    """Generates a single bead."""
 
     ds_frag = (residues[0].get_index(), residues[-1].get_index())
     prt = IMP.Particle(model)
@@ -146,7 +146,7 @@ def build_bead(model, residues, input_coord=None):
 
 
 def build_necklace(model, residues, resolution, input_coord=None):
-    """Generates a string of beads with given length"""
+    """Generates a string of beads with given length."""
     out_hiers = []
     for chunk in list(IMP.pmi.tools.list_chunks_iterator(residues,
                                                          resolution)):
@@ -155,7 +155,7 @@ def build_necklace(model, residues, resolution, input_coord=None):
 
 
 def build_ca_centers(model, residues):
-    """Create a bead on the CA position with coarsened size and mass"""
+    """Create a bead on the CA position with coarsened size and mass."""
     out_hiers = []
     for tempres in residues:
         residue = tempres.get_hierarchy()
@@ -196,7 +196,7 @@ def build_ca_centers(model, residues):
 
 
 def setup_bead_as_gaussian(mh):
-    """Setup bead as spherical gaussian, using radius as variance"""
+    """Setup bead as spherical gaussian, using radius as variance."""
     p = mh.get_particle()
     center = IMP.core.XYZ(p).get_coordinates()
     rad = IMP.core.XYZR(p).get_radius()
@@ -259,7 +259,7 @@ def build_representation(parent, rep, coord_finder, rephandler):
     will instead create a single Representation node.
     All reps are added as children of the passed parent.
     @param parent The Molecule to which we'll add representations
-    @param rep What to build. An instance of pmi::topology::_Representation
+    @param rep What to build. An instance of pmi::topology::_Representation.
     @param coord_finder A _FindCloseStructure object to help localize beads
     """
     built_reps = []

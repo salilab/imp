@@ -61,7 +61,7 @@ def _flatten(seq):
 
 
 def _disambiguate_chain(chid, seen_chains):
-    """Make sure that the chain ID is unique; warn and correct if it isn't"""
+    """Make sure that the chain ID is unique; warn and correct if it isn't."""
     # Handle null chain IDs
     if chid == '\0':
         chid = ' '
@@ -197,7 +197,7 @@ def _write_mmcif_internal(flpdb, particle_infos_for_pdb, geometric_center,
 
 
 class Output:
-    """Class for easy writing of PDBs, RMFs, and stat files
+    """Class for easy writing of PDBs, RMFs, and stat files.
 
     @note Model should be updated prior to writing outputs.
     """
@@ -224,7 +224,7 @@ class Output:
         self.atomistic = atomistic
 
     def get_pdb_names(self):
-        """Get a list of all PDB files being output by this instance"""
+        """Get a list of all PDB files being output by this instance."""
         return list(self.dictionary_pdbs.keys())
 
     def get_rmf_names(self):
@@ -467,15 +467,15 @@ class Output:
         """Prepare for writing best-scoring PDBs (or mmCIFs) for a
            sampling run.
 
-           @param prefix Initial part of each PDB filename (e.g. 'model').
-           @param prot The top-level Hierarchy to output.
-           @param nbestscoring The number of best-scoring files to output.
+           @param prefix Initial part of each PDB filename (e.g. 'model')
+           @param prot The top-level Hierarchy to output
+           @param nbestscoring The number of best-scoring files to output
            @param replica_exchange Whether to combine best scores from a
-                  replica exchange run.
+                  replica exchange run
            @param mmcif If True, output models in mmCIF format. If False
                   (the default) output in legacy PDB format.
            @param best_score_file The filename to use for replica
-                  exchange scores.
+                  exchange scores
         """
 
         self._pdb_best_scoring_mmcif = mmcif
@@ -561,7 +561,7 @@ class Output:
     def init_rmf(self, name, hierarchies, rs=None, geometries=None,
                  listofobjects=None):
         """
-        Initialize an RMF file
+        Initialize an RMF file.
 
         @param name          the name of the RMF file
         @param hierarchies   the hierarchies to be included (it is a list)
@@ -802,7 +802,7 @@ class Output:
            Lines can then be written to the stat file by calling write_stat2()
            with the same file name.
 
-           @param name The file name to write to.
+           @param name The file name to write to
            @param listofobjects PMI objects that will be reported in the file.
                   Each object must implement the get_output() method.
                   This can either return a dict containing data from the
@@ -884,7 +884,7 @@ class Output:
             extralabels)
 
     def _check_append_header(self, name, stat2_keywords):
-        """Verify that existing file header matches our data structure"""
+        """Verify that existing file header matches our data structure."""
         with open(name) as flstat:
             header = flstat.readline()
         d = ast.literal_eval(header)
@@ -899,7 +899,7 @@ class Output:
                 f"stat file {name} header does not match append data")
 
     def _count_stat2_nframe(self, name, nframe_key, nframe):
-        """Count the number of stat file lines up to the given frame"""
+        """Count the number of stat file lines up to the given frame."""
         with open(name, "r") as flstat:
             header = flstat.readline()
             d = ast.literal_eval(header)
@@ -917,7 +917,7 @@ class Output:
 
     def _truncate_stat2_nline(self, name, nline):
         """Truncate the given stat file to have exactly `nline` non-header
-           lines"""
+           lines."""
         # Open in binary mode because we only care about line endings, not
         # encoding; this might be a little faster
         with open(name, "rb+") as flstat:
@@ -930,7 +930,7 @@ class Output:
         """Write a single line to a stat file previously created
            with init_stat2().
 
-           @param name The file name to write to.
+           @param name The file name to write to
         """
         output = {}
         (dict_objects, callable_objects, stat2_inverse, listofsummedobjects,
@@ -983,7 +983,7 @@ class OutputStatistics:
 
 
 class ProcessOutput:
-    """A class for reading stat files (either rmf or ascii v1 and v2)"""
+    """A class for reading stat files (either rmf or ascii v1 and v2)."""
     def __init__(self, filename):
         self.filename = filename
         self.isstat1 = False
@@ -1181,7 +1181,7 @@ class ProcessOutput:
 
 
 class RMFHierarchyHandler(IMP.atom.Hierarchy):
-    """ class to allow more advanced handling of RMF files.
+    """ Class to allow more advanced handling of RMF files.
     It is both a container and a IMP.atom.Hierarchy.
      - it is iterable (while loading the corresponding frame)
      - Item brackets [] load the corresponding frame
@@ -1208,7 +1208,7 @@ class RMFHierarchyHandler(IMP.atom.Hierarchy):
 
     def link_to_rmf(self, rmf_file_name):
         """
-        Link to another RMF file
+        Link to another RMF file.
         """
         self.rh_ref = RMF.open_rmf_file_read_only(rmf_file_name)
         IMP.rmf.link_hierarchies(self.rh_ref, [self])
@@ -1305,7 +1305,7 @@ class CacheHierarchyCoordinates:
 
 
 class StatHierarchyHandler(RMFHierarchyHandler):
-    """ class to link stat files to several rmf files """
+    """ Class to link stat files to several rmf files. """
     def __init__(self, model=None, stat_file=None,
                  number_best_scoring_models=None, score_key=None,
                  StatHierarchyHandler=None, cache=None):
@@ -1318,7 +1318,7 @@ class StatHierarchyHandler(RMFHierarchyHandler):
                stat file name as key and a list of frames as values
         @param number_best_scoring_models:
         @param StatHierarchyHandler: copy constructor input object
-        @param cache: cache coordinates and rigid body transformations.
+        @param cache: cache coordinates and rigid body transformations
         """
 
         if StatHierarchyHandler is not None:
@@ -1536,7 +1536,7 @@ class StatHierarchyHandler(RMFHierarchyHandler):
 
 class DataEntry:
     '''
-    A class to store data associated to a model
+    A class to store data associated to a model.
     '''
     def __init__(self, stat_file=None, rmf_name=None, rmf_index=None,
                  score=None, features=None):
@@ -1558,7 +1558,7 @@ class DataEntry:
 
 class Cluster:
     '''
-    A container for models organized into clusters
+    A container for models organized into clusters.
     '''
     def __init__(self, cid=None):
         self.cluster_id = cid
@@ -1813,7 +1813,7 @@ def plot_field_histogram(name, values_lists, valuename=None, bins=40,
     @param values_lists the list of list of values eg: [[...],[...],[...]]
     @param valuename the y-label
     @param bins the number of bins
-    @param colors If None, will use rainbow. Else will use specific list
+    @param colors If None, will use rainbow. Else will use specific list.
     @param format output format
     @param reference_xline plot a reference line parallel to the y-axis
     @param yplotrange the range for the y-axis

@@ -57,7 +57,7 @@ import warnings
 
 
 def _build_ideal_helix(model, residues, coord_finder):
-    """Creates an ideal helix from the specified residue range
+    """Create an ideal helix from the specified residue range.
     Residues MUST be contiguous.
     This function actually adds them to the TempResidue hierarchy
     """
@@ -116,13 +116,13 @@ class _SystemBase:
             self.model = model
 
     def _create_hierarchy(self):
-        """create a new hierarchy"""
+        """Create a new hierarchy."""
         tmp_part = IMP.Particle(self.model)
         return IMP.atom.Hierarchy.setup_particle(tmp_part)
 
     def _create_child(self, parent_hierarchy):
-        """create a new hierarchy, set it as child of the input
-        one, and return it"""
+        """Create a new hierarchy, set it as child of the input
+        one, and return it."""
         child_hierarchy = self._create_hierarchy()
         parent_hierarchy.add_child(child_hierarchy)
         return child_hierarchy
@@ -157,8 +157,8 @@ class System(_SystemBase):
     def __init__(self, model=None, name="System"):
         """Constructor.
 
-           @param model The IMP::Model in which to construct this system.
-           @param name  The name of the top-level hierarchy node.
+           @param model The IMP::Model in which to construct this system
+           @param name  The name of the top-level hierarchy node
         """
         super().__init__(model)
         # A second Model used for temporary storage of starting models
@@ -176,11 +176,11 @@ class System(_SystemBase):
         self.hier._pmi2_system = _OurWeakRef(self)
 
     def get_states(self):
-        """Get a list of all State objects in this system"""
+        """Get a list of all State objects in this system."""
         return self.states
 
     def create_state(self):
-        """Makes and returns a new IMP.pmi.topology.State in this system"""
+        """Makes and returns a new IMP.pmi.topology.State in this system."""
         self._number_of_states += 1
         state = State(self, self._number_of_states-1)
         self.states.append(state)
@@ -190,15 +190,15 @@ class System(_SystemBase):
         return self.hier.get_name()
 
     def get_number_of_states(self):
-        """Returns the total number of states generated"""
+        """Returns the total number of states generated."""
         return self._number_of_states
 
     def get_hierarchy(self):
-        """Return the top-level IMP.atom.Hierarchy node for this system"""
+        """Return the top-level IMP.atom.Hierarchy node for this system."""
         return self.hier
 
     def build(self, **kwargs):
-        """Build all states"""
+        """Build all states."""
         if not self.built:
             for state in self.states:
                 state.build(**kwargs)
@@ -211,7 +211,7 @@ class System(_SystemBase):
 
     def add_protocol_output(self, p):
         """Capture details of the modeling protocol.
-           @param p an instance of IMP.pmi.output.ProtocolOutput or a subclass.
+           @param p an instance of IMP.pmi.output.ProtocolOutput or a subclass
         """
         self._protocol_output.append(p)
 #       p._each_metadata.append(self._metadata)
@@ -225,7 +225,7 @@ class State(_SystemBase):
     Also stores number of copies of each Molecule for easy selection.
     """
     def __init__(self, system, state_index):
-        """Define a new state
+        """Define a new state.
         @param system        the PMI System
         @param state_index   the index of the new state
         @note It's expected that you will not use this constructor directly,
@@ -257,14 +257,14 @@ class State(_SystemBase):
 
     def get_molecules(self):
         """Return a dictionary where key is molecule name and value
-        is a list of all copies of that molecule in setup order"""
+        is a list of all copies of that molecule in setup order."""
         return self.molecules
 
     def get_molecule(self, name, copy_num=0):
-        """Access a molecule by name and copy number
+        """Access a molecule by name and copy number.
         @param name The molecule name used during setup
         @param copy_num The copy number based on input order.
-        Default: 0. Set to 'all' to get all copies
+        Default: 0. Set to 'all' to get all copies.
         """
         if name not in self.molecules:
             raise KeyError("Could not find molname %s" % name)
@@ -276,7 +276,7 @@ class State(_SystemBase):
     def create_molecule(self, name, sequence='', chain_id='',
                         alphabet=IMP.pmi.alphabets.amino_acid,
                         uniprot=None):
-        """Create a new Molecule within this State
+        """Create a new Molecule within this State.
         @param name                the name of the molecule (string);
                                    it must not be already used
         @param sequence            sequence (string)
@@ -304,11 +304,11 @@ class State(_SystemBase):
         return mol
 
     def get_hierarchy(self):
-        """Get the IMP.atom.Hierarchy node for this state"""
+        """Get the IMP.atom.Hierarchy node for this state."""
         return self.hier
 
     def get_number_of_copies(self, molname):
-        """Get the number of copies of the given molecule (by name)
+        """Get the number of copies of the given molecule (by name).
 
            @param molname  The name of the molecule
         """
@@ -319,7 +319,7 @@ class State(_SystemBase):
         self.molecules[molname].append(molecule)
 
     def build(self, **kwargs):
-        """Build all molecules (automatically makes clones)"""
+        """Build all molecules (automatically makes clones)."""
         if not self.built:
             for molname in self.molecules:
                 # We want to update ProtocolOutput in forward order so
@@ -341,7 +341,7 @@ _PDBElement = namedtuple('PDBElement', ['offset', 'filename', 'chain_id'])
 
 class _RepresentationHandler:
     """Handle PMI representation and use it to populate that of any attached
-       ProtocolOutput objects"""
+       ProtocolOutput objects."""
     def __init__(self, name, pos, pdb_elements):
         self.name = name
         self.pos = pos
@@ -354,13 +354,13 @@ class _RepresentationHandler:
 
     def _get_pdb(self, h):
         """Return a PDBElement if the given hierarchy was read from a
-           PDB file"""
+           PDB file."""
         if IMP.atom.Residue.get_is_setup(h):
             rind = IMP.atom.Residue(h).get_index()
             return self.pdb_for_residue.get(rind, None)
 
     def __call__(self, res):
-        """Handle a single residue"""
+        """Handle a single residue."""
         if len(self.pos) == 0:
             return
         h = res.hier
@@ -413,7 +413,7 @@ class Molecule(_SystemBase):
                  mol_to_clone=None, alphabet=IMP.pmi.alphabets.amino_acid,
                  uniprot=None):
         """The user should not call this directly; instead call
-           State.create_molecule()
+           State.create_molecule().
 
         @param state           The parent PMI State
         @param name            The name of the molecule (string)
@@ -475,19 +475,19 @@ class Molecule(_SystemBase):
             raise TypeError("Indexes must be int or str")
 
     def get_hierarchy(self):
-        """Return the IMP Hierarchy corresponding to this Molecule"""
+        """Return the IMP Hierarchy corresponding to this Molecule."""
         return self.hier
 
     def get_name(self):
-        """Return this Molecule name"""
+        """Return this Molecule name."""
         return self.hier.get_name()
 
     def get_state(self):
-        """Return the State containing this Molecule"""
+        """Return the State containing this Molecule."""
         return self.state
 
     def get_ideal_helices(self):
-        """Returns list of OrderedSets with requested ideal helices"""
+        """Returns list of OrderedSets with requested ideal helices."""
         return self._ideal_helices
 
     def residue_range(self, a, b, stride=1):
@@ -505,17 +505,17 @@ class Molecule(_SystemBase):
                             "Stride must be int.")
 
     def get_residues(self):
-        """Return all modeled TempResidues as a set"""
+        """Return all modeled TempResidues as a set."""
         all_res = IMP.pmi.tools.OrderedSet(self.residues)
         return all_res
 
     def get_represented(self):
-        """Return set of TempResidues that have representation"""
+        """Return set of TempResidues that have representation."""
         return self._represented
 
     def get_atomic_residues(self):
         """Return a set of TempResidues that have associated structure
-           coordinates"""
+           coordinates."""
         atomic_res = IMP.pmi.tools.OrderedSet()
         for res in self.residues:
             if res.get_has_structure():
@@ -524,7 +524,7 @@ class Molecule(_SystemBase):
 
     def get_non_atomic_residues(self):
         """Return a set of TempResidues that don't have associated
-           structure coordinates"""
+           structure coordinates."""
         non_atomic_res = IMP.pmi.tools.OrderedSet()
         for res in self.residues:
             if not res.get_has_structure():
@@ -546,7 +546,7 @@ class Molecule(_SystemBase):
 
     def create_clone(self, chain_id):
         """Create a Molecule clone (automatically builds same structure
-        and representation)
+        and representation).
 
         @param chain_id If you want to set the chain ID of the copy
                to something
@@ -657,12 +657,12 @@ class Molecule(_SystemBase):
         @param resolutions Resolutions for beads representations.
                If structured, will average along backbone, breaking at
                sequence breaks. If unstructured, will just create beads.
-               Pass an integer or list of integers
+               Pass an integer or list of integers.
         @param bead_extra_breaks Additional breakpoints for splitting beads.
                The value can be the 0-ordered position, after which it'll
                insert the break.
                Alternatively pass PDB-style (1-ordered) indices as a string.
-               I.e., bead_extra_breaks=[5,25] is the same as ['6','26']
+               I.e., bead_extra_breaks=[5,25] is the same as ['6','26'].
         @param bead_ca_centers Set to True if you want the resolution=1 beads
                to be at CA centers (otherwise will average atoms to get
                center). Defaults to True.
@@ -671,20 +671,20 @@ class Molecule(_SystemBase):
                all bead molecule), the beads go here.
         @param density_residues_per_component Create density (Gaussian
                Mixture Model) for these residues. Must also supply
-               density_prefix
+               density_prefix.
         @param density_prefix Prefix (assuming '.txt') to read components
                from or write to.
                If exists, will read unless you set density_force_compute=True.
                Will also write map (prefix+'.mrc').
                Must also supply density_residues_per_component.
-        @param density_force_compute Set true to force overwrite density file.
+        @param density_force_compute Set true to force overwrite density file
         @param density_voxel_size Advanced feature. Set larger if densities
                taking too long to rasterize.
-               Set to 0 if you don't want to create the MRC file
+               Set to 0 if you don't want to create the MRC file.
         @param setup_particles_as_densities Set to True if you want each
                particle to be its own density.
                Useful for all-atom models or flexible beads.
-               Mutually exclusive with density_ options
+               Mutually exclusive with density_ options.
         @param ideal_helix Create idealized helix structures for these
                residues at resolution 1.
                Any other resolutions passed will be coarsened from there.
@@ -695,7 +695,7 @@ class Molecule(_SystemBase):
                float (from 0 to 1, a map from Blue to Green to Red);
                a [Chimera name](https://www.cgl.ucsf.edu/chimera/docs/UsersGuide/colortables.html);
                a hex RGB string (e.g. "#ff0000");
-               an IMP.display.Color object
+               an IMP.display.Color object.
         @note You cannot call add_representation multiple times for the
               same residues.
         """  # noqa: E501
@@ -809,7 +809,7 @@ class Molecule(_SystemBase):
         return self.state._protocol_output
 
     def _build_protocol_output(self):
-        """Add molecule name and sequence to any ProtocolOutput objects"""
+        """Add molecule name and sequence to any ProtocolOutput objects."""
         if not self.built:
             name = self.hier.get_name()
             for po, state in self._all_protocol_output():
@@ -945,7 +945,7 @@ class Molecule(_SystemBase):
 
 
 class _Representation:
-    """Private class just to store a representation request"""
+    """Private class just to store a representation request."""
     def __init__(self,
                  residues,
                  bead_resolutions,
@@ -974,7 +974,7 @@ class _Representation:
 
 
 class _FindCloseStructure:
-    """Utility to get the nearest observed coordinate"""
+    """Utility to get the nearest observed coordinate."""
     def __init__(self):
         self.coords = []
 
@@ -1028,7 +1028,7 @@ class Sequences:
        and UniProt accession of "Q13098".
     """
     def __init__(self, fasta_fn, name_map=None):
-        """Read a FASTA file and extract all the requested sequences
+        """Read a FASTA file and extract all the requested sequences.
         @param fasta_fn sequence file
         @param name_map dictionary mapping the FASTA name to final stored name
         """
@@ -1101,7 +1101,7 @@ class PDBSequences:
        @see fasta_pdb_alignments."""
     def __init__(self, model, pdb_fn, name_map=None):
         """Read a PDB file and return all sequences for each contiguous
-           fragment
+           fragment.
         @param pdb_fn  file
         @param name_map dictionary mapping the pdb chain id to final
                stored name
@@ -1198,12 +1198,13 @@ def fasta_pdb_alignments(fasta_sequences, pdb_sequences, show=False):
     fragment in the PDB.
     @param fasta_sequences  IMP.pmi.topology.Sequences object
     @param pdb_sequences IMP.pmi.topology.PDBSequences object
-    @param show boolean default False, if True prints the alignments.
+    @param show boolean default False, if True prints the alignments
+
     The input objects should be generated using map_name dictionaries
     such that fasta_id
     and pdb_chain_id are mapping to the same protein name. It needs BioPython.
     Returns a dictionary of offsets, organized by peptide range (group):
-    example: offsets={"ProtA":{(1,10):1,(20,30):10}}'''
+    for example: offsets={"ProtA":{(1,10):1,(20,30):10}}'''
     from Bio import pairwise2
     from Bio.pairwise2 import format_alignment
     if type(fasta_sequences) is not IMP.pmi.topology.Sequences:
@@ -1254,7 +1255,7 @@ class TempResidue:
     "Temporarily stores residue information, even without structure available."
     # Consider implementing __hash__ so you can select.
     def __init__(self, molecule, code, index, internal_index, alphabet):
-        """setup a TempResidue
+        """Setup a TempResidue.
         @param molecule PMI Molecule to which this residue belongs
         @param code     one-letter residue type code
         @param index    PDB index
@@ -1450,7 +1451,7 @@ class TopologyReader:
         return outfile
 
     def get_components(self, topology_list="all"):
-        """ Return list of ComponentTopologies for selected components
+        """ Return list of ComponentTopologies for selected components.
         @param topology_list List of indices to return"""
         if topology_list == "all":
             topologies = self._components
@@ -1704,7 +1705,7 @@ class TopologyReader:
             return c
 
     def set_gmm_dir(self, gmm_dir):
-        """Change the GMM dir"""
+        """Change the GMM dir."""
         self.gmm_dir = gmm_dir
         for c in self._components:
             c.gmm_file = os.path.join(self.gmm_dir,
@@ -1714,14 +1715,14 @@ class TopologyReader:
             print('new gmm', c.gmm_file)
 
     def set_pdb_dir(self, pdb_dir):
-        """Change the PDB dir"""
+        """Change the PDB dir."""
         self.pdb_dir = pdb_dir
         for c in self._components:
             if c._orig_pdb_input not in ("", "None", "IDEAL_HELIX", "BEADS"):
                 c.pdb_file = os.path.join(self.pdb_dir, c._orig_pdb_input)
 
     def set_fasta_dir(self, fasta_dir):
-        """Change the FASTA dir"""
+        """Change the FASTA dir."""
         self.fasta_dir = fasta_dir
         for c in self._components:
             c.fasta_file = os.path.join(self.fasta_dir, c._orig_fasta_file)
@@ -1735,7 +1736,7 @@ class TopologyReader:
             return False
 
     def get_rigid_bodies(self):
-        """Return list of lists of rigid bodies (as domain name)"""
+        """Return list of lists of rigid bodies (as domain name)."""
         rbl = defaultdict(list)
         for c in self._components:
             if c.rigid_body:
@@ -1743,7 +1744,7 @@ class TopologyReader:
         return rbl.values()
 
     def get_super_rigid_bodies(self):
-        """Return list of lists of super rigid bodies (as domain name)"""
+        """Return list of lists of super rigid bodies (as domain name)."""
         rbl = defaultdict(list)
         for c in self._components:
             for rbnum in c.super_rigid_bodies:
@@ -1751,7 +1752,8 @@ class TopologyReader:
         return rbl.values()
 
     def get_chains_of_super_rigid_bodies(self):
-        "Return list of lists of chains of super rigid bodies (as domain name)"
+        """Return list of lists of chains of super rigid bodies (as domain
+           name)."""
         rbl = defaultdict(list)
         for c in self._components:
             for rbnum in c.chain_of_super_rigid_bodies:
@@ -1760,7 +1762,7 @@ class TopologyReader:
 
 
 class _TempMolecule:
-    """Store the Components and any requests for copies"""
+    """Store the Components and any requests for copies."""
     def __init__(self, init_c):
         self.molname = init_c.molname
         self.domains = IMP.pmi.tools.OrderedDefaultDict(list)
@@ -1779,7 +1781,7 @@ class _TempMolecule:
 
 class _Component:
     """Stores the components required to build a standard IMP hierarchy
-    using IMP.pmi.BuildModel()
+    using IMP.pmi.BuildModel().
     """
     def __init__(self):
         self.molname = None
@@ -1843,7 +1845,7 @@ class _Component:
 
 
 class PMIMoleculeHierarchy(IMP.atom.Molecule):
-    '''Extends the functionality of IMP.atom.Molecule'''
+    '''Extends the functionality of IMP.atom.Molecule.'''
 
     def __init__(self, hierarchy):
         super().__init__(hierarchy)

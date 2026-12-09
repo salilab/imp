@@ -1,8 +1,8 @@
 /**
  *  \file IMP/pmi/Uncertainty.h
- *  \brief A decorator for particles with Uncertainty
+ *  \brief A decorator for particles with uncertainty.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPPMI_UNCERTAINTY_H
@@ -17,7 +17,7 @@
 
 IMPPMI_BEGIN_NAMESPACE
 
-//! Add uncertainty to a particle
+//! Add uncertainty to a particle.
 /** The uncertainty of the particle can be assumed to be the radius
     of a particle.
  */

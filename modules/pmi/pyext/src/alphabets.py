@@ -16,17 +16,17 @@ class ResidueAlphabet:
         self._chain_type = chain_type
 
     def get_residue_type_from_one_letter_code(self, code):
-        """Given a one-letter code, return an IMP.atom.ResidueType"""
+        """Given a one-letter code, return an IMP.atom.ResidueType."""
         return IMP.atom.ResidueType(self._one_to_charmm[code])
 
     def get_one_letter_code_from_residue_type(self, rt):
-        """Given a residue type, return a one-letter code"""
+        """Given a residue type, return a one-letter code."""
         # Technically this is the CHARMM type, not PDB (but they are the
         # same for amino acids)
         return self.charmm_to_one.get(rt, 'X')
 
     def get_chain_type(self):
-        """Get the IMP.atom.ChainType for this alphabet"""
+        """Get the IMP.atom.ChainType for this alphabet."""
         return self._chain_type
 
 
