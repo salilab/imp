@@ -23,35 +23,8 @@ namespace {
 
 typedef std::complex<double> Complex;
 
-/* Allocates with fftw_malloc, so that every array passed to FFTW has the
-   same (SIMD) alignment as the arrays the cached plans were created with,
-   as fftw_execute_dft_r2c() and fftw_execute_dft_c2r() require. */
-template <class T>
-struct FFTWAllocator {
-  typedef T value_type;
-  FFTWAllocator() {}
-  template <class U>
-  FFTWAllocator(const FFTWAllocator<U> &) {}
-  T *allocate(std::size_t n) {
-    void *p = fftw_malloc(n * sizeof(T));
-    if (!p) throw std::bad_alloc();
-    return static_cast<T *>(p);
-  }
-  void deallocate(T *p, std::size_t) { fftw_free(p); }
-};
-
-template <class T, class U>
-bool operator==(const FFTWAllocator<T> &, const FFTWAllocator<U> &) {
-  return true;
-}
-
-template <class T, class U>
-bool operator!=(const FFTWAllocator<T> &, const FFTWAllocator<U> &) {
-  return false;
-}
-
-typedef std::vector<double, FFTWAllocator<double> > RealArray;
-typedef std::vector<Complex, FFTWAllocator<Complex> > ComplexArray;
+typedef std::vector<double, internal::FFTWAllocator<double> > RealArray;
+typedef std::vector<Complex, internal::FFTWAllocator<Complex> > ComplexArray;
 
 /* FFTW plans for 2D real transforms, created once for each size and then
    reused. Creating a plan is expensive and not thread-safe, so it is
@@ -107,26 +80,8 @@ PlanCache &get_plan_cache() {
   return cache;
 }
 
-/* Non-redundant half of the 2D DFT of a real rows x cols matrix, as used by
-   FFTW: rows x (cols/2 + 1) complex values, stored row-major. */
-struct HalfSpectrum {
-  int rows, cols, half_cols;
-  ComplexArray data;
-  HalfSpectrum() : rows(0), cols(0), half_cols(0) {}
-  HalfSpectrum(int r, int c)
-      : rows(r), cols(c), half_cols(c / 2 + 1), data(r * (c / 2 + 1)) {}
-  // Change the size; existing storage is reused if it is large enough
-  void resize(int r, int c) {
-    rows = r;
-    cols = c;
-    half_cols = c / 2 + 1;
-    data.resize(r * half_cols);
-  }
-  Complex &operator()(int k, int l) { return data[k * half_cols + l]; }
-  const Complex &operator()(int k, int l) const {
-    return data[k * half_cols + l];
-  }
-};
+// Non-redundant half of the 2D DFT of a real matrix
+typedef FourierTransform2D HalfSpectrum;
 
 /* Scratch space, reused between calls to avoid repeated allocation. Each
    thread has its own copy, so the functions here remain thread-safe. */
@@ -154,7 +109,7 @@ void get_forward_dft(const DoubleMatrix &m, int rows, int cols,
   }
   H.resize(rows, cols);
   fftw_execute_dft_r2c(get_plan_cache().get_forward(rows, cols), real.data(),
-                       reinterpret_cast<fftw_complex *>(H.data.data()));
+                       reinterpret_cast<fftw_complex *>(H.get_data()));
 }
 
 /* Inverse DFT of H, scaled by 1/(rows*cols). Stores the top-left
@@ -163,17 +118,18 @@ void get_forward_dft(const DoubleMatrix &m, int rows, int cols,
    H is used as scratch space, as is real. */
 void get_inverse_dft(HalfSpectrum &H, DoubleMatrix &result, bool flip,
                      RealArray &real) {
-  real.resize(H.rows * H.cols);
-  fftw_execute_dft_c2r(get_plan_cache().get_inverse(H.rows, H.cols),
-                       reinterpret_cast<fftw_complex *>(H.data.data()),
+  int rows = H.get_number_of_rows(), cols = H.get_number_of_columns();
+  real.resize(static_cast<std::size_t>(rows) * cols);
+  fftw_execute_dft_c2r(get_plan_cache().get_inverse(rows, cols),
+                       reinterpret_cast<fftw_complex *>(H.get_data()),
                        real.data());
-  double scale = 1. / (static_cast<double>(H.rows) * H.cols);
-  Eigen::Map<DoubleMatrix> out(real.data(), H.rows, H.cols);
-  if (flip && result.rows() == H.rows && result.cols() == H.cols &&
-      H.rows % 2 == 0 && H.cols % 2 == 0) {
+  double scale = 1. / (static_cast<double>(rows) * cols);
+  Eigen::Map<DoubleMatrix> out(real.data(), rows, cols);
+  if (flip && result.rows() == rows && result.cols() == cols &&
+      rows % 2 == 0 && cols % 2 == 0) {
     // For even sizes, do_matrix_to_image_flip() swaps diagonally opposite
     // quadrants, so do this while copying the result
-    int hr = H.rows / 2, hc = H.cols / 2;
+    int hr = rows / 2, hc = cols / 2;
     result.topLeftCorner(hr, hc) = out.bottomRightCorner(hr, hc) * scale;
     result.topRightCorner(hr, hc) = out.bottomLeftCorner(hr, hc) * scale;
     result.bottomLeftCorner(hr, hc) = out.topRightCorner(hr, hc) * scale;
@@ -186,17 +142,30 @@ void get_inverse_dft(HalfSpectrum &H, DoubleMatrix &result, bool flip,
 
 // A := A * conj(B), the equivalent of OpenCV's mulSpectrums(A, B, A, 0, true)
 void do_multiply_by_conjugate(HalfSpectrum &A, const HalfSpectrum &B) {
-  Complex *a = A.data.data();
-  const Complex *b = B.data.data();
-  for (std::size_t i = 0; i < A.data.size(); ++i) {
+  Complex *a = A.get_data();
+  const Complex *b = B.get_data();
+  for (std::size_t i = 0; i < A.get_data_size(); ++i) {
     a[i] *= std::conj(b[i]);
+  }
+}
+
+// C := A * conj(B)
+void do_multiply_by_conjugate(const HalfSpectrum &A, const HalfSpectrum &B,
+                              HalfSpectrum &C) {
+  C.resize(A.get_number_of_rows(), A.get_number_of_columns());
+  const Complex *a = A.get_data();
+  const Complex *b = B.get_data();
+  Complex *c = C.get_data();
+  for (std::size_t i = 0; i < A.get_data_size(); ++i) {
+    c[i] = a[i] * std::conj(b[i]);
   }
 }
 
 // A := A * conj(A)
 void do_square_magnitude(HalfSpectrum &A) {
-  for (Complex &a : A.data) {
-    a = Complex(std::norm(a), 0.);
+  Complex *a = A.get_data();
+  for (std::size_t i = 0; i < A.get_data_size(); ++i) {
+    a[i] = Complex(std::norm(a[i]), 0.);
   }
 }
 
@@ -207,65 +176,69 @@ void do_square_magnitude(HalfSpectrum &A) {
    and Re(rows/2) last if rows is even. The other columns hold Re, Im pairs
    of DFT columns l = 1 .. (cols-1)/2 for every row. */
 void do_pack_column(const HalfSpectrum &H, int l, DoubleMatrix &ccs, int col) {
+  int rows = H.get_number_of_rows();
   ccs(0, col) = H(0, l).real();
-  for (int k = 1; k <= (H.rows - 1) / 2; ++k) {
+  for (int k = 1; k <= (rows - 1) / 2; ++k) {
     ccs(2 * k - 1, col) = H(k, l).real();
     ccs(2 * k, col) = H(k, l).imag();
   }
-  if (H.rows % 2 == 0) {
-    ccs(H.rows - 1, col) = H(H.rows / 2, l).real();
+  if (rows % 2 == 0) {
+    ccs(rows - 1, col) = H(rows / 2, l).real();
   }
 }
 
 void do_unpack_column(const DoubleMatrix &ccs, int col, HalfSpectrum &H,
                       int l) {
+  int rows = H.get_number_of_rows();
   H(0, l) = Complex(ccs(0, col), 0.);
-  for (int k = 1; k <= (H.rows - 1) / 2; ++k) {
+  for (int k = 1; k <= (rows - 1) / 2; ++k) {
     Complex c(ccs(2 * k - 1, col), ccs(2 * k, col));
     H(k, l) = c;
-    H(H.rows - k, l) = std::conj(c);
+    H(rows - k, l) = std::conj(c);
   }
-  if (H.rows % 2 == 0) {
-    H(H.rows / 2, l) = Complex(ccs(H.rows - 1, col), 0.);
+  if (rows % 2 == 0) {
+    H(rows / 2, l) = Complex(ccs(rows - 1, col), 0.);
   }
 }
 
 // Stores H in CCS format in full, which must have the same size as H
 void do_pack_full_ccs(const HalfSpectrum &H, DoubleMatrix &full) {
+  int rows = H.get_number_of_rows(), cols = H.get_number_of_columns();
   do_pack_column(H, 0, full, 0);
-  for (int k = 0; k < H.rows; ++k) {
-    for (int l = 1; l <= (H.cols - 1) / 2; ++l) {
+  for (int k = 0; k < rows; ++k) {
+    for (int l = 1; l <= (cols - 1) / 2; ++l) {
       full(k, 2 * l - 1) = H(k, l).real();
       full(k, 2 * l) = H(k, l).imag();
     }
   }
-  if (H.cols % 2 == 0) {
-    do_pack_column(H, H.cols / 2, full, H.cols - 1);
+  if (cols % 2 == 0) {
+    do_pack_column(H, cols / 2, full, cols - 1);
   }
 }
 
 // Stores the top-left ccs.rows() x ccs.cols() values of H in CCS format
 void do_pack_ccs(const HalfSpectrum &H, DoubleMatrix &ccs) {
-  if (ccs.rows() == H.rows && ccs.cols() == H.cols) {
+  int rows = H.get_number_of_rows(), cols = H.get_number_of_columns();
+  if (ccs.rows() == rows && ccs.cols() == cols) {
     do_pack_full_ccs(H, ccs);
   } else {
-    DoubleMatrix full(H.rows, H.cols);
+    DoubleMatrix full(rows, cols);
     do_pack_full_ccs(H, full);
     ccs = full.topLeftCorner(ccs.rows(), ccs.cols());
   }
 }
 
 void do_unpack_ccs(const DoubleMatrix &ccs, HalfSpectrum &H) {
-  H.resize(ccs.rows(), ccs.cols());
+  int rows = ccs.rows(), cols = ccs.cols();
+  H.resize(rows, cols);
   do_unpack_column(ccs, 0, H, 0);
-  for (int k = 0; k < H.rows; ++k) {
-    for (int l = 1; l <= (H.cols - 1) / 2; ++l) {
-      H(k, l) = Complex(ccs(k, 2 * l - 1),
-                        ccs(k, 2 * l));
+  for (int k = 0; k < rows; ++k) {
+    for (int l = 1; l <= (cols - 1) / 2; ++l) {
+      H(k, l) = Complex(ccs(k, 2 * l - 1), ccs(k, 2 * l));
     }
   }
-  if (H.cols % 2 == 0) {
-    do_unpack_column(ccs, H.cols - 1, H, H.cols / 2);
+  if (cols % 2 == 0) {
+    do_unpack_column(ccs, cols - 1, H, cols / 2);
   }
 }
 
@@ -352,6 +325,26 @@ void get_fft_using_optimal_size(const DoubleMatrix &m, DoubleMatrix &M) {
   do_pack_ccs(ws.spectrum1, M);
 }
 
+FourierTransform2D get_fourier_transform(const DoubleMatrix &m) {
+  FourierTransform2D H;
+  get_forward_dft(m, get_optimal_dft_size(m.rows()),
+                  get_optimal_dft_size(m.cols()), H, get_workspace().real);
+  return H;
+}
+
+void get_correlation2d(const FourierTransform2D &A,
+                       const FourierTransform2D &B, DoubleMatrix &corr) {
+  IMP_LOG_VERBOSE("Computing 2D correlation of Fourier transforms "
+                  << std::endl);
+  IMP_USAGE_CHECK(A.get_number_of_rows() == B.get_number_of_rows() &&
+                      A.get_number_of_columns() == B.get_number_of_columns(),
+                  "em2d:get_correlation2d: Transforms have different size.");
+  Workspace &ws = get_workspace();
+  do_multiply_by_conjugate(A, B, ws.spectrum1);
+  corr.resize(A.get_number_of_rows(), A.get_number_of_columns());
+  get_inverse_dft(ws.spectrum1, corr, true, ws.real);
+}
+
 void get_spectrum(const DoubleMatrix &m, DoubleMatrix &real,
                   DoubleMatrix &imag) {
   IMPEM2D_DEPRECATED_FUNCTION_DEF(
@@ -377,7 +370,7 @@ void get_spectrum(const DoubleMatrix &m, DoubleMatrix &real,
   imag.resize(m.rows(), m.cols());
   for (int k = 0; k < m.rows(); ++k) {
     for (int l = 0; l < m.cols(); ++l) {
-      Complex c = l < H.half_cols
+      Complex c = l < H.get_number_of_stored_columns()
                       ? H(k, l)
                       : std::conj(H((rows - k) % rows, cols - l));
       real(k, l) = c.real();
@@ -404,6 +397,15 @@ void do_matrix_to_image_flip(DoubleMatrix &m) {
 }
 
 namespace internal {
+
+void *fftw_aligned_malloc(std::size_t size) {
+  // fftw_malloc(0) may return null
+  void *p = fftw_malloc(size > 0 ? size : 1);
+  if (!p) throw std::bad_alloc();
+  return p;
+}
+
+void fftw_aligned_free(void *p) { fftw_free(p); }
 
 void get_template_correlation(const DoubleMatrix &m, const DoubleMatrix &templ,
                               DoubleMatrix &corr) {

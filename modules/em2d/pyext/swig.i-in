@@ -9,6 +9,7 @@ IMP_SWIG_VALUE_SERIALIZE(IMP::em2d, PolarResamplingParameters,
 IMP_SWIG_VALUE_SERIALIZE(IMP::em2d, ProjectionMask, ProjectionMasks);
 IMP_SWIG_VALUE_SERIALIZE(IMP::em2d, MasksManager ,MasksManagers);
 IMP_SWIG_VALUE_SERIALIZE(IMP::em2d, RegistrationResult, RegistrationResults);
+IMP_SWIG_VALUE_SERIALIZE(IMP::em2d, FourierTransform2D, FourierTransform2Ds);
 
 IMP_SWIG_VALUE_SERIALIZE(IMP::em2d, ClusterSet, ClusterSets);
 IMP_SWIG_VALUE_SERIALIZE(IMP::em2d, SingleLinkage, SingleLinkages);

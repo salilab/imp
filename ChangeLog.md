@@ -20,6 +20,10 @@ ChangeLog {#changelog}
   slightly from before. Serialized (e.g. pickled) IMP::em2d objects that
   contain matrices, such as IMP::em2d::SegmentationParameters, cannot be
   read if they were written by earlier versions of IMP.
+- The new IMP::em2d::FourierTransform2D class stores the Fourier transform
+  of an image in the native format of FFTW. Transforms can be computed with
+  IMP::em2d::get_fourier_transform() and correlated with
+  IMP::em2d::get_correlation2d().
 - Several bugs in IMP::em2d were fixed, including memory corruption in
   IMP::em2d::get_histogram(), out-of-bounds accesses for non-square images,
   subpixel refinement of translational alignment using the wrong axis,
