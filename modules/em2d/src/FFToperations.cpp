@@ -305,6 +305,9 @@ void get_correlation2d_no_preprocessing(const DoubleMatrix &M1,
                                         const DoubleMatrix &M2,
                                         DoubleMatrix &corr) {
 
+  IMPEM2D_DEPRECATED_FUNCTION_DEF(
+      2.26, "Use get_correlation2d() with FourierTransform2D objects "
+            "instead.");
   IMP_LOG_VERBOSE("Computing 2D correlation no preprocessing " << std::endl);
 
   IMP_USAGE_CHECK(((M1.rows() == M2.rows()) && (M1.cols() == M2.cols())),
@@ -317,6 +320,7 @@ void get_correlation2d_no_preprocessing(const DoubleMatrix &M1,
 }
 
 void get_fft_using_optimal_size(const DoubleMatrix &m, DoubleMatrix &M) {
+  IMPEM2D_DEPRECATED_FUNCTION_DEF(2.26, "Use get_fourier_transform() instead.");
   Workspace &ws = get_workspace();
   get_forward_dft(m, get_optimal_dft_size(m.rows()),
                   get_optimal_dft_size(m.cols()), ws.spectrum1, ws.real);
@@ -406,6 +410,20 @@ void *fftw_aligned_malloc(std::size_t size) {
 }
 
 void fftw_aligned_free(void *p) { fftw_free(p); }
+
+void do_fourier_transform(const DoubleMatrix &m, int rows, int cols,
+                          FourierTransform2D &F) {
+  IMP_USAGE_CHECK(rows >= m.rows() && cols >= m.cols(),
+                  "Cannot pad a " << m.rows() << "x" << m.cols()
+                                  << " matrix to " << rows << "x" << cols);
+  get_forward_dft(m, rows, cols, F, get_workspace().real);
+}
+
+FourierTransform2D get_fourier_transform_from_packed(const DoubleMatrix &ccs) {
+  FourierTransform2D F;
+  do_unpack_ccs(ccs, F);
+  return F;
+}
 
 void get_template_correlation(const DoubleMatrix &m, const DoubleMatrix &templ,
                               DoubleMatrix &corr) {

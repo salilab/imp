@@ -103,8 +103,9 @@ class Tests(IMP.test.TestCase):
             img = make_random_image(rows, cols)
             f = IMP.em2d.get_fourier_transform(img.get_data())
             packed = IMP.em2d.Image()
-            IMP.em2d.get_fft_using_optimal_size(img.get_data(),
-                                                packed.get_data())
+            with IMP.allow_deprecated():
+                IMP.em2d.get_fft_using_optimal_size(img.get_data(),
+                                                    packed.get_data())
             packed.set_size(rows, cols)
 
             def check(row, col, value):
@@ -164,12 +165,14 @@ class Tests(IMP.test.TestCase):
         """Test correlation of native and packed (OpenCV) formats agree"""
         images = self.read_test_images()
         packed = [IMP.em2d.Image(), IMP.em2d.Image()]
-        for img, p in zip(images, packed):
-            IMP.em2d.get_fft_using_optimal_size(img.get_data(), p.get_data())
         pcorr = IMP.em2d.Image()
         pcorr.set_size(images[0])
-        IMP.em2d.get_correlation2d_no_preprocessing(
-            packed[0].get_data(), packed[1].get_data(), pcorr.get_data())
+        with IMP.allow_deprecated():
+            for img, p in zip(images, packed):
+                IMP.em2d.get_fft_using_optimal_size(img.get_data(),
+                                                    p.get_data())
+            IMP.em2d.get_correlation2d_no_preprocessing(
+                packed[0].get_data(), packed[1].get_data(), pcorr.get_data())
         f = [IMP.em2d.get_fourier_transform(img.get_data())
              for img in images]
         fcorr = IMP.em2d.Image()

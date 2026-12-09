@@ -11,6 +11,7 @@
 
 #include "IMP/em2d/em2d_config.h"
 #include "IMP/em2d/Matrix.h"
+#include "IMP/em2d/FFToperations.h"
 #include "IMP/algebra/Vector2D.h"
 #include <IMP/log_macros.h>
 
@@ -166,6 +167,17 @@ void get_from_8bit(const UCharMatrix &pixels, DoubleMatrix &data);
  */
 void get_template_correlation(const DoubleMatrix &m, const DoubleMatrix &templ,
                               DoubleMatrix &corr);
+
+//! Store the Fourier transform of m, zero-padded to rows x cols, in F.
+/** Storage already in F is reused if possible. */
+void do_fourier_transform(const DoubleMatrix &m, int rows, int cols,
+                          FourierTransform2D &F);
+
+//! Get a Fourier transform from one in OpenCV's packed (CCS) format.
+/** The packed transform is that of a matrix with the same size as ccs,
+    as computed by get_fft_using_optimal_size() if no padding was needed.
+ */
+FourierTransform2D get_fourier_transform_from_packed(const DoubleMatrix &ccs);
 
 IMPEM2D_END_INTERNAL_NAMESPACE
 

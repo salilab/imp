@@ -139,22 +139,28 @@ ResultAlign2D get_translational_alignment(const DoubleMatrix &input,
 }
 
 ResultAlign2D get_complete_alignment_no_preprocessing(
-    const DoubleMatrix &input, const DoubleMatrix &INPUT,
-    const DoubleMatrix &POLAR1, DoubleMatrix &m_to_align,
-    const DoubleMatrix &POLAR2, bool apply) {
+    const DoubleMatrix &input, const FourierTransform2D &INPUT,
+    const FourierTransform2D &POLAR1, DoubleMatrix &m_to_align,
+    const FourierTransform2D &POLAR2, bool apply) {
 
   IMP_LOG_TERSE("starting complete 2D alignment with no preprocessing"
                 << std::endl);
+  IMP_USAGE_CHECK(INPUT.get_number_of_rows() >= m_to_align.rows() &&
+                      INPUT.get_number_of_columns() >= m_to_align.cols(),
+                  "get_complete_alignment_no_preprocessing: Fourier "
+                  "transform is smaller than the matrix to align.");
 
-  DoubleMatrix aux1, aux2, aux3, aux4;  // auxiliary matrices
-  DoubleMatrix AUX1, AUX2, AUX3;        // ffts
+  DoubleMatrix aux1, aux2, aux3;  // auxiliary matrices
+  FourierTransform2D AUX;         // Fourier transforms
   algebra::Transformation2D transformation1, transformation2;
   double angle1 = 0, angle2 = 0;
   ResultAlign2D RA = get_rotational_alignment_no_preprocessing(POLAR1, POLAR2);
   angle1 = RA.first.get_rotation().get_angle();
   get_transformed(m_to_align, aux1, RA.first);  // rotate
-  get_fft_using_optimal_size(aux1, AUX1);
-  RA = get_translational_alignment_no_preprocessing(INPUT, AUX1);
+  // Transform with the same padding as the input
+  internal::do_fourier_transform(aux1, INPUT.get_number_of_rows(),
+                                 INPUT.get_number_of_columns(), AUX);
+  RA = get_translational_alignment_no_preprocessing(INPUT, AUX);
   algebra::Vector2D shift1 = RA.first.get_translation();
   transformation1.set_rotation(angle1);
   transformation1.set_translation(shift1);
@@ -169,9 +175,10 @@ ResultAlign2D get_complete_alignment_no_preprocessing(
   algebra::Rotation2D R2(angle2);
   algebra::Transformation2D tr(R2);
   get_transformed(m_to_align, aux3, tr);  // rotate
-  get_fft_using_optimal_size(aux3, AUX3);
+  internal::do_fourier_transform(aux3, INPUT.get_number_of_rows(),
+                                 INPUT.get_number_of_columns(), AUX);
 
-  RA = get_translational_alignment_no_preprocessing(INPUT, AUX3);
+  RA = get_translational_alignment_no_preprocessing(INPUT, AUX);
   algebra::Vector2D shift2 = RA.first.get_translation();
   transformation2.set_rotation(angle2);
   transformation2.set_translation(shift2);
@@ -197,13 +204,26 @@ ResultAlign2D get_complete_alignment_no_preprocessing(
   }
 }
 
+ResultAlign2D get_complete_alignment_no_preprocessing(
+    const DoubleMatrix &input, const DoubleMatrix &INPUT,
+    const DoubleMatrix &POLAR1, DoubleMatrix &m_to_align,
+    const DoubleMatrix &POLAR2, bool apply) {
+  IMPEM2D_DEPRECATED_FUNCTION_DEF(
+      2.26, "Use the overload that takes FourierTransform2D objects instead.");
+  return get_complete_alignment_no_preprocessing(
+      input, internal::get_fourier_transform_from_packed(INPUT),
+      internal::get_fourier_transform_from_packed(POLAR1), m_to_align,
+      internal::get_fourier_transform_from_packed(POLAR2), apply);
+}
+
 ResultAlign2D get_rotational_alignment_no_preprocessing(
-    const DoubleMatrix &POLAR1, const DoubleMatrix &POLAR2) {
+    const FourierTransform2D &POLAR1, const FourierTransform2D &POLAR2) {
   IMP_LOG_TERSE("starting 2D rotational alignment with no preprocessing"
                 << std::endl);
 
   IMP_USAGE_CHECK(
-      ((POLAR1.rows() == POLAR2.rows()) && (POLAR1.cols() == POLAR2.cols())),
+      POLAR1.get_number_of_rows() == POLAR2.get_number_of_rows() &&
+          POLAR1.get_number_of_columns() == POLAR2.get_number_of_columns(),
       "get_rotational_alignment_no_preprocessing: Matrices have different "
       "size.");
 
@@ -214,7 +234,7 @@ ResultAlign2D get_rotational_alignment_no_preprocessing(
   // are the number of angles considered. Init a PolarResamplingParameters
   // to get the angle_step
   PolarResamplingParameters polar_params;
-  polar_params.set_estimated_number_of_angles(POLAR1.cols());
+  polar_params.set_estimated_number_of_angles(POLAR1.get_number_of_columns());
   double angle = shift[0] * polar_params.get_angle_step();
   RA.first.set_rotation(angle);
   RA.first.set_translation(algebra::Vector2D(0.0, 0.0));
@@ -224,17 +244,31 @@ ResultAlign2D get_rotational_alignment_no_preprocessing(
   return RA;
 }
 
+ResultAlign2D get_rotational_alignment_no_preprocessing(
+    const DoubleMatrix &POLAR1, const DoubleMatrix &POLAR2) {
+  IMPEM2D_DEPRECATED_FUNCTION_DEF(
+      2.26, "Use the overload that takes FourierTransform2D objects instead.");
+  IMP_USAGE_CHECK(
+      ((POLAR1.rows() == POLAR2.rows()) && (POLAR1.cols() == POLAR2.cols())),
+      "get_rotational_alignment_no_preprocessing: Matrices have different "
+      "size.");
+  return get_rotational_alignment_no_preprocessing(
+      internal::get_fourier_transform_from_packed(POLAR1),
+      internal::get_fourier_transform_from_packed(POLAR2));
+}
+
 ResultAlign2D get_translational_alignment_no_preprocessing(
-    const DoubleMatrix &M1, const DoubleMatrix &M2) {
+    const FourierTransform2D &M1, const FourierTransform2D &M2) {
   IMP_LOG_TERSE("starting 2D translational alignment with no preprocessing"
                 << std::endl);
-  IMP_USAGE_CHECK(((M1.rows() == M2.rows()) && (M1.cols() == M2.cols())),
+  IMP_USAGE_CHECK(M1.get_number_of_rows() == M2.get_number_of_rows() &&
+                      M1.get_number_of_columns() == M2.get_number_of_columns(),
                   "get_translational_alignment_no_preprocessing: "
                   "Matrices have different size.");
 
-  DoubleMatrix corr;
-  corr.resize(M1.rows(), M1.cols());
-  get_correlation2d_no_preprocessing(M1, M2, corr);  // corr must be allocated!
+  // Reuse the correlation matrix, to avoid repeated allocation
+  static thread_local DoubleMatrix corr;
+  get_correlation2d(M1, M2, corr);
   // Find the peak of the cross_correlation
   double max_cc;
   algebra::Vector2D peak = internal::get_peak(corr, &max_cc);
@@ -248,9 +282,22 @@ ResultAlign2D get_translational_alignment_no_preprocessing(
   return ResultAlign2D(t, max_cc);
 }
 
+ResultAlign2D get_translational_alignment_no_preprocessing(
+    const DoubleMatrix &M1, const DoubleMatrix &M2) {
+  IMPEM2D_DEPRECATED_FUNCTION_DEF(
+      2.26, "Use the overload that takes FourierTransform2D objects instead.");
+  IMP_USAGE_CHECK(((M1.rows() == M2.rows()) && (M1.cols() == M2.cols())),
+                  "get_translational_alignment_no_preprocessing: "
+                  "Matrices have different size.");
+  return get_translational_alignment_no_preprocessing(
+      internal::get_fourier_transform_from_packed(M1),
+      internal::get_fourier_transform_from_packed(M2));
+}
+
 ResultAlign2D get_complete_alignment_with_centers_no_preprocessing(
     const algebra::Vector2D &center1, const algebra::Vector2D &center2,
-    const DoubleMatrix &AUTOC_POLAR1, const DoubleMatrix &AUTOC_POLAR2) {
+    const FourierTransform2D &AUTOC_POLAR1,
+    const FourierTransform2D &AUTOC_POLAR2) {
   // Align rotationally with FFT
   ResultAlign2D RA =
       get_rotational_alignment_no_preprocessing(AUTOC_POLAR1, AUTOC_POLAR2);
@@ -263,6 +310,17 @@ ResultAlign2D get_complete_alignment_with_centers_no_preprocessing(
   algebra::Vector2D displacement = center1 - R.get_rotated(center2);
   algebra::Transformation2D t(R, displacement);
   return ResultAlign2D(t, RA.second);
+}
+
+ResultAlign2D get_complete_alignment_with_centers_no_preprocessing(
+    const algebra::Vector2D &center1, const algebra::Vector2D &center2,
+    const DoubleMatrix &AUTOC_POLAR1, const DoubleMatrix &AUTOC_POLAR2) {
+  IMPEM2D_DEPRECATED_FUNCTION_DEF(
+      2.26, "Use the overload that takes FourierTransform2D objects instead.");
+  return get_complete_alignment_with_centers_no_preprocessing(
+      center1, center2,
+      internal::get_fourier_transform_from_packed(AUTOC_POLAR1),
+      internal::get_fourier_transform_from_packed(AUTOC_POLAR2));
 }
 
 IMPEM2D_END_NAMESPACE

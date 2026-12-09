@@ -161,7 +161,7 @@ void ProjectionFinder::do_preprocess_projection(unsigned int j) {
     DoubleMatrix autoc, polar_autoc;
     em2d::get_autocorrelation2d(projections_[j]->get_data(), autoc);
     em2d::do_resample_polar(autoc, polar_autoc, polar_params_);
-    get_fft_using_optimal_size(polar_autoc, PROJECTIONS_POLAR_AUTOC_[j]);
+    PROJECTIONS_POLAR_AUTOC_[j] = get_fourier_transform(polar_autoc);
   }
   // CENTERS OF GRAVITY AND ROTATIONAL FFT PREPROCESSING
   if (params_.coarse_registration_method == ALIGN2D_WITH_CENTERS) {
@@ -176,10 +176,10 @@ void ProjectionFinder::do_preprocess_subject(unsigned int i) {
 
   if (params_.coarse_registration_method == ALIGN2D_PREPROCESSING) {
     DoubleMatrix autoc, polar_autoc;
-    get_fft_using_optimal_size(subjects_[i]->get_data(), SUBJECTS_[i]);
+    SUBJECTS_[i] = get_fourier_transform(subjects_[i]->get_data());
     get_autocorrelation2d(subjects_[i]->get_data(), autoc);
     do_resample_polar(autoc, polar_autoc, polar_params_);
-    get_fft_using_optimal_size(polar_autoc, SUBJECTS_POLAR_AUTOC_[i]);
+    SUBJECTS_POLAR_AUTOC_[i] = get_fourier_transform(polar_autoc);
   }
   if (params_.coarse_registration_method == ALIGN2D_WITH_CENTERS) {
     do_preprocess_for_fast_coarse_registration(
@@ -504,7 +504,7 @@ double ProjectionFinder::get_fine_registration_time() const {
 
 void ProjectionFinder::do_preprocess_for_fast_coarse_registration(
     const DoubleMatrix &m, algebra::Vector2D &center,
-    DoubleMatrix &POLAR_AUTOC) {
+    FourierTransform2D &POLAR_AUTOC) {
   DoubleMatrix result;
   center = internal::get_weighted_centroid(m);
   // Center the image in the weighted centroid
@@ -514,7 +514,7 @@ void ProjectionFinder::do_preprocess_for_fast_coarse_registration(
   DoubleMatrix autoc, polar_autoc;
   get_autocorrelation2d(result, autoc);
   do_resample_polar(autoc, polar_autoc, polar_params_);
-  get_fft_using_optimal_size(polar_autoc, POLAR_AUTOC);
+  POLAR_AUTOC = get_fourier_transform(polar_autoc);
 }
 
 void ProjectionFinder::show(std::ostream &out) const {

@@ -23,7 +23,16 @@ ChangeLog {#changelog}
 - The new IMP::em2d::FourierTransform2D class stores the Fourier transform
   of an image in the native format of FFTW. Transforms can be computed with
   IMP::em2d::get_fourier_transform() and correlated with
-  IMP::em2d::get_correlation2d().
+  IMP::em2d::get_correlation2d(). The functions
+  IMP::em2d::get_complete_alignment_no_preprocessing(),
+  IMP::em2d::get_rotational_alignment_no_preprocessing(),
+  IMP::em2d::get_translational_alignment_no_preprocessing() and
+  IMP::em2d::get_complete_alignment_with_centers_no_preprocessing() now
+  accept them. Since no conversion to or from OpenCV's packed format is
+  needed, these functions (and IMP::em2d::ProjectionFinder) are faster.
+  The variants of these functions that take FFTs in OpenCV's packed format,
+  as well as IMP::em2d::get_fft_using_optimal_size() and
+  IMP::em2d::get_correlation2d_no_preprocessing(), are now deprecated.
 - Several bugs in IMP::em2d were fixed, including memory corruption in
   IMP::em2d::get_histogram(), out-of-bounds accesses for non-square images,
   subpixel refinement of translational alignment using the wrong axis,

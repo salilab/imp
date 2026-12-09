@@ -11,6 +11,7 @@
 #include <IMP/em2d/em2d_config.h>
 #include "IMP/em2d/RegistrationResult.h"
 #include "IMP/em2d/align2D.h"
+#include "IMP/em2d/FFToperations.h"
 #include "IMP/em2d/project.h"
 #include "IMP/em2d/ProjectionMask.h"
 #include "IMP/em2d/Matrix.h"
@@ -187,9 +188,9 @@ class IMPEM2DEXPORT ProjectionFinder : public IMP::Object {
 
   //! Computes the weighted centroid and the FFT of the polar-resampled
   //!  autocorrelation.
-  void do_preprocess_for_fast_coarse_registration(const DoubleMatrix &m,
-                                                  algebra::Vector2D &center,
-                                                  DoubleMatrix &POLAR_AUTOC);
+  void do_preprocess_for_fast_coarse_registration(
+      const DoubleMatrix &m, algebra::Vector2D &center,
+      FourierTransform2D &POLAR_AUTOC);
   //! Main parameters.
   em2d::Images subjects_;
   em2d::Images variances_;
@@ -204,10 +205,10 @@ class IMPEM2DEXPORT ProjectionFinder : public IMP::Object {
 
   unsigned int number_of_optimized_projections_;
   // FFT of subjects (storing the FFT of projections is not necessary
-  std::vector<DoubleMatrix> SUBJECTS_;
+  FourierTransform2Ds SUBJECTS_;
   // FFT of the autocorrelation resampled images
-  std::vector<DoubleMatrix> SUBJECTS_POLAR_AUTOC_;
-  std::vector<DoubleMatrix> PROJECTIONS_POLAR_AUTOC_;
+  FourierTransform2Ds SUBJECTS_POLAR_AUTOC_;
+  FourierTransform2Ds PROJECTIONS_POLAR_AUTOC_;
   algebra::Vector2Ds subjects_cog_;
   algebra::Vector2Ds projections_cog_;
   PolarResamplingParameters polar_params_;
