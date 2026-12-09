@@ -188,7 +188,7 @@ ResultAlign2D get_complete_alignment_no_preprocessing(
     return ResultAlign2D(transformation2, ccc2);
   } else {
     if (apply) {
-      m_to_align = aux3;
+      m_to_align = aux2;
     }
     IMP_LOG_VERBOSE(" Align2D complete Transformation= "
                     << transformation1 << " cross_correlation = " << ccc1

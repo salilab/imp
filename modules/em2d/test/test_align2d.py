@@ -115,6 +115,63 @@ class Tests(IMP.test.TestCase):
             msg="Error in the complete alignment routine,"
                 "ccc %f less than 0.965" % (cross_correlation_coefficient))
 
+    def _get_polar_autocorrelation_fft(self, image):
+        """Get the FFT of the polar-resampled autocorrelation of an image"""
+        autoc = IMP.em2d.Image()
+        IMP.em2d.get_autocorrelation2d(image, autoc)
+        params = IMP.em2d.PolarResamplingParameters(image.get_data())
+        params.set_estimated_number_of_angles(
+            image.get_header().get_number_of_columns())
+        params.create_maps_for_resampling()
+        polar = IMP.em2d.Image()
+        IMP.em2d.do_resample_polar(autoc.get_data(), polar.get_data(), params)
+        fft = IMP.em2d.Image()
+        IMP.em2d.get_fft_using_optimal_size(polar.get_data(), fft.get_data())
+        return fft
+
+    def assertImagesAlmostEqual(self, im1, im2, delta):
+        rows = im1.get_header().get_number_of_rows()
+        cols = im1.get_header().get_number_of_columns()
+        for i in range(int(rows)):
+            for j in range(int(cols)):
+                self.assertAlmostEqual(im1(i, j), im2(i, j), delta=delta)
+
+    def test_complete_alignment_no_preprocessing_apply(self):
+        """Test complete alignment without preprocessing applies result"""
+        name = self.get_input_file_name("1z5s-projection-2.spi")
+        srw = IMP.em2d.SpiderImageReaderWriter()
+        image = IMP.em2d.Image(name, srw)
+        INPUT = IMP.em2d.Image()
+        IMP.em2d.get_fft_using_optimal_size(image.get_data(),
+                                            INPUT.get_data())
+        POLAR1 = self._get_polar_autocorrelation_fft(image)
+        # Rotations that are best aligned with either of the two
+        # candidate rotations (which differ by pi) that are tried
+        for angle in (0.7, 2.5, 3.9, 5.5):
+            T = IMP.algebra.Transformation2D(
+                IMP.algebra.Rotation2D(angle), IMP.algebra.Vector2D(3., -2.))
+            transformed = IMP.em2d.Image()
+            IMP.em2d.get_transformed(image.get_data(),
+                                     transformed.get_data(), T)
+            transformed.set_size(image)
+            POLAR2 = self._get_polar_autocorrelation_fft(transformed)
+            aligned = IMP.em2d.Image()
+            aligned.set_data(transformed.get_data())
+            result = IMP.em2d.get_complete_alignment_no_preprocessing(
+                image.get_data(), INPUT.get_data(), POLAR1.get_data(),
+                aligned.get_data(), POLAR2.get_data(), True)
+            self.assertGreater(result[1], 0.95)
+            # The returned transformation should have been applied
+            expected = IMP.em2d.Image()
+            IMP.em2d.get_transformed(transformed.get_data(),
+                                     expected.get_data(), result[0])
+            expected.set_size(image)
+            self.assertImagesAlmostEqual(aligned, expected, delta=1e-6)
+            self.assertAlmostEqual(
+                IMP.em2d.get_cross_correlation_coefficient(
+                    image.get_data(), aligned.get_data()),
+                result[1], delta=1e-6)
+
 
 if __name__ == '__main__':
     IMP.test.main()

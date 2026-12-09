@@ -22,7 +22,11 @@ ChangeLog {#changelog}
   read if they were written by earlier versions of IMP.
 - Several bugs in IMP::em2d were fixed, including memory corruption in
   IMP::em2d::get_histogram(), out-of-bounds accesses for non-square images,
-  and subpixel refinement of translational alignment using the wrong axis.
+  subpixel refinement of translational alignment using the wrong axis,
+  IMP::em2d::ProjectionFinder using the wrong data for coarse registration
+  with IMP::em2d::ALIGN2D_WITH_CENTERS, and
+  IMP::em2d::get_complete_alignment_no_preprocessing() sometimes applying
+  the wrong transformation.
 - The following IMP::em2d functions, which are not used anywhere in IMP, are
   now deprecated and will be removed in a future release:
   IMP::em2d::apply_circular_mask(), IMP::em2d::do_dilate_and_shrink_warp(),

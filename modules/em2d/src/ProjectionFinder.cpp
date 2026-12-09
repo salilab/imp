@@ -167,7 +167,7 @@ void ProjectionFinder::do_preprocess_projection(unsigned int j) {
   if (params_.coarse_registration_method == ALIGN2D_WITH_CENTERS) {
     do_preprocess_for_fast_coarse_registration(projections_[j]->get_data(),
                                                projections_cog_[j],
-                                               SUBJECTS_POLAR_AUTOC_[j]);
+                                               PROJECTIONS_POLAR_AUTOC_[j]);
   }
 }
 
