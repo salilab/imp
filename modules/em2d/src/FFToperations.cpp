@@ -112,42 +112,91 @@ PlanCache &get_plan_cache() {
 struct HalfSpectrum {
   int rows, cols, half_cols;
   ComplexArray data;
+  HalfSpectrum() : rows(0), cols(0), half_cols(0) {}
   HalfSpectrum(int r, int c)
       : rows(r), cols(c), half_cols(c / 2 + 1), data(r * (c / 2 + 1)) {}
+  // Change the size; existing storage is reused if it is large enough
+  void resize(int r, int c) {
+    rows = r;
+    cols = c;
+    half_cols = c / 2 + 1;
+    data.resize(r * half_cols);
+  }
   Complex &operator()(int k, int l) { return data[k * half_cols + l]; }
   const Complex &operator()(int k, int l) const {
     return data[k * half_cols + l];
   }
 };
 
-// DFT of m, zero-padded to rows x cols
-HalfSpectrum get_forward_dft(const DoubleMatrix &m, int rows, int cols) {
-  RealArray in(rows * cols, 0.);
-  Eigen::Map<DoubleMatrix>(in.data(), rows, cols)
-      .topLeftCorner(m.rows(), m.cols()) = m;
-  HalfSpectrum H(rows, cols);
-  fftw_execute_dft_r2c(get_plan_cache().get_forward(rows, cols), &in[0],
-                       reinterpret_cast<fftw_complex *>(&H.data[0]));
-  return H;
+/* Scratch space, reused between calls to avoid repeated allocation. Each
+   thread has its own copy, so the functions here remain thread-safe. */
+struct Workspace {
+  RealArray real;
+  HalfSpectrum spectrum1, spectrum2;
+};
+
+Workspace &get_workspace() {
+  static thread_local Workspace workspace;
+  return workspace;
+}
+
+/* DFT of m, zero-padded to rows x cols, stored in H.
+   real is used as scratch space. */
+void get_forward_dft(const DoubleMatrix &m, int rows, int cols,
+                     HalfSpectrum &H, RealArray &real) {
+  real.resize(rows * cols);
+  Eigen::Map<DoubleMatrix> in(real.data(), rows, cols);
+  if (rows == m.rows() && cols == m.cols()) {
+    in = m;
+  } else {
+    in.setZero();
+    in.topLeftCorner(m.rows(), m.cols()) = m;
+  }
+  H.resize(rows, cols);
+  fftw_execute_dft_r2c(get_plan_cache().get_forward(rows, cols), real.data(),
+                       reinterpret_cast<fftw_complex *>(H.data.data()));
 }
 
 /* Inverse DFT of H, scaled by 1/(rows*cols). Stores the top-left
    result.rows() x result.cols() values in result, which must be allocated.
-   H is used as scratch space. */
-void get_inverse_dft(HalfSpectrum &H, DoubleMatrix &result) {
-  RealArray out(H.rows * H.cols);
+   If flip is true, do_matrix_to_image_flip() is then applied to result.
+   H is used as scratch space, as is real. */
+void get_inverse_dft(HalfSpectrum &H, DoubleMatrix &result, bool flip,
+                     RealArray &real) {
+  real.resize(H.rows * H.cols);
   fftw_execute_dft_c2r(get_plan_cache().get_inverse(H.rows, H.cols),
-                       reinterpret_cast<fftw_complex *>(&H.data[0]), &out[0]);
+                       reinterpret_cast<fftw_complex *>(H.data.data()),
+                       real.data());
   double scale = 1. / (static_cast<double>(H.rows) * H.cols);
-  result = Eigen::Map<DoubleMatrix>(out.data(), H.rows, H.cols)
-               .topLeftCorner(result.rows(), result.cols()) *
-           scale;
+  Eigen::Map<DoubleMatrix> out(real.data(), H.rows, H.cols);
+  if (flip && result.rows() == H.rows && result.cols() == H.cols &&
+      H.rows % 2 == 0 && H.cols % 2 == 0) {
+    // For even sizes, do_matrix_to_image_flip() swaps diagonally opposite
+    // quadrants, so do this while copying the result
+    int hr = H.rows / 2, hc = H.cols / 2;
+    result.topLeftCorner(hr, hc) = out.bottomRightCorner(hr, hc) * scale;
+    result.topRightCorner(hr, hc) = out.bottomLeftCorner(hr, hc) * scale;
+    result.bottomLeftCorner(hr, hc) = out.topRightCorner(hr, hc) * scale;
+    result.bottomRightCorner(hr, hc) = out.topLeftCorner(hr, hc) * scale;
+  } else {
+    result = out.topLeftCorner(result.rows(), result.cols()) * scale;
+    if (flip) do_matrix_to_image_flip(result);
+  }
 }
 
 // A := A * conj(B), the equivalent of OpenCV's mulSpectrums(A, B, A, 0, true)
 void do_multiply_by_conjugate(HalfSpectrum &A, const HalfSpectrum &B) {
-  for (unsigned int i = 0; i < A.data.size(); ++i) {
-    A.data[i] *= std::conj(B.data[i]);
+  Complex *a = A.data.data();
+  const Complex *b = B.data.data();
+  for (std::size_t i = 0; i < A.data.size(); ++i) {
+    a[i] *= std::conj(b[i]);
+  }
+}
+
+// A := A * conj(A)
+void do_square_magnitude(HalfSpectrum &A) {
+  for (Complex &a : A.data) {
+    a = Complex(std::norm(a), 0.);
   }
 }
 
@@ -181,9 +230,8 @@ void do_unpack_column(const DoubleMatrix &ccs, int col, HalfSpectrum &H,
   }
 }
 
-// Stores the top-left ccs.rows() x ccs.cols() values of H in CCS format
-void do_pack_ccs(const HalfSpectrum &H, DoubleMatrix &ccs) {
-  DoubleMatrix full(H.rows, H.cols);
+// Stores H in CCS format in full, which must have the same size as H
+void do_pack_full_ccs(const HalfSpectrum &H, DoubleMatrix &full) {
   do_pack_column(H, 0, full, 0);
   for (int k = 0; k < H.rows; ++k) {
     for (int l = 1; l <= (H.cols - 1) / 2; ++l) {
@@ -194,11 +242,21 @@ void do_pack_ccs(const HalfSpectrum &H, DoubleMatrix &ccs) {
   if (H.cols % 2 == 0) {
     do_pack_column(H, H.cols / 2, full, H.cols - 1);
   }
-  ccs = full.topLeftCorner(ccs.rows(), ccs.cols());
 }
 
-HalfSpectrum get_unpacked_ccs(const DoubleMatrix &ccs) {
-  HalfSpectrum H(ccs.rows(), ccs.cols());
+// Stores the top-left ccs.rows() x ccs.cols() values of H in CCS format
+void do_pack_ccs(const HalfSpectrum &H, DoubleMatrix &ccs) {
+  if (ccs.rows() == H.rows && ccs.cols() == H.cols) {
+    do_pack_full_ccs(H, ccs);
+  } else {
+    DoubleMatrix full(H.rows, H.cols);
+    do_pack_full_ccs(H, full);
+    ccs = full.topLeftCorner(ccs.rows(), ccs.cols());
+  }
+}
+
+void do_unpack_ccs(const DoubleMatrix &ccs, HalfSpectrum &H) {
+  H.resize(ccs.rows(), ccs.cols());
   do_unpack_column(ccs, 0, H, 0);
   for (int k = 0; k < H.rows; ++k) {
     for (int l = 1; l <= (H.cols - 1) / 2; ++l) {
@@ -209,7 +267,6 @@ HalfSpectrum get_unpacked_ccs(const DoubleMatrix &ccs) {
   if (H.cols % 2 == 0) {
     do_unpack_column(ccs, H.cols - 1, H, H.cols / 2);
   }
-  return H;
 }
 
 bool get_is_5_smooth(int n) {
@@ -236,21 +293,21 @@ void get_autocorrelation2d_no_preprocessing(const DoubleMatrix &M,
   IMP_LOG_VERBOSE("Computing 2D autocorrelation no preprocessing" << std::endl);
   IMP_USAGE_CHECK(((M.rows() != 0) && (M.cols() != 0)),
                   "em2d:get_autocorrelation2d: Output matrix is empty");
-  HalfSpectrum H = get_unpacked_ccs(M);
-  do_multiply_by_conjugate(H, H);
-  get_inverse_dft(H, corr);
-  do_matrix_to_image_flip(corr);
+  Workspace &ws = get_workspace();
+  do_unpack_ccs(M, ws.spectrum1);
+  do_square_magnitude(ws.spectrum1);
+  get_inverse_dft(ws.spectrum1, corr, true, ws.real);
 }
 
 void get_autocorrelation2d(const DoubleMatrix &m, DoubleMatrix &corr) {
   IMP_LOG_VERBOSE("Computing 2D autocorrelation " << std::endl);
+  Workspace &ws = get_workspace();
   // pad to the optimal size for a faster DFT
-  HalfSpectrum H = get_forward_dft(m, get_optimal_dft_size(m.rows()),
-                                   get_optimal_dft_size(m.cols()));
-  do_multiply_by_conjugate(H, H);
+  get_forward_dft(m, get_optimal_dft_size(m.rows()),
+                  get_optimal_dft_size(m.cols()), ws.spectrum1, ws.real);
+  do_square_magnitude(ws.spectrum1);
   corr.resize(m.rows(), m.cols());
-  get_inverse_dft(H, corr);
-  em2d::do_matrix_to_image_flip(corr);
+  get_inverse_dft(ws.spectrum1, corr, true, ws.real);
 }
 
 void get_correlation2d(const DoubleMatrix &A, const DoubleMatrix &B,
@@ -260,15 +317,15 @@ void get_correlation2d(const DoubleMatrix &A, const DoubleMatrix &B,
 
   IMP_USAGE_CHECK(((A.rows() == B.rows()) && (A.cols() == B.cols())),
                   "em2d:get_correlation2d: Matrices have different size.");
+  Workspace &ws = get_workspace();
   // pad to the optimal size for a faster DFT
   int rows = get_optimal_dft_size(A.rows());
   int cols = get_optimal_dft_size(A.cols());
-  HalfSpectrum HA = get_forward_dft(A, rows, cols);
-  HalfSpectrum HB = get_forward_dft(B, rows, cols);
-  do_multiply_by_conjugate(HA, HB);
+  get_forward_dft(A, rows, cols, ws.spectrum1, ws.real);
+  get_forward_dft(B, rows, cols, ws.spectrum2, ws.real);
+  do_multiply_by_conjugate(ws.spectrum1, ws.spectrum2);
   corr.resize(A.rows(), A.cols());
-  get_inverse_dft(HA, corr);
-  do_matrix_to_image_flip(corr);
+  get_inverse_dft(ws.spectrum1, corr, true, ws.real);
 }
 
 void get_correlation2d_no_preprocessing(const DoubleMatrix &M1,
@@ -279,19 +336,20 @@ void get_correlation2d_no_preprocessing(const DoubleMatrix &M1,
 
   IMP_USAGE_CHECK(((M1.rows() == M2.rows()) && (M1.cols() == M2.cols())),
                   "em2d:get_correlation2d: Matrices have different size.");
-  HalfSpectrum H1 = get_unpacked_ccs(M1);
-  HalfSpectrum H2 = get_unpacked_ccs(M2);
-  do_multiply_by_conjugate(H1, H2);
-  get_inverse_dft(H1, corr);
-  do_matrix_to_image_flip(corr);
+  Workspace &ws = get_workspace();
+  do_unpack_ccs(M1, ws.spectrum1);
+  do_unpack_ccs(M2, ws.spectrum2);
+  do_multiply_by_conjugate(ws.spectrum1, ws.spectrum2);
+  get_inverse_dft(ws.spectrum1, corr, true, ws.real);
 }
 
 void get_fft_using_optimal_size(const DoubleMatrix &m, DoubleMatrix &M) {
-  HalfSpectrum H = get_forward_dft(m, get_optimal_dft_size(m.rows()),
-                                   get_optimal_dft_size(m.cols()));
+  Workspace &ws = get_workspace();
+  get_forward_dft(m, get_optimal_dft_size(m.rows()),
+                  get_optimal_dft_size(m.cols()), ws.spectrum1, ws.real);
   // Keep only the top-left region of the packed spectrum, with the size of m
   M.resize(m.rows(), m.cols());
-  do_pack_ccs(H, M);
+  do_pack_ccs(ws.spectrum1, M);
 }
 
 void get_spectrum(const DoubleMatrix &m, DoubleMatrix &real,
@@ -311,7 +369,9 @@ void get_spectrum(const DoubleMatrix &m, DoubleMatrix &real,
   }
   int rows = get_optimal_dft_size(m.rows());
   int cols = get_optimal_dft_size(m.cols());
-  HalfSpectrum H = get_forward_dft(shifted, rows, cols);
+  Workspace &ws = get_workspace();
+  HalfSpectrum &H = ws.spectrum1;
+  get_forward_dft(shifted, rows, cols, H, ws.real);
   // Recover the full spectrum using that it is conjugate-symmetric
   real.resize(m.rows(), m.cols());
   imag.resize(m.rows(), m.cols());
@@ -354,11 +414,12 @@ void get_template_correlation(const DoubleMatrix &m, const DoubleMatrix &templ,
   // the positions where the template is inside m do not wrap around
   int rows = get_optimal_dft_size(m.rows());
   int cols = get_optimal_dft_size(m.cols());
-  HalfSpectrum HM = get_forward_dft(m, rows, cols);
-  HalfSpectrum HT = get_forward_dft(templ, rows, cols);
-  do_multiply_by_conjugate(HM, HT);
+  Workspace &ws = get_workspace();
+  get_forward_dft(m, rows, cols, ws.spectrum1, ws.real);
+  get_forward_dft(templ, rows, cols, ws.spectrum2, ws.real);
+  do_multiply_by_conjugate(ws.spectrum1, ws.spectrum2);
   corr.resize(m.rows() - templ.rows() + 1, m.cols() - templ.cols() + 1);
-  get_inverse_dft(HM, corr);
+  get_inverse_dft(ws.spectrum1, corr, false, ws.real);
 }
 
 }  // namespace internal
