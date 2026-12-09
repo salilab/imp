@@ -1,6 +1,6 @@
 /**
- *  \file RMF/internal/SharedData.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file backend/IOFactory.h
+ *  \brief The interface for factories that create backend IO objects.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

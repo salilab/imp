@@ -1,6 +1,6 @@
 /**
- *  \file RMF/Category.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file internal/shared_data_factories.cpp
+ *  \brief Functions to create or read SharedData from files or buffers.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

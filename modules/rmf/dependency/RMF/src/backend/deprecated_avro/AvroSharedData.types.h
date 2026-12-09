@@ -1,6 +1,6 @@
 /**
- *  \file RMF/internal/SharedData.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file backend/deprecated_avro/AvroSharedData.types.h
+ *  \brief Per-type data access methods for AvroSharedData.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

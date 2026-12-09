@@ -1,6 +1,6 @@
 /**
- *  \file RMF/paths.cpp
- *  \brief Handle read/write of Model data from/to files.
+ *  \file backend/deprecated_avro/avro_schema_io.cpp
+ *  \brief Functions to read and write Avro data and schemas.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

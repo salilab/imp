@@ -1,6 +1,6 @@
 /**
- *  \file RMF/internal/SharedData.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file internal/clone_shared_data.h
+ *  \brief Functions to copy data between SharedData objects.
  *
  *  Copyright 2007-2023 IMP Inventors. All rights reserved.
  *

@@ -1,6 +1,6 @@
 /**
- *  \file RMF/internal/SharedData.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file backend/deprecated_hdf5/HDF5DataSetCacheD.h
+ *  \brief Cache for an HDF5 data set of any dimension.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

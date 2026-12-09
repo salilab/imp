@@ -1,6 +1,6 @@
 /**
  *  \file RMF/keys.h
- *  \brief Declarations of the various key types.
+ *  \brief The various key types used to identify attributes.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

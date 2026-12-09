@@ -51,14 +51,15 @@ diffuser = Decorator(["REPRESENTATION"], "physics",
 make_header(
     "physics", [particle, iparticle, gparticle, pparticle, diffuser,
                 atom, refframe],
-    ["alias"])
+    ["alias"],
+    "Decorators for physical particles, such as atoms.")
 
 
 score = Decorator(["FEATURE"], "feature",
                   "Score",
                   [Attribute("score", "Float")])
 
-make_header("feature", [score], [])
+make_header("feature", [score], [], "Decorators for features, such as scores.")
 
 
 colored = Decorator(
@@ -91,7 +92,8 @@ segment = Decorator(["GEOMETRY"], "shape",
                     [geometry_coordinates])
 
 
-make_header("shape", [colored, ball, ellipsoid, cylinder, segment], [])
+make_header("shape", [colored, ball, ellipsoid, cylinder, segment], [],
+            "Decorators for geometric shapes and colors.")
 
 
 journal = Decorator(["ORGANIZATIONAL"], "publication",
@@ -103,7 +105,8 @@ journal = Decorator(["ORGANIZATIONAL"], "publication",
                      Attribute("year", "Int"),
                      Attribute("authors", "Strings")])
 
-make_header("publication", [journal], [])
+make_header("publication", [journal], [],
+            "Decorators for publication information.")
 
 structure = Decorator(["PROVENANCE"], "provenance",
                       "StructureProvenance",
@@ -166,7 +169,7 @@ software = Decorator(["PROVENANCE"], "provenance",
 
 make_header("provenance",
             [structure, sample, combine, filterp, cluster, script, software],
-            [])
+            [], "Decorators for provenance information.")
 
 residue = Decorator(["REPRESENTATION"], "sequence",
                     "Residue",
@@ -225,24 +228,26 @@ make_header(
      copy,
      state,
      expres],
-    [])
+    [], "Decorators for sequence information, such as residues and chains.")
 
 scale = Decorator(["REPRESENTATION"], "uncertainty",
                   "Scale",
                   [Attribute("scale", "Float"),
                    Attribute("scale lower", "Float", function_name='lower'),
                    Attribute("scale upper", "Float", function_name='upper')])
-make_header("uncertainty", [scale], [])
+make_header("uncertainty", [scale], [],
+            "Decorators for uncertainty, such as scales.")
 
 salias = Decorator(["ALIAS"], "alias",
                    "Alias",
                    [NodeAttribute("aliased")])
 
-make_header("alias", [salias], [])
+make_header("alias", [salias], [], "Decorators for aliases to other nodes.")
 
 
 external = Decorator(["REPRESENTATION"], "external",
                      "External",
                      [PathAttribute("path")])
 
-make_header("external", [external], [])
+make_header("external", [external], [],
+            "Decorators for references to external files.")

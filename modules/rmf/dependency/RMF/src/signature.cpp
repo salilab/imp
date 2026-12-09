@@ -1,5 +1,5 @@
 /**
- *  \file RMF/signature.cpp
+ *  \file signature.cpp
  *  \brief Return a (long) string describing a file that can be compared.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.

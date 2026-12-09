@@ -1,6 +1,6 @@
 /**
  *  \file RMF/internal/Transform.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \brief Classes to represent rotations and rigid transformations.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *
@@ -41,7 +41,7 @@ RMF_ENABLE_WARNINGS namespace RMF {
       fill_matrix();
     }
 
-    //! Rotate a vector around the origin
+    //! Rotate a vector around the origin.
     Vector3 get_rotated(const Vector3& o) const {
       Vector3 ret;
       ret[0] = get_dotprod(o, matrix_[0]);

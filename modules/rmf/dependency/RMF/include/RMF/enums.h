@@ -25,14 +25,14 @@ namespace RMF {
 */
 
 extern RMFEXPORT const NodeType INVALID_NODE_TYPE;
-//! The root node
+//! The root node.
 extern RMFEXPORT const NodeType ROOT;
 
-//! Represent part of a molecule
+//! Represent part of a molecule.
 extern RMFEXPORT const NodeType REPRESENTATION;
-//! Store a geometric object
+//! Store a geometric object.
 extern RMFEXPORT const NodeType GEOMETRY;
-//! Store information about some feature of the system
+//! Store information about some feature of the system.
 /** For example, the particles involved in scoring
   functions and their score can be encoded as feature
   nodes.
@@ -44,23 +44,23 @@ extern RMFEXPORT const NodeType FEATURE;
     existing objects in the scene, not creating new objects.
  */
 extern RMFEXPORT const NodeType ALIAS;
-//! Arbitrary data that is not standardized
+//! Arbitrary data that is not standardized.
 /** Programs can use these keys to store any extra data
     they want to put into the file.
  */
 extern RMFEXPORT const NodeType CUSTOM;
-//! A link between two atoms
+//! A link between two atoms.
 /** These are mostly for display purposes e.g. to show a wireframe
     view of the molecule. */
 extern RMFEXPORT const NodeType BOND;
-//! A node that is purely there for organizational purposes
+//! A node that is purely there for organizational purposes.
 /** This includes nodes that are just RMF::ReferenceFrame nodes.
  */
 extern RMFEXPORT const NodeType ORGANIZATIONAL;
-//! Represent the process by which a structure was created
+//! Represent the process by which a structure was created.
 extern RMFEXPORT const NodeType PROVENANCE;
 #ifndef RMF_DOXYGEN
-//! An internal link to another node
+//! An internal link to another node.
 extern RMFEXPORT const NodeType LINK;
 #endif
 /**@} */
@@ -72,15 +72,15 @@ extern RMFEXPORT const NodeType LINK;
     @{
 */
 extern RMFEXPORT const FrameType INVALID_FRAME_TYPE;
-//! The root frame
+//! The root frame.
 extern RMFEXPORT const FrameType STATIC;
-//! A frame in a sequence of frames
+//! A frame in a sequence of frames.
 extern RMFEXPORT const FrameType FRAME;
-//! An independent model
+//! An independent model.
 extern RMFEXPORT const FrameType MODEL;
-//! A cluster center
+//! A cluster center.
 extern RMFEXPORT const FrameType CENTER;
-//! An alias for another frame
+//! An alias for another frame.
 extern RMFEXPORT const FrameType FRAME_ALIAS;
 
 // Work around a Windows compile error. Standard Windows header WinGDI.h
@@ -90,7 +90,7 @@ extern RMFEXPORT const FrameType FRAME_ALIAS;
 #undef ALTERNATE
 #endif
 
-//! An alternate state for a frame or model
+//! An alternate state for a frame or model.
 extern RMFEXPORT const FrameType ALTERNATE;
 /** @} */
 

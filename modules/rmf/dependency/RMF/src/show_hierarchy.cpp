@@ -1,6 +1,6 @@
 /**
- *  \file RMF/Category.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file show_hierarchy.cpp
+ *  \brief Functions to show the hierarchy.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

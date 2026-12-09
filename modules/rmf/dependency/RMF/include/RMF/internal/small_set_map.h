@@ -1,6 +1,6 @@
 /**
- *  \file RMF/internal/SharedData.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file RMF/internal/small_set_map.h
+ *  \brief Macros naming the set and map types to use for small containers.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

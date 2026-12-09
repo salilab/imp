@@ -1,6 +1,6 @@
 /**
  *  \file RMF/FileConstHandle.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \brief A handle for a read-only RMF file.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *
@@ -66,10 +66,10 @@ class FileConstHandle;
 class FileHandle;
 class NodeConstHandle;
 
-//! Pass a list of them
+//! Pass a list of them.
 typedef std::vector<FileConstHandle> FileConstHandles;
 
-//! A handle for a read-only RMF file
+//! A handle for a read-only RMF file.
 /** Use this handle to perform operations relevant to the
     whole RMF hierarchy as well as to start traversal of the
     hierarchy.
@@ -111,13 +111,13 @@ class RMFEXPORT FileConstHandle {
   FileConstHandle(std::shared_ptr<internal::SharedData> shared);
 #endif
 
-  //! Return the root of the hierarchy
+  //! Return the root of the hierarchy.
   NodeConstHandle get_root_node() const {
     RMF_USAGE_CHECK(!get_is_closed(), "Operation on closed file.");
     return NodeConstHandle(NodeID(0), shared_);
   }
 
-  //! Return True iff the file is closed
+  //! Return True iff the file is closed.
   bool get_is_closed() const {
     return !shared_;
   }
@@ -309,7 +309,7 @@ class RMFEXPORT FileConstHandle {
       The following methods are only available in python.
       @{
    */
-  //! Return a list with all the keys from that category
+  //! Return a list with all the keys from that category.
   PythonList get_keys(Category c) const;
 /** @} */
 #endif

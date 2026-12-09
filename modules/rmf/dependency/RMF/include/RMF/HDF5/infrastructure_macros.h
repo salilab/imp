@@ -1,6 +1,6 @@
 /**
  *  \file RMF/HDF5/infrastructure_macros.h
- *  \brief Various general useful macros for IMP.
+ *  \brief Various general useful macros for the HDF5 wrapper.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

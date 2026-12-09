@@ -1,6 +1,6 @@
 /**
- *  \file RMF/Category.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file BufferConstHandle.cpp
+ *  \brief Implementation of shared buffers for loading an RMF.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

@@ -1,6 +1,6 @@
 /**
  *  \file RMF/traits.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \brief Traits classes describing how RMF uses types for storing data.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *
@@ -23,7 +23,7 @@ RMF_ENABLE_WARNINGS
 namespace RMF {
 
 #ifndef SWIG
-//! Traits classes describing how RMF uses types for storing data
+//! Traits classes describing how RMF uses types for storing data.
 /** Traits classes that describe how types are handled. Currently, adding a new
     type is beyond the scope of the documentation, so traits is not documented.
 */

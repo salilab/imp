@@ -1,6 +1,6 @@
 /**
  *  \file RMF/decorator/alternatives.h
- *  \brief Helper functions for manipulating RMF files.
+ *  \brief Decorators to store alternative representations of a node.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

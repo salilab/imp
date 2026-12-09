@@ -1,6 +1,6 @@
 /**
  *  \file RMF/types.h
- *  \brief Default implementation for types.h
+ *  \brief Default implementation for types.h.
 
  *  Use RMF_TYPES_HEADER to replace it with another header.
  *
@@ -16,13 +16,13 @@
 
 namespace RMF {
 
-//! Work around clang issue
+//! Work around clang issue.
 typedef unsigned int VectorDimension;
 
-//! For classes that are templated on the dimension
+//! For classes that are templated on the dimension.
 #define RMF_VECTOR RMF::Vector
 
-//! For template classes that want to deal with lists of values
+//! For template classes that want to deal with lists of values.
 #define RMF_TYPES std::vector
 
 /** The type used to store integral values.*/

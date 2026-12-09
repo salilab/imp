@@ -1,8 +1,9 @@
 /*
- * \file RMF/RMF_config.h
- * \brief Configuration and utility macros
- *        Provide version information, plus macros to mark functions and
- *        classes as exported from a DLL/.so and to set up namespaces.
+ * \file RMF/config.h
+ * \brief Configuration and utility macros.
+ *
+ * Provide version information, plus macros to mark functions and
+ * classes as exported from a DLL/.so and to set up namespaces.
  *
  * Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

@@ -1,6 +1,6 @@
 /**
- *  \file RMF/operations.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file RMF/internal/use.h
+ *  \brief Helper to mark a variable as used, to suppress compiler warnings.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

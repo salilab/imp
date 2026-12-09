@@ -1,6 +1,6 @@
 /**
- *  \file RMF/internal/SharedData.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file backend/BackwardsIOBase.h
+ *  \brief Base class for old-style backends.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

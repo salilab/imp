@@ -1,6 +1,6 @@
 /**
- *  \file RMF/Category.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file backend/IO.cpp
+ *  \brief Choose the backend to use to create or read a file or buffer.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

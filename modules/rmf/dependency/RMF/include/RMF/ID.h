@@ -1,6 +1,6 @@
 /**
  *  \file RMF/ID.h
- *  \brief Declaration of RMF::ID.
+ *  \brief A general purpose ID used, with different tags, to identify things.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

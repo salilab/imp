@@ -1,6 +1,6 @@
 /**
- *  \file RMF/Category.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file internal/SharedData.cpp
+ *  \brief Store all of the data for an open RMF file.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

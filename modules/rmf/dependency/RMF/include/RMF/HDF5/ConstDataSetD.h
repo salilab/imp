@@ -1,6 +1,6 @@
 /**
  *  \file RMF/HDF5/ConstDataSetD.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \brief Read-only access to an HDF5 data set.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *
@@ -205,7 +205,7 @@ class ConstDataSetD : public ConstDataSetAttributes {
                                            get_data_space(), size[D - 1]);
   }
 #endif
-  //! Read a rectangular block starting at ln of size size
+  //! Read a rectangular block starting at ln of size size.
   typename TypeTraits::Types get_block(const Index& lb,
                                        const Index& size) const {
     hsize_t total = 1;

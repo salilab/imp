@@ -1,5 +1,5 @@
 /**
- *  \file RMF/names.cpp
+ *  \file names.cpp
  *  \brief Functions to check if names are valid.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.

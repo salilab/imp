@@ -1,6 +1,6 @@
 /**
- *  \file RMF/paths.cpp
- *  \brief Handle read/write of Model data from/to files.
+ *  \file backend/deprecated_avro/MultipleAvroFileBase.cpp
+ *  \brief Base class for the deprecated multiple-file Avro backend.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

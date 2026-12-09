@@ -1,5 +1,5 @@
 /**
- *  \file RMF/TraverseHelper.cpp
+ *  \file TraverseHelper.cpp
  *  \brief A helper class for managing data when traversing an RMF.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.

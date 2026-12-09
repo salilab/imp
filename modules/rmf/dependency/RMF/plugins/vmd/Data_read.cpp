@@ -1,6 +1,6 @@
 /**
- *  \file rmfplugin.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file Data_read.cpp
+ *  \brief Read structure, bonds and timesteps from an RMF file for the VMD plugin.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

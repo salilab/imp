@@ -1,6 +1,6 @@
 /**
- *  \file RMF/Category.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file decorator/alternatives.cpp
+ *  \brief Functions to choose between alternative representations of a node.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

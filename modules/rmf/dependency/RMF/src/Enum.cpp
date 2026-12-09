@@ -1,6 +1,6 @@
 /**
- *  \file RMF/Category.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file Enum.cpp
+ *  \brief Storage for the names of the values of each enum type.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

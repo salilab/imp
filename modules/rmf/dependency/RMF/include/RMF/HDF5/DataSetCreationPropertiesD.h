@@ -1,6 +1,6 @@
 /**
  *  \file RMF/HDF5/DataSetCreationPropertiesD.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \brief Manage properties for creating HDF5 data sets.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *
@@ -64,13 +64,12 @@ RMF_ENABLE_WARNINGS namespace RMF {
       RMF_HDF5_CALL(H5Pset_alloc_time(get_handle(), H5D_ALLOC_TIME_INCR));
     }
 
-    //! Sets custom fill value instead of the default one
-    /** Sets custom fill value instead of the default one, which
-        is used as a default value for dataset entries that were not
-        written explicitly
-        (see HDF5 documentation for more details about fill values)
+    //! Set a custom fill value instead of the default one.
+    /** The fill value is used as a default value for dataset entries that
+        were not written explicitly
+        (see HDF5 documentation for more details about fill values).
 
-        @param pValue a pointer to the fill value
+        \param pValue a pointer to the fill value
     */
     void set_custom_fill_value(typename TypeTraits::Type* pValue){
       RMF_HDF5_CALL(H5Pset_fill_value(get_handle(),

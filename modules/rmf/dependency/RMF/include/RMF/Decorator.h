@@ -40,7 +40,7 @@ class Decorator {
  public:
   RMF_SHOWABLE(Decorator, get_node().get_name());
 };
-//! The base class for Factories
+//! The base class for Factories.
 /** This common base class for all factories is here for organizational
  * purposes. It doesn't provide any functionality. */
 class Factory {};

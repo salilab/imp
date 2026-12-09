@@ -1,6 +1,6 @@
 /**
  *  \file RMF/decorator/representation.h
- *  \brief Helper functions for manipulating RMF files.
+ *  \brief Decorators to store the nodes that represent a subtree.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

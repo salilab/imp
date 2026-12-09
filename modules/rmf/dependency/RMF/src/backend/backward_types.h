@@ -1,6 +1,6 @@
 /**
- *  \file RMF/types.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file backend/backward_types.h
+ *  \brief Types used by old-style backends that are no longer part of the main API.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

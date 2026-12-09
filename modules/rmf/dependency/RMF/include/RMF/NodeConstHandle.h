@@ -1,6 +1,6 @@
 /**
  *  \file RMF/NodeConstHandle.h
- *  \brief Declaration of NodeConstHandle.
+ *  \brief A handle for read-only access to a node in the hierarchy.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *
@@ -65,7 +65,7 @@ class FileConstHandle;
 class NodeConstHandle;
 class RootConstHandle;
 
-//! Pass a list of them
+//! Pass a list of them.
 typedef std::vector<NodeConstHandle> NodeConstHandles;
 
 //! A handle for a particular node in a read-only hierarchy.
@@ -188,7 +188,7 @@ class RMFEXPORT NodeConstHandle
 #else
   void set_association(void* v, bool overwrite = false) const;
 #endif
-  //! Return the associated pointer for this node
+  //! Return the associated pointer for this node.
   /** An exception will be thrown if it doesn't have one.*/
   template <class T>
   T get_association() const {
@@ -199,7 +199,7 @@ class RMFEXPORT NodeConstHandle
     return shared_->get_has_association(node_);
   }
 
-  //! get the type of this node
+  //! Get the type of this node.
   NodeType get_type() const { return NodeType(shared_->get_type(node_)); }
 
   RMF_FOREACH_TYPE(RMF_HDF5_NODE_CONST_KEY_TYPE_METHODS_DECL);

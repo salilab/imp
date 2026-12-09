@@ -1,6 +1,6 @@
 /**
  *  \file RMF/HDF5/types.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \brief Types and traits classes for storing data in HDF5 files.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

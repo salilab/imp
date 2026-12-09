@@ -1,6 +1,6 @@
 /**
- *  \file RMF/Category.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file FileConstHandle.cpp
+ *  \brief Implementation of the handle for a read-only RMF file.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *
