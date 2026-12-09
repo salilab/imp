@@ -290,7 +290,7 @@ class Tests(IMP.test.TestCase):
         # The autocorrelation is symmetric, so the angle is determined only
         # up to a multiple of pi
         angle = result[0].get_rotation().get_angle() + 0.8
-        self.assertAlmostEqual(math.remainder(angle, math.pi), 0.,
+        self.assertAlmostEqual(math.fmod(angle, math.pi), 0.,
                                delta=0.1)
         self.assertEqual(result[0].get_translation()[0], 0.)
         self.assertEqual(result[0].get_translation()[1], 0.)
