@@ -22,6 +22,7 @@
 #include "IMP/log.h"
 #include "IMP/Pointer.h"
 #include "IMP/exception.h"
+#include "IMP/constants.h"
 #include <IMP/internal/SimpleTimer.h>
 #include <algorithm>
 #include <iostream>
@@ -221,6 +222,19 @@ void ProjectionFinder::get_coarse_registrations_for_subject(
       get_transformed(projections_[j]->get_data(), aux, RA.first);
       RA.second =
           get_cross_correlation_coefficient(subjects_[i]->get_data(), aux);
+      // Autocorrelations are unchanged by a rotation of pi, so the
+      // rotational alignment cannot distinguish an angle from the angle + pi
+      // (the two correlation peaks are equal, other than rounding error).
+      // Try both, as get_complete_alignment_no_preprocessing() does.
+      algebra::Rotation2D R2(RA.first.get_rotation().get_angle() + PI);
+      algebra::Transformation2D t2(
+          R2, subjects_cog_[i] - R2.get_rotated(projections_cog_[j]));
+      get_transformed(projections_[j]->get_data(), aux, t2);
+      double ccc2 =
+          get_cross_correlation_coefficient(subjects_[i]->get_data(), aux);
+      if (ccc2 > RA.second) {
+        RA = ResultAlign2D(t2, ccc2);
+      }
     }
 
     // Set result

@@ -36,8 +36,9 @@ ChangeLog {#changelog}
 - Several bugs in IMP::em2d were fixed, including memory corruption in
   IMP::em2d::get_histogram(), out-of-bounds accesses for non-square images,
   subpixel refinement of translational alignment using the wrong axis,
-  IMP::em2d::ProjectionFinder using the wrong data for coarse registration
-  with IMP::em2d::ALIGN2D_WITH_CENTERS, and
+  IMP::em2d::ProjectionFinder using the wrong data (and choosing
+  arbitrarily between two rotations that differ by pi) for coarse
+  registration with IMP::em2d::ALIGN2D_WITH_CENTERS, and
   IMP::em2d::get_complete_alignment_no_preprocessing() sometimes applying
   the wrong transformation.
 - The following IMP::em2d functions, which are not used anywhere in IMP, are
