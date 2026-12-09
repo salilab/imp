@@ -1505,9 +1505,11 @@ class GeneralizedExpectationMaximization:
                     msg = f"curr={logp.numpy()}, prev={prev_logp.numpy()}"
                     print("log_prob decreasing: " + msg)
 
-            # check convergence
+            # check convergence: the change in log prob, either way, is
+            # within conv_tol (a decrease larger than that is an overshoot
+            # and training goes on)
             dlogp = logp - self.log_prob_history[-1]
-            if -check_tol <= dlogp <= conv_tol:
+            if abs(float(dlogp)) <= conv_tol:
                 is_converged = True
                 if self.get_config()["early_stop"]:
                     break
@@ -1580,11 +1582,14 @@ class GeneralizedExpectationMaximization:
 
     @tf.function
     def do_one_M_step(self, x, resp):
-        with tf.GradientTape(persistent=True) as tape:
-            loss = -resp * self.model.get_log_prob(x)
+        # the EM objective: the expected complete-data log likelihood under
+        # the responsibilities of the E step, over all 2K +/-mu_q components
+        with tf.GradientTape() as tape:
+            loss = -tf.reduce_sum(
+                resp * self._get_weighted_logp_of_components(x))
 
-        grad_mu_q = tape.gradient(loss, [self.vardict["mu_q"]])
-        grad_other = tape.gradient(loss, self._other_vars)
+        grad_mu_q, grad_other = tape.gradient(
+            loss, [[self.vardict["mu_q"]], self._other_vars])
 
         if self._use_riemopt:
             self.opt_S3.apply_gradients(zip(grad_mu_q, [self.vardict["mu_q"]]))
