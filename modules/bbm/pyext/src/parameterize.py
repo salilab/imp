@@ -22,7 +22,9 @@ LR = 1e-4
 LRQ = 1e-4
 N_STEPS = 10000
 N_M_STEPS = 10
-CONV_TOL = 1e-6
+# stop when the summed log probability of all poses changes by less
+# than this between iterations
+CONV_TOL = 1e-3
 CHECK_TOL = 1e-3
 
 # default distribution spreads

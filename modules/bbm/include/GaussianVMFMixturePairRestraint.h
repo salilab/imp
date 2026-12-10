@@ -30,6 +30,18 @@ IMPBBM_BEGIN_NAMESPACE
 #define BBM_DEFAULT_TAIL_FRACTION 0.75
 
 
+//! BBM restraint: a Gaussian x antipodally symmetric VMF mixture over the
+//! relative pose of two rigid bodies, marginalized over copy pairs.
+/** One sigma (per axis) and one kappa are shared by all binding modes. This
+    is deliberate: per-mode fits collapse on small clusters, a shared spread
+    makes the minima of the modes differ only by -log(w_a / w_b), and the
+    plateaued well anchors Z_site and Delta = u - u_min at the single best
+    mode, which assumes equally wide modes.
+
+    TODO: optional, regularized per-mode (sigma_k, kappa_k). That needs the
+    u_min-anchored Z_site and Delta of the well revisited, so that a narrow
+    minor mode cannot set u_min and flatten the broader ones.
+ */
 class IMPBBMEXPORT GaussianVMFMixturePairRestraint : public Restraint {    
     public:
         //! Pair restraint, no ambiguity. 

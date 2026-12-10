@@ -634,6 +634,22 @@ def _antipodal_vmf_estimate(q):
     return mu, Rbar * (4 - Rbar**2) / max(EPS, 1 - Rbar**2)
 
 
+def _cluster_sigma(t):
+    """Standard deviation of the translations of one cluster, per axis
+
+       A cluster of fewer than 2 poses has no spread to estimate (np.std
+       with ddof=1 gives NaN), so it reports SIGMA_MIN and the maximum
+       over clusters is taken from the others.
+
+       @param t 2D array of translations, shape (n, 3)
+       @return 1D array of shape (3,)
+    """
+
+    if len(t) < 2:
+        return np.full(3, SIGMA_MIN)
+    return np.std(t, axis=0, ddof=1)
+
+
 def _get_pose_distance_components_numpy(pose1, pose2):
     dq = max(EPS, 1 - abs(np.dot(pose1[:4], pose2[:4])))
     dt = np.linalg.norm(pose1[4:] - pose2[4:])
@@ -929,6 +945,18 @@ class GaussianVMFMixtureModel(tf.Module):
         is a product of 3D Gaussian with diagonal std dev. and a isotropic
         4D VonMisesFisher (VMF) distribution.
 
+        sigma and kappa are shared by all modes. NOTE: this is deliberate.
+        A small cluster fitted on its own collapses its spread; with one
+        spread the depth of each mode's minimum differs only by
+        -log(w_a / w_b); and the plateaued well anchors Z_site and
+        Delta = u - u_min at the single best mode, which assumes the modes
+        are equally wide.
+
+        TODO: explore optional, regularized per-mode (sigma_k, kappa_k).
+        That also means revisiting the u_min-anchored Z_site and Delta of
+        the plateaued well (GaussianVMFMixturePairRestraint), so that a
+        narrow minor mode cannot set u_min and flatten the broader ones.
+
         Args:
             n_components (int, optional): Number of components
             of the mixture model. Defaults to 1.
@@ -1035,8 +1063,7 @@ class GaussianVMFMixtureModel(tf.Module):
             km_t_clustered_data[i].append(t[ii])
 
         for i in range(self.n_components):
-            x = np.array(km_t_clustered_data[i])
-            sigmas[i] = np.std(x, axis=0, ddof=1)
+            sigmas[i] = _cluster_sigma(np.array(km_t_clustered_data[i]))
         params["sigma"] = np.max(sigmas, axis=0)
 
         self._init_method = "kmeans"
@@ -1134,10 +1161,12 @@ class GaussianVMFMixtureModel(tf.Module):
             # translation
             t = np.mean(clustered_data[i][:, 4:], axis=0)
             mu_t.append(t)
-            sigmas[i] = np.std(clustered_data[i][:, 4:], axis=0, ddof=1)
+            sigmas[i] = _cluster_sigma(clustered_data[i][:, 4:])
 
         params["mu_q"] = np.array(mu_q)
         params["mu_t"] = np.array(mu_t)
+        # one sigma and kappa for all modes, the broadest of the clusters
+        # (see the NOTE in __init__ on why they are shared)
         params["sigma"] = np.max(sigmas, axis=0)
         params["kappa"] = np.min(kappas)
 
@@ -1298,15 +1327,19 @@ class GaussianVMFMixtureModel(tf.Module):
         assert self.mu_q.shape[1] == 4
         assert all(np.isclose(np.linalg.norm(self.mu_q.numpy(), axis=1),
                               np.ones(self.n_components, TF_DTYPE)))
+        # the bounds hold to float32 precision
+        tol = 1e-5
         assert len(self.kappa.shape) == 0
-        assert self.kappa.numpy() > 0.0
+        assert (KAPPA_MIN * (1 - tol) <= self.kappa.numpy()
+                <= KAPPA_MAX * (1 + tol))
 
         # translation
         assert self.mu_t.shape[0] == self.n_components
         assert self.mu_t.shape[1] == 3
         assert len(self.sigma.shape) == 1
         assert self.sigma.shape[0] == 3
-        assert all(self.sigma.numpy() > 0.0)
+        assert all(SIGMA_MIN * (1 - tol) <= self.sigma.numpy())
+        assert all(self.sigma.numpy() <= SIGMA_MAX * (1 + tol))
 
     def _get_clustering_statistics(self, clustObj):
         labels = clustObj.labels_
@@ -1455,6 +1488,20 @@ class GeneralizedExpectationMaximization:
         self._other_vars = [v for vname, v in self.vardict.items()
                             if vname != "mu_q" and id(v) not in frozen_ids]
 
+        # kappa and sigma are kept in [KAPPA_MIN, KAPPA_MAX] and
+        # [SIGMA_MIN, SIGMA_MAX] by clipping their unconstrained variables
+        # after each step: inside the bounds the softplus trajectory is
+        # unchanged, and a clipped variable can move back inside
+        other_ids = {id(v) for v in self._other_vars}
+        self._bounded = []
+        for tv, lo, hi in ((self.model.kappa, KAPPA_MIN, KAPPA_MAX),
+                           (self.model.sigma, SIGMA_MIN, SIGMA_MAX)):
+            v = tv.trainable_variables[0]
+            if id(v) in other_ids:
+                bounds = tv.bijector.inverse(
+                    tf.constant([lo, hi], dtype=TF_DTYPE))
+                self._bounded.append((v, bounds[0], bounds[1]))
+
         self._use_riemopt = use_riemopt
 
         if use_riemopt:
@@ -1597,6 +1644,8 @@ class GeneralizedExpectationMaximization:
             self.opt_S3.apply(self.vardict["mu_q"], grad_mu_q[0])
 
         self.opt_other.apply_gradients(zip(grad_other, self._other_vars))
+        for v, lo, hi in self._bounded:
+            v.assign(tf.clip_by_value(v, lo, hi))
 
     @tf.function
     def _get_weighted_logp_of_components(self, x):
