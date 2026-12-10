@@ -553,7 +553,6 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
                 root_hier, selection2, n_copies, "selection2")
 
         # get particles from hierarchy
-        # get particles from hierarchy
         raw_0 = [IMP.bbm.interface_cluster.get_particles_from_spec(
                      root_hier, sel, self._pmi_item_fn)
                  for sel in selections_0]
@@ -567,6 +566,15 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
                  for ps in raw_0]
         raw_1 = [[p for p in ps if IMP.core.RigidMember.get_is_setup(p)]
                  for ps in raw_1]
+        for sel, copies, raw in ((selection1, copies_0, raw_0),
+                                 (selection2, copies_1, raw_1)):
+            for c, ps in zip(copies, raw):
+                if not ps:
+                    tag = sel if c is None else f"{sel} copy {c}"
+                    raise ValueError(
+                        f"Selection {tag} has no rigid-body particles. The "
+                        f"restraint needs the selection to be in a rigid "
+                        f"body; flexible beads are ignored.")
 
         # verify the selection matches the one used at parameterization.
         # The sequences and beads layout need to be identical

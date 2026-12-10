@@ -101,14 +101,33 @@ RigidInterface::RigidInterface(Model *m,
 }
 
 
+// one reference coordinate per particle of each body
+void RigidInterface::check_reference(
+    const algebra::Vector3Ds &coords_0,
+    const algebra::Vector3Ds &coords_1) const {
+    IMP_USAGE_CHECK(!coords_0.empty() && !coords_1.empty(),
+                    "Reference coordinates must not be empty");
+    IMP_USAGE_CHECK(coords_0.size() == xyzs0_.size(),
+                    "Got " << coords_0.size() << " reference coordinates "
+                    << "for " << xyzs0_.size() << " particles of body 0");
+    IMP_USAGE_CHECK(coords_1.size() == xyzs1_.size(),
+                    "Got " << coords_1.size() << " reference coordinates "
+                    << "for " << xyzs1_.size() << " particles of body 1");
+}
+
+
 // set reference coordinates
 void RigidInterface::set_reference(
     const algebra::Vector3Ds &coords_0,
     const algebra::Vector3Ds &coords_1) {
-      
+
+    check_reference(coords_0, coords_1);
+
     ref_coords_0_ = coords_0;
     ref_coords_1_ = coords_1;
-      
+
+    ref_indices_0_.clear();
+    ref_indices_1_.clear();
     for (size_t i=0; i < ref_coords_0_.size(); ++i) {
         ref_indices_0_.push_back(i);
     }
@@ -133,14 +152,33 @@ void RigidInterface::set_reference(
     const algebra::Vector3Ds &coords_1,
     const Ints &indices_0,
     const Ints &indices_1) {
-      
+
+    check_reference(coords_0, coords_1);
+    IMP_USAGE_CHECK(!indices_0.empty() && !indices_1.empty(),
+                    "Reference indices must not be empty");
+    for (const int i : indices_0) {
+        IMP_USAGE_CHECK(i >= 0 && i < (int) coords_0.size(),
+                        "Reference index " << i << " out of range for "
+                        << coords_0.size() << " coordinates of body 0");
+    }
+    for (const int i : indices_1) {
+        IMP_USAGE_CHECK(i >= 0 && i < (int) coords_1.size(),
+                        "Reference index " << i << " out of range for "
+                        << coords_1.size() << " coordinates of body 1");
+    }
+
     ref_coords_0_ = coords_0;
     ref_coords_1_ = coords_1;
     ref_indices_0_ = indices_0;
     ref_indices_1_ = indices_1;
 
+    eff_ref_coords_0_.clear();
+    eff_xyzs0_.clear();
+    eff_ref_coords_1_.clear();
+    eff_xyzs1_.clear();
+
     Ints::const_iterator it;
-      
+
     for (it=indices_0.begin(); it != indices_0.end(); ++it) {
         eff_ref_coords_0_.push_back(coords_0.at(*it));
         eff_xyzs0_.push_back(xyzs0_.at(*it));
@@ -157,7 +195,10 @@ void RigidInterface::set_reference(
 
 // get pose transform: main workhorse function
 algebra::Transformation3D RigidInterface::get_pose_transform() const {
-    
+
+    IMP_USAGE_CHECK(get_has_reference(),
+                    "No reference set; call set_reference() first");
+
     // Since we have two rigid bodies the alignments below are cached
     // with the reference frames
 
@@ -223,6 +264,8 @@ algebra::Transformation3D RigidInterface::get_pose_transform() const {
 // get principal axes reference frame
 const algebra::ReferenceFrame3D get_principal_axes_reference_frame(
 const algebra::Vector3Ds &coords) {
+
+    IMP_USAGE_CHECK(!coords.empty(), "No coordinates given");
 
     // get center
     algebra::Vector3D center (0,0,0);

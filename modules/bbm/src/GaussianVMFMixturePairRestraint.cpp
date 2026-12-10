@@ -73,6 +73,32 @@ void GaussianVMFMixturePairRestraint::init(const Floats &pair_priors) {
     IMP_USAGE_CHECK(std::abs(prior_sum - 1.0) < 1e-6,
                     "Copy-pair priors must sum to 1, got " << prior_sum);
 
+    for (const RigidInterface &iface : ifaces_) {
+        IMP_USAGE_CHECK(!iface.get_reference_coordinates(0).empty()
+                        && !iface.get_reference_coordinates(1).empty(),
+                        "Every interface needs set_reference() first");
+    }
+
+    IMP_USAGE_CHECK(!w_.empty(), "At least one mixture component is needed");
+    IMP_USAGE_CHECK(mu_q_.size() == w_.size() && mu_t_.size() == w_.size(),
+                    "Got " << w_.size() << " weights, " << mu_q_.size()
+                    << " mu_q and " << mu_t_.size() << " mu_t");
+    // 1e-5 allows for weights stored in float32
+    double w_sum = 0.0;
+    for (const double w : w_) {
+        IMP_USAGE_CHECK(w >= 0.0,
+                        "Mixture weights must be non-negative, got " << w);
+        w_sum += w;
+    }
+    IMP_USAGE_CHECK(std::abs(w_sum - 1.0) < 1e-5,
+                    "Mixture weights must sum to 1, got " << w_sum);
+    IMP_USAGE_CHECK(sigma_.size() == 3,
+                    "sigma needs 3 values, got " << sigma_.size());
+    for (const double s : sigma_) {
+        IMP_USAGE_CHECK(s > 0.0, "sigma must be positive, got " << s);
+    }
+    IMP_USAGE_CHECK(kappa_ > 0.0, "kappa must be positive, got " << kappa_);
+
     log_pi_.clear();
     for (const double p : pair_priors) {
         log_pi_.push_back(std::log(p));
