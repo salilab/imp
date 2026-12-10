@@ -492,9 +492,7 @@ class Output:
             # through a common file to know what are the best scores
             self.best_score_file_name = best_score_file
             self.best_score_list = []
-            with open(self.best_score_file_name, "w") as best_score_file:
-                best_score_file.write(
-                    "self.best_score_list=" + str(self.best_score_list) + "\n")
+            self._write_best_scores()
 
         self.nbestscoring = nbestscoring
         for i in range(self.nbestscoring):
@@ -515,9 +513,7 @@ class Output:
         # update the score list
         if self.replica_exchange:
             # read the self.best_score_list from the file
-            with open(self.best_score_file_name) as fh:
-                self.best_score_list = ast.literal_eval(
-                    fh.read().split('=')[1])
+            self._read_best_scores()
 
         if len(self.best_score_list) < self.nbestscoring:
             self.best_score_list.append(score)
@@ -554,9 +550,20 @@ class Output:
 
         if self.replica_exchange:
             # write the self.best_score_list to the file
-            with open(self.best_score_file_name, "w") as best_score_file:
-                best_score_file.write(
-                    "self.best_score_list=" + str(self.best_score_list) + '\n')
+            self._write_best_scores()
+
+    def _write_best_scores(self):
+        """Write the list of best scores to the replica exchange file,
+           one per line. repr() round-trips floats exactly, and also handles
+           non-finite scores (as 'inf' or 'nan')."""
+        with open(self.best_score_file_name, "w") as fh:
+            for score in self.best_score_list:
+                fh.write(repr(float(score)) + "\n")
+
+    def _read_best_scores(self):
+        """Read the list of best scores written by _write_best_scores()"""
+        with open(self.best_score_file_name) as fh:
+            self.best_score_list = [float(x) for x in fh.read().split()]
 
     def init_rmf(self, name, hierarchies, rs=None, geometries=None,
                  listofobjects=None):
