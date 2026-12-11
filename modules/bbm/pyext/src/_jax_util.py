@@ -13,8 +13,13 @@ import jax.numpy as jnp
 from jax.scipy.special import logsumexp
 
 import IMP.core._jax_rigid
-from IMP.algebra._jax_util import (_quaternion_multiply,
-                                   _quaternion_to_rotation_matrix)
+try:
+    from IMP.algebra.jax import (_quaternion_multiply,
+                                 _quaternion_to_rotation_matrix)
+except ImportError:
+    # IMP before October 2026 named this module IMP.algebra._jax_util
+    from IMP.algebra._jax_util import (_quaternion_multiply,
+                                       _quaternion_to_rotation_matrix)
 
 # matches EPS in GaussianVMFMixturePairRestraint.h
 _EPS = 1e-9
@@ -101,7 +106,11 @@ def get_restraint_score_function(r):
                     aq, at, bq, cen1, cref)
         # get_distance_measure for every (copy pair, component)
         y = t[:, None, :] - mu_t[None, :, :]                    # (P, K, 3)
-        d = kappa * (q @ mu_q.T) - 0.5 * jnp.sum(y * y * inv_var, axis=-1)
+        # q . mu_q written out elementwise rather than as q @ mu_q.T: on
+        # GPU, a float32 matrix product with 31 or more rows is rounded to
+        # TF32 (salilab/imp#1129), an error of ~4e-4 that kappa amplifies
+        qmu = jnp.sum(q[:, None, :] * mu_q[None, :, :], axis=-1)  # (P, K)
+        d = kappa * qmu - 0.5 * jnp.sum(y * y * inv_var, axis=-1)
         # get_log_likelihood, including its safe_log clip
         dmax = jnp.max(d, axis=1)
         s = jnp.sum(w * jnp.exp(d - dmax[:, None]), axis=1)
