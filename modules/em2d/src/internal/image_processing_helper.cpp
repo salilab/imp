@@ -178,41 +178,15 @@ void do_binary_matrix_scan(const IntMatrix &m, IntMatrix &mat_to_label,
       if (val == background) {
         mat_to_label(p.row, p.col) = background;
       } else {
-        Pixels ns = get_neighbors2d(p, m, 8, 1, false);
-        // fake neighbors to take into account exceptions
-        Pixels neighbors(4);
+        // The already-scanned neighbors a (up-left), b (up), c (up-right)
+        // and d (left), or NO_VALUE ones if outside the matrix
         Pixel q(NO_VALUE, NO_VALUE);
-        switch (ns.size()) {
-          case 0:
-            // Corner pixel, no raster neighbors and 4 NO_VALUE ones
-            neighbors[0] = q;
-            neighbors[1] = q;
-            neighbors[2] = q;
-            neighbors[3] = q;
-            break;
-          case 1:
-            // One true neighbor, pixel in the first row (the neighbor is d)
-            neighbors[0] = q;
-            neighbors[1] = q;
-            neighbors[2] = q;
-            neighbors[3] = ns[0];
-            break;
-          case 2:
-            // Two true neighbors, pixel in the first column
-            // (neighbors are b and c)
-            neighbors[0] = q;
-            neighbors[1] = ns[0];
-            neighbors[2] = ns[1];
-            neighbors[3] = q;
-            break;
-          case 4:
-            // Normal pixel, 4 neighbors
-            neighbors[0] = ns[3];
-            neighbors[1] = ns[0];
-            neighbors[2] = ns[1];
-            neighbors[3] = ns[2];
-            break;
-        }
+        bool up = i > 0, left = j > 0, right = j + 1 < m.cols();
+        Pixels neighbors(4);
+        neighbors[0] = up && left ? Pixel(i - 1, j - 1) : q;
+        neighbors[1] = up ? Pixel(i - 1, j) : q;
+        neighbors[2] = up && right ? Pixel(i - 1, j + 1) : q;
+        neighbors[3] = left ? Pixel(i, j - 1) : q;
         // Decision tree strategy
         label = get_label_using_decision_tree(p, neighbors, background, m,
                                               mat_to_label, Labels, label);

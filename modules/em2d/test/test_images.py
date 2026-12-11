@@ -151,6 +151,32 @@ class Tests(IMP.test.TestCase):
                     self.assertAlmostEqual(filtered(i, j), max(var, 0.),
                                            delta=1e-8)
 
+    def test_remove_small_objects_at_edges(self):
+        """Test removing small objects that touch the matrix edges"""
+        def make_image(rows, cols, pixels):
+            img = em2d.Image(rows, cols)
+            img.set_zeros()
+            for i, j in pixels:
+                img.set_value(i, j, 1.)
+            return img
+
+        def check(rows, cols, kept, removed):
+            img = make_image(rows, cols, kept + removed)
+            em2d.do_remove_small_objects(img, 0.5, 0, 1)
+            for i in range(rows):
+                for j in range(cols):
+                    self.assertEqual(img(i, j),
+                                     1. if (i, j) in kept else 0.)
+
+        # Lines along the last row and the last column; each should be
+        # one object, kept as the largest
+        block = [(i, j) for i in range(2, 4) for j in range(2, 4)]
+        check(10, 8, [(9, j) for j in range(8)], block)
+        check(8, 10, [(i, 9) for i in range(8)], block)
+        # Single column and single row matrices
+        check(10, 1, [(i, 0) for i in range(1, 6)], [(8, 0)])
+        check(1, 10, [(0, j) for j in range(1, 6)], [(0, 8)])
+
     def test_substract(self):
         """Test subtracting images"""
         rows = int(10)
