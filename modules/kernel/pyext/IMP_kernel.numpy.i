@@ -481,7 +481,10 @@ PyObject *_get_internal_coordinate_derivatives_numpy(
         n = func(self, k, self, read_only)
         if can_external and self.get_attribute_sets_external(k):
             nsets = self.get_number_of_attribute_sets(k)
-            return numpy.broadcast_to(n, (nsets,) + n.shape)
+            if nsets > 1:
+                return numpy.broadcast_to(n, (nsets,) + n.shape)
+            else:
+                return n
         else:
             return n
 
@@ -513,9 +516,12 @@ PyObject *_get_internal_coordinate_derivatives_numpy(
         xyz, r = _get_spheres_numpy(self, self, read_only)
         if self.get_sphere_attribute_sets_external():
             n_xyz_sets = self.get_number_of_xyz_attribute_sets()
+            if n_xyz_sets > 1:
+                xyz = numpy.broadcast_to(xyz, (n_xyz_sets,) + xyz.shape)
             n_r_sets = self.get_number_of_radius_attribute_sets()
-            return (numpy.broadcast_to(xyz, (n_xyz_sets,) + xyz.shape),
-                    numpy.broadcast_to(r, (n_r_sets,) + r.shape))
+            if n_r_sets > 1:
+                r = numpy.broadcast_to(r, (n_r_sets,) + r.shape)
+            return xyz, r
         else:
             return xyz, r
 

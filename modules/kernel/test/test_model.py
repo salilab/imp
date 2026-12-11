@@ -678,6 +678,40 @@ class Tests(IMP.test.TestCase):
         self.assertEqual(jm.multi_attr_keys, frozenset(('xyz', 'r')))
 
     @IMP.test.skipIf(jax is None, "No JAX support")
+    def test_get_jax_model_external_multi_attr(self):
+        """Test _get_jax_model with multiple attrsets, external storage"""
+        import IMP._jax_util
+        m = IMP.Model()
+        p1 = IMP.Particle(m)
+        p2 = IMP.Particle(m)
+        d1 = IMP.core.XYZR.setup_particle(p1)
+        d2 = IMP.core.XYZR.setup_particle(p2)
+        m.set_sphere_attribute_sets_external(True)
+        # Multiple radii, single XYZ
+        m.set_number_of_xyz_attribute_sets(1)
+        m.set_number_of_radius_attribute_sets(4)
+        jm = IMP._jax_util._get_jax_model(m, ())
+        self.assertEqual(jm['xyz'].shape, (2, 3))
+        self.assertEqual(jm['r'].shape, (4, 2))
+        self.assertEqual(jm.multi_attr_keys, frozenset(('r',)))
+
+        # Multiple XYZ, single radius
+        m.set_number_of_xyz_attribute_sets(5)
+        m.set_number_of_radius_attribute_sets(1)
+        jm = IMP._jax_util._get_jax_model(m, ())
+        self.assertEqual(jm['xyz'].shape, (5, 2, 3))
+        self.assertEqual(jm['r'].shape, (2,))
+        self.assertEqual(jm.multi_attr_keys, frozenset(('xyz',)))
+
+        # Multiple XYZ, multiple radii
+        m.set_number_of_xyz_attribute_sets(5)
+        m.set_number_of_radius_attribute_sets(4)
+        jm = IMP._jax_util._get_jax_model(m, ())
+        self.assertEqual(jm['xyz'].shape, (5, 2, 3))
+        self.assertEqual(jm['r'].shape, (4, 2))
+        self.assertEqual(jm.multi_attr_keys, frozenset(('xyz', 'r')))
+
+    @IMP.test.skipIf(jax is None, "No JAX support")
     def test_get_jax_model_rigid_bodies(self):
         """Test _get_jax_model with rigid bodies"""
         import IMP._jax_util

@@ -47,7 +47,12 @@ def _get_jax_model(m, keys, attributes=True):
     else:
         xyz = r = None
     multi_attr_keys = []
-    if m.get_number_of_sphere_attribute_sets() > 1:
+    if m.get_sphere_attribute_sets_external():
+        if m.get_number_of_xyz_attribute_sets() > 1:
+            multi_attr_keys.append('xyz')
+        if m.get_number_of_radius_attribute_sets() > 1:
+            multi_attr_keys.append('r')
+    elif m.get_number_of_sphere_attribute_sets() > 1:
         multi_attr_keys.extend(('xyz', 'r'))
     jm = IMP.jax._JAXModel(xyz=xyz, r=r)
     # If a given key is given both as default (sparse) and DenseKey,
