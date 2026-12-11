@@ -119,6 +119,38 @@ class Tests(IMP.test.TestCase):
                     saved(i, j), filtered(i, j), delta=0.001,
                     msg="Generated image is different from stored")
 
+    def test_variance_filter_reference(self):
+        """Test variance filter against a direct computation"""
+        def reflect(p, n):
+            if n == 1:
+                return 0
+            while p < 0 or p >= n:
+                if p < 0:
+                    p = -p
+                if p >= n:
+                    p = 2 * n - p - 2
+            return p
+
+        rng = random.Random(42)
+        for rows, cols, ksize in ((5, 7, 3), (8, 8, 4), (3, 10, 7),
+                                  (1, 6, 3), (4, 4, 11)):
+            img = em2d.Image(rows, cols)
+            for i in range(rows):
+                for j in range(cols):
+                    img.set_value(i, j, rng.uniform(-5., 5.))
+            filtered = em2d.Image()
+            em2d.apply_variance_filter(img, filtered, ksize)
+            anchor = ksize // 2
+            for i in range(rows):
+                for j in range(cols):
+                    w = [img(reflect(i + a - anchor, rows),
+                             reflect(j + b - anchor, cols))
+                         for a in range(ksize) for b in range(ksize)]
+                    mean = sum(w) / len(w)
+                    var = sum(x * x for x in w) / len(w) - mean * mean
+                    self.assertAlmostEqual(filtered(i, j), max(var, 0.),
+                                           delta=1e-8)
+
     def test_substract(self):
         """Test subtracting images"""
         rows = int(10)

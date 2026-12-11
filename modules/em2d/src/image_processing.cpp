@@ -103,56 +103,38 @@ int get_reflected(int p, int n) {
 }
 
 /* Mean over a ksize x ksize window around each pixel of a matrix, with
-   reflected borders. The sums are done in the same order as OpenCV's
-   boxFilter(), to give the same results. */
+   reflected borders, using a summed-area table. result can be m. */
 void apply_box_filter(const DoubleMatrix &m, DoubleMatrix &result, int ksize) {
   IMP_USAGE_CHECK(ksize > 0, "em2d: Kernel size must be positive");
   int rows = m.rows(), cols = m.cols(), anchor = ksize / 2;
-  // Horizontal sums, for every row of the vertically extended matrix
-  int ext_rows = rows + ksize - 1;
-  std::vector<std::vector<double> > row_sums(ext_rows,
-                                             std::vector<double>(cols));
-  std::vector<double> ext_row(cols + ksize - 1);
-  for (int er = 0; er < ext_rows; ++er) {
-    int r = get_reflected(er - anchor, rows);
-    for (int j = 0; j < cols + ksize - 1; ++j) {
-      ext_row[j] = m(r, get_reflected(j - anchor, cols));
-    }
-    std::vector<double> &d = row_sums[er];
-    if (ksize <= 5) {
-      for (int j = 0; j < cols; ++j) {
-        double s = ext_row[j];
-        for (int k = 1; k < ksize; ++k) s += ext_row[j + k];
-        d[j] = s;
-      }
-    } else {
-      // running sum
-      double s = 0.;
-      for (int j = 0; j < ksize; ++j) s += ext_row[j];
-      d[0] = s;
-      for (int j = 0; j + 1 < cols; ++j) {
-        s += ext_row[j + ksize] - ext_row[j];
-        d[j + 1] = s;
-      }
+  if (rows == 0 || cols == 0) {
+    result.resize(rows, cols);
+    return;
+  }
+  // Summed-area table of the matrix extended by reflection at the borders;
+  // sat(i, j) is the sum over the extended rows < i and columns < j
+  int ext_rows = rows + ksize - 1, ext_cols = cols + ksize - 1;
+  std::vector<int> ext_col(ext_cols);
+  for (int j = 0; j < ext_cols; ++j) {
+    ext_col[j] = get_reflected(j - anchor, cols);
+  }
+  DoubleMatrix sat = DoubleMatrix::Zero(ext_rows + 1, ext_cols + 1);
+  for (int i = 0; i < ext_rows; ++i) {
+    int r = get_reflected(i - anchor, rows);
+    double row_sum = 0.;
+    for (int j = 0; j < ext_cols; ++j) {
+      row_sum += m(r, ext_col[j]);
+      sat(i + 1, j + 1) = sat(i, j + 1) + row_sum;
     }
   }
-  // Vertical running sums
   double scale = 1. / (ksize * ksize);
-  DoubleMatrix out(rows, cols);
-  std::vector<double> sum(cols, 0.);
-  for (int er = 0; er < ksize - 1; ++er) {
-    for (int j = 0; j < cols; ++j) sum[j] += row_sums[er][j];
-  }
+  result.resize(rows, cols);
   for (int i = 0; i < rows; ++i) {
-    const std::vector<double> &added = row_sums[i + ksize - 1];
-    const std::vector<double> &removed = row_sums[i];
     for (int j = 0; j < cols; ++j) {
-      double s = sum[j] + added[j];
-      out(i, j) = scale != 1 ? s * scale : s;
-      sum[j] = s - removed[j];
+      result(i, j) = (sat(i + ksize, j + ksize) - sat(i, j + ksize) -
+                      sat(i + ksize, j) + sat(i, j)) * scale;
     }
   }
-  result = out;
 }
 
 /* Set the pixels of a filled circle centered at column x and row y to
