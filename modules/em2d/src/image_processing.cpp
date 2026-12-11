@@ -218,20 +218,26 @@ void get_normalized_correlation(DoubleMatrix m, DoubleMatrix templ,
 
 /* Value of m at a (fractional) row and column, by bilinear interpolation.
    Positions outside the matrix wrap around (as OpenCV's BORDER_WRAP). */
-double get_bilinear_sample(const DoubleMatrix &m, double row, double col) {
+inline double get_bilinear_sample(const DoubleMatrix &m, double row,
+                                  double col) {
   long rows = m.rows(), cols = m.cols();
-  auto wrap = [](long p, long n) {
-    p %= n;
-    return p < 0 ? p + n : p;
-  };
   double r0 = std::floor(row), c0 = std::floor(col);
   double fr = row - r0, fc = col - c0;
-  long i0 = wrap(static_cast<long>(r0), rows);
-  long i1 = wrap(static_cast<long>(r0) + 1, rows);
-  long j0 = wrap(static_cast<long>(c0), cols);
-  long j1 = wrap(static_cast<long>(c0) + 1, cols);
-  return (1 - fr) * ((1 - fc) * m(i0, j0) + fc * m(i0, j1)) +
-         fr * ((1 - fc) * m(i1, j0) + fc * m(i1, j1));
+  long i0 = static_cast<long>(r0), j0 = static_cast<long>(c0);
+  long i1 = i0 + 1, j1 = j0 + 1;
+  if (i0 < 0 || i1 >= rows || j0 < 0 || j1 >= cols) {
+    auto wrap = [](long p, long n) {
+      p %= n;
+      return p < 0 ? p + n : p;
+    };
+    i0 = wrap(i0, rows);
+    i1 = wrap(i1, rows);
+    j0 = wrap(j0, cols);
+    j1 = wrap(j1, cols);
+  }
+  const double *row0 = m.data() + i0 * cols, *row1 = m.data() + i1 * cols;
+  return (1 - fr) * ((1 - fc) * row0[j0] + fc * row0[j1]) +
+         fr * ((1 - fc) * row1[j0] + fc * row1[j1]);
 }
 
 }  // namespace
@@ -806,27 +812,25 @@ void get_transformed(const DoubleMatrix &input, DoubleMatrix &transformed,
   /* The transformation maps the input to the output with (x, y) coordinates,
      where x is the column and y the row, as with OpenCV's
      getRotationMatrix2D() and warpAffine(), which this used before.
-     As before, the center of rotation is (x, y) = (rows/2, cols/2), at float
-     precision, and the translation is (x, y). */
-  double cx = static_cast<float>(input.rows() / 2.0);
-  double cy = static_cast<float>(input.cols() / 2.0);
+     As before, the center of rotation is (x, y) = (rows/2, cols/2), and the
+     translation is (x, y). The output position p maps to input position
+     R^-1 (p - c - t) + c, for rotation R, center c and translation t. */
+  double cx = input.rows() / 2.0;
+  double cy = input.cols() / 2.0;
   double alpha = std::cos(T.get_rotation().get_angle());
   double beta = std::sin(T.get_rotation().get_angle());
-  double m00 = alpha, m01 = beta;
-  double m02 = (1 - alpha) * cx - beta * cy + T.get_translation()[0];
-  double m10 = -beta, m11 = alpha;
-  double m12 = beta * cx + (1 - alpha) * cy + T.get_translation()[1];
-  // Invert it, to get the input position of each output pixel
-  double d = m00 * m11 - m01 * m10;
-  d = d != 0 ? 1. / d : 0.;
-  double i00 = m11 * d, i01 = -m01 * d, i10 = -m10 * d, i11 = m00 * d;
-  double i02 = -i00 * m02 - i01 * m12, i12 = -i10 * m02 - i11 * m12;
+  double ox = cx + T.get_translation()[0];
+  double oy = cy + T.get_translation()[1];
   DoubleMatrix out(input.rows(), input.cols());
   for (int y = 0; y < out.rows(); ++y) {
+    double dy = y - oy;
+    // Input position of output pixel (y, 0); each column step adds
+    // (alpha, beta)
+    double sx = cx - alpha * ox - beta * dy;
+    double sy = cy - beta * ox + alpha * dy;
+    double *out_row = out.data() + static_cast<long>(y) * out.cols();
     for (int x = 0; x < out.cols(); ++x) {
-      double sx = i00 * x + i01 * y + i02;
-      double sy = i10 * x + i11 * y + i12;
-      out(y, x) = get_bilinear_sample(input, sy, sx);
+      out_row[x] = get_bilinear_sample(input, sy + beta * x, sx + alpha * x);
     }
   }
   transformed = out;
