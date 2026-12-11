@@ -419,16 +419,14 @@ void do_combined_fill_holes_and_threshold(DoubleMatrix &m, DoubleMatrix &result,
   do_normalize(result);
 }
 
-namespace {
+void do_morphologic_reconstruction(const DoubleMatrix &mask,
+                                   DoubleMatrix &marker,
+                                   int neighbors_mode) {
 
-template <class T>
-internal::RowMajorArray<T> get_transposed(const internal::RowMajorArray<T> &m) {
-  return m.transpose();
-}
+  IMP_USAGE_CHECK(
+      (mask.rows() == marker.rows()) && (mask.cols() == marker.cols()),
+      "em2d::morphologic_reconstruction: Matrices have different size.");
 
-void do_raster_morphologic_reconstruction(const DoubleMatrix &mask,
-                                          DoubleMatrix &marker,
-                                          int neighbors_mode) {
   // Scan in raster order
   for (int i = 0; i < mask.rows(); ++i) {
     for (int j = 0; j < mask.cols(); ++j) {
@@ -492,27 +490,6 @@ void do_raster_morphologic_reconstruction(const DoubleMatrix &mask,
       }
     }
   }
-}
-
-}  // namespace
-
-void do_morphologic_reconstruction(const DoubleMatrix &mask,
-                                   DoubleMatrix &marker,
-                                   int neighbors_mode) {
-
-  IMP_USAGE_CHECK(
-      (mask.rows() == marker.rows()) && (mask.cols() == marker.cols()),
-      "em2d::morphologic_reconstruction: Matrices have different size.");
-
-  /* This reconstruction is approximate (see delta in the propagation step),
-     so its result depends on the scan order. The original implementation
-     indexed pixels transposed, and so scanned the image column by column.
-     To keep the same results, scan the transposed matrices in raster order.
-   */
-  DoubleMatrix mask_t = get_transposed<double>(mask);
-  DoubleMatrix marker_t = get_transposed<double>(marker);
-  do_raster_morphologic_reconstruction(mask_t, marker_t, neighbors_mode);
-  marker = get_transposed<double>(marker_t);
 }
 
 void do_fill_holes(const DoubleMatrix &m, DoubleMatrix &result, double h) {
@@ -626,18 +603,14 @@ void do_segmentation(const DoubleMatrix &m, DoubleMatrix &result,
 }
 
 int do_labeling(const IntMatrix &m, IntMatrix &mat_to_label) {
-  /* The labeling depends on the scan order. The original implementation
-     indexed pixels transposed, and so scanned the image column by column.
-     To keep the same results, label the transposed matrix in raster order.
-   */
-  IntMatrix m_t = get_transposed<int>(m), labels_t(m.cols(), m.rows());
+  // Label into a separate matrix, as m and mat_to_label can be the same
+  IntMatrix labels(m.rows(), m.cols());
   Ints union_find_tree;
-  internal::do_binary_matrix_scan(m_t, labels_t, union_find_tree);
+  internal::do_binary_matrix_scan(m, labels, union_find_tree);
   internal::do_flatten_labels(union_find_tree);
-  internal::set_final_labels(labels_t, union_find_tree);
-  mat_to_label = get_transposed<int>(labels_t);
-  int labels = *max_element(union_find_tree.begin(), union_find_tree.end());
-  return labels;
+  internal::set_final_labels(labels, union_find_tree);
+  mat_to_label = std::move(labels);
+  return *max_element(union_find_tree.begin(), union_find_tree.end());
 }
 
 void apply_mask(const DoubleMatrix &m, DoubleMatrix &result,
