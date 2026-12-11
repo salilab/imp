@@ -12,6 +12,7 @@
 #include "IMP/exception.h"
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 IMPEM2D_BEGIN_NAMESPACE
 
@@ -123,12 +124,12 @@ void do_subtract_images(Image *first, Image *second, Image *result) {
 
 void do_remove_small_objects(Image *input, double percentage, int background,
                              int foreground) {
-  // Convert to ints, rounding and saturating to 16 bits as before (when
-  // this converted to OpenCV 16-bit matrices)
-  IntMatrix Aux = input->get_data().unaryExpr([](double v) {
-    if (std::isnan(v)) return -32768;
-    return static_cast<int>(
-        std::nearbyint(std::min(std::max(v, -32768.), 32767.)));
+  // Convert to ints, rounding to the nearest integer. NaN is background.
+  const double lo = std::numeric_limits<int>::min();
+  const double hi = std::numeric_limits<int>::max();
+  IntMatrix Aux = input->get_data().unaryExpr([=](double v) {
+    if (std::isnan(v)) return background;
+    return static_cast<int>(std::nearbyint(std::min(std::max(v, lo), hi)));
   });
   do_remove_small_objects(Aux, percentage, background, foreground);
   input->get_data() = Aux.cast<double>();  // back to doubles

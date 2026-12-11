@@ -56,20 +56,18 @@ Offsets get_element_offsets(const DoubleMatrix &kernel) {
    (minimum), as OpenCV's dilate() and erode() with their default arguments.
    Pixels outside the image are ignored. NaN values are not supported.
    result can be m. */
-template <class T>
-void do_morphology(const internal::RowMajorArray<T> &m,
-                   internal::RowMajorArray<T> &result,
+void do_morphology(const DoubleMatrix &m, DoubleMatrix &result,
                    const DoubleMatrix &kernel, bool dilate) {
   Offsets offsets = get_element_offsets(kernel);
-  internal::RowMajorArray<T> out(m.rows(), m.cols());
+  DoubleMatrix out(m.rows(), m.cols());
   for (int i = 0; i < m.rows(); ++i) {
     for (int j = 0; j < m.cols(); ++j) {
-      T value = dilate ? std::numeric_limits<T>::lowest()
-                       : std::numeric_limits<T>::max();
+      double value = dilate ? -std::numeric_limits<double>::infinity()
+                            : std::numeric_limits<double>::infinity();
       for (const auto &o : offsets) {
         int r = i + o.first, c = j + o.second;
         if (r < 0 || r >= m.rows() || c < 0 || c >= m.cols()) continue;
-        T v = m(r, c);
+        double v = m(r, c);
         if (dilate ? v > value : v < value) value = v;
       }
       out(i, j) = value;
@@ -78,15 +76,13 @@ void do_morphology(const internal::RowMajorArray<T> &m,
   result = out;
 }
 
-template <class T>
-void do_dilate(const internal::RowMajorArray<T> &m,
-               internal::RowMajorArray<T> &result, const DoubleMatrix &kernel) {
+void do_dilate(const DoubleMatrix &m, DoubleMatrix &result,
+               const DoubleMatrix &kernel) {
   do_morphology(m, result, kernel, true);
 }
 
-template <class T>
-void do_erode(const internal::RowMajorArray<T> &m,
-              internal::RowMajorArray<T> &result, const DoubleMatrix &kernel) {
+void do_erode(const DoubleMatrix &m, DoubleMatrix &result,
+              const DoubleMatrix &kernel) {
   do_morphology(m, result, kernel, false);
 }
 
@@ -165,10 +161,10 @@ void do_draw_filled_circle(IntMatrix &m, int x, int y, int radius,
   }
 }
 
-/* Normalized cross-correlation of templ at every position in m, as a
-   matrix of floats, as OpenCV's matchTemplate() with TM_CCORR_NORMED */
+/* Normalized cross-correlation of templ at every position in m, as
+   OpenCV's matchTemplate() with TM_CCORR_NORMED */
 void get_normalized_correlation(DoubleMatrix m, DoubleMatrix templ,
-                                internal::FloatMatrix &result) {
+                                DoubleMatrix &result) {
   // As OpenCV, if the template is the larger, swap the roles
   if (m.rows() < templ.rows() || m.cols() < templ.cols()) {
     IMP_USAGE_CHECK(m.rows() <= templ.rows() && m.cols() <= templ.cols(),
@@ -210,7 +206,7 @@ void get_normalized_correlation(DoubleMatrix m, DoubleMatrix templ,
       } else {
         num = 0;
       }
-      result(i, j) = static_cast<float>(num);
+      result(i, j) = num;
     }
   }
 }
@@ -397,15 +393,8 @@ void do_dilate_and_shrink_warp(DoubleMatrix &m, const DoubleMatrix &greyscale,
 }
 
 void apply_threshold(DoubleMatrix &m, DoubleMatrix &result, double threshold) {
-
-  // Remove everything below threshold. Values are rounded to float
-  // precision, as before (this used cv::threshold, which does not work
-  // with doubles).
-  float t = static_cast<float>(threshold);
-  result = m.unaryExpr([t](double x) {
-    float v = static_cast<float>(x);
-    return v > t ? static_cast<double>(v) : 0.;
-  });
+  // Remove everything below threshold
+  result = (m > threshold).select(m, 0.);
 }
 
 void do_combined_fill_holes_and_threshold(DoubleMatrix &m, DoubleMatrix &result,
@@ -572,8 +561,7 @@ void apply_diffusion_filter(const DoubleMatrix &m, DoubleMatrix &result,
 void do_segmentation(const DoubleMatrix &m, DoubleMatrix &result,
                      const SegmentationParameters &params) {
   IMP_LOG_VERBOSE("Segmenting image" << std::endl);
-  DoubleMatrix temp1, temp2;
-  internal::FloatMatrix aux, aux2;
+  DoubleMatrix temp1, temp2, aux;
   temp1 = m;
   do_normalize(temp1);
   apply_diffusion_filter(temp1,  // input
@@ -585,15 +573,14 @@ void do_segmentation(const DoubleMatrix &m, DoubleMatrix &result,
                                        temp1,  // result with holes filled
                                        params.fill_holes_stddevs,
                                        params.threshold);
-  // opening (erosion followed by dilation), in floats as before
-  aux = temp1.cast<float>();
-  do_erode(aux, aux2, params.opening_kernel);
-  do_dilate(aux2, aux, params.opening_kernel);
+  // opening (erosion followed by dilation)
+  do_erode(temp1, aux, params.opening_kernel);
+  do_dilate(aux, aux, params.opening_kernel);
   // threshold the opened image to binary ints, to remove small objects
   IntMatrix Aux(aux.rows(), aux.cols());
   for (int i = 0; i < aux.rows(); ++i) {
     for (int j = 0; j < aux.cols(); ++j) {
-      Aux(i, j) = aux(i, j) > 0.f ? params.binary_foreground : 0;
+      Aux(i, j) = aux(i, j) > 0. ? params.binary_foreground : 0;
     }
   }
   do_remove_small_objects(Aux, params.remove_sizing_percentage,
@@ -824,23 +811,22 @@ void do_morphologic_contrast_enhancement(const DoubleMatrix &m,
       2.26, "This function is not used in IMP, and will be removed.");
   // Bovik, pg 143
 
-  internal::FloatMatrix dilated, eroded;
-  internal::FloatMatrix temp = m.cast<float>();  // in floats, as before
+  DoubleMatrix dilated, eroded;
+  DoubleMatrix temp = m;
 
   for (unsigned int i = 0; i < iterations; ++i) {
     do_dilate(temp, dilated, kernel);
     do_erode(temp, eroded, kernel);
     for (int i = 0; i < temp.rows(); ++i) {
       for (int j = 0; j < temp.cols(); ++j) {
-        float condition =
-            (eroded(i, j) + dilated(i, j)) * 0.5f;
+        double condition = (eroded(i, j) + dilated(i, j)) * 0.5;
         temp(i, j) = temp(i, j) < condition
                                    ? eroded(i, j)
                                    : dilated(i, j);
       }
     }
   }
-  result = temp.cast<double>();
+  result = temp;
 }
 
 void get_morphologic_gradient(const DoubleMatrix &m, DoubleMatrix &result,
@@ -849,8 +835,8 @@ void get_morphologic_gradient(const DoubleMatrix &m, DoubleMatrix &result,
       2.26, "This function is not used in IMP, and will be removed.");
   // Bovik, pg 147
 
-  internal::FloatMatrix dilated, eroded;
-  internal::FloatMatrix temp = m.cast<float>();  // in floats, as before
+  DoubleMatrix dilated, eroded;
+  DoubleMatrix temp = m;
   do_dilate(temp, dilated, kernel);
   do_erode(temp, eroded, kernel);
   for (int i = 0; i < temp.rows(); ++i) {
@@ -858,7 +844,7 @@ void get_morphologic_gradient(const DoubleMatrix &m, DoubleMatrix &result,
       temp(i, j) = dilated(i, j) - eroded(i, j);
     }
   }
-  result = temp.cast<double>();
+  result = temp;
 }
 
 double get_overlap_percentage(DoubleMatrix &m1, DoubleMatrix &m2,
@@ -891,17 +877,14 @@ double get_overlap_percentage(DoubleMatrix &m1, DoubleMatrix &m2,
 MatchTemplateResults get_best_template_matches(const DoubleMatrix &m,
                                                const DoubleMatrix &templ,
                                                unsigned int n) {
-  internal::FloatMatrix result;
-  // Round to floats, as before (when this used OpenCV's matchTemplate())
-  DoubleMatrix aux_m = m.cast<float>().cast<double>();
-  DoubleMatrix aux_templ = templ.cast<float>().cast<double>();
-  get_normalized_correlation(aux_m, aux_templ, result);
+  DoubleMatrix result;
+  get_normalized_correlation(m, templ, result);
   // Positions (in row-major order) of the n largest values; for equal values
   // the earliest position comes first
   std::vector<Eigen::Index> order(result.size());
   for (Eigen::Index i = 0; i < result.size(); ++i) order[i] = i;
   std::size_t n_best = std::min<std::size_t>(n, order.size());
-  const float *values = result.data();
+  const double *values = result.data();
   std::partial_sort(order.begin(), order.begin() + n_best, order.end(),
                     [values](Eigen::Index a, Eigen::Index b) {
     return values[a] > values[b] || (values[a] == values[b] && a < b);
