@@ -22,10 +22,13 @@ import IMP.bbm
 try:
     import jax
     import jax.numpy as jnp
-    import IMP.jax
-    import IMP.bbm._jax_util
 except ImportError:
     jax = None
+if jax is not None:
+    # Not inside the try: if JAX is present but these fail to import
+    # (e.g. an IMP API change), the tests must fail, not be skipped
+    import IMP.jax
+    import IMP.bbm._jax_util
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bbm_testutil as tu  # noqa: E402
@@ -77,7 +80,7 @@ def rb_index(m, rb):
 
 
 def qmul(a, b):
-    return IMP.algebra._jax_util._quaternion_multiply(a, b)
+    return IMP.bbm._jax_util._quaternion_multiply(a, b)
 
 
 class JAXTests:
@@ -160,6 +163,35 @@ class JAXTests:
                 self.assertScore(cpp, jx, self.NEAR_ATOL, msg=name)
         print("\n%s: max near-mode |C++ - JAX| = %.3g"
               % (type(self).__name__, worst))
+
+    def test_many_pairs_near_mode(self):
+        """Many copy pairs and several components, near a sharp mode. On
+           GPU, XLA computes a float32 matrix product with 31 or more rows
+           at reduced (TF32) precision, so a (pairs x 4) @ (4 x components)
+           product would be off by ~4e-4, times kappa, in the score"""
+        rng = np.random.default_rng(52)
+        n_pairs = 40
+        m, iface, rb0, rb1, pis0, pis1 = tu.make_rigid_pair(
+            tu.MODEL_PDBS[0])
+        pose = tu.pose_array(iface.get_pose_transform())
+        f1 = tu.get_frame(rb1)
+        c1 = tu.get_centroid(m, pis1)
+        ifaces = [iface]
+        for i in range(1, n_pairs):
+            rb, pis = tu.make_rigid_body(
+                m, tu.read_ca_coords(tu.MODEL_PDBS[0], "B"), "B%d" % i)
+            rot = tu.rotation_about_point(c1, rng.normal(size=3),
+                                          rng.uniform(0, 0.02))
+            shift = IMP.algebra.Transformation3D(
+                IMP.algebra.Vector3D(*rng.normal(scale=0.05, size=3)))
+            tu.set_frame(m, rb, shift * rot * f1)
+            ifaces.append(tu.make_interface(m, pis0, pis))
+        # P_TIGHT (kappa 427) split into two components, and P_MM
+        two_tight = dict(tu.P_TIGHT, weights=np.array([0.5, 0.5]))
+        for name, P in (("P_TIGHT x2", two_tight), ("P_MM", tu.P_MM)):
+            r = tu.make_restraint(m, ifaces, centred(P, pose))
+            self.assertScore(r.evaluate(False), JAXScorer(r)(),
+                             self.NEAR_ATOL, msg=name)
 
     def test_near_180(self):
         """P_180: relative rotations 179-181 degrees, where q0 ~ 0 and the
@@ -264,7 +296,7 @@ class JAXTests:
         s0 = score(jm)
         idx = jnp.array([rb_index(m, rb0), rb_index(m, rb1)])
         pis = jnp.array([rb0.get_particle_index(), rb1.get_particle_index()])
-        rot = IMP.algebra._jax_util._quaternion_to_rotation_matrix
+        rot = IMP.bbm._jax_util._quaternion_to_rotation_matrix
         for _ in range(20):
             q = rng.normal(size=4)
             q = jnp.asarray(q / np.linalg.norm(q))
@@ -320,6 +352,15 @@ class JAXTests:
         self.assertFalse(iface.get_use_rigid_bodies())
         r = tu.make_restraint(m, iface, tu.P_MM)
         self.assertRaises(NotImplementedError, r._get_jax, IMP.jax.FreeSpace)
+
+    def test_periodic_space_raises(self):
+        """Periodic boundaries are rejected, not silently ignored"""
+        m, iface, _, _, _, _ = tu.make_rigid_pair(tu.MODEL_PDBS[0])
+        r = tu.make_restraint(m, iface, tu.P_MM)
+        space = IMP.jax.PeriodicSpace([100., 100., 100.])
+        self.assertRaises(NotImplementedError, r._get_jax, space)
+        # free space still works
+        r._get_jax(IMP.jax.FreeSpace)
 
     def test_jit_and_repeat(self):
         """Repeated calls agree, and a new JAX model picks up moves made in
