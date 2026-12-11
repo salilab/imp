@@ -880,15 +880,28 @@ MatchTemplateResults get_best_template_matches(const DoubleMatrix &m,
   DoubleMatrix result;
   get_normalized_correlation(m, templ, result);
   // Positions (in row-major order) of the n largest values; for equal values
-  // the earliest position comes first
-  std::vector<Eigen::Index> order(result.size());
-  for (Eigen::Index i = 0; i < result.size(); ++i) order[i] = i;
-  std::size_t n_best = std::min<std::size_t>(n, order.size());
+  // the earliest position comes first. Keep only the best n_best positions
+  // seen so far in a heap, with the worst of them at the top.
+  std::size_t n_best = std::min<std::size_t>(n, result.size());
   const double *values = result.data();
-  std::partial_sort(order.begin(), order.begin() + n_best, order.end(),
-                    [values](Eigen::Index a, Eigen::Index b) {
+  auto better = [values](Eigen::Index a, Eigen::Index b) {
     return values[a] > values[b] || (values[a] == values[b] && a < b);
-  });
+  };
+  std::vector<Eigen::Index> order;
+  order.reserve(n_best);
+  if (n_best > 0) {
+    for (Eigen::Index i = 0; i < result.size(); ++i) {
+      if (order.size() < n_best) {
+        order.push_back(i);
+        std::push_heap(order.begin(), order.end(), better);
+      } else if (better(i, order.front())) {
+        std::pop_heap(order.begin(), order.end(), better);
+        order.back() = i;
+        std::push_heap(order.begin(), order.end(), better);
+      }
+    }
+  }
+  std::sort_heap(order.begin(), order.end(), better);
 
   MatchTemplateResults best_locations;
   IMP_LOG_VERBOSE("Best template locations" << std::endl);
