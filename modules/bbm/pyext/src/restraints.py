@@ -94,6 +94,29 @@ def _get_bbm_version():
     return None
 
 
+def _as_vectors(array, n, name):
+    """
+    IMP.algebra vectors (Vector4D for n = 4, Vector3D for n = 3) from the
+    rows of a 2D array.
+    """
+    if array.ndim != 2 or array.shape[1] != n:
+        raise ValueError(
+            f"{name} must be a 2D array with {n} columns, got shape "
+            f"{array.shape}")
+    vector = IMP.algebra.Vector4D if n == 4 else IMP.algebra.Vector3D
+    return [vector(*row) for row in array]
+
+
+def _vectors_array(vectors, n):
+    """
+    A 2D float array from a list of IMP.algebra vectors or an array-like.
+    """
+    if isinstance(vectors, np.ndarray):
+        return vectors.astype(float)
+    return np.array([[float(v[i]) for i in range(len(v))] for v in vectors]
+                    if len(vectors) else np.zeros((0, n)))
+
+
 def _as_bead_layout(layout):
     """
     Normalize a bead layout to a list of integer bead sizes, so that layouts
@@ -181,48 +204,45 @@ class GaussianVMFMixtureParameters:
 
         # convert numpy vectors to IMP.algebra vectors
         # also cast all floats to float32 (required by tensorflow probability)
+        # array-likes (lists, tuples) are accepted as well as numpy arrays
 
         if weights is not None:
-            self._weights = weights
-            self.weights = TF_DTYPE(self._weights)
+            self._weights = np.asarray(weights, dtype=TF_DTYPE)
+            self.weights = self._weights
 
         if mu_q is not None:
-            self._mu_q = mu_q
-            self.mu_q = [IMP.algebra.Vector4D(*x.astype(TF_DTYPE))
-                         for x in mu_q]
+            self._mu_q = np.asarray(mu_q, dtype=TF_DTYPE)
+            self.mu_q = _as_vectors(self._mu_q, 4, "mu_q")
 
         if kappa is not None:
             self._kappa = kappa
             self.kappa = TF_DTYPE(kappa)
 
         if mu_t is not None:
-            self._mu_t = mu_t
-            self.mu_t = [IMP.algebra.Vector3D(*x.astype(TF_DTYPE))
-                         for x in mu_t]
+            self._mu_t = np.asarray(mu_t, dtype=TF_DTYPE)
+            self.mu_t = _as_vectors(self._mu_t, 3, "mu_t")
 
         if sigma is not None:
-            self._sigma = sigma
-            self.sigma = [TF_DTYPE(x) for x in sigma]
+            self._sigma = np.asarray(sigma, dtype=TF_DTYPE)
+            self.sigma = [TF_DTYPE(x) for x in np.atleast_1d(self._sigma)]
 
         if ref_coords_0 is not None:
-            self._ref_coords_0 = ref_coords_0
-            ref_coords_0 = np.array(ref_coords_0)
-            self.ref_coords_0 = [IMP.algebra.Vector3D(*x.astype(TF_DTYPE))
-                                 for x in ref_coords_0]
+            self._ref_coords_0 = np.asarray(ref_coords_0, dtype=TF_DTYPE)
+            self.ref_coords_0 = _as_vectors(
+                self._ref_coords_0, 3, "ref_coords_0")
 
         if ref_coords_1 is not None:
-            self._ref_coords_1 = ref_coords_1
-            ref_coords_1 = np.array(ref_coords_1)
-            self.ref_coords_1 = [IMP.algebra.Vector3D(*x.astype(TF_DTYPE))
-                                 for x in ref_coords_1]
+            self._ref_coords_1 = np.asarray(ref_coords_1, dtype=TF_DTYPE)
+            self.ref_coords_1 = _as_vectors(
+                self._ref_coords_1, 3, "ref_coords_1")
 
         if ref_indices_0 is not None:
-            self._ref_indices_0 = ref_indices_0
-            self.ref_indices_0 = ref_indices_0
+            self._ref_indices_0 = [int(i) for i in ref_indices_0]
+            self.ref_indices_0 = self._ref_indices_0
 
         if ref_indices_1 is not None:
-            self._ref_indices_1 = ref_indices_1
-            self.ref_indices_1 = ref_indices_1
+            self._ref_indices_1 = [int(i) for i in ref_indices_1]
+            self.ref_indices_1 = self._ref_indices_1
 
         if seq_0 is not None:
             self._seq_0 = seq_0
@@ -243,49 +263,119 @@ class GaussianVMFMixtureParameters:
         self._bead_layout_1 = _as_bead_layout(bead_layout_1)
         self.bead_layout_1 = self._bead_layout_1
 
+        # optional; validate() checks its shape
         if mle_pose is not None:
-            self._mle_pose = mle_pose
-            rot = IMP.algebra.get_rotation_from_vector4d(mle_pose[:4])
-            trans = IMP.algebra.Vector3D(mle_pose[4:])
-            self.mle_pose = IMP.algebra.Transformation3D(rot, trans)
+            self._mle_pose = np.asarray(mle_pose, dtype=TF_DTYPE)
+            if self._mle_pose.shape == (7,):
+                rot = IMP.algebra.get_rotation_from_vector4d(
+                    IMP.algebra.Vector4D(*self._mle_pose[:4]))
+                trans = IMP.algebra.Vector3D(*self._mle_pose[4:])
+                self.mle_pose = IMP.algebra.Transformation3D(rot, trans)
 
     def validate(self):
-        n_components = len(self.weights)
+        """
+        Check the parameters, raising ValueError on the first problem.
 
-        # weights
-        assert self.weights.shape[0] == n_components
-        assert np.isclose(sum(self.weights), 1.0)
+        weights, mu_q, kappa, mu_t and sigma are required. The reference
+        coordinates and indices, sequences, bead layouts and mle_pose are
+        optional (minimal parameter files hold only the mixture) and are
+        checked when present.
+        """
+        def need(name):
+            value = getattr(self, name, None)
+            if value is None:
+                raise ValueError(f"Missing required parameter {name!r}")
+            return value
 
-        # rotation
-        assert len(self.mu_q) == n_components
-        assert all(len(x) == 4 for x in self.mu_q)
-        assert all(
-            np.isclose(np.linalg.norm(x), TF_DTYPE(1.0))
-            for x in self.mu_q
-        )
-        assert self.kappa > 0.0
+        weights = np.asarray(need("weights"), dtype=float)
+        if weights.ndim != 1 or len(weights) == 0:
+            raise ValueError(
+                f"weights must be a non-empty 1D array, got shape "
+                f"{weights.shape}")
+        if not np.all(np.isfinite(weights)) or np.any(weights < 0):
+            raise ValueError(
+                f"weights must be finite and non-negative, got {weights}")
+        if abs(weights.sum() - 1.0) > 1e-5:
+            raise ValueError(
+                f"weights must sum to 1, got {weights.sum()}")
+        n = len(weights)
 
-        # translation
-        assert len(self.mu_t) == n_components
-        assert all(len(x) == 3 for x in self.mu_t)
-        assert len(self.sigma) == 3
-        assert all(x > 0.0 for x in self.sigma)
+        mu_q = _vectors_array(need("mu_q"), 4)
+        if mu_q.shape != (n, 4):
+            raise ValueError(
+                f"mu_q must have shape ({n}, 4), got {mu_q.shape}")
+        norms = np.linalg.norm(mu_q, axis=1)
+        if not np.allclose(norms, 1.0, atol=1e-4):
+            raise ValueError(
+                f"mu_q must be unit quaternions, got norms {norms}")
 
-        # resolution
-        assert self.resolution >= 1
+        kappa = np.asarray(need("kappa"), dtype=float)
+        if kappa.size != 1 or not np.isfinite(kappa) or kappa <= 0:
+            raise ValueError(
+                f"kappa must be a single positive number, got {kappa}")
 
-        # bead layouts, one entry per bead of the corresponding rigid body
-        for layout, coords in (
-            (self.bead_layout_0, self.ref_coords_0),
-            (self.bead_layout_1, self.ref_coords_1),
-        ):
+        mu_t = _vectors_array(need("mu_t"), 3)
+        if mu_t.shape != (n, 3) or not np.all(np.isfinite(mu_t)):
+            raise ValueError(
+                f"mu_t must be finite with shape ({n}, 3), got "
+                f"{mu_t.shape}")
+
+        sigma = np.asarray(need("sigma"), dtype=float)
+        if sigma.shape != (3,) or not np.all(sigma > 0) \
+                or not np.all(np.isfinite(sigma)):
+            raise ValueError(
+                f"sigma must be 3 positive numbers (x, y, z), got {sigma}")
+
+        if self.resolution < 1:
+            raise ValueError(
+                f"resolution must be >= 1, got {self.resolution}")
+
+        for side in (0, 1):
+            coords = getattr(self, f"ref_coords_{side}", None)
+            n_beads = None
+            if coords is not None:
+                coords = _vectors_array(coords, 3)
+                if coords.ndim != 2 or coords.shape[1:] != (3,) \
+                        or len(coords) == 0:
+                    raise ValueError(
+                        f"ref_coords_{side} must be a non-empty list of "
+                        f"3D coordinates, got shape {coords.shape}")
+                n_beads = len(coords)
+
+            indices = getattr(self, f"ref_indices_{side}", None)
+            if indices is not None:
+                if len(indices) == 0:
+                    raise ValueError(f"ref_indices_{side} is empty")
+                if n_beads is not None and any(
+                        not 0 <= i < n_beads for i in indices):
+                    raise ValueError(
+                        f"ref_indices_{side} must lie in [0, {n_beads}), "
+                        f"got {list(indices)}")
+
+            layout = getattr(self, f"bead_layout_{side}", None)
             if layout is not None:
-                assert len(layout) == len(coords)
-                assert all(x >= 1 for x in layout)
+                if any(x < 1 for x in layout):
+                    raise ValueError(
+                        f"bead_layout_{side} sizes must be >= 1")
+                if n_beads is not None and len(layout) != n_beads:
+                    raise ValueError(
+                        f"bead_layout_{side} has {len(layout)} beads, "
+                        f"ref_coords_{side} {n_beads}")
+                seq = getattr(self, f"seq_{side}", None)
+                if seq is not None and sum(layout) != len(seq):
+                    raise ValueError(
+                        f"bead_layout_{side} covers {sum(layout)} "
+                        f"residues, seq_{side} has {len(seq)}")
 
-        # mle pose
-        if isinstance(self._mle_pose, np.ndarray):
-            assert self._mle_pose.shape == (7,)
+        mle_pose = getattr(self, "_mle_pose", None)
+        if mle_pose is not None:
+            mle_pose = np.asarray(mle_pose, dtype=float)
+            if mle_pose.shape != (7,):
+                raise ValueError(
+                    f"mle_pose must have shape (7,), got {mle_pose.shape}")
+            if abs(np.linalg.norm(mle_pose[:4]) - 1.0) > 1e-4:
+                raise ValueError(
+                    "mle_pose must start with a unit quaternion")
 
     @classmethod
     def from_file(cls, pkl_file):
@@ -492,6 +582,14 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
 
         # validate all params
         params.validate()
+        missing = [k for k in ("ref_coords_0", "ref_coords_1",
+                               "ref_indices_0", "ref_indices_1")
+                   if getattr(params, k, None) is None]
+        if missing:
+            raise ValueError(
+                f"params has no {', '.join(missing)}: the restraint needs "
+                f"the reference coordinates and reference-point indices "
+                f"(as written by IMP.bbm.parameterize)")
 
         # the reference coordinates and reference-point indices in params
         # describe beads, so they only mean anything at the resolution they

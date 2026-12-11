@@ -32,6 +32,20 @@ DEFAULT_KAPPA = 1.0
 DEFAULT_SIGMA = 4.0  # angstrom
 
 
+def _as_sigma(sigma):
+    """[sigma_x, sigma_y, sigma_z] from one number or three"""
+    if isinstance(sigma, (bool, np.bool_)):
+        raise ValueError(f"sigma must be a number or 3 numbers, got {sigma}")
+    if np.ndim(sigma) == 0:
+        return [float(sigma)] * 3
+    values = np.asarray(sigma, dtype=float)
+    if values.shape != (3,):
+        raise ValueError(
+            f"sigma must be a number or 3 numbers (x, y, z), got shape "
+            f"{values.shape}")
+    return [float(x) for x in values]
+
+
 def params_from_given_binding_modes(
     pdb_files, out_prefix,
     selection1="A",
@@ -100,10 +114,10 @@ def params_from_given_binding_modes(
             rotational restraint around the mean quaternion. Defaults to
             DEFAULT_KAPPA.
 
-        sigma (float or list of float, optional): Standard deviation for the
+        sigma (float or 3 floats, optional): Standard deviation for the
             Gaussian translational components, in angstroms. If a single
-            float is provided, the same value is used for x, y, and z. If a
-            list is provided, it should contain three values,
+            number is provided, the same value is used for x, y, and z.
+            Otherwise give three values (list, tuple or array),
             [sigma_x, sigma_y, sigma_z]. Defaults to DEFAULT_SIGMA.
 
         **kwargs: Additional keyword arguments passed to reference-point
@@ -117,12 +131,13 @@ def params_from_given_binding_modes(
     """
 
     n_components = len(pdb_files)
+    if n_components == 0:
+        raise ValueError("pdb_files is empty: give one file per binding mode")
 
     if weights is None:
         weights = np.ones(n_components) / n_components
 
-    if not isinstance(sigma, list):
-        sigma = [sigma] * 3
+    sigma = _as_sigma(sigma)
 
     posedata = ifc.InterfacePoseEnsemble(
         selection1=selection1,
@@ -149,6 +164,8 @@ def params_from_given_binding_modes(
         mle_pose=poses[0]
     )
 
+    # never write a parameter file that the restraint would reject
+    gvmf.validate()
     gvmf.write(out_prefix + "_params.pkl")
 
     if write_json:
@@ -325,6 +342,7 @@ def params_from_inferred_binding_modes(
         mle_pose=mle_pose
     )
 
+    gvmf.validate()
     gvmf.write(out_prefix + "_params.pkl")
 
     if write_json:
@@ -334,6 +352,7 @@ def params_from_inferred_binding_modes(
             selection2=selection2,
             parameterization_method="inferred_modes",
             source_files=pdb_files,
+            weight_policy=weight_policy,
             dbscan_eps=dbscan_eps,
             dbscan_min_samples=dbscan_min_samples,
             lr=lr,
