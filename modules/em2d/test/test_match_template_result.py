@@ -40,6 +40,37 @@ class Tests(IMP.test.TestCase):
         self.assertGreaterEqual(matches[1].cross_correlation,
                                 matches[2].cross_correlation)
 
+    def test_best_template_matches_reference(self):
+        """Test best template matches against a direct computation"""
+        rng = random.Random(7)
+        rows, cols, trows, tcols = 6, 7, 3, 2
+        image = IMP.em2d.Image(rows, cols)
+        templ = IMP.em2d.Image(trows, tcols)
+        for i in range(rows):
+            for j in range(cols):
+                image.set_value(i, j, rng.uniform(0., 1.))
+        for i in range(trows):
+            for j in range(tcols):
+                templ.set_value(i, j, rng.uniform(0., 1.))
+        expected = []
+        tnorm = sum(templ(a, b) ** 2 for a in range(trows)
+                    for b in range(tcols)) ** 0.5
+        for i in range(rows - trows + 1):
+            for j in range(cols - tcols + 1):
+                num = sum(templ(a, b) * image(i + a, j + b)
+                          for a in range(trows) for b in range(tcols))
+                wnorm = sum(image(i + a, j + b) ** 2 for a in range(trows)
+                            for b in range(tcols)) ** 0.5
+                expected.append((-num / (wnorm * tnorm), (i, j)))
+        expected.sort()
+        for n in (0, 1, 5, len(expected), len(expected) + 3):
+            matches = IMP.em2d.get_best_template_matches(
+                image.get_data(), templ.get_data(), n)
+            self.assertEqual(len(matches), min(n, len(expected)))
+            for m, (cc, pair) in zip(matches, expected):
+                self.assertEqual(m.pair, pair)
+                self.assertAlmostEqual(m.cross_correlation, -cc, delta=1e-6)
+
 
 if __name__ == '__main__':
     IMP.test.main()

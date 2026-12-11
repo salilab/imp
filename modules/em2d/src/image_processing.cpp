@@ -19,7 +19,6 @@
 #include "boost/version.hpp"
 #include <algorithm>
 #include <limits>
-#include <list>
 #include <queue>
 #include <cmath>
 #include <utility>
@@ -897,48 +896,25 @@ MatchTemplateResults get_best_template_matches(const DoubleMatrix &m,
   DoubleMatrix aux_m = m.cast<float>().cast<double>();
   DoubleMatrix aux_templ = templ.cast<float>().cast<double>();
   get_normalized_correlation(aux_m, aux_templ, result);
-  std::list<internal::Pixel> locations;
-  std::list<float> max_values;
-  for (int i = 0; i < result.rows(); ++i) {
-    for (int j = 0; j < result.cols(); ++j) {
-      internal::Pixel p(i, j);
-      float v = result(p.row, p.col);
-      if (locations.size() == 0) {
-        locations.push_back(p);
-        max_values.push_back(v);
-      } else {
-        std::list<float>::iterator itv = max_values.begin();
-        std::list<internal::Pixel>::iterator itp = locations.begin();
-        for (; itv != max_values.end(); ++itv, ++itp) {
-          bool is_higher = v > *itv ? true : false;
-          if (is_higher) {
-            locations.insert(itp, p);
-            max_values.insert(itv, v);
-            if (max_values.size() > n) {
-              locations.pop_back();
-              max_values.pop_back();
-            }
-            break;
-          }
-        }
-        if (itv == max_values.end() && (max_values.size() < n)) {
-          max_values.push_back(*itv);
-          locations.push_back(*itp);
-        }
-      }
-    }
-  }
+  // Positions (in row-major order) of the n largest values; for equal values
+  // the earliest position comes first
+  std::vector<Eigen::Index> order(result.size());
+  for (Eigen::Index i = 0; i < result.size(); ++i) order[i] = i;
+  std::size_t n_best = std::min<std::size_t>(n, order.size());
+  const float *values = result.data();
+  std::partial_sort(order.begin(), order.begin() + n_best, order.end(),
+                    [values](Eigen::Index a, Eigen::Index b) {
+    return values[a] > values[b] || (values[a] == values[b] && a < b);
+  });
 
-  std::list<internal::Pixel>::const_iterator itp = locations.begin();
-  std::list<float>::const_iterator itv = max_values.begin();
   MatchTemplateResults best_locations;
   IMP_LOG_VERBOSE("Best template locations" << std::endl);
-
-  for (; itp != locations.end(); ++itp, ++itv) {
-    IMP_LOG_VERBOSE("pixel (" << itp->row << "," << itp->col << ") = " << *itv
-                              << std::endl);
-    MatchTemplateResult info(IntPair(itp->row, itp->col), *itv);
-    best_locations.push_back(info);
+  for (std::size_t k = 0; k < n_best; ++k) {
+    int row = order[k] / result.cols(), col = order[k] % result.cols();
+    IMP_LOG_VERBOSE("pixel (" << row << "," << col << ") = "
+                              << values[order[k]] << std::endl);
+    best_locations.push_back(
+        MatchTemplateResult(IntPair(row, col), values[order[k]]));
   }
   return best_locations;
 }
