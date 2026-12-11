@@ -63,10 +63,20 @@ class IMPBBMEXPORT RigidInterface
       else {return ps1_; }
     }
 
+    // true once set_reference() has been called
+    bool get_has_reference() const {
+      return !eff_xyzs0_.empty() && !eff_xyzs1_.empty();
+    }
+
     // representation
-    IMP_SHOWABLE_INLINE(RigidInterface, 
-                        { get_pose_transform().show(out); }
-                        );
+    IMP_SHOWABLE_INLINE(RigidInterface,
+                        {
+                          if (get_has_reference()) {
+                            get_pose_transform().show(out);
+                          } else {
+                            out << "unset RigidInterface";
+                          }
+                        });
 
     // workhorse function
     algebra::Transformation3D get_pose_transform() const; 
@@ -136,6 +146,8 @@ class IMPBBMEXPORT RigidInterface
     algebra::Vector3D cen_local_1_;   // centroid of body 1 internal coords
 
     void setup_cache();
+    void check_reference(const algebra::Vector3Ds &coords_0,
+                         const algebra::Vector3Ds &coords_1) const;
 } ;
 
 IMP_VALUES(RigidInterface, RigidInterfaces);

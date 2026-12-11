@@ -94,6 +94,29 @@ def _get_bbm_version():
     return None
 
 
+def _as_vectors(array, n, name):
+    """
+    IMP.algebra vectors (Vector4D for n = 4, Vector3D for n = 3) from the
+    rows of a 2D array.
+    """
+    if array.ndim != 2 or array.shape[1] != n:
+        raise ValueError(
+            f"{name} must be a 2D array with {n} columns, got shape "
+            f"{array.shape}")
+    vector = IMP.algebra.Vector4D if n == 4 else IMP.algebra.Vector3D
+    return [vector(*row) for row in array]
+
+
+def _vectors_array(vectors, n):
+    """
+    A 2D float array from a list of IMP.algebra vectors or an array-like.
+    """
+    if isinstance(vectors, np.ndarray):
+        return vectors.astype(float)
+    return np.array([[float(v[i]) for i in range(len(v))] for v in vectors]
+                    if len(vectors) else np.zeros((0, n)))
+
+
 def _as_bead_layout(layout):
     """
     Normalize a bead layout to a list of integer bead sizes, so that layouts
@@ -181,48 +204,45 @@ class GaussianVMFMixtureParameters:
 
         # convert numpy vectors to IMP.algebra vectors
         # also cast all floats to float32 (required by tensorflow probability)
+        # array-likes (lists, tuples) are accepted as well as numpy arrays
 
         if weights is not None:
-            self._weights = weights
-            self.weights = TF_DTYPE(self._weights)
+            self._weights = np.asarray(weights, dtype=TF_DTYPE)
+            self.weights = self._weights
 
         if mu_q is not None:
-            self._mu_q = mu_q
-            self.mu_q = [IMP.algebra.Vector4D(*x.astype(TF_DTYPE))
-                         for x in mu_q]
+            self._mu_q = np.asarray(mu_q, dtype=TF_DTYPE)
+            self.mu_q = _as_vectors(self._mu_q, 4, "mu_q")
 
         if kappa is not None:
             self._kappa = kappa
             self.kappa = TF_DTYPE(kappa)
 
         if mu_t is not None:
-            self._mu_t = mu_t
-            self.mu_t = [IMP.algebra.Vector3D(*x.astype(TF_DTYPE))
-                         for x in mu_t]
+            self._mu_t = np.asarray(mu_t, dtype=TF_DTYPE)
+            self.mu_t = _as_vectors(self._mu_t, 3, "mu_t")
 
         if sigma is not None:
-            self._sigma = sigma
-            self.sigma = [TF_DTYPE(x) for x in sigma]
+            self._sigma = np.asarray(sigma, dtype=TF_DTYPE)
+            self.sigma = [TF_DTYPE(x) for x in np.atleast_1d(self._sigma)]
 
         if ref_coords_0 is not None:
-            self._ref_coords_0 = ref_coords_0
-            ref_coords_0 = np.array(ref_coords_0)
-            self.ref_coords_0 = [IMP.algebra.Vector3D(*x.astype(TF_DTYPE))
-                                 for x in ref_coords_0]
+            self._ref_coords_0 = np.asarray(ref_coords_0, dtype=TF_DTYPE)
+            self.ref_coords_0 = _as_vectors(
+                self._ref_coords_0, 3, "ref_coords_0")
 
         if ref_coords_1 is not None:
-            self._ref_coords_1 = ref_coords_1
-            ref_coords_1 = np.array(ref_coords_1)
-            self.ref_coords_1 = [IMP.algebra.Vector3D(*x.astype(TF_DTYPE))
-                                 for x in ref_coords_1]
+            self._ref_coords_1 = np.asarray(ref_coords_1, dtype=TF_DTYPE)
+            self.ref_coords_1 = _as_vectors(
+                self._ref_coords_1, 3, "ref_coords_1")
 
         if ref_indices_0 is not None:
-            self._ref_indices_0 = ref_indices_0
-            self.ref_indices_0 = ref_indices_0
+            self._ref_indices_0 = [int(i) for i in ref_indices_0]
+            self.ref_indices_0 = self._ref_indices_0
 
         if ref_indices_1 is not None:
-            self._ref_indices_1 = ref_indices_1
-            self.ref_indices_1 = ref_indices_1
+            self._ref_indices_1 = [int(i) for i in ref_indices_1]
+            self.ref_indices_1 = self._ref_indices_1
 
         if seq_0 is not None:
             self._seq_0 = seq_0
@@ -243,49 +263,119 @@ class GaussianVMFMixtureParameters:
         self._bead_layout_1 = _as_bead_layout(bead_layout_1)
         self.bead_layout_1 = self._bead_layout_1
 
+        # optional; validate() checks its shape
         if mle_pose is not None:
-            self._mle_pose = mle_pose
-            rot = IMP.algebra.get_rotation_from_vector4d(mle_pose[:4])
-            trans = IMP.algebra.Vector3D(mle_pose[4:])
-            self.mle_pose = IMP.algebra.Transformation3D(rot, trans)
+            self._mle_pose = np.asarray(mle_pose, dtype=TF_DTYPE)
+            if self._mle_pose.shape == (7,):
+                rot = IMP.algebra.get_rotation_from_vector4d(
+                    IMP.algebra.Vector4D(*self._mle_pose[:4]))
+                trans = IMP.algebra.Vector3D(*self._mle_pose[4:])
+                self.mle_pose = IMP.algebra.Transformation3D(rot, trans)
 
     def validate(self):
-        n_components = len(self.weights)
+        """
+        Check the parameters, raising ValueError on the first problem.
 
-        # weights
-        assert self.weights.shape[0] == n_components
-        assert np.isclose(sum(self.weights), 1.0)
+        weights, mu_q, kappa, mu_t and sigma are required. The reference
+        coordinates and indices, sequences, bead layouts and mle_pose are
+        optional (minimal parameter files hold only the mixture) and are
+        checked when present.
+        """
+        def need(name):
+            value = getattr(self, name, None)
+            if value is None:
+                raise ValueError(f"Missing required parameter {name!r}")
+            return value
 
-        # rotation
-        assert len(self.mu_q) == n_components
-        assert all(len(x) == 4 for x in self.mu_q)
-        assert all(
-            np.isclose(np.linalg.norm(x), TF_DTYPE(1.0))
-            for x in self.mu_q
-        )
-        assert self.kappa > 0.0
+        weights = np.asarray(need("weights"), dtype=float)
+        if weights.ndim != 1 or len(weights) == 0:
+            raise ValueError(
+                f"weights must be a non-empty 1D array, got shape "
+                f"{weights.shape}")
+        if not np.all(np.isfinite(weights)) or np.any(weights < 0):
+            raise ValueError(
+                f"weights must be finite and non-negative, got {weights}")
+        if abs(weights.sum() - 1.0) > 1e-5:
+            raise ValueError(
+                f"weights must sum to 1, got {weights.sum()}")
+        n = len(weights)
 
-        # translation
-        assert len(self.mu_t) == n_components
-        assert all(len(x) == 3 for x in self.mu_t)
-        assert len(self.sigma) == 3
-        assert all(x > 0.0 for x in self.sigma)
+        mu_q = _vectors_array(need("mu_q"), 4)
+        if mu_q.shape != (n, 4):
+            raise ValueError(
+                f"mu_q must have shape ({n}, 4), got {mu_q.shape}")
+        norms = np.linalg.norm(mu_q, axis=1)
+        if not np.allclose(norms, 1.0, atol=1e-4):
+            raise ValueError(
+                f"mu_q must be unit quaternions, got norms {norms}")
 
-        # resolution
-        assert self.resolution >= 1
+        kappa = np.asarray(need("kappa"), dtype=float)
+        if kappa.size != 1 or not np.isfinite(kappa) or kappa <= 0:
+            raise ValueError(
+                f"kappa must be a single positive number, got {kappa}")
 
-        # bead layouts, one entry per bead of the corresponding rigid body
-        for layout, coords in (
-            (self.bead_layout_0, self.ref_coords_0),
-            (self.bead_layout_1, self.ref_coords_1),
-        ):
+        mu_t = _vectors_array(need("mu_t"), 3)
+        if mu_t.shape != (n, 3) or not np.all(np.isfinite(mu_t)):
+            raise ValueError(
+                f"mu_t must be finite with shape ({n}, 3), got "
+                f"{mu_t.shape}")
+
+        sigma = np.asarray(need("sigma"), dtype=float)
+        if sigma.shape != (3,) or not np.all(sigma > 0) \
+                or not np.all(np.isfinite(sigma)):
+            raise ValueError(
+                f"sigma must be 3 positive numbers (x, y, z), got {sigma}")
+
+        if self.resolution < 1:
+            raise ValueError(
+                f"resolution must be >= 1, got {self.resolution}")
+
+        for side in (0, 1):
+            coords = getattr(self, f"ref_coords_{side}", None)
+            n_beads = None
+            if coords is not None:
+                coords = _vectors_array(coords, 3)
+                if coords.ndim != 2 or coords.shape[1:] != (3,) \
+                        or len(coords) == 0:
+                    raise ValueError(
+                        f"ref_coords_{side} must be a non-empty list of "
+                        f"3D coordinates, got shape {coords.shape}")
+                n_beads = len(coords)
+
+            indices = getattr(self, f"ref_indices_{side}", None)
+            if indices is not None:
+                if len(indices) == 0:
+                    raise ValueError(f"ref_indices_{side} is empty")
+                if n_beads is not None and any(
+                        not 0 <= i < n_beads for i in indices):
+                    raise ValueError(
+                        f"ref_indices_{side} must lie in [0, {n_beads}), "
+                        f"got {list(indices)}")
+
+            layout = getattr(self, f"bead_layout_{side}", None)
             if layout is not None:
-                assert len(layout) == len(coords)
-                assert all(x >= 1 for x in layout)
+                if any(x < 1 for x in layout):
+                    raise ValueError(
+                        f"bead_layout_{side} sizes must be >= 1")
+                if n_beads is not None and len(layout) != n_beads:
+                    raise ValueError(
+                        f"bead_layout_{side} has {len(layout)} beads, "
+                        f"ref_coords_{side} {n_beads}")
+                seq = getattr(self, f"seq_{side}", None)
+                if seq is not None and sum(layout) != len(seq):
+                    raise ValueError(
+                        f"bead_layout_{side} covers {sum(layout)} "
+                        f"residues, seq_{side} has {len(seq)}")
 
-        # mle pose
-        if isinstance(self._mle_pose, np.ndarray):
-            assert self._mle_pose.shape == (7,)
+        mle_pose = getattr(self, "_mle_pose", None)
+        if mle_pose is not None:
+            mle_pose = np.asarray(mle_pose, dtype=float)
+            if mle_pose.shape != (7,):
+                raise ValueError(
+                    f"mle_pose must have shape (7,), got {mle_pose.shape}")
+            if abs(np.linalg.norm(mle_pose[:4]) - 1.0) > 1e-4:
+                raise ValueError(
+                    "mle_pose must start with a unit quaternion")
 
     @classmethod
     def from_file(cls, pkl_file):
@@ -428,7 +518,8 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
             self, root_hier, selection1, selection2, params,
             weight=1.0, label=None,
             resolution=IMP.bbm.interface_cluster.DEFAULT_RESOLUTION,
-            ambiguity="explicit", beta=1.0):
+            ambiguity="explicit", beta=1.0,
+            well=False, kd=None, depth=None, tail_fraction=0.75):
 
         """ PMI restraint that implements a Gaussian-VMF product mixture model
         for the degrees of freedom between two rigid bodies.
@@ -460,16 +551,46 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
 
         @param ambiguity "explicit" (default) when copies are in the
             selection, "single" when one copy of each species is restrainted,
-            and "all" when the restraint is applied once per copy
+            and "all" when every copy of the scarcer species must find a
+            partner of its own (both species with equal counts); the
+            surplus of the other species stays free. When both species
+            are saturated, or a species is paired with itself, every
+            interface satisfies two groups, so each group weighs 1/2 and
+            an interface counts once.
 
         @param beta Inverse temperature of the soft-OR over copy pairs: 1
             gives the mixture marginal; large values approach a hard max.
+
+        @param well False (default) for the original score, -log p(pose).
+            True for a plateaued well: the original score shifted by a
+            constant near the binding modes, decaying smoothly to 0 beyond
+            (see GaussianVMFMixturePairRestraint.set_well_depth()), so
+            that a pair far from its binding modes is not restrained.
+
+        @param kd Dissociation constant (M) that sets the well depth,
+            ln(V0 / Z_site) - ln(kd / 1 M). Only with well=True.
+
+        @param depth Well depth (kT), given directly. Only with well=True.
+            With neither kd nor depth, the depth comes from the geometry
+            of the binding modes alone, ln(V0 / Z_site): the narrower the
+            predictions, the deeper the well. It is the depth for kd = 1 M.
+
+        @param tail_fraction Fraction of the depth over which the well
+            follows the original score before turning into the tail.
         """
 
         self._include_in_rmf = True
 
         # validate all params
         params.validate()
+        missing = [k for k in ("ref_coords_0", "ref_coords_1",
+                               "ref_indices_0", "ref_indices_1")
+                   if getattr(params, k, None) is None]
+        if missing:
+            raise ValueError(
+                f"params has no {', '.join(missing)}: the restraint needs "
+                f"the reference coordinates and reference-point indices "
+                f"(as written by IMP.bbm.parameterize)")
 
         # the reference coordinates and reference-point indices in params
         # describe beads, so they only mean anything at the resolution they
@@ -493,6 +614,13 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
             )
         self.ambiguity = ambiguity
         self.beta = float(beta)
+
+        if not well and (kd is not None or depth is not None):
+            raise ValueError("kd and depth set the well depth; pass "
+                             "well=True to use them")
+        if kd is not None and depth is not None:
+            raise ValueError("Give either kd or depth, not both")
+        self.params = params
 
         # number of copies of each molecule
         n_copies = {name: len(mols) for name, mols in
@@ -524,40 +652,28 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
                 root_hier, selection2, n_copies, "selection2")
 
         # get particles from hierarchy
-        raw_all_0 = [IMP.bbm.interface_cluster.get_particles_from_spec(
-                         root_hier, sel, self._pmi_item_fn)
-                     for sel in selections_0]
-        raw_all_1 = [IMP.bbm.interface_cluster.get_particles_from_spec(
-                         root_hier, sel, self._pmi_item_fn)
-                     for sel in selections_1]
+        raw_0 = [IMP.bbm.interface_cluster.get_particles_from_spec(
+                     root_hier, sel, self._pmi_item_fn)
+                 for sel in selections_0]
+        raw_1 = [IMP.bbm.interface_cluster.get_particles_from_spec(
+                     root_hier, sel, self._pmi_item_fn)
+                 for sel in selections_1]
 
-        # Prefer rigid-body members when present, but do not silently drop a
-        # copy to an empty selection if it currently has no rigid members.
-        # This keeps ambiguity="all" usable across all copies and yields
-        # sequence/layout checks against the intended residues.
-        raw_0 = []
-        for c, ps in zip(copies_0, raw_all_0):
-            rigid = [p for p in ps if IMP.core.RigidMember.get_is_setup(p)]
-            chosen = rigid if rigid else ps
-            if not chosen:
-                tag = "selection1" if c is None else f"selection1 copy {c}"
-                raise ValueError(
-                    f"No particles selected for {tag} ({selection1}) at "
-                    f"resolution {self.resolution}."
-                )
-            raw_0.append(chosen)
-
-        raw_1 = []
-        for c, ps in zip(copies_1, raw_all_1):
-            rigid = [p for p in ps if IMP.core.RigidMember.get_is_setup(p)]
-            chosen = rigid if rigid else ps
-            if not chosen:
-                tag = "selection2" if c is None else f"selection2 copy {c}"
-                raise ValueError(
-                    f"No particles selected for {tag} ({selection2}) at "
-                    f"resolution {self.resolution}."
-                )
-            raw_1.append(chosen)
+        # The restraint acts only on rigid-body particles. Flexible beads
+        # (e.g. residues missing from the PDB) are excluded
+        raw_0 = [[p for p in ps if IMP.core.RigidMember.get_is_setup(p)]
+                 for ps in raw_0]
+        raw_1 = [[p for p in ps if IMP.core.RigidMember.get_is_setup(p)]
+                 for ps in raw_1]
+        for sel, copies, raw in ((selection1, copies_0, raw_0),
+                                 (selection2, copies_1, raw_1)):
+            for c, ps in zip(copies, raw):
+                if not ps:
+                    tag = sel if c is None else f"{sel} copy {c}"
+                    raise ValueError(
+                        f"Selection {tag} has no rigid-body particles. The "
+                        f"restraint needs the selection to be in a rigid "
+                        f"body; flexible beads are ignored.")
 
         # verify the selection matches the one used at parameterization.
         # The sequences and beads layout need to be identical
@@ -582,6 +698,9 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
         # since it aligns onto ref_coords_0.
         self.copy_pairs = []
         ifaces = []
+        # the groove of a pair is its selection2 copy, identified by its
+        # particles (see GaussianVMFMixtureGrooveRestraint)
+        self._groove_keys = []
         for (a, psa), (b, psb) in itertools.product(zip(copies_0, ps_0),
                                                     zip(copies_1, ps_1)):
             # skip itself
@@ -589,6 +708,9 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
                     [p.get_particle_index() for p in psb]:
                 continue
             self.copy_pairs.append((a, b))
+            self._groove_keys.append(
+                tuple(sorted(int(p.get_particle_index())
+                             for p in psb)))
 
             # create interface object
             iface = IMP.bbm.RigidInterface(self.model, psa, psb)
@@ -609,6 +731,15 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
                 f"copies."
             )
 
+        # a species with itself: both sides select the same particles in
+        # every copy (molecule names alone would also match two different
+        # domains of one molecule)
+        keys_0 = {tuple(sorted(int(p.get_particle_index()) for p in ps))
+                  for ps in ps_0}
+        keys_1 = {tuple(sorted(int(p.get_particle_index()) for p in ps))
+                  for ps in ps_1}
+        self._self_pair = keys_0 == keys_1
+
         # how the pairs are grouped decides how many interfaces are driven:
         # one group is satisfied by whichever pair fits best, one group per
         # copy makes each of those copies find a partner of its own
@@ -628,9 +759,31 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
                 self.beta,
                 name if key is None else f"{name}_copy{key}"
             )
+            r.set_weight(self.group_weight)
 
             self._restraints.append(r)
             self.rs.add_restraint(r)
+        self._ifaces = ifaces
+
+        # the depth depends only on the binding modes, the same for every
+        # group
+        self.well_depth = None
+        self.tail_fraction = float(tail_fraction)
+        if well:
+            r0 = self._restraints[0]
+            if depth is not None:
+                self.well_depth = float(depth)
+            elif kd is not None:
+                self.well_depth = r0.get_depth_from_kd(float(kd))
+            else:
+                self.well_depth = r0.get_geometric_depth()
+            if self.well_depth <= 0.0:
+                raise ValueError(
+                    f"Well depth {self.well_depth:.2f} for {self.label} is "
+                    f"not positive: the binding modes are too broad to "
+                    f"define a well from their geometry. Give kd or depth.")
+            for r in self._restraints:
+                r.set_well_depth(self.well_depth, self.tail_fraction)
 
     def _pmi_item_fn(self, hier, item):
         """
@@ -659,6 +812,13 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
         only are converted into selections with a residue range
         """
         items = spec if isinstance(spec, list) else [spec]
+        for item in items:
+            if not isinstance(item, str) and len(item) == 4:
+                raise ValueError(
+                    f"{label} names copy {item[3]} of '{item[2]}', but "
+                    f"ambiguity={self.ambiguity!r} enumerates every copy. "
+                    f"Drop the copy index, or use ambiguity=\"explicit\"."
+                )
 
         counts = {n_copies.get(item if isinstance(item, str) else item[2], 1)
                   for item in items}
@@ -709,13 +869,15 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
         One group per copy makes that copy find a partner of its own, so
         the restraint is driven once for each.
         """
+        names_0 = self._get_molecule_names(selection1)
+        names_1 = self._get_molecule_names(selection2)
+        self.group_weight = 1.0
+
         if self.ambiguity in ("explicit", "single"):
             return [(None, list(range(len(self.copy_pairs))))]
 
-        names_0 = self._get_molecule_names(selection1)
-        names_1 = self._get_molecule_names(selection2)
-
-        if sorted(names_0) == sorted(names_1):
+        both_sides = False
+        if self._self_pair:
             # A species with itself. Saturating a role rather than a copy
             # would be wrong: with ordered pairs a chain leaves its last
             # member without a side-0 partner, so requiring one closes the
@@ -728,20 +890,50 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
                 for k in keys
             ]
         else:
-            # Saturate the species with fewer copies: it is the one that can
-            # be fully engaged. Saturating the more abundant side instead
-            # would demand more interfaces than there are partners to go
-            # round. Ties resolve to side 0, which is arbitrary but gives
-            # the same number of groups either way.
-            side = 0 if len(cidx_0) <= len(cidx_1) else 1
-            keys = cidx_0 if side == 0 else cidx_1
-            groups = [
-                (k, [i for i, pair in enumerate(self.copy_pairs)
-                     if pair[side] == k])
-                for k in keys
-            ]
+            # Saturate a species only if every one of its copies can have a
+            # partner of its own, i.e. if it has no more copies than the
+            # other. With 4 of A and 6 of B, every A binds and two B stay
+            # free; requiring every B to bind would force two of them onto
+            # an A that is already taken. With equal counts both species
+            # are saturated, so an unbound copy on either side is pulled
+            # towards a partner.
+            groups = []
+            both_sides = len(cidx_0) == len(cidx_1)
+            for side, cidx, names in ((0, cidx_0, names_0),
+                                      (1, cidx_1, names_1)):
+                other = cidx_1 if side == 0 else cidx_0
+                if len(cidx) > len(other):
+                    continue
+                # the two species can have the same copy indexes, so the
+                # keys carry the molecule name to tell their groups apart,
+                # and the side when both are domains of one molecule
+                label = "+".join(dict.fromkeys(names))
+                if dict.fromkeys(names_0) == dict.fromkeys(names_1):
+                    label += f".s{side + 1}"
+                groups += [
+                    (f"{label}.{k}",
+                     [i for i, pair in enumerate(self.copy_pairs)
+                      if pair[side] == k])
+                    for k in cidx
+                ]
 
-        return [(k, m) for k, m in groups if m]
+        # identical groups score the same interface twice: one copy of
+        # each species (A.0 and B.0), or two copies of a species with
+        # itself. Keep the first
+        seen, unique = set(), []
+        for k, m in groups:
+            if m and tuple(m) not in seen:
+                seen.add(tuple(m))
+                unique.append((k, m))
+
+        # Each bound interface satisfies two groups when both species are
+        # saturated, or both copies of a species with itself: each group
+        # then weighs 1/2, so an interface counts once, as with unequal
+        # counts. Not when deduplication left a single group (1:1, or two
+        # copies of a species with itself)
+        if (self._self_pair or both_sides) and len(unique) > 1:
+            self.group_weight = 0.5
+        return unique
 
     @staticmethod
     def _get_molecule_names(spec):
@@ -760,7 +952,7 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
         Returns a list of (group_key, [(copy_pair, probability), ...]).
         There is one group under ambiguity "explicit" and "single",
         whose probabilities sum to 1. Under "all" there is one group
-        per copy of the saturating species, each summing to 1 on its own,
+        per copy of each saturated species, each summing to 1 on its own,
         because each is scored independently.
         """
         out = []
@@ -781,11 +973,19 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
     def get_number_of_interfaces(self):
         """How many interfaces of this type the restraint drives
 
-        One under "explicit" and "single". Under "all" it is the number of
-        copies of the saturating species, i.e. the count set by whichever
-        species has fewer copies.
+        One under "explicit" and "single". Under "all" it is the smaller copy
+        count for two species, since every copy of the scarcer species gets
+        a partner, and half the copies, rounded up, for a species with
+        itself. This is not the number of groups: with equal counts both
+        species are grouped, and one interface satisfies two groups.
         """
-        return len(self.pair_groups)
+        if self.ambiguity != "all":
+            return 1
+        if self._self_pair:
+            n = len({c for pair in self.copy_pairs for c in pair})
+            return (n + 1) // 2
+        return min(len({a for a, b in self.copy_pairs}),
+                   len({b for a, b in self.copy_pairs}))
 
     def _check_resolution(self, resolution, params):
         """
@@ -857,6 +1057,17 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
                 f"  parameters ({len(ref_seq)} residues): {ref_seq}"
             )
 
+    def evaluate(self):
+        """Evaluate the score of the restraint, with the group weights.
+
+        RestraintSet.unprotected_evaluate(), which RestraintBase uses,
+        ignores the weights of its members; scoring functions (and so
+        sampling) apply them.
+        """
+        self._label_is_set = True
+        return self.weight * sum(r.get_weight() * r.unprotected_evaluate(None)
+                                 for r in self._restraints)
+
     def get_output(self):
         output = {}
         score = self.evaluate()
@@ -878,3 +1089,110 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
 
     def __repr__(self):
         return "GaussianVMFMixturePairRestraint_%s" % self.label
+
+
+class GaussianVMFMixtureGrooveRestraint(IMP.pmi.restraints.RestraintBase):
+    def __init__(self, pair_restraints, weight=1.0, label=None):
+        """ One motif per groove over several BBM pair restraints.
+
+        Each pair restraint (built with well=True) describes a motif
+        (selection1) binding a groove (selection2). Every copy pair is a
+        candidate motif in one groove; a groove holds at most one motif, so
+        candidates for the same groove compete instead of adding up:
+
+            score = sum_g -log(1 + sum_{c in g} (exp(-E_c) - 1))
+
+        A groove is one copy of a selection2, identified by its particles:
+        restraints whose selection2 select the same particles (e.g. two
+        motif types binding the same PDZ domain) share its grooves. Copy
+        pairs are all scored once each, whatever the ambiguity of the pair
+        restraint, and its copy-pair priors and beta are not used.
+
+        Add only this restraint to the model, not the pair restraints.
+
+        A groove holds one motif, but nothing here stops two grooves from
+        sitting on the same motif: that is left to excluded volume between
+        the groove domains (or to fixed grooves). Without it, e.g. in a
+        first sampling stage with no excluded volume, mobile grooves can
+        pile onto one motif.
+
+        @param pair_restraints GaussianVMFMixturePairRestraint objects, all
+            with well=True.
+        @param weight Weight for this restraint.
+        @param label Restraint label that is used in RMF and stat files.
+        """
+        self._include_in_rmf = True
+        if not pair_restraints:
+            raise ValueError("At least one pair restraint is required")
+        for pr in pair_restraints:
+            if pr.well_depth is None:
+                raise ValueError(f"{pr} has no well; build it with "
+                                 f"well=True")
+        labels = [pr.label for pr in pair_restraints]
+        if len(set(labels)) < len(labels):
+            raise ValueError(f"Pair restraint labels {labels} repeat; give "
+                             f"each a label of its own, they name its "
+                             f"output")
+        self.model = pair_restraints[0].model
+        if any(pr.model is not self.model for pr in pair_restraints):
+            raise ValueError("The pair restraints belong to different "
+                             "models")
+        if label is None:
+            label = "+".join(labels)
+        name = "GaussianVMFMixtureGrooveRestraint_%s" % label
+        super().__init__(self.model, name=name, label=label, weight=weight)
+
+        # one C++ pair restraint per definition, over all its copy pairs
+        groove_of = {}
+        self.pair_restraints = list(pair_restraints)
+        self._pairs, grooves = [], []
+        for pr in pair_restraints:
+            n = len(pr._ifaces)
+            p = pr.params
+            r = IMP.bbm.GaussianVMFMixturePairRestraint(
+                self.model, pr._ifaces, [1.0 / n] * n, p.weights,
+                p.mu_q, p.kappa, p.mu_t, p.sigma, 1.0,
+                f"{name}_{pr.label}")
+            r.set_well_depth(pr.well_depth, pr.tail_fraction)
+            self._pairs.append(r)
+            grooves.append([groove_of.setdefault(k, len(groove_of))
+                            for k in pr._groove_keys])
+        self._grooves = grooves
+
+        self.restraint = IMP.bbm.GaussianVMFMixtureGrooveRestraint(
+            self.model, self._pairs, grooves, name)
+        self.rs.add_restraint(self.restraint)
+
+    def get_number_of_grooves(self):
+        return self.restraint.get_number_of_grooves()
+
+    def get_groove_occupancies(self):
+        """Probability that each groove holds a motif"""
+        return list(self.restraint.get_groove_occupancies())
+
+    def get_bound_motifs(self):
+        """Expected number of bound motifs of each pair restraint
+
+        Returns a list of (label, number), in the order given.
+        """
+        occ = list(self.restraint.get_candidate_occupancies())
+        out, i = [], 0
+        for pr in self.pair_restraints:
+            n = len(pr._ifaces)
+            out.append((pr.label, sum(occ[i:i + n])))
+            i += n
+        return out
+
+    def get_output(self):
+        output = {}
+        score = self.evaluate()
+        output["_TotalScore"] = str(score)
+        output["GaussianVMFMixtureGrooveScore_" + self.label] = str(score)
+        output["GaussianVMFMixtureGrooveOccupied_" + self.label] = \
+            "%.3f" % sum(self.get_groove_occupancies())
+        for lab, n in self.get_bound_motifs():
+            output["GaussianVMFMixtureGrooveBound_" + lab] = "%.3f" % n
+        return output
+
+    def __repr__(self):
+        return "GaussianVMFMixtureGrooveRestraint_%s" % self.label

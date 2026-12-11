@@ -130,7 +130,7 @@ class Tests(IMP.test.TestCase):
         """Fast-path scores equal the TFP-validated values stored in
            test_GaussianVMFMixturePairRestraint.py"""
         # same values and tolerance as that test
-        tf_log_probs = [-18.570402145385742, -18.564451217651367]
+        tf_log_probs = [-19.2635498046875, -19.257598876953125]
         for pdb, expected in zip(tu.MODEL_PDBS, tf_log_probs):
             m, iface, _, _, _, _ = tu.make_rigid_pair(pdb)
             self.assertEqual(len(iface.get_rigid_bodies()), 2)

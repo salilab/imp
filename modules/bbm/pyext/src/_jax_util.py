@@ -58,6 +58,12 @@ def _vec(v):
     return np.array(list(v), dtype=float)
 
 
+def _log_cosh(x):
+    """log(cosh(x)) without overflow, as log_cosh() in the C++ header"""
+    ax = jnp.abs(x)
+    return ax + jnp.log1p(jnp.exp(-2.0 * ax)) - jnp.log(2.0)
+
+
 def get_restraint_score_function(r):
     """Return score(jm) for a GaussianVMFMixturePairRestraint"""
     m = r.get_model()
@@ -67,6 +73,10 @@ def get_restraint_score_function(r):
             raise NotImplementedError(
                 f"{r.get_name()}: copy pair {i} is not between two rigid "
                 "bodies; only the rigid-body path has a JAX implementation")
+    if r.get_has_well():
+        raise NotImplementedError(
+            f"{r.get_name()}: the plateaued well (set_well_depth) has no "
+            "JAX implementation")
 
     # position of each rigid body in jm['rigid_bodies'].quaternion
     rb_pis = [int(p) for p in IMP.core._jax_rigid._get_rigid_body_indexes(m)]
@@ -110,7 +120,9 @@ def get_restraint_score_function(r):
         # GPU, a float32 matrix product with 31 or more rows is rounded to
         # TF32 (salilab/imp#1129), an error of ~4e-4 that kappa amplifies
         qmu = jnp.sum(q[:, None, :] * mu_q[None, :, :], axis=-1)  # (P, K)
-        d = kappa * qmu - 0.5 * jnp.sum(y * y * inv_var, axis=-1)
+        # antipodally symmetric rotational term: 0.5 vMF(mu) + 0.5 vMF(-mu)
+        # is cosh(kappa q.mu) up to the normalizer, so q and -q score alike
+        d = _log_cosh(kappa * qmu) - 0.5 * jnp.sum(y * y * inv_var, axis=-1)
         # get_log_likelihood, including its safe_log clip
         dmax = jnp.max(d, axis=1)
         s = jnp.sum(w * jnp.exp(d - dmax[:, None]), axis=1)

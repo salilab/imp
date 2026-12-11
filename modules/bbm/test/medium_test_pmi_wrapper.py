@@ -167,28 +167,39 @@ class Tests(IMP.test.TestCase):
         self.assertEqual(w._restraints[0].get_number_of_copy_pairs(), 4)
 
     def test_group_pairs_all_hetero_equal(self):
-        """all, 2 alpha x 2 beta: one group per alpha copy (tie -> side 0)"""
+        """all, 2 alpha x 2 beta: equal counts saturate both species, one
+           group per copy of each, each weighted 1/2 so that every formed
+           interface counts once"""
         w = make_wrapper(self.hier, "alpha", "beta", self.params,
                          ambiguity="all")
         self.assertEqual(w.copy_pairs, [(0, 0), (0, 1), (1, 0), (1, 1)])
-        self.assertEqual(w.pair_groups, [(0, [0, 1]), (1, [2, 3])])
+        self.assertEqual(w.pair_groups, [("alpha.0", [0, 1]),
+                                         ("alpha.1", [2, 3]),
+                                         ("beta.0", [0, 2]),
+                                         ("beta.1", [1, 3])])
+        self.assertEqual(w.group_weight, 0.5)
         self.assertEqual(w.get_number_of_interfaces(), 2)
 
     def test_group_pairs_all_hetero_unequal(self):
-        """all: groups are keyed by the species with fewer copies"""
+        """all: groups are keyed by the species with fewer copies (key
+           "<molecule>.<copy>"), weight 1; the surplus species stays free"""
         m, hier, _ = build_system(2, 3)
         w = make_wrapper(hier, "alpha", "beta", make_params(hier),
                          ambiguity="all")
-        self.assertEqual([k for k, _ in w.pair_groups], [0, 1])
-        for k, members in w.pair_groups:
+        self.assertEqual([k for k, _ in w.pair_groups],
+                         ["alpha.0", "alpha.1"])
+        self.assertEqual(w.group_weight, 1.0)
+        for k, (_, members) in enumerate(w.pair_groups):
             self.assertEqual([w.copy_pairs[i] for i in members],
                              [(k, b) for b in range(3)])
 
         m, hier, _ = build_system(3, 2)
         w = make_wrapper(hier, "alpha", "beta", make_params(hier),
                          ambiguity="all")
-        self.assertEqual([k for k, _ in w.pair_groups], [0, 1])
-        for k, members in w.pair_groups:
+        self.assertEqual([k for k, _ in w.pair_groups],
+                         ["beta.0", "beta.1"])
+        self.assertEqual(w.group_weight, 1.0)
+        for k, (_, members) in enumerate(w.pair_groups):
             self.assertEqual([w.copy_pairs[i] for i in members],
                              [(a, k) for a in range(3)])
 
@@ -207,7 +218,9 @@ class Tests(IMP.test.TestCase):
                 sorted(p for p in w.copy_pairs if k in p))
 
     def test_rs_score_is_weighted_sum(self):
-        """The wrapper score is weight x the sum of its C++ restraints"""
+        """The wrapper score is weight x the sum of its C++ restraints,
+           each scaled by its group weight (1/2 when both species are
+           saturated)"""
         a0, a1 = residue_range(self.hier, "alpha")
         b0, b1 = residue_range(self.hier, "beta")
         specs = ((((a0, a1, "alpha", 0), (b0, b1, "beta", 0)), "explicit"),
@@ -217,7 +230,8 @@ class Tests(IMP.test.TestCase):
             for weight in (1.0, 10.0):
                 w = make_wrapper(self.hier, s1, s2, self.params,
                                  ambiguity=amb, weight=weight)
-                expected = weight * sum(r.unprotected_evaluate(None)
+                expected = weight * sum(r.get_weight()
+                                        * r.unprotected_evaluate(None)
                                         for r in w._restraints)
                 self.assertAlmostEqual(w.evaluate(), expected,
                                        delta=1e-12 * abs(expected))
@@ -236,18 +250,18 @@ class Tests(IMP.test.TestCase):
         w = make_wrapper(self.hier, "alpha", "beta", self.params,
                          ambiguity="all", label="y")
         out = w.get_output()
-        for key in (0, 1):
-            self.assertIn("GaussianVMFMixturePairBestCopy_y_%d" % key, out)
-            prob = float(out["GaussianVMFMixturePairBestCopyProb_y_%d"
+        keys = ("alpha.0", "alpha.1", "beta.0", "beta.1")
+        for key in keys:
+            self.assertIn("GaussianVMFMixturePairBestCopy_y_%s" % key, out)
+            prob = float(out["GaussianVMFMixturePairBestCopyProb_y_%s"
                              % key])
             self.assertTrue(0.0 <= prob <= 1.0)
-        self.assertEqual(sum("BestCopy_" in k for k in out), 2)
+        self.assertEqual(sum("BestCopy_" in k for k in out), len(keys))
 
-    def test_missing_mle_pose_raises(self):
-        """validate() reads mle_pose, so params without it are refused
-           (documents current behaviour)"""
+    def test_missing_mle_pose_accepted(self):
+        """mle_pose is optional: validate() accepts params without it"""
         params = make_params(self.hier, mle_pose=False)
-        self.assertRaises(AttributeError, params.validate)
+        params.validate()
 
 
 class ReferenceIndexTests(IMP.test.TestCase):

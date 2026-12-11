@@ -252,12 +252,20 @@ def log_constant(P):
             - np.sum(safe_log(P["sigma"])))
 
 
+def log_cosh(x):
+    """log(cosh(x)) without overflow, as log_cosh() in the C++ header"""
+    ax = np.abs(x)
+    return ax + np.log1p(np.exp(-2.0 * ax)) - np.log(2.0)
+
+
 def log_likelihood(pose, P):
     """get_log_likelihood() for one pose (7-vector), including the EPS in
-       the variance and the safe_log clip of the mixture sum"""
+       the variance and the safe_log clip of the mixture sum. The rotational
+       term is antipodally symmetric: 0.5 vMF(mu) + 0.5 vMF(-mu) is
+       cosh(kappa q.mu) up to the shared normalizer"""
     q, t = pose[:4], pose[4:]
     y = t[None, :] - P["mu_t"]
-    d = (P["kappa"] * (P["mu_q"] @ q)
+    d = (log_cosh(P["kappa"] * (P["mu_q"] @ q))
          - 0.5 * np.sum(y * y / (P["sigma"] ** 2 + EPS), axis=1))
     dmax = np.max(d)
     return dmax + safe_log(np.sum(P["weights"] * np.exp(d - dmax)))

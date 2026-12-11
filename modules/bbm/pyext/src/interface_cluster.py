@@ -557,6 +557,99 @@ def _get_enclosing_chain(dec):
 
 # helper function to get translational and rotational components
 # of the distance between two poses
+#  Indices of the upper triangle of a 4x4 matrix, and the multiplicities of
+#  those entries in the full matrix: diagonal once, off-diagonal twice. Used
+#  to flatten the symmetric outer product q q^T without losing the Frobenius
+#  norm, so Euclidean distance in the flattened space is the real distance
+#  between the two outer products.
+_TRIU4 = np.triu_indices(4)
+_TRIU4_WEIGHTS = np.where(_TRIU4[0] == _TRIU4[1], 1.0, np.sqrt(2.0))
+
+
+def _quaternion_outer_lift(q):
+    """Map unit quaternions to a representation in which q and -q coincide
+
+       Returns the upper triangle of the outer product q q^T, with the
+       off-diagonal entries scaled by sqrt(2) so that the Euclidean distance
+       between two lifted quaternions equals the Frobenius distance between
+       their outer products, sqrt(2 (1 - (q.p)^2)). That distance depends on
+       q only through (q.p)^2, so it is blind to the sign of q -- which is
+       the point: the quaternions BBM clusters are canonical only in the
+       q0 >= 0 sense, and that convention does not separate (0, v) from
+       (0, -v) on the equator, where a mode near a 180 deg relative rotation
+       sits.
+
+       @param q 2D array of unit quaternions, shape (n, 4)
+       @return 2D array of shape (n, 10)
+    """
+
+    q = np.atleast_2d(q)
+    outer = q[:, :, None] * q[:, None, :]
+    return outer[:, _TRIU4[0], _TRIU4[1]] * _TRIU4_WEIGHTS
+
+
+def _mean_quaternion_direction(q):
+    """Antipodally invariant mean direction of a set of unit quaternions
+
+       The dominant eigenvector of the mean outer product sum_i q_i q_i^T,
+       which maximizes sum_i (q.q_i)^2. Unlike a plain arithmetic mean it
+       does not cancel when the set contains both q and -q, and it is the
+       natural point estimate for the symmetric +/-mu VMF component.
+
+       The sign of an eigenvector is arbitrary, so the result is returned in
+       the q0 >= 0 hemisphere to match the pose convention.
+
+       @param q 2D array of unit quaternions, shape (n, 4)
+       @return 1D unit quaternion, shape (4,)
+    """
+
+    q = np.atleast_2d(q)
+    # eigh returns ascending eigenvalues, so the dominant one is last
+    _, vecs = np.linalg.eigh(q.T @ q)
+    mu = vecs[:, -1]
+    if mu[0] < 0:
+        mu = -mu
+    return mu / np.linalg.norm(mu)
+
+
+def _antipodal_vmf_estimate(q):
+    """Mean direction and concentration of a cluster of unit quaternions
+
+       The mean direction is _mean_quaternion_direction(q). kappa follows
+       the usual approximation
+       (https://en.wikipedia.org/wiki/Von_Mises%E2%80%93Fisher_distribution)
+       applied to the members flipped into the mean's hemisphere, since the
+       resultant length of an antipodally mixed cluster measures the sign
+       split rather than the true concentration.
+
+       @param q 2D array of unit quaternions, shape (n, 4)
+       @return (mu_q, kappa)
+    """
+
+    mu = _mean_quaternion_direction(q)
+    aligned = q * np.where(q @ mu < 0, -1.0, 1.0)[:, None]
+    Rbar = np.linalg.norm(np.mean(aligned, axis=0))
+    # sign alignment drives Rbar much closer to 1 than the unaligned mean
+    # did, so the 1 - Rbar^2 denominator needs a floor
+    return mu, Rbar * (4 - Rbar**2) / max(EPS, 1 - Rbar**2)
+
+
+def _cluster_sigma(t):
+    """Standard deviation of the translations of one cluster, per axis
+
+       A cluster of fewer than 2 poses has no spread to estimate (np.std
+       with ddof=1 gives NaN), so it reports SIGMA_MIN and the maximum
+       over clusters is taken from the others.
+
+       @param t 2D array of translations, shape (n, 3)
+       @return 1D array of shape (3,)
+    """
+
+    if len(t) < 2:
+        return np.full(3, SIGMA_MIN)
+    return np.std(t, axis=0, ddof=1)
+
+
 def _get_pose_distance_components_numpy(pose1, pose2):
     dq = max(EPS, 1 - abs(np.dot(pose1[:4], pose2[:4])))
     dt = np.linalg.norm(pose1[4:] - pose2[4:])
@@ -852,6 +945,18 @@ class GaussianVMFMixtureModel(tf.Module):
         is a product of 3D Gaussian with diagonal std dev. and a isotropic
         4D VonMisesFisher (VMF) distribution.
 
+        sigma and kappa are shared by all modes. NOTE: this is deliberate.
+        A small cluster fitted on its own collapses its spread; with one
+        spread the depth of each mode's minimum differs only by
+        -log(w_a / w_b); and the plateaued well anchors Z_site and
+        Delta = u - u_min at the single best mode, which assumes the modes
+        are equally wide.
+
+        TODO: explore optional, regularized per-mode (sigma_k, kappa_k).
+        That also means revisiting the u_min-anchored Z_site and Delta of
+        the plateaued well (GaussianVMFMixturePairRestraint), so that a
+        narrow minor mode cannot set u_min and flatten the broader ones.
+
         Args:
             n_components (int, optional): Number of components
             of the mixture model. Defaults to 1.
@@ -859,6 +964,7 @@ class GaussianVMFMixtureModel(tf.Module):
         self.n_components = n_components
         self._init_method = ""
         self._initialized = False
+        self._built = False
 
     def init_random(self):
         """
@@ -902,9 +1008,17 @@ class GaussianVMFMixtureModel(tf.Module):
         # weights
         params["weights"] = np.ones(self.n_components) / self.n_components
 
-        # K-Means clustering of rotation
+        # K-Means clustering of rotation.
+        #
+        # Clustered on the outer-product lift, not on the raw quaternions:
+        # q and -q are the same rotation but sit at opposite ends of S^3, so
+        # Euclidean KMeans on q splits any mode whose relative rotation is
+        # near 180 deg (where q0 -> 0 and the q0 >= 0 convention inherited
+        # from IMP stops separating them) into two antipodal clusters. The
+        # lift sends q and -q to the same point, so a mode stays whole.
         q = data[:, :4]
-        km_q = KMeans(n_clusters=self.n_components, **kwargs).fit(q)
+        km_q = KMeans(n_clusters=self.n_components,
+                      **kwargs).fit(_quaternion_outer_lift(q))
 
         km_q_sizes, _ = self._get_clustering_statistics(km_q)
         for i, s in enumerate(km_q_sizes):
@@ -912,21 +1026,23 @@ class GaussianVMFMixtureModel(tf.Module):
             msg = f"quaternion cluster {i}, size {s}, fraction {frac}"
             print(msg)
 
-        params["mu_q"] = np.array(
-            [x / np.linalg.norm(x) for x in km_q.cluster_centers_]
-        )
-
         kappas = np.zeros(self.n_components)
+        mu_q = np.zeros([self.n_components, 4])
         km_q_clustered_data = {i: [] for i in range(self.n_components)}
         for ii, i in enumerate(km_q.labels_):
             km_q_clustered_data[i].append(q[ii])
 
-        # kappa_q approximation:
-        # https://en.wikipedia.org/wiki/Von_Mises%E2%80%93Fisher_distribution
         for i in range(self.n_components):
             x = np.array(km_q_clustered_data[i])
-            Rbar = np.linalg.norm(np.mean(x, axis=0))
-            kappas[i] = Rbar * (4 - Rbar**2) / (1 - Rbar**2)
+            if len(x) == 0:
+                # empty cluster: nothing to estimate from, fall back to an
+                # arbitrary unit quaternion and let the GEM move it
+                mu_q[i] = np.array([1.0, 0.0, 0.0, 0.0])
+                kappas[i] = 1.0
+                continue
+            mu_q[i], kappas[i] = _antipodal_vmf_estimate(x)
+
+        params["mu_q"] = mu_q
         params["kappa"] = np.min(kappas)
 
         # K-Means clustering of translation
@@ -947,20 +1063,21 @@ class GaussianVMFMixtureModel(tf.Module):
             km_t_clustered_data[i].append(t[ii])
 
         for i in range(self.n_components):
-            x = np.array(km_t_clustered_data[i])
-            sigmas[i] = np.std(x, axis=0, ddof=1)
+            sigmas[i] = _cluster_sigma(np.array(km_t_clustered_data[i]))
         params["sigma"] = np.max(sigmas, axis=0)
 
         self._init_method = "kmeans"
         self.init_dict(params)
 
-    def init_dbscan(self, data, **kwargs):
+    def init_dbscan(self, data, weight_policy="learn", **kwargs):
         """
         Initialize the parameters using dbscan clustering on the intitial data
         (as extracted from a InterfacePoseEnsemble object)
 
         Args:
             data (numpy ndarray): 2D array containing interface poses.
+
+            weight_policy (str): Must be learn (Uniform weights; optimized), population (Proportional to DBSCAN populations; optimized), or fixed (Proportional to DBSCAN populations; fixed)
 
             kwargs (dict): Any other kwargs will be passed on to the DBScan
             API from sklearn.cluster
@@ -1007,7 +1124,18 @@ class GaussianVMFMixtureModel(tf.Module):
 
         # weights
         # params["weights"] = np.array([s/sum(sizes) for s in sizes])
-        params["weights"] = np.ones(n_clusters) / n_clusters
+        if weight_policy not in ("learn", "population", "fixed"):
+            raise ValueError("weight_policy must be learn, population, or fixed")
+        if n_clusters == 0:
+            raise ValueError("DBSCAN found no clusters; adjust eps/min_samples")
+        # DBSCAN outliers are excluded from population normalization.
+        self.dbscan_cluster_sizes = np.asarray(sizes, dtype=int)
+        self.dbscan_population_weights = self.dbscan_cluster_sizes.astype(float)
+        self.dbscan_population_weights /= self.dbscan_population_weights.sum()
+        if weight_policy in ("population", "fixed"):
+            params["weights"] = self.dbscan_population_weights.copy()
+        else:
+            params["weights"] = np.ones(n_clusters) / n_clusters
 
         # cluster centers and std. deviations
         mu_q, mu_t = [], []
@@ -1027,18 +1155,18 @@ class GaussianVMFMixtureModel(tf.Module):
         # https://en.wikipedia.org/wiki/Von_Mises%E2%80%93Fisher_distribution
         for i in range(n_clusters):
             # rotation
-            x = np.mean(clustered_data[i][:, :4], axis=0)
-            mu_q.append(x / np.linalg.norm(x))
-            Rbar = np.linalg.norm(x)
-            kappas[i] = Rbar * (4 - Rbar**2) / (1 - Rbar**2)
+            mq, kappas[i] = _antipodal_vmf_estimate(clustered_data[i][:, :4])
+            mu_q.append(mq)
 
             # translation
             t = np.mean(clustered_data[i][:, 4:], axis=0)
             mu_t.append(t)
-            sigmas[i] = np.std(clustered_data[i][:, 4:], axis=0, ddof=1)
+            sigmas[i] = _cluster_sigma(clustered_data[i][:, 4:])
 
         params["mu_q"] = np.array(mu_q)
         params["mu_t"] = np.array(mu_t)
+        # one sigma and kappa for all modes, the broadest of the clusters
+        # (see the NOTE in __init__ on why they are shared)
         params["sigma"] = np.max(sigmas, axis=0)
         params["kappa"] = np.min(kappas)
 
@@ -1066,25 +1194,60 @@ class GaussianVMFMixtureModel(tf.Module):
         return self._init_method
 
     def build(self):
-        """
-        Build the GVMF mixture model using tfp primitives.
-        """
+        """Build the GVMF mixture model using tfp primitives"""
 
         self._validate()
 
         print("\nBuilding model...")
+        print(f"{self.n_components} binding mode(s) -> "
+              f"{self.n_mixture_components} VMF components "
+              "(each mode is a +/-mu_q pair)")
+        self._built = True
+
+    @property
+    def n_mixture_components(self):
+        """Number of VMF components in the built mixture: two per mode"""
+        return 2 * self.n_components
+
+    def _make_model(self):
+        """Build the tfp distribution from the CURRENT parameter values
+
+           Deliberately rebuilt on every access instead of cached. The
+           symmetrization below goes through tf.concat(), whose output is a
+           plain tensor: a distribution cached at build() time would hold the
+           parameter values as they were before training, so the M-step would
+           optimize variables the model no longer reads. Rebuilding keeps the
+           tf.Variables live. Inside the @tf.function methods this is traced
+           once, so it costs nothing per iteration.
+        """
+
+        # A unit quaternion and its negative are the same rotation, but the
+        # VMF density is not antipodally symmetric, so p(q) != p(-q). Each
+        # binding mode is therefore represented by an equal-weight pair of VMF
+        # components at +mu_q and -mu_q, i.e. the symmetric density
+        #
+        #     0.5*VMF(mu) + 0.5*VMF(-mu),
+        #
+        # which is what log_cosh() evaluates in the C++ restraint. Both halves
+        # are proper VMF densities, so the mixture is still normalized and no
+        # new normalizing constant is needed. kappa, sigma and mu_t are shared
+        # by the two halves of a mode.
+        mu_q = tf.concat([self.mu_q, -self.mu_q], axis=0)
+        mu_t = tf.concat([self.mu_t, self.mu_t], axis=0)
+        weights = tf.concat([0.5 * self.weights, 0.5 * self.weights], axis=0)
+
         # mixture distribution (categorical)
-        cat = tfd.Categorical(probs=self.weights)
+        cat = tfd.Categorical(probs=weights)
 
         # components distribution (product of gaussian and vmf)
         vmf = tfd.VonMisesFisher(
-            mean_direction=self.mu_q,
+            mean_direction=mu_q,
             concentration=self.kappa,
             name="vmf"
         )
 
         mvn = tfd.MultivariateNormalDiag(
-            loc=self.mu_t,
+            loc=mu_t,
             scale_diag=self.sigma,
             name="mvn"
         )
@@ -1092,17 +1255,17 @@ class GaussianVMFMixtureModel(tf.Module):
         comps = tfd.Blockwise([vmf, mvn], name="comps")
 
         # final model
-        self._model = tfd.MixtureSameFamily(
+        return tfd.MixtureSameFamily(
             mixture_distribution=cat,
             components_distribution=comps,
             name="mixture_model"
         )
 
     def get_model(self):
-        """
-        Returns the built tfp distribution object.
-        """
-        return self._model
+        """Return the tfp distribution object for the current parameters"""
+        if not self._built:
+            raise TypeError("Model not built. Use build() first")
+        return self._make_model()
 
     def get_params(self):
         out = {}
@@ -1164,15 +1327,19 @@ class GaussianVMFMixtureModel(tf.Module):
         assert self.mu_q.shape[1] == 4
         assert all(np.isclose(np.linalg.norm(self.mu_q.numpy(), axis=1),
                               np.ones(self.n_components, TF_DTYPE)))
+        # the bounds hold to float32 precision
+        tol = 1e-5
         assert len(self.kappa.shape) == 0
-        assert self.kappa.numpy() > 0.0
+        assert (KAPPA_MIN * (1 - tol) <= self.kappa.numpy()
+                <= KAPPA_MAX * (1 + tol))
 
         # translation
         assert self.mu_t.shape[0] == self.n_components
         assert self.mu_t.shape[1] == 3
         assert len(self.sigma.shape) == 1
         assert self.sigma.shape[0] == 3
-        assert all(self.sigma.numpy() > 0.0)
+        assert all(SIGMA_MIN * (1 - tol) <= self.sigma.numpy())
+        assert all(self.sigma.numpy() <= SIGMA_MAX * (1 + tol))
 
     def _get_clustering_statistics(self, clustObj):
         labels = clustObj.labels_
@@ -1251,7 +1418,7 @@ class GeneralizedExpectationMaximization:
         lr=LR, lrq=LRQ, M_steps=1,
         check=False, check_tol=CHECK_TOL,
         early_stop=True, conv_tol=CONV_TOL,
-        use_riemopt=False
+        use_riemopt=False, weight_policy="learn"
     ):
 
         """
@@ -1300,6 +1467,7 @@ class GeneralizedExpectationMaximization:
             "check": check, "check_tol": check_tol,
             "early_stop": early_stop, "conv_tol": conv_tol
         }
+        self._config["weight_policy"] = weight_policy
 
         self.model = model
         self.data = tf.cast(data, dtype=TF_DTYPE)
@@ -1307,8 +1475,32 @@ class GeneralizedExpectationMaximization:
 
         self.vardict = {v.name.split(":0")[0]: v
                         for v in self.model.trainable_variables}
+        if weight_policy not in ("learn", "population", "fixed"):
+            raise ValueError("weight_policy must be learn, population, or fixed")
+        if weight_policy == "fixed":
+            # Exclude the transformed categorical-weight variables from Adam updates.
+            frozen_ids = {id(v) for v in self.model.weights.trainable_variables}
+            model_ids = {id(v) for v in self.vardict.values()}
+            if not frozen_ids or not (frozen_ids & model_ids):
+                raise RuntimeError("Could not locate mixture-weight variables to freeze")
+        else:
+            frozen_ids = set()
         self._other_vars = [v for vname, v in self.vardict.items()
-                            if vname != "mu_q"]
+                            if vname != "mu_q" and id(v) not in frozen_ids]
+
+        # kappa and sigma are kept in [KAPPA_MIN, KAPPA_MAX] and
+        # [SIGMA_MIN, SIGMA_MAX] by clipping their unconstrained variables
+        # after each step: inside the bounds the softplus trajectory is
+        # unchanged, and a clipped variable can move back inside
+        other_ids = {id(v) for v in self._other_vars}
+        self._bounded = []
+        for tv, lo, hi in ((self.model.kappa, KAPPA_MIN, KAPPA_MAX),
+                           (self.model.sigma, SIGMA_MIN, SIGMA_MAX)):
+            v = tv.trainable_variables[0]
+            if id(v) in other_ids:
+                bounds = tv.bijector.inverse(
+                    tf.constant([lo, hi], dtype=TF_DTYPE))
+                self._bounded.append((v, bounds[0], bounds[1]))
 
         self._use_riemopt = use_riemopt
 
@@ -1360,9 +1552,11 @@ class GeneralizedExpectationMaximization:
                     msg = f"curr={logp.numpy()}, prev={prev_logp.numpy()}"
                     print("log_prob decreasing: " + msg)
 
-            # check convergence
+            # check convergence: the change in log prob, either way, is
+            # within conv_tol (a decrease larger than that is an overshoot
+            # and training goes on)
             dlogp = logp - self.log_prob_history[-1]
-            if -check_tol <= dlogp <= conv_tol:
+            if abs(float(dlogp)) <= conv_tol:
                 is_converged = True
                 if self.get_config()["early_stop"]:
                     break
@@ -1435,11 +1629,14 @@ class GeneralizedExpectationMaximization:
 
     @tf.function
     def do_one_M_step(self, x, resp):
-        with tf.GradientTape(persistent=True) as tape:
-            loss = -resp * self.model.get_log_prob(x)
+        # the EM objective: the expected complete-data log likelihood under
+        # the responsibilities of the E step, over all 2K +/-mu_q components
+        with tf.GradientTape() as tape:
+            loss = -tf.reduce_sum(
+                resp * self._get_weighted_logp_of_components(x))
 
-        grad_mu_q = tape.gradient(loss, [self.vardict["mu_q"]])
-        grad_other = tape.gradient(loss, self._other_vars)
+        grad_mu_q, grad_other = tape.gradient(
+            loss, [[self.vardict["mu_q"]], self._other_vars])
 
         if self._use_riemopt:
             self.opt_S3.apply_gradients(zip(grad_mu_q, [self.vardict["mu_q"]]))
@@ -1447,10 +1644,14 @@ class GeneralizedExpectationMaximization:
             self.opt_S3.apply(self.vardict["mu_q"], grad_mu_q[0])
 
         self.opt_other.apply_gradients(zip(grad_other, self._other_vars))
+        for v, lo, hi in self._bounded:
+            v.assign(tf.clip_by_value(v, lo, hi))
 
     @tf.function
     def _get_weighted_logp_of_components(self, x):
-        indices = np.arange(self.model.n_components).astype(TF_ITYPE)
+        # one index per VMF component, i.e. two per binding mode: the
+        # mixture is over the +/-mu_q pairs, not over the modes
+        indices = np.arange(self.model.n_mixture_components).astype(TF_ITYPE)
         a = self.model.get_model().mixture_distribution.log_prob(indices)
         b = self.model.get_model().components_distribution.log_prob(
             tf.reshape(x, (-1, 1, 7))
