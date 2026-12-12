@@ -15,7 +15,10 @@ import os
 import glob
 import copy
 import numpy as np
-import tensorflow as tf
+try:
+    import tensorflow as tf
+except ImportError:
+    tf = None
 import IMP.test
 try:
     import tensorflow_riemopt
@@ -25,7 +28,8 @@ except ImportError:
 
 SEED = 42
 np.random.seed(SEED)
-tf.random.set_seed(SEED)
+if tf is not None:
+    tf.random.set_seed(SEED)
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AF_DIR = os.path.join(REPO_DIR, "examples", "data",

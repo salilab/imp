@@ -11,10 +11,13 @@ import contextlib
 import os
 
 import numpy as np
-import tensorflow as tf
-
+try:
+    import tensorflow as tf
+except ImportError:
+    tf = None
 import IMP.test
-import IMP.bbm.interface_cluster as ifc
+if tf:
+    import IMP.bbm.interface_cluster as ifc
 
 
 def _quaternion(axis, angle):
@@ -70,6 +73,7 @@ class GEMTests(IMP.test.TestCase):
                 conv_tol=1e-3, **kwargs)
         return mm, gem
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_m_step_follows_the_responsibilities(self):
         """With every pose given to mode 0 (both of its +/- twins), one M
         step moves mode 0 and leaves mode 1 where it was"""
@@ -99,6 +103,7 @@ class GEMTests(IMP.test.TestCase):
         self.assertGreater(
             np.linalg.norm(after["mu_t"][1] - before["mu_t"][1]), 1e-3)
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_run_finds_both_modes(self):
         data, modes = _two_modes()
         mm, gem = self._gem(data, modes)
@@ -113,6 +118,7 @@ class GEMTests(IMP.test.TestCase):
             self.assertGreater(abs(float(p["mu_q"][k] @ q0)), 0.995)
         np.testing.assert_allclose(p["weights"], [0.5, 0.5], atol=0.02)
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_fixed_weights_stay_fixed(self):
         data, modes = _two_modes()
         mm, gem = self._gem(data, modes, weight_policy="fixed")

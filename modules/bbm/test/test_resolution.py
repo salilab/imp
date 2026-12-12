@@ -1,14 +1,18 @@
 import numpy as np
+try:
+    import tensorflow as tf
+except ImportError:
+    tf = None
 
 import IMP
 import IMP.algebra
 import IMP.atom
 import IMP.core
 import IMP.test
-
-import IMP.bbm
-import IMP.bbm.interface_cluster as ifc
-import IMP.bbm.restraints
+if tf:
+    import IMP.bbm
+    import IMP.bbm.interface_cluster as ifc
+    import IMP.bbm.restraints
 
 
 # Apply BBM restraint to a coarse-grained RB
@@ -38,6 +42,7 @@ class Tests(IMP.test.TestCase):
         return m, [IMP.core.XYZR(b.get_particle())
                    for b in simplified.get_children()]
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_beads_match_imp_pmi(self):
         """Beads must be identical to the ones IMP.pmi builds"""
         pdb_file = "1gp2_alpha_beta_model_ref.pdb"
@@ -61,6 +66,7 @@ class Tests(IMP.test.TestCase):
                     list(IMP.atom.Fragment(
                         r.get_particle()).get_residue_indexes()))
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_sequence_does_not_depend_on_resolution(self):
         """The residues in the beads are the same at any resolution"""
         pdb_file = "1gp2_alpha_beta_model_ref.pdb"
@@ -73,6 +79,7 @@ class Tests(IMP.test.TestCase):
                              ifc.get_residue_sequence(coarse[i]))
             self.assertGreater(len(fine[i]), len(coarse[i]))
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_bead_layout(self):
         """The bead layout records how many residues are in each bead"""
         pdb_file = "1gp2_alpha_beta_model_ref.pdb"
@@ -89,6 +96,7 @@ class Tests(IMP.test.TestCase):
         # only the last bead of a segment may be short
         self.assertTrue(all(x == RESOLUTION for x in layout[:-1]))
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_bead_layout_survives_renumbering(self):
         """Renumbering residues must not change the bead layout
 
@@ -109,6 +117,7 @@ class Tests(IMP.test.TestCase):
 
         self.assertEqual(ifc.get_bead_layout(ps[0]), before)
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_pose_is_stable_across_resolution(self):
         """A rigid body's pose should barely move when beads are coarsened"""
         ref_file = "1gp2_alpha_beta_model_ref.pdb"
@@ -137,6 +146,7 @@ class Tests(IMP.test.TestCase):
         self.assertLess(dq, 1e-2)
         self.assertLess(dt, 2.0)
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_reference_info_records_resolution(self):
         """Resolution and bead layout travel with the reference info"""
         ens = ifc.InterfacePoseEnsemble(
@@ -151,6 +161,7 @@ class Tests(IMP.test.TestCase):
         self.assertEqual(len(info["bead_layout_1"]),
                          len(info["ref_coords_1"]))
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_rejects_bad_resolution(self):
         """Resolutions that are not a positive whole number are rejected"""
         for bad in (0, -1, 1.5, "10", None, True):
@@ -178,6 +189,7 @@ class Tests(IMP.test.TestCase):
             bead_layout_1=info["bead_layout_1"],
             mle_pose=poses[0])
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_regrouped_beads_are_rejected(self):
         """Same residues grouped into different beads must be rejected
            """
@@ -199,6 +211,7 @@ class Tests(IMP.test.TestCase):
             ValueError, "Bead layout mismatch",
             r._check_bead_layout, "A", ps[0], regrouped, "selection1")
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_params_carry_resolution(self):
         """Parameters round-trip the resolution through pickle and JSON"""
         params = self._make_params(RESOLUTION)

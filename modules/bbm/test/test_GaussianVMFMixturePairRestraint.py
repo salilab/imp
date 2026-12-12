@@ -1,15 +1,18 @@
 import numpy as np
-import tensorflow as tf
+try:
+    import tensorflow as tf
+except ImportError:
+    tf = None
 import os
 import contextlib
 
 import IMP
 import IMP.algebra
 import IMP.test
-
-import IMP.bbm
-import IMP.bbm.interface_cluster as ifc
-import IMP.bbm.restraints
+if tf:
+    import IMP.bbm
+    import IMP.bbm.restraints
+    import IMP.bbm.interface_cluster as ifc
 
 
 # log prob calculated from mixture model with TF Probability
@@ -95,6 +98,7 @@ class Tests(IMP.test.TestCase):
 
         return float(mm.get_log_prob(tf.constant(pose.reshape(1, 7))).numpy())
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_cpp_matches_tensorflow_probability(self):
         """The C++ density must agree with the tfp one on the same pose
 
@@ -109,6 +113,7 @@ class Tests(IMP.test.TestCase):
                                    msg="%s: C++ %.6f vs tfp %.6f"
                                        % (pdb, cpp, tfp_lp))
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_scores_match_stored_values(self):
         """This test would fail if get_pose_transform()
            starts returning a different pose"""
@@ -121,6 +126,7 @@ class Tests(IMP.test.TestCase):
                                    msg="%s: got %.6f, stored %.6f"
                                        % (pdb, cpp, TF_LOG_PROBS[idx]))
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_invariance(self):
         """Two models of the same complex must score nearly the same"""
         s1 = self._cpp_log_prob("1gp2_alpha_beta_model_1.pdb")

@@ -26,15 +26,20 @@ import contextlib
 import os
 
 import numpy as np
+try:
+    import tensorflow as tf
+except ImportError:
+    tf = None
 from scipy.special import ive
 from sklearn.cluster import KMeans
 
 import IMP
 import IMP.algebra
 import IMP.test
-import IMP.bbm
-import IMP.bbm.interface_cluster as ifc
-import IMP.bbm.restraints
+if tf:
+    import IMP.bbm
+    import IMP.bbm.interface_cluster as ifc
+    import IMP.bbm.restraints
 
 
 def _log_c4(kappa):
@@ -46,6 +51,7 @@ def _log_c4(kappa):
 class LogCoshTests(IMP.test.TestCase):
     """The C++ helper that carries the symmetrization"""
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_matches_naive_log_cosh(self):
         """Agrees with log(cosh(x)) wherever the naive form is computable"""
         for x in (0.0, 1e-8, 1e-3, 0.5, 1.0, 5.0, 40.0, 300.0, 700.0):
@@ -55,11 +61,13 @@ class LogCoshTests(IMP.test.TestCase):
                                        delta=1e-9,
                                        msg="x = %r" % (s * x))
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_is_even(self):
         """log_cosh(x) == log_cosh(-x): this is what makes p(q) == p(-q)"""
         for x in (1e-8, 1.0, 40.0, 700.0, 5000.0):
             self.assertEqual(IMP.bbm.log_cosh(x), IMP.bbm.log_cosh(-x))
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_does_not_overflow(self):
         """Naive log(cosh(x)) overflows past x ~ 710; this must not
 
@@ -75,6 +83,7 @@ class LogCoshTests(IMP.test.TestCase):
             self.assertAlmostEqual(IMP.bbm.log_cosh(x), x - np.log(2.0),
                                    delta=1e-9)
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_equals_the_plus_minus_mixture(self):
         """log_cosh is exactly the log of the equal-weight +/-mu mixture"""
         rng = np.random.default_rng(0)
@@ -86,6 +95,7 @@ class LogCoshTests(IMP.test.TestCase):
             self.assertAlmostEqual(IMP.bbm.log_cosh(kappa * d), float(mixture),
                                    delta=1e-9)
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_symmetric_density_is_normalized(self):
         """The +/-mu mixture still integrates to 1, so logconst is unchanged
 
@@ -138,6 +148,7 @@ class RestraintSymmetryTests(IMP.test.TestCase):
             self.get_input_file_name("mm_params.pkl"))
         return np.array(params._mu_q)
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_flipping_every_mean_direction_leaves_the_score_unchanged(self):
         """p(q; mu) == p(q; -mu)
 
@@ -148,6 +159,7 @@ class RestraintSymmetryTests(IMP.test.TestCase):
         mu = self._stored_mu_q()
         self.assertAlmostEqual(self._score(mu), self._score(-mu), delta=1e-9)
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_flipping_one_mode_leaves_the_score_unchanged(self):
         """Each component is symmetric on its own, not just all of them"""
         mu = self._stored_mu_q()
@@ -179,6 +191,7 @@ class KMeansInitTests(IMP.test.TestCase):
             out.append(np.concatenate([q, rng.normal(scale=1.0, size=3)]))
         return np.array(out)
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_lift_is_blind_to_quaternion_sign(self):
         """q and -q must land on the same point of the lift"""
         rng = np.random.default_rng(2)
@@ -188,6 +201,7 @@ class KMeansInitTests(IMP.test.TestCase):
             np.abs(ifc._quaternion_outer_lift(q)
                    - ifc._quaternion_outer_lift(-q)).max(), 1e-12)
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_lift_preserves_the_geodesic_ordering(self):
         """Distance in the lift is sqrt(2(1 - (q.p)^2)), an honest metric
 
@@ -203,6 +217,7 @@ class KMeansInitTests(IMP.test.TestCase):
                 got = float(np.linalg.norm(lift[i] - lift[j]))
                 self.assertAlmostEqual(got, expect, delta=1e-9)
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_mean_direction_survives_antipodal_members(self):
         """A plain mean would cancel; the eigenvector mean must not"""
         mu = np.array([0.0, 0.3, -0.6, 0.74])
@@ -212,6 +227,7 @@ class KMeansInitTests(IMP.test.TestCase):
         got = ifc._mean_quaternion_direction(q)
         self.assertAlmostEqual(abs(float(got @ mu)), 1.0, delta=1e-9)
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_near_180_degree_mode_is_not_split(self):
         """One mode at ~180 deg must stay one cluster
 
@@ -240,6 +256,7 @@ class KMeansInitTests(IMP.test.TestCase):
         if len(centers) == 2:
             self.assertGreater(abs(float(centers[0] @ centers[1])), 0.97)
 
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_init_kmeans_recovers_one_mode_at_180_degrees(self):
         """End to end: fitting 1 component to a 180 deg mode must concentrate
 
