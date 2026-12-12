@@ -462,13 +462,14 @@ PyObject *_get_internal_coordinate_derivatives_numpy(
         """
         return _get_ints_numpy(self, k, self, read_only)
 
-    def get_numpy(self, k, read_only=False):
+    def get_numpy(self, k, read_only=False, ignore_external=False):
         """Get the model's attribute array for any type of Key
            k as a NumPy array. See Model::get_ints_numpy() for more details.
            If this Key has multiple attribute sets defined for it,
            a multi-dimensional view over all sets is returned. If the storage
            of these sets is external, a read-only view is returned where each
-           row points to data currently in the model for the first set."""
+           row points to data currently in the model for the first set,
+           unless ignore_external is set."""
         _numpy_meth_map = {IntKey: (_get_ints_numpy, False),
                            FloatKey: (_get_floats_numpy, True),
                            Vector3DKey: (_get_vector3ds_numpy, True),
@@ -479,7 +480,8 @@ PyObject *_get_internal_coordinate_derivatives_numpy(
                                               False)}
         func, can_external = _numpy_meth_map[type(k)]
         n = func(self, k, self, read_only)
-        if can_external and self.get_attribute_sets_external(k):
+        if (can_external and not ignore_external
+                and self.get_attribute_sets_external(k)):
             nsets = self.get_number_of_attribute_sets(k)
             if nsets > 1:
                 return numpy.broadcast_to(n, (nsets,) + n.shape)
@@ -507,14 +509,14 @@ PyObject *_get_internal_coordinate_derivatives_numpy(
            See Model::get_ints_numpy() for more details."""
         return _get_vector3ds_numpy(self, k, self, read_only)
 
-    def get_spheres_numpy(self, read_only=False):
+    def get_spheres_numpy(self, read_only=False, ignore_external=False):
         """Get the model's XYZR attribute arrays as NumPy arrays.
            The attribute arrays for Cartesian coordinates and radii are
            stored separately from those for other FloatKeys. This function
            returns a tuple of two NumPy arrays, the first of coordinates and
            the second of radii. See Model::get_ints_numpy() for more details."""
         xyz, r = _get_spheres_numpy(self, self, read_only)
-        if self.get_sphere_attribute_sets_external():
+        if self.get_sphere_attribute_sets_external() and not ignore_external:
             n_xyz_sets = self.get_number_of_xyz_attribute_sets()
             if n_xyz_sets > 1:
                 xyz = numpy.broadcast_to(xyz, (n_xyz_sets,) + xyz.shape)

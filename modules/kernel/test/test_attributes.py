@@ -139,6 +139,13 @@ class Tests(IMP.test.TestCase):
             self.assertEqual(n.shape, (4, 2, dim))
             self.assertAlmostEqual(n[0, 0, 2], 42.0, delta=1e-4)
             self.assertAlmostEqual(n[0, 1, 1], 99.0, delta=1e-4)
+            # unless ignore_external is set
+            n = m.get_numpy(vk, ignore_external=True)
+            self.assertFalse(n.flags.owndata)
+            self.assertTrue(n.flags.writeable)
+            self.assertEqual(n.shape, (2, dim))
+            self.assertAlmostEqual(n[0, 2], 42.0, delta=1e-4)
+            self.assertAlmostEqual(n[1, 1], 99.0, delta=1e-4)
 
     def test_float_attribute_sets(self):
         """Test attribute sets of FloatKeys"""
@@ -220,6 +227,13 @@ class Tests(IMP.test.TestCase):
             self.assertEqual(n.shape, (4, 2))
             self.assertAlmostEqual(n[0,0], 42.0, delta=1e-4)
             self.assertAlmostEqual(n[0,1], 99.0, delta=1e-4)
+            # unless ignore_external is set
+            n = m.get_numpy(fk, ignore_external=True)
+            self.assertFalse(n.flags.owndata)
+            self.assertTrue(n.flags.writeable)
+            self.assertEqual(n.shape, (2,))
+            self.assertAlmostEqual(n[0], 42.0, delta=1e-4)
+            self.assertAlmostEqual(n[1], 99.0, delta=1e-4)
 
     def test_sphere_external_attribute_sets(self):
         """Test external attribute sets of spheres"""
@@ -256,6 +270,15 @@ class Tests(IMP.test.TestCase):
             self.assertEqual(r.shape, (3, 2))
             self.assertAlmostEqual(xyz[0,0,0], 5.0, delta=1e-4)
             self.assertAlmostEqual(xyz[2,0,0], 5.0, delta=1e-4)
+            # unless ignore_external is set
+            xyz, r = m.get_spheres_numpy(ignore_external=True)
+            self.assertFalse(xyz.flags.owndata)
+            self.assertTrue(xyz.flags.writeable)
+            self.assertFalse(r.flags.owndata)
+            self.assertTrue(r.flags.writeable)
+            self.assertEqual(xyz.shape, (2, 3))
+            self.assertEqual(r.shape, (2,))
+            self.assertAlmostEqual(xyz[0,0], 5.0, delta=1e-4)
 
     def test_sphere_attribute_sets(self):
         """Test attribute sets of spheres"""
