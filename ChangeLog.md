@@ -2,45 +2,44 @@ ChangeLog {#changelog}
 =========
 
 # HEAD
-- libTAU is now an optional dependency of the IMP::cnmultifit module, rather
-  than a required one. If libTAU is not available, IMP::cnmultifit uses its
-  own open implementation of symmetric docking to generate candidate cyclic
-  assemblies. Unlike libTAU, this also supports C2 symmetry.
+- Most of the commonly-used restraints and optimizers now have JAX
+  implementations. Similar JAX restraints are fused into a single evaluation
+  for improved performance. Most JAX restraints and optimizers support
+  periodic boundary conditions using the IMP::jax::Space class.
+- PMI sampling runs can now be restarted if interrupted. See
+  IMP::pmi::macros::ReplicaExchange::set_restart.
+- The IMP::em2d module no longer requires the large OpenCV library. Instead,
+  it requires just libtiff, libjpeg, and FFTW. Image data are now stored as
+  Eigen arrays rather than OpenCV matrices, so C++ code that passes `cv::Mat`
+  to the IMP::em2d API needs to be updated (Python code is unaffected).
+- The IMP::cnmultifit module no longer requires the closed source libTAU
+  library; it uses its own open implementation of symmetric docking instead.
 - The new IMP::isd::ExactCrossLinkMSRestraint has the same interface as
-  IMP::isd::CrossLinkMSRestraint but uses the exact forward model of
-  Erzberger et al. (2014) and Robinson et al. (2015), rather than an
-  approximation. Its JAX implementation is differentiable.
-  IMP::isd::CrossLinkMSRestraint is unchanged, for backwards compatibility.
-- The IMP::em2d module no longer uses OpenCV. Instead, it requires libtiff
-  and libjpeg (in addition to FFTW). Image data are now stored as Eigen
-  arrays (IMP::em2d::DoubleMatrix) rather than OpenCV matrices, so C++ code
-  that passes `cv::Mat` to the IMP::em2d API needs to be updated (Python code
-  is unaffected). Image rotation and polar resampling now use exact bilinear
-  interpolation, so their results (and those of image alignment) may differ
-  slightly from before. Serialized (e.g. pickled) IMP::em2d objects that
-  contain matrices, such as IMP::em2d::SegmentationParameters, cannot be
-  read if they were written by earlier versions of IMP.
-- The new IMP::em2d::FourierTransform2D class stores the Fourier transform
-  of an image in the native format of FFTW. Transforms can be computed with
-  IMP::em2d::get_fourier_transform() and correlated with
-  IMP::em2d::get_correlation2d(). The functions
+  IMP::isd::CrossLinkMSRestraint but uses an exact forward model rather than
+  an approximation. PMI crosslink restraints take a new `exact_forward_model` 
+  parameter which will use the old class if set False (the default for now)
+  or the new class if set True.
+- IMP::atom::ResidueRangePDBSelector allows for selecting a range of residue
+  numbers when reading a PDB file.
+- IMP Python extensions can now be built using the Python limited API using
+  the `IMP_PY_LIMITED_API` CMake option.
+- The Windows .exe installer now supports Python 3.10 through 3.15, and is
+  built using the Python limited API so it is substantially smaller than in
+  previous IMP versions.
+- IMP::SingletonDerivativeModifier (and the similar classes for pairs, triplets
+  and quads) has been removed. Use IMP::SingletonModifier instead.
+- PMI functions for handling v1 stat files in the IMP::pmi::output::Output class
+  (init_stat(), write_stat(), write_stats()) have been removed. Use the
+  equivalent v2 functions instead (init_stat2(), write_stat2(), write_stats2()).
+- The following IMP::em2d functions, which take or produce FFTs in OpenCV
+  format, are now deprecated and will be removed in a future release:
+  IMP::em2d::get_fft_using_optimal_size(),
+  IMP::em2d::get_correlation2d_no_preprocessing(),
   IMP::em2d::get_complete_alignment_no_preprocessing(),
   IMP::em2d::get_rotational_alignment_no_preprocessing(),
-  IMP::em2d::get_translational_alignment_no_preprocessing() and
-  IMP::em2d::get_complete_alignment_with_centers_no_preprocessing() now
-  accept them. Since no conversion to or from OpenCV's packed format is
-  needed, these functions (and IMP::em2d::ProjectionFinder) are faster.
-  The variants of these functions that take FFTs in OpenCV's packed format,
-  as well as IMP::em2d::get_fft_using_optimal_size() and
-  IMP::em2d::get_correlation2d_no_preprocessing(), are now deprecated.
-- Several bugs in IMP::em2d were fixed, including memory corruption in
-  IMP::em2d::get_histogram(), out-of-bounds accesses for non-square images,
-  subpixel refinement of translational alignment using the wrong axis,
-  IMP::em2d::ProjectionFinder using the wrong data (and choosing
-  arbitrarily between two rotations that differ by pi) for coarse
-  registration with IMP::em2d::ALIGN2D_WITH_CENTERS, and
-  IMP::em2d::get_complete_alignment_no_preprocessing() sometimes applying
-  the wrong transformation.
+  IMP::em2d::get_translational_alignment_no_preprocessing(),
+  IMP::em2d::get_complete_alignment_with_centers_no_preprocessing(). Each has a
+  replacement that works with FFTW-format FFTs.
 - The following IMP::em2d functions, which are not used anywhere in IMP, are
   now deprecated and will be removed in a future release:
   IMP::em2d::apply_circular_mask(), IMP::em2d::do_dilate_and_shrink_warp(),
@@ -49,6 +48,13 @@ ChangeLog {#changelog}
   IMP::em2d::get_autocorrelation2d_no_preprocessing(), IMP::em2d::get_domes(),
   IMP::em2d::get_morphologic_gradient(), IMP::em2d::get_overlap_percentage(),
   IMP::em2d::get_spectrum() and IMP::em2d::print_vector().
+- Bugfix: the models created by PMI now use substantially less memory,
+  as temporary storage used to read in starting models is now freed.
+- Bugfix: IMP::core::Gaussian covariance now changes correctly if the
+  particle's orientation changes. This may affect scores of EM restraints.
+- Bugfix: the IMP::isd::GaussianEMRestraint score no longer explodes to
+  infinity if there is no overlap between model and map (it is capped to a
+  large value instead).
 
 # 2.25.0 - 2026-08-05 # {#changelog_2_25_0}
 - The IMP::em2d module has dropped support for building with OpenCV 2, but
