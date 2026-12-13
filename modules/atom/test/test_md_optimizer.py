@@ -391,10 +391,18 @@ class Tests(IMP.test.TestCase):
         # Make sure that the random number generator is working properly;
         # we should get different particle velocities each time we assign
         # velocities (NOT the case with r452 or earlier):
-        velocity = IMP.atom.LinearVelocity(self.particles[0]).get_velocity()[0]
+        # Compare all particles' velocities, not a single component, as two
+        # independent random draws of one number can occasionally be very
+        # close by chance.
+        def get_velocities():
+            return [IMP.atom.LinearVelocity(p).get_velocity()
+                    for p in self.particles]
+        velocities = get_velocities()
         self.md.assign_velocities(100.0)
-        velocity2 = IMP.atom.LinearVelocity(self.particles[0]).get_velocity()[0]
-        self.assertNotAlmostEqual(velocity, velocity2, delta=1e-6)
+        velocities2 = get_velocities()
+        maxdiff = max((v1 - v2).get_magnitude()
+                      for v1, v2 in zip(velocities, velocities2))
+        self.assertGreater(maxdiff, 1e-6)
         # Kinetic energy, however, should be almost identical
         ekinetic2 = self.md.get_kinetic_energy()
         self.assertAlmostEqual(ekinetic, ekinetic2, delta=1e-2)
