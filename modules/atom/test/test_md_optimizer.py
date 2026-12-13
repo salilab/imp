@@ -388,6 +388,7 @@ class Tests(IMP.test.TestCase):
         ekinetic = self.md.get_kinetic_energy()
         self.assertNotEqual(ekinetic, 0.0)
         self._check_temperature(100.0, 20.0)
+
         # Make sure that the random number generator is working properly;
         # we should get different particle velocities each time we assign
         # velocities (NOT the case with r452 or earlier):
