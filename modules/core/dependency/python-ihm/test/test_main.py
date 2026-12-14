@@ -639,7 +639,7 @@ class Tests(unittest.TestCase):
     def test_citation(self):
         """Test Citation class"""
         s = ihm.Citation(title='Test paper', journal='J Mol Biol',
-                         volume=45, page_range=(1, 20), year=2016,
+                         volume=45, issue=99, page_range=(1, 20), year=2016,
                          authors=['Smith A', 'Jones B'],
                          doi='10.2345/S1384107697000225',
                          pmid='1234')
@@ -668,6 +668,7 @@ class Tests(unittest.TestCase):
             'pore complex (test of python-ihm lib).')
         self.assertEqual(c.journal, 'Nature')
         self.assertEqual(c.volume, '555')
+        self.assertEqual(c.issue, '7697')
         self.assertEqual(c.page_range, ['475', '482'])
         self.assertEqual(c.year, '2018')
         self.assertEqual(c.pmid, 29539637)
@@ -689,6 +690,7 @@ class Tests(unittest.TestCase):
         c = self._get_from_pubmed_id('pubmed_api_no_pages.json')
         self.assertIsNone(c.page_range)
         self.assertIsNone(c.volume)
+        self.assertIsNone(c.issue)
 
     def test_citation_from_pubmed_id_no_doi(self):
         """Test Citation.from_pubmed_id() with no DOI"""

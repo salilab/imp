@@ -194,6 +194,30 @@ _struct.pdbx_details    "PDBX details"
                               'pdbx_descriptor': None,
                               'pdbx_model_type_details': None})
 
+    def test_entry_details_handler(self):
+        """Test EntryDetailsHandler"""
+        cif = """
+_pdbx_entry_details.entry_id                 eid
+_pdbx_entry_details.sequence_details         'Test sequence'
+_pdbx_entry_details.compound_details         ?
+_pdbx_entry_details.has_ligand_of_interest   N
+"""
+        for fh in cif_file_handles(cif):
+            s, = ihm.reader.read(fh)
+            self.assertEqual(s._entry_details,
+                             {'nonpolymer_details': None,
+                              'sequence_details': 'Test sequence',
+                              'compound_details': ihm.unknown,
+                              'source_details': None,
+                              'has_ligand_of_interest': 'N',
+                              'has_protein_modification': None})
+        # No details should be stored if the category is missing or empty
+        for cif in ("_struct.entry_id eid\n",
+                    "_pdbx_entry_details.entry_id eid\n"):
+            for fh in cif_file_handles(cif):
+                s, = ihm.reader.read(fh)
+                self.assertIsNone(s._entry_details)
+
     def test_multiple_systems(self):
         """Test multiple systems from data blocks"""
         cif = """
@@ -420,6 +444,7 @@ loop_
 _citation.id
 _citation.journal_abbrev
 _citation.journal_volume
+_citation.journal_issue
 _citation.page_first
 _citation.page_last
 _citation.year
@@ -428,9 +453,9 @@ _citation.journal_id_CSD
 _citation.journal_id_ISSN
 _citation.pdbx_database_id_PubMed
 _citation.pdbx_database_id_DOI
-primary 'Mol Cell Proteomics' 9 2943 . 2014 ASTM_X CSD_Y ISSN_Z 1234 .
-3 'Mol Cell Proteomics' 9 2943 2946 2014 . . . 1234 1.2.3.4
-4 'Mol Cell Proteomics' 9 . . 2014 . . . 1234 1.2.3.4
+primary 'Mol Cell Proteomics' 9 42 2943 . 2014 ASTM_X CSD_Y ISSN_Z 1234 .
+3 'Mol Cell Proteomics' 9 . 2943 2946 2014 . . . 1234 1.2.3.4
+4 'Mol Cell Proteomics' 9 . . . 2014 . . . 1234 1.2.3.4
 #
 #
 loop_
@@ -450,6 +475,8 @@ _citation_author.ordinal
             self.assertEqual(citation1.page_range, '2943')
             self.assertEqual(citation1.authors, [])
             self.assertEqual(citation1.pmid, '1234')
+            self.assertEqual(citation1.volume, '9')
+            self.assertEqual(citation1.issue, '42')
             self.assertIsNone(citation1.doi)
             self.assertEqual(citation1.journal_astm, 'ASTM_X')
             self.assertEqual(citation1.journal_csd, 'CSD_Y')
@@ -457,6 +484,7 @@ _citation_author.ordinal
 
             self.assertEqual(citation2._id, '3')
             self.assertFalse(citation2.is_primary)
+            self.assertIsNone(citation2.issue)
             self.assertEqual(citation2.page_range, ('2943', '2946'))
             self.assertEqual(citation2.authors, ['Foo A', 'Bar C'])
             self.assertEqual(citation2.doi, '1.2.3.4')

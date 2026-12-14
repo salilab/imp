@@ -130,6 +130,15 @@ class _StructDumper(Dumper):
                      **(getattr(system, '_struct_pdbx_details', None) or {}))
 
 
+class _EntryDetailsDumper(Dumper):
+    def dump(self, system, writer):
+        # Only write this category if it was read from an input file
+        if not getattr(system, '_entry_details', None):
+            return
+        with writer.category("_pdbx_entry_details") as lp:
+            lp.write(entry_id=system.id, **system._entry_details)
+
+
 class _CommentDumper(Dumper):
     def dump(self, system, writer):
         for comment in system.comments:
@@ -184,7 +193,7 @@ class _CitationDumper(Dumper):
     def dump_citations(self, citations, writer):
         with writer.loop("_citation",
                          ["id", "title", "journal_abbrev", "journal_volume",
-                          "page_first", "page_last", "year",
+                          "journal_issue", "page_first", "page_last", "year",
                           "journal_id_ASTM", "journal_id_CSD",
                           "journal_id_ISSN",
                           "pdbx_database_id_PubMed",
@@ -196,7 +205,8 @@ class _CitationDumper(Dumper):
                     page_first = c.page_range
                     page_last = None
                 lp.write(id=c._id, title=c.title, journal_abbrev=c.journal,
-                         journal_volume=c.volume, page_first=page_first,
+                         journal_volume=c.volume, journal_issue=c.issue,
+                         page_first=page_first,
                          page_last=page_last, year=c.year,
                          pdbx_database_id_PubMed=c.pmid,
                          pdbx_database_id_DOI=c.doi,
@@ -4387,7 +4397,8 @@ class IHMVariant(Variant):
     """Used to select typical PDBx/IHM file output. See :func:`write`."""
     _dumpers = [
         _EntryDumper,  # must be first
-        _CollectionDumper, _StructDumper, _CommentDumper, _AuditConformDumper,
+        _CollectionDumper, _StructDumper, _EntryDetailsDumper,
+        _CommentDumper, _AuditConformDumper,
         _DatabaseDumper, _DatabaseStatusDumper, _CitationDumper,
         _SoftwareDumper, _AuditAuthorDumper, _AuditRevisionDumper,
         _DataUsageDumper, _GrantDumper, _ChemCompDumper,

@@ -1119,6 +1119,19 @@ class _StructHandler(Handler):
             mapkeys={'pdbx_casp_flag': 'pdbx_CASP_flag'})
 
 
+class _EntryDetailsHandler(Handler):
+    category = '_pdbx_entry_details'
+
+    def __call__(self, nonpolymer_details, sequence_details, compound_details,
+                 source_details, has_ligand_of_interest,
+                 has_protein_modification):
+        self.system._entry_details = self.preserve_optional_fields(
+            locals(), keys=('nonpolymer_details', 'sequence_details',
+                            'compound_details', 'source_details',
+                            'has_ligand_of_interest',
+                            'has_protein_modification'))
+
+
 class _AuditConformHandler(Handler):
     category = '_audit_conform'
 
@@ -1154,9 +1167,9 @@ class _CitationHandler(Handler):
     category = '_citation'
 
     def __call__(self, id, title, year, pdbx_database_id_pubmed,
-                 journal_abbrev, journal_volume, pdbx_database_id_doi,
-                 page_first, page_last, journal_id_astm, journal_id_csd,
-                 journal_id_issn):
+                 journal_abbrev, journal_volume, journal_issue,
+                 pdbx_database_id_doi, page_first, page_last, journal_id_astm,
+                 journal_id_csd, journal_id_issn):
         s = self.sysr.citations.get_by_id(id)
         s.is_primary = (id == 'primary')
         self.copy_if_present(
@@ -1164,6 +1177,7 @@ class _CitationHandler(Handler):
             mapkeys={'pdbx_database_id_pubmed': 'pmid',
                      'journal_abbrev': 'journal',
                      'journal_volume': 'volume',
+                     'journal_issue': 'issue',
                      'journal_id_astm': 'journal_astm',
                      'journal_id_csd': 'journal_csd',
                      'journal_id_issn': 'journal_issn',
@@ -4319,7 +4333,7 @@ class IHMVariant(Variant):
 
     _handlers = [
         _CollectionHandler, _CollectionMappingHandler, _StructHandler,
-        _SoftwareHandler, _CitationHandler,
+        _EntryDetailsHandler, _SoftwareHandler, _CitationHandler,
         _DatabaseHandler, _DatabaseStatusHandler,
         _AuditAuthorHandler, _AuditRevisionHistoryHandler,
         _AuditRevisionDetailsHandler, _AuditRevisionGroupHandler,

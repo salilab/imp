@@ -101,7 +101,7 @@ class UniProtSequence(Sequence):
             cd = spl[2].split(None, 1)
             code = cd[0]
             details = cd[1].rstrip('\r\n') if len(cd) > 1 else None
-            seq = decode(fh.read()).replace('\n', '')
+            seq = decode(fh.read()).replace('\n', '').replace('\r', '')
             return cls(code, accession, seq, details)
 
     def add_missing_sequence(self):

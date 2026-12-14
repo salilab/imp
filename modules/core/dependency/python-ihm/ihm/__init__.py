@@ -197,6 +197,10 @@ class System:
     # in the input file
     _struct_pdbx_details = None
 
+    # Used to preserve the pdbx_entry_details category if present
+    # in the input file
+    _entry_details = None
+
     def __init__(self, title=None, id='model', model_details=None,
                  databases=[]):
         self.id = id
@@ -1014,11 +1018,13 @@ class Citation:
               the journal.
        :param str journal_issn: International Standard Serial Number code
               assigned to the journal.
+       :param str issue: The journal issue, if applicable.
     """
     def __init__(self, pmid, title, journal, volume, page_range, year, authors,
                  doi, is_primary=False, journal_astm=None, journal_csd=None,
-                 journal_issn=None):
+                 journal_issn=None, issue=None):
         self.title, self.journal, self.volume = title, journal, volume
+        self.issue = issue
         self.page_range, self.year = page_range, year
         self.pmid, self.doi = pmid, doi
         self.authors = authors if authors is not None else []
@@ -1076,6 +1082,7 @@ class Citation:
         return cls(pmid=pubmed_id, title=ref['title'],
                    journal=ref['source'],
                    volume=ref['volume'] or None,
+                   issue=ref['issue'] or None,
                    page_range=get_page_range(ref),
                    year=ref['pubdate'].split()[0],
                    authors=authors, doi=get_doi(ref),
