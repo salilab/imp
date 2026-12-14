@@ -2,7 +2,7 @@
  *  \file backend/avro/traits.h
  *  \brief Traits for reading and writing Avro2 files and buffers.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -16,12 +16,37 @@
 #include "avrocpp/api/Compiler.hh"
 #include "data_file.h"
 #include "generated/embed_jsons.h"
+#include "memory_stream.h"
 #include <memory>
 
 RMF_ENABLE_WARNINGS
 
 namespace RMF {
 namespace avro2 {
+
+//! Check that data written with one schema can be read with another.
+/** Throw an IOException if any record in the reader's schema has a field
+    that is missing from the corresponding writer's record.
+
+    RMF uses this to detect data written in an older format (which is
+    then converted, or read by a different backend). Avro 1.7 always threw
+    an exception in this case. Newer Avro instead tries to fill in such
+    fields from default values (which RMF's schemas do not provide), and
+    can crash.
+ */
+RMFEXPORT void check_schema_compatible(
+    const internal_avro::ValidSchema &writer,
+    const internal_avro::ValidSchema &reader);
+
+//! Make a reader for an Avro data file, checking its schema first.
+template <class T>
+std::shared_ptr<internal_avro::DataFileReader<T> > make_checked_reader(
+    std::unique_ptr<internal_avro::DataFileReaderBase> base,
+    const internal_avro::ValidSchema &schema) {
+  check_schema_compatible(base->dataSchema(), schema);
+  return std::make_shared<internal_avro::DataFileReader<T> >(std::move(base),
+                                                             schema);
+}
 
 namespace {
 internal_avro::ValidSchema get_schema() {
@@ -66,27 +91,34 @@ struct ReaderTraits {
   void load_frame(const FileData &file_data, FrameID old_frame, FrameID id,
                   Frame &frame) {
     RMF_INFO("Loading frame " << id);
-    if (old_frame == FrameID() || id < old_frame) reader_.reset();
 
     RMF_INTERNAL_CHECK(file_data.frame_block_offsets.find(id) !=
                            file_data.frame_block_offsets.end(),
                        "No such frame found");
 
+    // Position of the start of the data block containing the frame
     int64_t offset = file_data.frame_block_offsets.find(id)->second;
-    if (!reader_ || reader_->blockOffsetBytes() > offset) reader_.reset();
 
+    // If the reader has just read old_frame, and the new frame follows it
+    // in the same block, we can simply continue reading from the current
+    // position. Otherwise, seek (backwards or forwards) to the block.
+    bool seek_needed = !reader_ || old_frame == FrameID() || id <= old_frame ||
+                       reader_->previousSync() != offset;
     if (!reader_) {
       RMF_INFO("Creating new reader");
       reader_ = base_frame_.template get_reader<Frame>();
     }
-    if (reader_->blockOffsetBytes() != offset) {
+    if (seek_needed) {
       RMF_INFO("Seeking to " << offset << " from "
-                             << reader_->blockOffsetBytes());
+                             << reader_->previousSync());
       try {
-        reader_->seekBlockBytes(offset);
+        reader_->seek(offset);
       }
-      catch (const std::exception &) {
-        RMF_INFO("Seeking not supported");
+      catch (const std::exception &e) {
+        // Should not happen, since both our file and buffer streams are
+        // seekable; fall back to reading from the start
+        RMF_INFO("Seeking failed: " << e.what());
+        reader_ = base_frame_.template get_reader<Frame>();
       }
     }
     avro2::load_frame(id, *reader_, frame);
@@ -117,32 +149,37 @@ struct FileReaderBase {
   FileReaderBase(std::string path) : path_(path) { get_reader<Frame>(); }
   template <class T>
   std::shared_ptr<internal_avro::DataFileReader<T> > get_reader() {
-    return std::make_shared<internal_avro::DataFileReader<T> >(path_.c_str(),
-                                                                 get_schema());
+    return make_checked_reader<T>(
+        std::unique_ptr<internal_avro::DataFileReaderBase>(
+            new internal_avro::DataFileReaderBase(path_.c_str())),
+        get_schema());
   }
 };
 
-RMFEXPORT void flush_buffer(
-    std::shared_ptr<internal_avro::DataFileWriterBase> writer,
-    std::shared_ptr<internal_avro::OutputStream> stream, BufferHandle buffer);
+RMFEXPORT void flush_buffer(internal_avro::DataFileWriterBase &writer,
+                            const internal_avro::OutputStream &stream,
+                            BufferHandle buffer);
 
 struct BufferWriterTraits {
   std::shared_ptr<internal_avro::DataFileWriterBase> writer_;
   BufferHandle buffer_;
-  std::shared_ptr<internal_avro::OutputStream> stream_;
+  // The memory stream the writer writes to; owned by writer_
+  const internal_avro::OutputStream *stream_;
   BufferWriterTraits(BufferHandle buffer) : buffer_(buffer) {
-    stream_ = internal_avro::memoryOutputStream();
-    writer_.reset(new internal_avro::DataFileWriterBase(
-        stream_,
+    std::unique_ptr<internal_avro::OutputStream> stream =
+        internal_avro::memoryOutputStream();
+    stream_ = stream.get();
+    writer_ = std::make_shared<internal_avro::DataFileWriterBase>(
+        std::move(stream),
         internal_avro::compileJsonSchemaFromString(RMF::data_avro::frame_json),
-        16 * 1024, internal_avro::DEFLATE_CODEC));
+        16 * 1024, internal_avro::DEFLATE_CODEC);
   }
   template <class T>
   void write(const T &t) {
     RMF_INFO("Writing to buffer");
     avro2::write(writer_.get(), t);
   }
-  void flush() { flush_buffer(writer_, stream_, buffer_); }
+  void flush() { flush_buffer(*writer_, *stream_, buffer_); }
   void load_frame(const FileData &, FrameID, FrameID, Frame &fr) {
     fr = Frame();
   }
@@ -165,11 +202,11 @@ struct BufferReaderBase {
   }
   template <class T>
   std::shared_ptr<internal_avro::DataFileReader<T> > get_reader() {
-    std::shared_ptr<internal_avro::InputStream> stream =
-        internal_avro::memoryInputStream(buffer_.get_uint8_t().first,
-                                         buffer_.get_uint8_t().second);
-    return std::make_shared<internal_avro::DataFileReader<T> >(stream,
-                                                                 get_schema());
+    return make_checked_reader<T>(
+        std::unique_ptr<internal_avro::DataFileReaderBase>(
+            new internal_avro::DataFileReaderBase(
+                get_buffer_input_stream(buffer_))),
+        get_schema());
   }
 };
 }

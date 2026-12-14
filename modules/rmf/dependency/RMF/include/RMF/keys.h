@@ -30,12 +30,9 @@ namespace RMF {
     - IntKey: store an arbitrary integer as a 64 bit integer
     - FloatKey: store an arbitrary floating point number as a `float`
     - StringKey: store an arbitrary length string
-    - IndexKey: store non-negative indexes as 64 bit integers
-    - NodeIDKey: store the ID of a node in the hierarchy
-    - NodeIDsKey: store a list of NodeIDs
-    - DataSetKey: store a reference to an HDF5 data set via the path to the
-    data set
-    - IntsKey: store a list of arbitrary integers
+    - Vector3Key, Vector4Key: store a fixed-length vector of 3 or 4 `float`s
+    - IntsKey, FloatsKey, StringsKey, Vector3sKey: store a list of
+      any of the above
     @{
  */
 RMF_FOREACH_TYPE(RMF_DECLARE_KEY);

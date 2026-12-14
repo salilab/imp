@@ -7,7 +7,7 @@
  * "License"); you may not use this file except in compliance
  * with the License.  You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -19,55 +19,39 @@
 #include "Zigzag.hh"
 
 namespace internal_avro {
+// TODO: The following two functions have exactly the same code except for the type.
+// They should be implemented as a template.
+size_t
+encodeInt64(int64_t input, std::array<uint8_t, 10> &output) noexcept {
+    auto val = encodeZigzag64(input);
 
-uint64_t encodeZigzag64(int64_t input) {
-  return ((input << 1) ^ (input >> 63));
+    // put values in an array of bytes with variable length encoding
+    const int mask = 0x7F;
+    auto v = val & mask;
+    size_t bytesOut = 0;
+    while (val >>= 7) {
+        output[bytesOut++] = (v | 0x80);
+        v = val & mask;
+    }
+
+    output[bytesOut++] = v;
+    return bytesOut;
+}
+size_t
+encodeInt32(int32_t input, std::array<uint8_t, 5> &output) noexcept {
+    auto val = encodeZigzag32(input);
+
+    // put values in an array of bytes with variable length encoding
+    const int mask = 0x7F;
+    auto v = val & mask;
+    size_t bytesOut = 0;
+    while (val >>= 7) {
+        output[bytesOut++] = (v | 0x80);
+        v = val & mask;
+    }
+
+    output[bytesOut++] = v;
+    return bytesOut;
 }
 
-int64_t decodeZigzag64(uint64_t input) {
-  return static_cast<int64_t>(
-      ((input >> 1) ^ -(static_cast<int64_t>(input) & 1)));
-}
-
-uint32_t encodeZigzag32(int32_t input) {
-  return ((input << 1) ^ (input >> 31));
-}
-
-int32_t decodeZigzag32(uint32_t input) {
-  return static_cast<int32_t>(
-      ((input >> 1) ^ -(static_cast<int64_t>(input) & 1)));
-}
-
-size_t encodeInt64(int64_t input, std::array<uint8_t, 10> &output) {
-  // get the zigzag encoding
-  uint64_t val = encodeZigzag64(input);
-
-  // put values in an array of bytes with variable length encoding
-  const int mask = 0x7F;
-  output[0] = val & mask;
-  size_t bytesOut = 1;
-  while (val >>= 7) {
-    output[bytesOut - 1] |= 0x80;
-    output[bytesOut++] = (val & mask);
-  }
-
-  return bytesOut;
-}
-
-size_t encodeInt32(int32_t input, std::array<uint8_t, 5> &output) {
-  // get the zigzag encoding
-  uint32_t val = encodeZigzag32(input);
-
-  // put values in an array of bytes with variable length encoding
-  const int mask = 0x7F;
-  output[0] = val & mask;
-  size_t bytesOut = 1;
-  while (val >>= 7) {
-    output[bytesOut - 1] |= 0x80;
-    output[bytesOut++] = (val & mask);
-  }
-
-  return bytesOut;
-}
-
-}  // namespace internal_avro
+} // namespace internal_avro

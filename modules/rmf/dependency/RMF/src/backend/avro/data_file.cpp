@@ -1,6 +1,6 @@
 /**
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -40,7 +40,12 @@ void load_frame(FrameID id, internal_avro::DataFileReader<Frame> &reader,
 
   do {
     frame = Frame();
-    reader.read(frame);
+    if (!reader.read(frame)) {
+      RMF_THROW(Message("Frame not found in file")
+                    << ::RMF::internal::ErrorInfo::Frame(id)
+                    << Operation("loading frame"),
+                IOException);
+    }
     if (frame.id == id) {
       RMF_INFO("Loaded frame " << frame.id << " " << id << std::endl);
       return;
@@ -57,7 +62,9 @@ void load_file_data(internal_avro::DataFileReader<FileData> &reader,
   try {
     while (reader.read(fd)) {
       if (fd.cur_id != FrameID()) {
-        fd.frame_block_offsets[fd.cur_id] = reader.blockOffsetBytes();
+        // Remember the start of the block containing this frame, so
+        // that we can seek to it later
+        fd.frame_block_offsets[fd.cur_id] = reader.previousSync();
       }
     }
   }

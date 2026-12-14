@@ -7,7 +7,7 @@
  * "License"); you may not use this file except in compliance
  * with the License.  You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -18,173 +18,191 @@
 
 #include <limits>
 
-#include <boost/test/included/unit_test_framework.hpp>
-#include <boost/test/unit_test.hpp>
+#include <boost/test/included/unit_test.hpp>
 #include <boost/test/parameterized_test.hpp>
+#include <boost/test/unit_test.hpp>
 
 #include "../impl/json/JsonDom.hh"
-
-#define S(x) #x
 
 namespace internal_avro {
 namespace json {
 
-template <typename T>
+template<typename T>
 struct TestData {
-  const char* input;
-  EntityType type;
-  T value;
+    const char *input;
+    EntityType type;
+    T value;
+    const char *output;
 };
 
-TestData<bool> boolData[] = {{"true", etBool, true},
-                             {"false", etBool, false}, };
+TestData<bool> boolData[] = {
+    {"true", EntityType::Bool, true, "true"},
+    {"false", EntityType::Bool, false, "false"},
+};
 
 TestData<int64_t> longData[] = {
-    {"0", etLong, 0},
-    {"-1", etLong, -1},
-    {"1", etLong, 1},
-    {"9223372036854775807", etLong, 9223372036854775807LL},
-    {"-9223372036854775807", etLong, -9223372036854775807LL}, };
+    {"0", EntityType::Long, 0, "0"},
+    {"-1", EntityType::Long, -1, "-1"},
+    {"1", EntityType::Long, 1, "1"},
+    {"9223372036854775807", EntityType::Long, 9223372036854775807LL, "9223372036854775807"},
+    {"-9223372036854775807", EntityType::Long, -9223372036854775807LL, "-9223372036854775807"},
+};
 
-TestData<double> doubleData[] = {{"0.0", etDouble, 0.0},
-                                 {"-1.0", etDouble, -1.0},
-                                 {"1.0", etDouble, 1.0},
-                                 {"4.7e3", etDouble, 4700.0},
-                                 {"-7.2e-4", etDouble, -0.00072}, };
+TestData<double> doubleData[] = {
+    {"0.0", EntityType::Double, 0.0, "0"},
+    {"-1.0", EntityType::Double, -1.0, "-1"},
+    {"1.0", EntityType::Double, 1.0, "1"},
+    {"4.7e3", EntityType::Double, 4700.0, "4700"},
+    {"-7.2e-4", EntityType::Double, -0.00072, nullptr},
+    {"1e4", EntityType::Double, 10000, "10000"},
+    {"-1e-4", EntityType::Double, -0.0001, "-0.0001"},
+    {"-0e0", EntityType::Double, 0.0, "-0"},
+};
 
-TestData<const char*> stringData[] = {{"\"\"", etString, ""},
-                                      {"\"a\"", etString, "a"},
-                                      {"\"\\U000a\"", etString, "\n"},
-                                      {"\"\\u000a\"", etString, "\n"},
-                                      {"\"\\\"\"", etString, "\""},
-                                      {"\"\\/\"", etString, "/"}, };
+TestData<const char *> stringData[] = {
+    {"\"\"", EntityType::String, "", "\"\""},
+    {"\"a\"", EntityType::String, "a", "\"a\""},
+    {R"("\U000a")", EntityType::String, "\n", R"("\n")"},
+    {R"("\u000a")", EntityType::String, "\n", R"("\n")"},
+    {R"("\"")", EntityType::String, "\"", R"("\"")"},
+    {R"("\/")", EntityType::String, "/", R"("\/")"},
+    {R"("\u20ac")", EntityType::String, "\xe2\x82\xac", R"("\u20ac")"},
+    {R"("\u03c0")", EntityType::String, "\xcf\x80", R"("\u03c0")"},
+};
 
-template <typename T>
-void testPrimitive(const TestData<T>& d) {
-  Entity n = loadEntity(d.input);
-  BOOST_CHECK_EQUAL(n.type(), d.type);
-  BOOST_CHECK_EQUAL(n.value<T>(), d.value);
+void testBool(const TestData<bool> &d) {
+    Entity n = loadEntity(d.input);
+    BOOST_CHECK_EQUAL(n.type(), d.type);
+    BOOST_CHECK_EQUAL(n.boolValue(), d.value);
+    BOOST_CHECK_EQUAL(n.toString(), d.output);
 }
 
-void testDouble(const TestData<double>& d) {
-  Entity n = loadEntity(d.input);
-  BOOST_CHECK_EQUAL(n.type(), d.type);
-  BOOST_CHECK_CLOSE(n.value<double>(), d.value, 1e-10);
+void testLong(const TestData<int64_t> &d) {
+    Entity n = loadEntity(d.input);
+    BOOST_CHECK_EQUAL(n.type(), d.type);
+    BOOST_CHECK_EQUAL(n.longValue(), d.value);
+    BOOST_CHECK_EQUAL(n.toString(), d.output);
 }
 
-void testString(const TestData<const char*>& d) {
-  Entity n = loadEntity(d.input);
-  BOOST_CHECK_EQUAL(n.type(), d.type);
-  BOOST_CHECK_EQUAL(n.value<std::string>(), d.value);
+void testDouble(const TestData<double> &d) {
+    Entity n = loadEntity(d.input);
+    BOOST_CHECK_EQUAL(n.type(), d.type);
+    BOOST_CHECK_CLOSE(n.doubleValue(), d.value, 1e-10);
+    if (d.output != nullptr) {
+        BOOST_CHECK_EQUAL(n.toString(), d.output);
+    }
+}
+
+void testString(const TestData<const char *> &d) {
+    Entity n = loadEntity(d.input);
+    BOOST_CHECK_EQUAL(n.type(), d.type);
+    BOOST_CHECK_EQUAL(n.stringValue(), d.value);
+    BOOST_CHECK_EQUAL(n.toString(), d.output);
 }
 
 static void testNull() {
-  Entity n = loadEntity("null");
-  BOOST_CHECK_EQUAL(n.type(), etNull);
+    Entity n = loadEntity("null");
+    BOOST_CHECK_EQUAL(n.type(), EntityType::Null);
 }
 
 static void testArray0() {
-  Entity n = loadEntity("[]");
-  BOOST_CHECK_EQUAL(n.type(), etArray);
-  const std::vector<Entity>& a = n.value<std::vector<Entity> >();
-  BOOST_CHECK_EQUAL(a.size(), 0);
+    Entity n = loadEntity("[]");
+    BOOST_CHECK_EQUAL(n.type(), EntityType::Arr);
+    const Array &a = n.arrayValue();
+    BOOST_CHECK_EQUAL(a.size(), 0);
 }
 
 static void testArray1() {
-  Entity n = loadEntity("[200]");
-  BOOST_CHECK_EQUAL(n.type(), etArray);
-  const std::vector<Entity>& a = n.value<std::vector<Entity> >();
-  BOOST_CHECK_EQUAL(a.size(), 1);
-  BOOST_CHECK_EQUAL(a[0].type(), etLong);
-  BOOST_CHECK_EQUAL(a[0].value<int64_t>(), 200ll);
+    Entity n = loadEntity("[200]");
+    BOOST_CHECK_EQUAL(n.type(), EntityType::Arr);
+    const Array &a = n.arrayValue();
+    BOOST_CHECK_EQUAL(a.size(), 1);
+    BOOST_CHECK_EQUAL(a[0].type(), EntityType::Long);
+    BOOST_CHECK_EQUAL(a[0].longValue(), 200ll);
 }
 
 static void testArray2() {
-  Entity n = loadEntity("[200, \"v100\"]");
-  BOOST_CHECK_EQUAL(n.type(), etArray);
-  const std::vector<Entity>& a = n.value<std::vector<Entity> >();
-  BOOST_CHECK_EQUAL(a.size(), 2);
-  BOOST_CHECK_EQUAL(a[0].type(), etLong);
-  BOOST_CHECK_EQUAL(a[0].value<int64_t>(), 200ll);
-  BOOST_CHECK_EQUAL(a[1].type(), etString);
-  BOOST_CHECK_EQUAL(a[1].value<std::string>(), "v100");
+    Entity n = loadEntity("[200, \"v100\"]");
+    BOOST_CHECK_EQUAL(n.type(), EntityType::Arr);
+    const Array &a = n.arrayValue();
+    BOOST_CHECK_EQUAL(a.size(), 2);
+    BOOST_CHECK_EQUAL(a[0].type(), EntityType::Long);
+    BOOST_CHECK_EQUAL(a[0].longValue(), 200ll);
+    BOOST_CHECK_EQUAL(a[1].type(), EntityType::String);
+    BOOST_CHECK_EQUAL(a[1].stringValue(), "v100");
 }
 
 static void testObject0() {
-  Entity n = loadEntity("{}");
-  BOOST_CHECK_EQUAL(n.type(), etObject);
-  const std::map<std::string, Entity>& m =
-      n.value<std::map<std::string, Entity> >();
-  BOOST_CHECK_EQUAL(m.size(), 0);
+    Entity n = loadEntity("{}");
+    BOOST_CHECK_EQUAL(n.type(), EntityType::Obj);
+    const Object &m = n.objectValue();
+    BOOST_CHECK_EQUAL(m.size(), 0);
 }
 
 static void testObject1() {
-  Entity n = loadEntity("{\"k1\": 100}");
-  BOOST_CHECK_EQUAL(n.type(), etObject);
-  const std::map<std::string, Entity>& m =
-      n.value<std::map<std::string, Entity> >();
-  BOOST_CHECK_EQUAL(m.size(), 1);
-  BOOST_CHECK_EQUAL(m.begin()->first, "k1");
-  BOOST_CHECK_EQUAL(m.begin()->second.type(), etLong);
-  BOOST_CHECK_EQUAL(m.begin()->second.value<int64_t>(), 100ll);
+    Entity n = loadEntity("{\"k1\": 100}");
+    BOOST_CHECK_EQUAL(n.type(), EntityType::Obj);
+    const Object &m = n.objectValue();
+    BOOST_CHECK_EQUAL(m.size(), 1);
+    BOOST_CHECK_EQUAL(m.begin()->first, "k1");
+    BOOST_CHECK_EQUAL(m.begin()->second.type(), EntityType::Long);
+    BOOST_CHECK_EQUAL(m.begin()->second.longValue(), 100ll);
 }
 
 static void testObject2() {
-  Entity n = loadEntity("{\"k1\": 100, \"k2\": [400, \"v0\"]}");
-  BOOST_CHECK_EQUAL(n.type(), etObject);
-  const std::map<std::string, Entity>& m =
-      n.value<std::map<std::string, Entity> >();
-  BOOST_CHECK_EQUAL(m.size(), 2);
+    Entity n = loadEntity(R"({"k1": 100, "k2": [400, "v0"]})");
+    BOOST_CHECK_EQUAL(n.type(), EntityType::Obj);
+    const Object &m = n.objectValue();
+    BOOST_CHECK_EQUAL(m.size(), 2);
 
-  std::map<std::string, Entity>::const_iterator it = m.find("k1");
-  BOOST_CHECK(it != m.end());
-  BOOST_CHECK_EQUAL(it->second.type(), etLong);
-  BOOST_CHECK_EQUAL(m.begin()->second.value<int64_t>(), 100ll);
+    auto it = m.find("k1");
+    BOOST_CHECK(it != m.end());
+    BOOST_CHECK_EQUAL(it->second.type(), EntityType::Long);
+    BOOST_CHECK_EQUAL(m.begin()->second.longValue(), 100ll);
 
-  it = m.find("k2");
-  BOOST_CHECK(it != m.end());
-  BOOST_CHECK_EQUAL(it->second.type(), etArray);
-  const std::vector<Entity>& a = it->second.value<std::vector<Entity> >();
-  BOOST_CHECK_EQUAL(a.size(), 2);
-  BOOST_CHECK_EQUAL(a[0].type(), etLong);
-  BOOST_CHECK_EQUAL(a[0].value<int64_t>(), 400ll);
-  BOOST_CHECK_EQUAL(a[1].type(), etString);
-  BOOST_CHECK_EQUAL(a[1].value<std::string>(), "v0");
-}
-}
+    it = m.find("k2");
+    BOOST_CHECK(it != m.end());
+    BOOST_CHECK_EQUAL(it->second.type(), EntityType::Arr);
+    const Array &a = it->second.arrayValue();
+    BOOST_CHECK_EQUAL(a.size(), 2);
+    BOOST_CHECK_EQUAL(a[0].type(), EntityType::Long);
+    BOOST_CHECK_EQUAL(a[0].longValue(), 400ll);
+    BOOST_CHECK_EQUAL(a[1].type(), EntityType::String);
+    BOOST_CHECK_EQUAL(a[1].stringValue(), "v0");
 }
 
-#define COUNTOF(x) (sizeof(x) / sizeof(x[0]))
+} // namespace json
+} // namespace internal_avro
 
-boost::unit_test::test_suite* init_unit_test_suite(int argc, char* argv[]) {
-  using namespace boost::unit_test;
+#define COUNT_OF(x) (sizeof(x) / sizeof(x[0]))
 
-  test_suite* ts = BOOST_TEST_SUITE("Avro C++ unit tests for json routines");
+boost::unit_test::test_suite *
+init_unit_test_suite(int /* argc */, char * /* argv */[]) {
+    using namespace boost::unit_test;
 
-  ts->add(BOOST_TEST_CASE(&internal_avro::json::testNull));
-  ts->add(BOOST_PARAM_TEST_CASE(
-      &internal_avro::json::testPrimitive<bool>, internal_avro::json::boolData,
-      internal_avro::json::boolData + COUNTOF(internal_avro::json::boolData)));
-  ts->add(BOOST_PARAM_TEST_CASE(
-      &internal_avro::json::testPrimitive<int64_t>,
-      internal_avro::json::longData,
-      internal_avro::json::longData + COUNTOF(internal_avro::json::longData)));
-  ts->add(BOOST_PARAM_TEST_CASE(&internal_avro::json::testDouble,
-                                internal_avro::json::doubleData,
-                                internal_avro::json::doubleData +
-                                    COUNTOF(internal_avro::json::doubleData)));
-  ts->add(BOOST_PARAM_TEST_CASE(&internal_avro::json::testString,
-                                internal_avro::json::stringData,
-                                internal_avro::json::stringData +
-                                    COUNTOF(internal_avro::json::stringData)));
+    auto *ts = BOOST_TEST_SUITE("Avro C++ unit tests for json routines");
 
-  ts->add(BOOST_TEST_CASE(&internal_avro::json::testArray0));
-  ts->add(BOOST_TEST_CASE(&internal_avro::json::testArray1));
-  ts->add(BOOST_TEST_CASE(&internal_avro::json::testArray2));
+    ts->add(BOOST_TEST_CASE(&internal_avro::json::testNull));
+    ts->add(BOOST_PARAM_TEST_CASE(&internal_avro::json::testBool,
+                                  internal_avro::json::boolData,
+                                  internal_avro::json::boolData + COUNT_OF(internal_avro::json::boolData)));
+    ts->add(BOOST_PARAM_TEST_CASE(&internal_avro::json::testLong,
+                                  internal_avro::json::longData,
+                                  internal_avro::json::longData + COUNT_OF(internal_avro::json::longData)));
+    ts->add(BOOST_PARAM_TEST_CASE(&internal_avro::json::testDouble,
+                                  internal_avro::json::doubleData,
+                                  internal_avro::json::doubleData + COUNT_OF(internal_avro::json::doubleData)));
+    ts->add(BOOST_PARAM_TEST_CASE(&internal_avro::json::testString,
+                                  internal_avro::json::stringData,
+                                  internal_avro::json::stringData + COUNT_OF(internal_avro::json::stringData)));
 
-  ts->add(BOOST_TEST_CASE(&internal_avro::json::testObject0));
-  ts->add(BOOST_TEST_CASE(&internal_avro::json::testObject1));
-  ts->add(BOOST_TEST_CASE(&internal_avro::json::testObject2));
+    ts->add(BOOST_TEST_CASE(&internal_avro::json::testArray0));
+    ts->add(BOOST_TEST_CASE(&internal_avro::json::testArray1));
+    ts->add(BOOST_TEST_CASE(&internal_avro::json::testArray2));
 
-  return ts;
+    ts->add(BOOST_TEST_CASE(&internal_avro::json::testObject0));
+    ts->add(BOOST_TEST_CASE(&internal_avro::json::testObject1));
+    ts->add(BOOST_TEST_CASE(&internal_avro::json::testObject2));
+
+    return ts;
 }

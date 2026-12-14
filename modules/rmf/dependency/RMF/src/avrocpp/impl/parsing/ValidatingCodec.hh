@@ -7,7 +7,7 @@
  * "License"); you may not use this file except in compliance
  * with the License.  You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -22,32 +22,25 @@
 #include <map>
 #include <vector>
 
+#include "NodeImpl.hh"
 #include "Symbol.hh"
 #include "ValidSchema.hh"
-#include "NodeImpl.hh"
 
 namespace internal_avro {
 namespace parsing {
 
 class ValidatingGrammarGenerator {
- protected:
-  template <typename T>
-  static void doFixup(Production& p,
-                      const std::map<T, std::shared_ptr<Production> >& m);
+protected:
+    virtual ProductionPtr doGenerate(const NodePtr &n,
+                                     std::map<NodePtr, ProductionPtr> &m);
 
-  template <typename T>
-  static void doFixup(Symbol& s,
-                      const std::map<T, std::shared_ptr<Production> >& m);
-  virtual Production doGenerate(
-      const NodePtr& n, std::map<NodePtr, std::shared_ptr<Production> >& m);
+    ProductionPtr generate(const NodePtr &schema);
 
-  Production generate(const NodePtr& schema);
-
- public:
-  Symbol generate(const ValidSchema& schema);
+public:
+    Symbol generate(const ValidSchema &schema);
 };
 
-}  // namespace parsing
-}  // namespace internal_avro
+} // namespace parsing
+} // namespace internal_avro
 
 #endif

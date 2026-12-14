@@ -7,7 +7,7 @@
  * "License"); you may not use this file except in compliance
  * with the License.  You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -16,8 +16,10 @@
  * limitations under the License.
  */
 
+
 #ifndef IMAGINARY_HH_3460301992__H_
 #define IMAGINARY_HH_3460301992__H_
+
 
 #include "boost/any.hpp"
 #include "avro/Specific.hh"
@@ -26,16 +28,19 @@
 
 namespace i {
 struct cpx {
-  double im;
+    double im;
 };
+
 }
 namespace internal_avro {
-template <>
-struct codec_traits<i::cpx> {
-  static void encode(Encoder& e, const i::cpx& v) {
-    internal_avro::encode(e, v.im);
-  }
-  static void decode(Decoder& d, i::cpx& v) { internal_avro::decode(d, v.im); }
+template<> struct codec_traits<i::cpx> {
+    static void encode(Encoder& e, const i::cpx& v) {
+        internal_avro::encode(e, v.im);
+    }
+    static void decode(Decoder& d, i::cpx& v) {
+        internal_avro::decode(d, v.im);
+    }
 };
+
 }
 #endif

@@ -7,7 +7,7 @@
  * "License"); you may not use this file except in compliance
  * with the License.  You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -25,44 +25,44 @@
 #include "avro/Specific.hh"
 
 namespace internal_avro {
-template <typename T>
+template<typename T>
 struct codec_traits<std::complex<T> > {
-  static void encode(Encoder& e, const std::complex<T>& c) {
-    internal_avro::encode(e, std::real(c));
-    internal_avro::encode(e, std::imag(c));
-  }
+    static void encode(Encoder& e, const std::complex<T>& c) {
+        internal_avro::encode(e, std::real(c));
+        internal_avro::encode(e, std::imag(c));
+    }
 
-  static void decode(Decoder& d, std::complex<T>& c) {
-    T re, im;
-    internal_avro::decode(d, re);
-    internal_avro::decode(d, im);
-    c = std::complex<T>(re, im);
-  }
+    static void decode(Decoder& d, std::complex<T>& c) {
+        T re, im;
+        internal_avro::decode(d, re);
+        internal_avro::decode(d, im);
+        c = std::complex<T>(re, im);
+    }
 };
+
 }
-int main() {
-  std::ifstream ifs("cpx.json");
+int
+main()
+{
+    std::ifstream ifs("cpx.json");
 
-  internal_avro::ValidSchema cpxSchema;
-  internal_avro::compileJsonSchema(ifs, cpxSchema);
+    internal_avro::ValidSchema cpxSchema;
+    internal_avro::compileJsonSchema(ifs, cpxSchema);
 
-  std::shared_ptr<internal_avro::OutputStream> out =
-      internal_avro::memoryOutputStream();
-  internal_avro::EncoderPtr e = internal_avro::validatingEncoder(
-      cpxSchema, internal_avro::binaryEncoder());
-  e->init(*out);
-  std::complex<double> c1(1.0, 2.0);
-  internal_avro::encode(*e, c1);
+    std::unique_ptr<internal_avro::OutputStream> out = internal_avro::memoryOutputStream();
+    internal_avro::EncoderPtr e = internal_avro::validatingEncoder(cpxSchema,
+        internal_avro::binaryEncoder());
+    e->init(*out);
+    std::complex<double> c1(1.0, 2.0);
+    internal_avro::encode(*e, c1);
 
-  std::shared_ptr<internal_avro::InputStream> in =
-      internal_avro::memoryInputStream(*out);
-  internal_avro::DecoderPtr d = internal_avro::validatingDecoder(
-      cpxSchema, internal_avro::binaryDecoder());
-  d->init(*in);
+    std::unique_ptr<internal_avro::InputStream> in = internal_avro::memoryInputStream(*out);
+    internal_avro::DecoderPtr d = internal_avro::validatingDecoder(cpxSchema,
+        internal_avro::binaryDecoder());
+    d->init(*in);
 
-  std::complex<double> c2;
-  internal_avro::decode(*d, c2);
-  std::cout << '(' << std::real(c2) << ", " << std::imag(c2) << ')'
-            << std::endl;
-  return 0;
+    std::complex<double> c2;
+    internal_avro::decode(*d, c2);
+    std::cout << '(' << std::real(c2) << ", " << std::imag(c2) << ')' << std::endl;
+    return 0;
 }

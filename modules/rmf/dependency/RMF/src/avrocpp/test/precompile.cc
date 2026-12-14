@@ -7,7 +7,7 @@
  * "License"); you may not use this file except in compliance
  * with the License.  You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -16,34 +16,33 @@
  * limitations under the License.
  */
 
-#include <iostream>
 #include <fstream>
+#include <iostream>
 
 #include "Compiler.hh"
 #include "ValidSchema.hh"
 
-int main(int argc, char** argv) {
-  int ret = 0;
-  try {
-    internal_avro::ValidSchema schema;
-    if (argc > 1) {
-      std::ifstream in(argv[1]);
-      internal_avro::compileJsonSchema(in, schema);
-    } else {
-      internal_avro::compileJsonSchema(std::cin, schema);
+int main(int argc, char **argv) {
+    int ret = 0;
+    try {
+        internal_avro::ValidSchema schema;
+        if (argc > 1) {
+            std::ifstream in(argv[1]);
+            internal_avro::compileJsonSchema(in, schema);
+        } else {
+            internal_avro::compileJsonSchema(std::cin, schema);
+        }
+
+        if (argc > 2) {
+            std::ofstream out(argv[2]);
+            schema.toFlatList(out);
+        } else {
+            schema.toFlatList(std::cout);
+        }
+    } catch (std::exception &e) {
+        std::cerr << "Failed to parse or compile schema: " << e.what() << std::endl;
+        ret = 1;
     }
 
-    if (argc > 2) {
-      std::ofstream out(argv[2]);
-      schema.toFlatList(out);
-    } else {
-      schema.toFlatList(std::cout);
-    }
-  }
-  catch (std::exception& e) {
-    std::cerr << "Failed to parse or compile schema: " << e.what() << std::endl;
-    ret = 1;
-  }
-
-  return ret;
+    return ret;
 }

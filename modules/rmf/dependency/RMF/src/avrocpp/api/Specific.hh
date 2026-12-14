@@ -7,7 +7,7 @@
  * "License"); you may not use this file except in compliance
  * with the License.  You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -19,16 +19,18 @@
 #ifndef avro_Codec_hh__
 #define avro_Codec_hh__
 
+#include "array"
+#include <algorithm>
+#include <map>
 #include <string>
 #include <vector>
-#include <map>
-#include <algorithm>
 
-#include <array>
+#include "boost/blank.hpp"
 
+#include "AvroTraits.hh"
 #include "Config.hh"
-#include "Encoder.hh"
 #include "Decoder.hh"
+#include "Encoder.hh"
 
 /**
  * A bunch of templates and specializations for encoding and decoding
@@ -37,7 +39,7 @@
  * Primitive AVRO types BOOLEAN, INT, LONG, FLOAT, DOUBLE, STRING and BYTES
  * get decoded to and encoded from C++ types bool, int32_t, int64_t, float,
  * double, std::string and std::vector<uint8_t> respectively. In addition,
- * std::vector<T> for aribtrary type T gets encoded as an Avro array of T.
+ * std::vector<T> for arbitrary type T gets encoded as an Avro array of T.
  * Similarly, std::map<std::string, T> for arbitrary type T gets encoded
  * as an Avro map with value type T.
  *
@@ -46,10 +48,12 @@
  */
 namespace internal_avro {
 
-template <typename T>
-void encode(Encoder& e, const T& t);
-template <typename T>
-void decode(Decoder& d, T& t);
+typedef boost::blank null;
+
+template<typename T>
+void encode(Encoder &e, const T &t);
+template<typename T>
+void decode(Decoder &d, T &t);
 
 /**
  * Codec_traits tells avro how to encode and decode an object of given type.
@@ -59,235 +63,295 @@ void decode(Decoder& d, T& t);
  * \li static void decode(Decoder& e, T& value);
  * The default is empty.
  */
-template <typename T>
-struct codec_traits {};
+template<typename T>
+struct codec_traits;
 
 /**
  * codec_traits for Avro boolean.
  */
-template <>
+template<>
 struct codec_traits<bool> {
-  /**
-   * Encodes a given value.
-   */
-  static void encode(Encoder& e, bool b) { e.encodeBool(b); }
+    /**
+     * Encodes a given value.
+     */
+    static void encode(Encoder &e, bool b) {
+        e.encodeBool(b);
+    }
 
-  /**
-   * Decodes into a given value.
-   */
-  static void decode(Decoder& d, bool& b) { b = d.decodeBool(); }
+    /**
+     * Decodes into a given value.
+     */
+    static void decode(Decoder &d, bool &b) {
+        b = d.decodeBool();
+    }
 };
 
 /**
  * codec_traits for Avro int.
  */
-template <>
+template<>
 struct codec_traits<int32_t> {
-  /**
-   * Encodes a given value.
-   */
-  static void encode(Encoder& e, int32_t i) { e.encodeInt(i); }
+    /**
+     * Encodes a given value.
+     */
+    static void encode(Encoder &e, int32_t i) {
+        e.encodeInt(i);
+    }
 
-  /**
-   * Decodes into a given value.
-   */
-  static void decode(Decoder& d, int32_t& i) { i = d.decodeInt(); }
+    /**
+     * Decodes into a given value.
+     */
+    static void decode(Decoder &d, int32_t &i) {
+        i = d.decodeInt();
+    }
 };
 
 /**
  * codec_traits for Avro long.
  */
-template <>
+template<>
 struct codec_traits<int64_t> {
-  /**
-   * Encodes a given value.
-   */
-  static void encode(Encoder& e, int64_t l) { e.encodeLong(l); }
+    /**
+     * Encodes a given value.
+     */
+    static void encode(Encoder &e, int64_t l) {
+        e.encodeLong(l);
+    }
 
-  /**
-   * Decodes into a given value.
-   */
-  static void decode(Decoder& d, int64_t& l) { l = d.decodeLong(); }
+    /**
+     * Decodes into a given value.
+     */
+    static void decode(Decoder &d, int64_t &l) {
+        l = d.decodeLong();
+    }
 };
 
 /**
  * codec_traits for Avro float.
  */
-template <>
+template<>
 struct codec_traits<float> {
-  /**
-   * Encodes a given value.
-   */
-  static void encode(Encoder& e, float f) { e.encodeFloat(f); }
+    /**
+     * Encodes a given value.
+     */
+    static void encode(Encoder &e, float f) {
+        e.encodeFloat(f);
+    }
 
-  /**
-   * Decodes into a given value.
-   */
-  static void decode(Decoder& d, float& f) { f = d.decodeFloat(); }
+    /**
+     * Decodes into a given value.
+     */
+    static void decode(Decoder &d, float &f) {
+        f = d.decodeFloat();
+    }
 };
 
 /**
  * codec_traits for Avro double.
  */
-template <>
+template<>
 struct codec_traits<double> {
-  /**
-   * Encodes a given value.
-   */
-  static void encode(Encoder& e, double d) { e.encodeDouble(d); }
+    /**
+     * Encodes a given value.
+     */
+    static void encode(Encoder &e, double d) {
+        e.encodeDouble(d);
+    }
 
-  /**
-   * Decodes into a given value.
-   */
-  static void decode(Decoder& d, double& dbl) { dbl = d.decodeDouble(); }
+    /**
+     * Decodes into a given value.
+     */
+    static void decode(Decoder &d, double &dbl) {
+        dbl = d.decodeDouble();
+    }
 };
 
 /**
  * codec_traits for Avro string.
  */
-template <>
+template<>
 struct codec_traits<std::string> {
-  /**
-   * Encodes a given value.
-   */
-  static void encode(Encoder& e, const std::string& s) { e.encodeString(s); }
+    /**
+     * Encodes a given value.
+     */
+    static void encode(Encoder &e, const std::string &s) {
+        e.encodeString(s);
+    }
 
-  /**
-   * Decodes into a given value.
-   */
-  static void decode(Decoder& d, std::string& s) { s = d.decodeString(); }
+    /**
+     * Decodes into a given value.
+     */
+    static void decode(Decoder &d, std::string &s) {
+        s = d.decodeString();
+    }
 };
 
 /**
  * codec_traits for Avro bytes.
  */
-template <>
-struct codec_traits<std::vector<uint8_t> > {
-  /**
-   * Encodes a given value.
-   */
-  static void encode(Encoder& e, const std::vector<uint8_t>& b) {
-    e.encodeBytes(b);
-  }
+template<>
+struct codec_traits<std::vector<uint8_t>> {
+    /**
+     * Encodes a given value.
+     */
+    static void encode(Encoder &e, const std::vector<uint8_t> &b) {
+        e.encodeBytes(b);
+    }
 
-  /**
-   * Decodes into a given value.
-   */
-  static void decode(Decoder& d, std::vector<uint8_t>& s) { d.decodeBytes(s); }
+    /**
+     * Decodes into a given value.
+     */
+    static void decode(Decoder &d, std::vector<uint8_t> &s) {
+        d.decodeBytes(s);
+    }
 };
 
 /**
  * codec_traits for Avro fixed.
  */
-template <size_t N>
-struct codec_traits<std::array<uint8_t, N> > {
-  /**
-   * Encodes a given value.
-   */
-  static void encode(Encoder& e, const std::array<uint8_t, N>& b) {
-    e.encodeFixed(&b[0], N);
-  }
+template<size_t N>
+struct codec_traits<std::array<uint8_t, N>> {
+    /**
+     * Encodes a given value.
+     */
+    static void encode(Encoder &e, const std::array<uint8_t, N> &b) {
+        e.encodeFixed(b.data(), N);
+    }
 
-  /**
-   * Decodes into a given value.
-   */
-  static void decode(Decoder& d, std::array<uint8_t, N>& s) {
-    std::vector<uint8_t> v(N);
-    d.decodeFixed(N, v);
-    std::copy(&v[0], &v[0] + N, &s[0]);
-  }
+    /**
+     * Decodes into a given value.
+     */
+    static void decode(Decoder &d, std::array<uint8_t, N> &s) {
+        std::vector<uint8_t> v(N);
+        d.decodeFixed(N, v);
+        std::copy(v.data(), v.data() + N, s.data());
+    }
 };
 
 /**
  * codec_traits for Avro arrays.
  */
-template <typename T>
-struct codec_traits<std::vector<T> > {
-  /**
-   * Encodes a given value.
-   */
-  static void encode(Encoder& e, const std::vector<T>& b) {
-    e.arrayStart();
-    if (!b.empty()) {
-      e.setItemCount(b.size());
-      for (typename std::vector<T>::const_iterator it = b.begin();
-           it != b.end(); ++it) {
-        e.startItem();
-        internal_avro::encode(e, *it);
-      }
+template<typename T>
+struct codec_traits<std::vector<T>> {
+    /**
+     * Encodes a given value.
+     */
+    static void encode(Encoder &e, const std::vector<T> &b) {
+        e.arrayStart();
+        if (!b.empty()) {
+            e.setItemCount(b.size());
+            for (typename std::vector<T>::const_iterator it = b.begin();
+                 it != b.end(); ++it) {
+                e.startItem();
+                internal_avro::encode(e, *it);
+            }
+        }
+        e.arrayEnd();
     }
-    e.arrayEnd();
-  }
 
-  /**
-   * Decodes into a given value.
-   */
-  static void decode(Decoder& d, std::vector<T>& s) {
-    s.clear();
-    for (size_t n = d.arrayStart(); n != 0; n = d.arrayNext()) {
-      for (size_t i = 0; i < n; ++i) {
-        T t;
-        internal_avro::decode(d, t);
-        s.push_back(t);
-      }
+    /**
+     * Decodes into a given value.
+     */
+    static void decode(Decoder &d, std::vector<T> &s) {
+        s.clear();
+        for (size_t n = d.arrayStart(); n != 0; n = d.arrayNext()) {
+            for (size_t i = 0; i < n; ++i) {
+                T t;
+                internal_avro::decode(d, t);
+                s.push_back(std::move(t));
+            }
+        }
     }
-  }
+};
+
+typedef codec_traits<std::vector<bool>::const_reference> bool_codec_traits;
+
+template<>
+struct codec_traits<std::conditional<internal_avro::is_not_defined<bool_codec_traits>::value,
+                                     std::vector<bool>::const_reference, void>::type> {
+    /**
+     * Encodes a given value.
+     */
+    static void encode(Encoder &e, std::vector<bool>::const_reference b) {
+        e.encodeBool(b);
+    }
 };
 
 /**
  * codec_traits for Avro maps.
  */
-template <typename T>
-struct codec_traits<std::map<std::string, T> > {
-  /**
-   * Encodes a given value.
-   */
-  static void encode(Encoder& e, const std::map<std::string, T>& b) {
-    e.mapStart();
-    if (!b.empty()) {
-      e.setItemCount(b.size());
-      for (typename std::map<std::string, T>::const_iterator it = b.begin();
-           it != b.end(); ++it) {
-        e.startItem();
-        internal_avro::encode(e, it->first);
-        internal_avro::encode(e, it->second);
-      }
+template<typename T>
+struct codec_traits<std::map<std::string, T>> {
+    /**
+     * Encodes a given value.
+     */
+    static void encode(Encoder &e, const std::map<std::string, T> &b) {
+        e.mapStart();
+        if (!b.empty()) {
+            e.setItemCount(b.size());
+            for (typename std::map<std::string, T>::const_iterator
+                     it = b.begin();
+                 it != b.end(); ++it) {
+                e.startItem();
+                internal_avro::encode(e, it->first);
+                internal_avro::encode(e, it->second);
+            }
+        }
+        e.mapEnd();
     }
-    e.mapEnd();
-  }
 
-  /**
-   * Decodes into a given value.
-   */
-  static void decode(Decoder& d, std::map<std::string, T>& s) {
-    s.clear();
-    for (size_t n = d.mapStart(); n != 0; n = d.mapNext()) {
-      for (size_t i = 0; i < n; ++i) {
-        std::string k;
-        internal_avro::decode(d, k);
-        T t;
-        internal_avro::decode(d, t);
-        s[k] = t;
-      }
+    /**
+     * Decodes into a given value.
+     */
+    static void decode(Decoder &d, std::map<std::string, T> &s) {
+        s.clear();
+        for (size_t n = d.mapStart(); n != 0; n = d.mapNext()) {
+            for (size_t i = 0; i < n; ++i) {
+                std::string k;
+                internal_avro::decode(d, k);
+                T &t = s[std::move(k)];
+                internal_avro::decode(d, t);
+            }
+        }
     }
-  }
+};
+
+/**
+* codec_traits for Avro null.
+*/
+template<>
+struct codec_traits<internal_avro::null> {
+    /**
+    * Encodes a given value.
+    */
+    static void encode(Encoder &e, const internal_avro::null &) {
+        e.encodeNull();
+    }
+
+    /**
+    * Decodes into a given value.
+    */
+    static void decode(Decoder &d, internal_avro::null &) {
+        d.decodeNull();
+    }
 };
 
 /**
  * Generic encoder function that makes use of the codec_traits.
  */
-template <typename T>
-void encode(Encoder& e, const T& t) {
-  codec_traits<T>::encode(e, t);
+template<typename T>
+void encode(Encoder &e, const T &t) {
+    codec_traits<T>::encode(e, t);
 }
 
 /**
  * Generic decoder function that makes use of the codec_traits.
  */
-template <typename T>
-void decode(Decoder& d, T& t) {
-  codec_traits<T>::decode(d, t);
+template<typename T>
+void decode(Decoder &d, T &t) {
+    codec_traits<T>::decode(d, t);
 }
 
-}  // namespace internal_avro
-#endif  // avro_Codec_hh__
+} // namespace internal_avro
+
+#endif // avro_Codec_hh__

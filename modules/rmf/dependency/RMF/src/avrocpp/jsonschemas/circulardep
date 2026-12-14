@@ -5,10 +5,10 @@
             "name" : "id",
             "type" : "string",
             "ctor" : "true"
-          }, 
-		  {
+          },
+                  {
             "name" : "entities",
-            "type" : 
+            "type" :
              [ "null", {
                 "type" : "record",
                 "name" : "Information",
@@ -22,12 +22,12 @@
                   "name" : "innerUnion",
                   "type" : ["int", "double"]
                 }
-			]
-               
+                        ]
+
             }
-		]
-		
-	}
+                ]
+
+        }
 ]
 }
-	
+

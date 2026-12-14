@@ -169,7 +169,7 @@ alternative node.
 
 | Name             | Type      | Description                                      |
 |-----------------:|----------:|:-------------------------------------------------|
-| `types`          | RMF::Ints |  The RMF::decorator::RepresentationType entries for the alternative representations. |
+| `types`          | RMF::Ints |  The RMF::RepresentationType entries for the alternative representations. |
 | `roots`          | RMF::Ints |  The RMF::NodeID for each alternative hierarchy root. |
 
 

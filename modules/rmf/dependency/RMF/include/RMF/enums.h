@@ -54,7 +54,7 @@ extern RMFEXPORT const NodeType CUSTOM;
     view of the molecule. */
 extern RMFEXPORT const NodeType BOND;
 //! A node that is purely there for organizational purposes.
-/** This includes nodes that are just RMF::ReferenceFrame nodes.
+/** This includes nodes that are just RMF::decorator::ReferenceFrame nodes.
  */
 extern RMFEXPORT const NodeType ORGANIZATIONAL;
 //! Represent the process by which a structure was created.

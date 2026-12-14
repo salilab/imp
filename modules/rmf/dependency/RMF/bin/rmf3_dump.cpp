@@ -1,5 +1,5 @@
 /**
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <memory>
@@ -33,7 +33,7 @@ int main(int argc, char** argv) {
     rmf_raw_avro2::Frame frame;
     try {
       while (reader.read(frame)) {
-        std::size_t offset = reader.blockOffsetBytes();
+        std::size_t offset = reader.previousSync();
         std::cout << "Block offset " << offset << std::endl;
         if (variables_map.count("verbose")) {
           internal_avro::EncoderPtr encoder =
