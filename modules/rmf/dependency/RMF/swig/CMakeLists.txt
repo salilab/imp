@@ -32,6 +32,14 @@ FILE(GLOB SWIG_INCLUDES "${PROJECT_SOURCE_DIR}/swig/RMF.*.i")
 
 SET_SOURCE_FILES_PROPERTIES(RMF.i PROPERTIES CPLUSPLUS ON)
 
+# Have SWIG write a depfile of the files it reads, rather than using
+# IMPLICIT_DEPENDS. Otherwise, for Makefile generators UseSWIG makes the
+# SWIG command output only a timestamp file, with the generated sources and
+# Python wrapper (e.g. RMF.py) as mere byproducts. CMake then warns that
+# install rules for the wrapper cannot build it, as it is not the unique
+# output of a single target. This is ignored by CMake older than 3.20.
+set(SWIG_USE_SWIG_DEPENDENCIES ON)
+
 
 SET(SWIG_MODULE__RMF_EXTRA_DEPS ${rmf_headers} ${SWIG_INCLUDES} RMF-decorators
   )
