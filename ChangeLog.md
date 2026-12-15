@@ -2,6 +2,7 @@ ChangeLog {#changelog}
 =========
 
 # HEAD
+- The minimum supported CMake version is now 3.20.
 - Most of the commonly-used restraints and optimizers now have JAX
   implementations. Similar JAX restraints are fused into a single evaluation
   for improved performance. Most JAX restraints and optimizers support

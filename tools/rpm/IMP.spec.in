@@ -31,7 +31,7 @@ BuildRequires: protobuf-devel
 Requires: python3-protobuf
 %endif
 
-BuildRequires: cmake >= 3.14
+BuildRequires: cmake >= 3.20
 BuildRequires: boost-devel >= 1.53
 BuildRequires: CGAL-devel >= 4.6
 

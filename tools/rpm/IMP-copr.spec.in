@@ -29,7 +29,7 @@ BuildRequires: protobuf-devel
 BuildRequires: python3-protobuf
 Requires: python3-protobuf
 
-BuildRequires: cmake >= 3.14
+BuildRequires: cmake >= 3.20
 BuildRequires: boost-devel >= 1.53
 BuildRequires: RMF-devel >= 1.7
 BuildRequires: python3-ihm

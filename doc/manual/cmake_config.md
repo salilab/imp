@@ -70,25 +70,6 @@ which control the build. For example:
 
 # Workarounds for common CMake issues {#cmake_issues}
 
-## Python binary/header mismatch {#cmake_python}
-
-In order to build %IMP Python extensions, CMake needs to find the Python header
-and library files that match the `python3` or `python` binary. If using a
-recent version of CMake (3.14 or later) it should have no issues in doing so.
-However, old versions of CMake might get confused if you have multiple versions
-of Python installed (for example on a Mac with [Homebrew](https://brew.sh/)),
-and find the headers for one version and the binary for another. This can
-be worked around by explicitly telling CMake where your Python library and
-headers are by setting the `PYTHON_LIBRARY` and `PYTHON_INCLUDE_DIR` CMake
-variables.
-
-For example, on a Mac with Homebrew, where `python` is Homebrew's
-`/usr/local/bin/python`, old versions of CMake will often find Apple's Python
-headers. This can be resolved (if you cannot upgrade CMake to 3.14 or later)
-by telling CMake where the Homebrew Python headers and library
-are, by adding to your CMake invocation something like
-`-DPYTHON_LIBRARY=/usr/local/opt/python@3/Frameworks/Python.framework/Versions/Current/lib/libpython3.12.dylib -DPYTHON_INCLUDE_DIR=/usr/local/opt/python@3/Frameworks/Python.framework/Versions/Current/Headers`
-
 ## Wrong version of Python found {#cmake_pyver}
 
 CMake will attempt to use the newest version of Python available on your
