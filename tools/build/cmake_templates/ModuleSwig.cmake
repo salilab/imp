@@ -30,8 +30,6 @@ include_directories(SYSTEM ${PYTHON_INCLUDE_DIRS})
 set(swig_path %(swigpath)s)
 list(APPEND swig_path ${IMP_SWIG_PATH})
 
-file(STRINGS "${CMAKE_BINARY_DIR}/src/%(name)s_swig.deps" swigdeps)
-
 set(wrap_py "${CMAKE_BINARY_DIR}/lib/%(subdir)s/__init__.py")
 set(wrap_py_orig "${CMAKE_BINARY_DIR}/src/%(name)s_swig/%(pymod)s.py")
 set(source "${CMAKE_BINARY_DIR}/src/%(name)s_swig/wrap.cpp"
@@ -44,13 +42,31 @@ endforeach(path)
 foreach(path ${swig_path})
   list(APPEND PATH_ARGS "--swigpath=${path}")
 endforeach(path)
+
+# Have SWIG write out the headers and interface files the wrapper depends on
+# as it runs, so that the build tool can track them. DEPFILE is supported by
+# Ninja and Makefile generators in CMake 3.20, and by all generators in 3.21.
+if(CMAKE_GENERATOR MATCHES "Ninja|Makefiles"
+   OR NOT CMAKE_VERSION VERSION_LESS 3.21)
+  set(swig_depfile "${CMAKE_BINARY_DIR}/src/%(name)s_swig/wrap.d")
+  set(swig_depfile_arg "--depfile=${swig_depfile}")
+  set(swig_depfile_option DEPFILE "${swig_depfile}")
+else()
+  set(swig_depfile_arg )
+  set(swig_depfile_option )
+endif()
+
 add_custom_command(OUTPUT ${source} ${wrap_py} ${wrap_py_orig}
    COMMAND  ${PYTHON_EXECUTABLE}
             "%(tools_dir)sbuild/make_swig_wrapper.py"%(extra_include)s%(extra_swig)s
             "--swig=${SWIG_EXECUTABLE}"
             "--module=%(name)s"
             ${PATH_ARGS}
-   DEPENDS ${swigdeps} ${IMP_%(name)s_PYTHON_EXTRA_DEPENDENCIES}
+            ${swig_depfile_arg}
+   DEPENDS "${CMAKE_BINARY_DIR}/swig/IMP_%(name)s.i"
+           "%(tools_dir)sbuild/make_swig_wrapper.py"
+           ${IMP_%(name)s_PYTHON_EXTRA_DEPENDENCIES}
+   ${swig_depfile_option}
    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
    COMMENT "Running SWIG on %(name)s")
 

@@ -168,13 +168,6 @@ function(imp_build_module sourcedir)
     include(${sourcedir}/ModuleBuild.cmake)
   endif()
 
-  imp_execute_process("setup_swig_dependencies" ${CMAKE_BINARY_DIR}
-                      COMMAND ${PYTHON_EXECUTABLE}
-                      ${IMP_TOOLS_DIR}/build/setup_swig_deps.py
-                      ${modname}
-                      --include=${IMP_INCLUDE_DIR}
-                      "--build_dir=${IMP_BUILD_INFO_DIR}"
-                      "--swig=${SWIG_EXECUTABLE}")
   if(EXISTS "${sourcedir}/modules" AND IS_DIRECTORY "${sourcedir}/modules")
     foreach(mod ${modules})
       if(EXISTS "${sourcedir}/modules/${mod}/pyext")

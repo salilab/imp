@@ -407,17 +407,8 @@ endforeach(mod)
 # build modules
 file(STRINGS "${CMAKE_BINARY_DIR}/build_info/sorted_modules" enabled_modules)
 
-if(NOT DEFINED IMP_NO_SWIG_DEPENDENCIES)
-# the make_containers.py call is needed to let swig find all headers it needs
-imp_execute_process("setup_swig_dependencies" ${CMAKE_BINARY_DIR}
-                    COMMAND ${PYTHON_EXECUTABLE}
-                    ${CMAKE_SOURCE_DIR}/tools/build/setup_swig_deps.py
-                    "--swig=${SWIG_EXECUTABLE}")
-endif()
-
 # Static builds don't include Python extensions
 if(NOT IMP_STATIC)
-  # Can't set up pyext until we have SWIG dependencies
   foreach(mod ${enabled_modules})
     add_subdirectory("${CMAKE_SOURCE_DIR}/modules/${mod}/pyext")
   endforeach(mod)
@@ -535,7 +526,7 @@ file(WRITE ${CMAKE_BINARY_DIR}/cmake/IMPConfig.cmake
 list(REMOVE_DUPLICATES IMP_ALL_DEPENDS_VARS)
 foreach(cmakefile ${CMAKE_BINARY_DIR}/IMPConfig.cmake
                   ${CMAKE_BINARY_DIR}/cmake/IMPConfig.cmake)
-  foreach(var IMP_LIB_TYPE IMP_NO_SWIG_DEPENDENCIES IMP_STATIC IMP_MAX_CHECKS
+  foreach(var IMP_LIB_TYPE IMP_STATIC IMP_MAX_CHECKS
               IMP_MAX_LOG IMP_SWIG_LIBRARIES EIGEN3_INCLUDE_DIR
               cereal_INCLUDE_DIRS Boost_INCLUDE_DIR ${IMP_ALL_DEPENDS_VARS})
     file(APPEND "${cmakefile}"
