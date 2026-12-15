@@ -86,14 +86,23 @@ set_property(TARGET "IMP.%(name)s-swig-interface" PROPERTY FOLDER "IMP.%(name)s"
 install(FILES ${swig_interface} DESTINATION ${CMAKE_INSTALL_SWIGDIR})
 
 # Have SWIG write out the headers and interface files the wrapper depends on
-# as it runs, so that the build tool can track them.
+# as it runs, so that the build tool can track them. This includes the
+# top-level interface file, so we don't list it in DEPENDS (the python
+# target depends on the interface target, which ensures that it is built
+# first). If we did list it, CMake would associate the command that
+# generates the interface with the python target as well as the interface
+# target, and so the interface would no longer be the unique output of a
+# single target (newer CMake warns about this, since the interface is
+# installed and so install rules need to know which target builds it).
 if(use_depfile)
   set(swig_depfile "${CMAKE_BINARY_DIR}/src/%(name)s_swig/wrap.d")
   set(swig_depfile_arg "--depfile=${swig_depfile}")
   set(swig_depfile_option DEPFILE "${swig_depfile}")
+  set(swig_interface_depends )
 else()
   set(swig_depfile_arg )
   set(swig_depfile_option )
+  set(swig_interface_depends ${swig_interface})
 endif()
 
 add_custom_command(OUTPUT ${source} ${wrap_py} ${wrap_py_orig}
@@ -103,7 +112,7 @@ add_custom_command(OUTPUT ${source} ${wrap_py} ${wrap_py_orig}
             "--module=%(name)s"
             ${PATH_ARGS}
             ${swig_depfile_arg}
-   DEPENDS ${swig_interface}
+   DEPENDS ${swig_interface_depends}
            "%(tools_dir)sbuild/make_swig_wrapper.py"
            ${IMP_%(name)s_PYTHON_EXTRA_DEPENDENCIES}
    ${swig_depfile_option}
