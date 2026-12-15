@@ -104,6 +104,10 @@ class IMPCOREEXPORT RigidClosePairsFinder : public ClosePairsFinder {
   virtual ParticleIndexPairs get_close_pairs(
       Model *m, const ParticleIndexes &pca,
       const ParticleIndexes &pcb) const override;
+
+  //! Remove pairs of particles that are members of the same rigid body
+  virtual ParticleIndexPairs filter_possible_pairs(
+      Model *m, const ParticleIndexPairs &pips) const override;
   IMP_OBJECT_METHODS(RigidClosePairsFinder);
 };
 

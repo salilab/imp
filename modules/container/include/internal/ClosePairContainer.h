@@ -63,6 +63,7 @@ class IMPCONTAINEREXPORT ClosePairContainer
   ModelObjectsTemp get_score_state_inputs() const;
   virtual ParticleIndexes get_all_possible_indexes() const override;
   virtual ParticleIndexPairs get_range_indexes() const override;
+  ParticleIndexPairs get_filtered_range_indexes() const;
   virtual ModelObjectsTemp do_get_inputs() const override;
   void do_score_state_before_evaluate();
   void do_score_state_after_evaluate() {}

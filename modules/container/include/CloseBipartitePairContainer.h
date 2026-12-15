@@ -82,6 +82,11 @@ class IMPCONTAINEREXPORT CloseBipartitePairContainer :
   /**@}*/
   ParticleIndexPairs get_indexes() const;
   ParticleIndexPairs get_range_indexes() const;
+  //! Get all pairs that could ever be in the container.
+  /** Unlike get_range_indexes(), this excludes pairs removed by
+      any pair filters.
+   */
+  ParticleIndexPairs get_filtered_range_indexes() const;
   ModelObjectsTemp do_get_inputs() const;
   void do_apply(const PairModifier *sm) const;
   ParticleIndexes get_all_possible_indexes() const;

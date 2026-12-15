@@ -35,7 +35,7 @@
     def _get_static_contents(self):
         warnings.warn("No JAX support for close pairs, so using all "
                       "possible pairs; this may be slow.", IMP.JAXWarning)
-        return self.get_range_indexes()
+        return self.get_filtered_range_indexes()
   %}
 }
 
@@ -44,7 +44,7 @@
     def _get_static_contents(self):
         warnings.warn("No JAX support for close pairs, so using all "
                       "possible pairs; this may be slow.", IMP.JAXWarning)
-        return self.get_range_indexes()
+        return self.get_filtered_range_indexes()
   %}
 }
 

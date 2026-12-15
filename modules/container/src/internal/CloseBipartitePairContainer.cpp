@@ -229,4 +229,11 @@ ParticleIndexPairs CloseBipartitePairContainer::get_range_indexes() const {
   return ret;
 }
 
+ParticleIndexPairs
+CloseBipartitePairContainer::get_filtered_range_indexes() const {
+  ParticleIndexPairs ret = get_range_indexes();
+  core::internal::filter_close_pairs(this, ret);
+  return ret;
+}
+
 IMPCONTAINER_END_INTERNAL_NAMESPACE

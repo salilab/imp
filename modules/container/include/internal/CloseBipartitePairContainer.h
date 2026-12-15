@@ -114,6 +114,7 @@ class IMPCONTAINEREXPORT CloseBipartitePairContainer
   void do_score_state_before_evaluate();
   void do_score_state_after_evaluate() {}
   virtual ParticleIndexPairs get_range_indexes() const override;
+  ParticleIndexPairs get_filtered_range_indexes() const;
   IMP_OBJECT_METHODS(CloseBipartitePairContainer);
 };
 

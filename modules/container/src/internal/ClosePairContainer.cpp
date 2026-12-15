@@ -274,6 +274,10 @@ ParticleIndexPairs ClosePairContainer::get_range_indexes() const {
   return ret;
 }
 
+ParticleIndexPairs ClosePairContainer::get_filtered_range_indexes() const {
+  return cpf_->filter_possible_pairs(get_model(), get_range_indexes());
+}
+
 ParticleIndexes ClosePairContainer::get_all_possible_indexes() const {
   ParticleIndexes ret = c_->get_all_possible_indexes();
   return ret;

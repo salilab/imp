@@ -62,6 +62,19 @@ class IMPCOREEXPORT ClosePairsFinder : public ParticleInputs,
                                    const algebra::BoundingBox3Ds &bbs)
       const = 0;
 
+  //! Return only those of the given pairs that this finder could ever return.
+  /** Some finders never return certain pairs, regardless of the distance
+      between the particles (for example, RigidClosePairsFinder never
+      returns pairs of particles in the same rigid body). This method
+      removes such pairs from the passed list. Neither the distance
+      threshold nor the pair filters are considered.
+      The default implementation returns all pairs unchanged.
+   */
+  virtual ParticleIndexPairs filter_possible_pairs(
+      Model *, const ParticleIndexPairs &pips) const {
+    return pips;
+  }
+
   /** \name The distance threshold
       All pairs within this distance threshold are added to the output
       list.

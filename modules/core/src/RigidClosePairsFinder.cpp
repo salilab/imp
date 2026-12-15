@@ -1,8 +1,8 @@
 /**
  *  \file RigidClosePairsFinder.cpp
- *  \brief Test all pairs.
+ *  \brief Handle rigid bodies by looking at their members.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -275,5 +275,21 @@ RigidClosePairsFinder::get_moved_singleton_container(SingletonContainer *in,
 }
 
 IMP_OBJECT_SERIALIZE_IMPL(IMP::core::RigidClosePairsFinder);
+
+ParticleIndexPairs RigidClosePairsFinder::filter_possible_pairs(
+    Model *m, const ParticleIndexPairs &pips) const {
+  ParticleIndexPairs ret;
+  ret.reserve(pips.size());
+  for (const ParticleIndexPair &pip : pips) {
+    ParticleIndex p0 = std::get<0>(pip), p1 = std::get<1>(pip);
+    if (RigidMember::get_is_setup(m, p0) && RigidMember::get_is_setup(m, p1)
+        && RigidMember(m, p0).get_rigid_body()
+           == RigidMember(m, p1).get_rigid_body()) {
+      continue;
+    }
+    ret.push_back(pip);
+  }
+  return ret;
+}
 
 IMPCORE_END_NAMESPACE
