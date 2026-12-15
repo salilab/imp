@@ -38,10 +38,8 @@ if(POLICY CMP0058)
   cmake_policy(SET CMP0058 NEW)
 endif(POLICY CMP0058)
 
-# Use consistent SWIG target names across all supported cmake versions
-if(POLICY CMP0078)
-  cmake_policy(SET CMP0078 OLD)
-endif(POLICY CMP0078)
+# Use standard (non-legacy) UseSWIG target names
+cmake_policy(SET CMP0078 NEW)
 
 # Quiet warning about UseSWIG honoring SWIG_MODULE_NAME (which we don't use)
 if(POLICY CMP0086)
@@ -56,6 +54,8 @@ endif(POLICY CMP0167)
 
 # C++11 can use the boost version
 set(Boost_NO_BOOST_CMAKE ON)
+# Don't warn about Boost versions newer than FindBoost knows about
+set(Boost_NO_WARN_NEW_VERSIONS ON)
 find_package(Boost COMPONENTS filesystem thread program_options iostreams
   REQUIRED)
 
