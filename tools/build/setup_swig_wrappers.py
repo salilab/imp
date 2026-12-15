@@ -43,7 +43,7 @@ def write_module_swig(m, contents, skip_import=False):
 
 def build_wrapper(module, finder, sorted, target, source, limapi):
     if not module.configured.ok or module.python_only:
-        return
+        return []
     contents = []
     swig_module_name = "IMP" if module.name == 'kernel' \
         else "IMP." + module.name
@@ -154,6 +154,20 @@ __version__ = get_module_version()
 """)
     g = tools.SWIGFileGenerator()
     g.write(target, "\n".join(contents))
+    return [module] + all_deps
+
+
+def write_depfile(depfile, target, modules):
+    """Write a Makefile-style file listing the files the SWIG interface
+       for the given modules depends on (their build_info files)"""
+    def _escape(fname):
+        return fname.replace(' ', '\\ ').replace('#', '\\#')
+    deps = [os.path.abspath(m.configured.build_info_file) for m in modules]
+    deps.append(os.path.abspath(os.path.join("build_info", "sorted_modules")))
+    with open(depfile, 'w') as fh:
+        fh.write("%s: \\\n" % _escape(os.path.abspath(target)))
+        fh.write(" \\\n".join("  " + _escape(d) for d in deps))
+        fh.write("\n")
 
 
 parser = ArgumentParser()
@@ -168,6 +182,9 @@ parser.add_argument(
     "--py_limited_api", dest="limapi", default="",
     help="If set, build Python extension modules using the Python limited API "
          "at given version (e.g. '3.10').")
+parser.add_argument("--depfile", default=None,
+                    help="If given, write a Makefile-style file listing the "
+                         "dependencies of the SWIG interface to this path")
 
 
 def main():
@@ -187,9 +204,11 @@ def main():
                                  external_dir=args.build_dir,
                                  module_name=args.module)
         module = mf[args.module]
-        build_wrapper(module, mf, sorted_order,
-                      os.path.join("swig", "IMP_" + module.name + ".i"),
-                      args.source, limapi)
+        target = os.path.join("swig", "IMP_" + module.name + ".i")
+        modules = build_wrapper(module, mf, sorted_order, target,
+                                args.source, limapi)
+        if args.depfile:
+            write_depfile(args.depfile, target, modules)
 
 
 if __name__ == '__main__':

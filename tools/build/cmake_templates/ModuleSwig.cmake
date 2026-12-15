@@ -43,11 +43,51 @@ foreach(path ${swig_path})
   list(APPEND PATH_ARGS "--swigpath=${path}")
 endforeach(path)
 
-# Have SWIG write out the headers and interface files the wrapper depends on
-# as it runs, so that the build tool can track them. DEPFILE is supported by
-# Ninja and Makefile generators in CMake 3.20, and by all generators in 3.21.
+# DEPFILE is supported by Ninja and Makefile generators in CMake 3.20,
+# and by all generators in 3.21.
 if(CMAKE_GENERATOR MATCHES "Ninja|Makefiles"
    OR NOT CMAKE_VERSION VERSION_LESS 3.21)
+  set(use_depfile TRUE)
+else()
+  set(use_depfile FALSE)
+endif()
+
+# Generate the top-level SWIG interface file for this module. It depends
+# only on the build_info files of this module and those it depends on,
+# which setup_swig_wrappers.py lists in a depfile.
+set(swig_interface "${CMAKE_BINARY_DIR}/swig/IMP_%(name)s.i")
+if(use_depfile)
+  set(swigi_depfile "${CMAKE_BINARY_DIR}/src/%(name)s_swig/IMP_%(name)s.i.d")
+  set(swigi_depfile_arg "--depfile=${swigi_depfile}")
+  set(swigi_depfile_option DEPFILE "${swigi_depfile}")
+else()
+  set(swigi_depfile_arg )
+  set(swigi_depfile_option )
+endif()
+add_custom_command(OUTPUT ${swig_interface}
+   COMMAND ${CMAKE_COMMAND} -E make_directory
+           "${CMAKE_BINARY_DIR}/src/%(name)s_swig"
+   COMMAND ${PYTHON_EXECUTABLE}
+           "%(tools_dir)sbuild/setup_swig_wrappers.py"
+           %(build_dir)s--module=%(name)s
+           "--datapath=${IMP_DATAPATH}"
+           "--source=${CMAKE_SOURCE_DIR}"
+           "--py_limited_api=${IMP_PY_LIMITED_API}"
+           ${swigi_depfile_arg}
+   DEPENDS "%(tools_dir)sbuild/setup_swig_wrappers.py"
+           "${CMAKE_BINARY_DIR}/build_info/IMP.%(name)s"
+   ${swigi_depfile_option}
+   WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+   COMMENT "Generating SWIG interface for %(name)s")
+add_custom_target(IMP.%(name)s-swig-interface DEPENDS ${swig_interface})
+set_property(TARGET "IMP.%(name)s-swig-interface" PROPERTY FOLDER "IMP.%(name)s")
+# The interface may not exist yet when CMake is run, so it won't be found
+# by any glob of the swig directory; install it explicitly
+install(FILES ${swig_interface} DESTINATION ${CMAKE_INSTALL_SWIGDIR})
+
+# Have SWIG write out the headers and interface files the wrapper depends on
+# as it runs, so that the build tool can track them.
+if(use_depfile)
   set(swig_depfile "${CMAKE_BINARY_DIR}/src/%(name)s_swig/wrap.d")
   set(swig_depfile_arg "--depfile=${swig_depfile}")
   set(swig_depfile_option DEPFILE "${swig_depfile}")
@@ -63,7 +103,7 @@ add_custom_command(OUTPUT ${source} ${wrap_py} ${wrap_py_orig}
             "--module=%(name)s"
             ${PATH_ARGS}
             ${swig_depfile_arg}
-   DEPENDS "${CMAKE_BINARY_DIR}/swig/IMP_%(name)s.i"
+   DEPENDS ${swig_interface}
            "%(tools_dir)sbuild/make_swig_wrapper.py"
            ${IMP_%(name)s_PYTHON_EXTRA_DEPENDENCIES}
    ${swig_depfile_option}
@@ -78,6 +118,16 @@ endif(APPLE)
 
 set_target_properties(IMP.%(name)s-python PROPERTIES PREFIX ""
                       OUTPUT_NAME _IMP_%(name)s)
+
+# SWIG needs the interface files for this module and every module it
+# depends on (these are generated in other directories, so we need
+# target-level dependencies here)
+add_dependencies(IMP.%(name)s-python IMP.%(name)s-swig-interface)
+foreach(dep %(dep_modules)s)
+  if(TARGET IMP.${dep}-swig-interface)
+    add_dependencies(IMP.%(name)s-python IMP.${dep}-swig-interface)
+  endif()
+endforeach()
 set_property(TARGET "IMP.%(name)s-python" PROPERTY FOLDER "IMP.%(name)s")
 
 

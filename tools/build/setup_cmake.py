@@ -222,6 +222,7 @@ def setup_module(finder, module, tools_dir, extra_include, extra_swig,
         finder.get_all_dependencies([module] + all_modules))
     dependencies = ["${%s_LIBRARIES}" % s.upper() for s in all_dependencies]
     values["modules"] = ";".join(modules)
+    values["dep_modules"] = " ".join(s.name for s in all_modules)
     values["tags"] = "\n".join(["${IMP_%s_DOC}" % m.name for m in all_modules])
     values["other_pythons"] = "\n".join(
         ["${IMP_%s_PYTHON}" %
