@@ -9,7 +9,7 @@ import os
 import sys
 import os.path
 import tools
-import subprocess
+import importlib.util
 from argparse import ArgumentParser
 
 TOPDIR = os.path.abspath(os.path.dirname(__file__))
@@ -53,6 +53,27 @@ module_template = tools.CMakeFileGenerator(
 
 benchmark_template = tools.CMakeFileGenerator(
     os.path.join(TOPDIR, "cmake_templates", "ModuleBenchmark.cmake"))
+
+
+def _load_dev_tools_setup_cmake():
+    """Load dev_tools/setup_cmake.py as a module.
+       We run it in-process for each module rather than as a subprocess,
+       since Python startup otherwise dominates its runtime.
+       It is loaded by path under a distinct name, since it would otherwise
+       collide with this script (also called setup_cmake)."""
+    dev_tools = os.path.join(TOPDIR, "..", "dev_tools")
+    # dev_tools/setup_cmake.py needs to import python_tools
+    if dev_tools not in sys.path:
+        sys.path.append(dev_tools)
+    spec = importlib.util.spec_from_file_location(
+        "_imp_dev_tools_setup_cmake",
+        os.path.join(dev_tools, "setup_cmake.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+dev_tools_setup_cmake = _load_dev_tools_setup_cmake()
 
 
 def make_check(path, module):
@@ -279,10 +300,7 @@ def setup_module(finder, module, tools_dir, extra_include, extra_swig,
     module_template.write(out, values)
 
     # at end so directories exist
-    subprocess.check_call([sys.executable,
-                          os.path.join(TOPDIR, "..",
-                                       "dev_tools", "setup_cmake.py")],
-                          cwd=module.path or '.', universal_newlines=True)
+    dev_tools_setup_cmake.search_start(module.path or '.')
 
     return out
 
