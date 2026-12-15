@@ -57,11 +57,6 @@ if(POLICY CMP0056)
 cmake_policy(SET CMP0056 NEW)
 endif(POLICY CMP0056)
 
-# Don't complain about our use of FindCUDA for now
-if(POLICY CMP0146)
-cmake_policy(SET CMP0146 OLD)
-endif(POLICY CMP0146)
-
 include(${CMAKE_SOURCE_DIR}/cmake_modules/IMPExecuteProcess.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake_modules/IMPAddTests.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake_modules/CheckCompiles.cmake)
@@ -356,23 +351,13 @@ file(WRITE "${CMAKE_BINARY_DIR}/build_info/Boost.Serialization" "ok=True")
 file(WRITE "${CMAKE_BINARY_DIR}/build_info/Boost.Thread" "ok=True")
 
 if(DEFINED IMP_CUDA_REQUESTED)
-  find_package(CUDA REQUIRED)
-  include(FindCUDA)
-  list(APPEND CUDA_NVCC_FLAGS --compiler-options -fno-strict-aliasing -lineinfo -use_fast_math -Xptxas -dlcm=cg)
-  list(APPEND CUDA_NVCC_FLAGS -lcufft)
-  # Support for the Fermi architecture was removed in CUDA toolkit 9
-  if (CUDA_VERSION_MAJOR LESS 9)
-    list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_20,code=sm_20)
-  endif()
-  if (CUDA_VERSION_MAJOR LESS 11)
-    list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_30,code=sm_30)
-    list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_35,code=sm_35)
-  endif()
-  list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_52,code=sm_52)
-  list(APPEND CUDA_NVCC_FLAGS -arch sm_53)
-  message(STATUS "CUDA libraries: " "${CUDA_LIBRARIES}")
-  message(STATUS "CUDA curand library: " "${CUDA_curand_LIBRARY}")
-  message(STATUS "CUDA cufft library: " "${CUDA_cufft_LIBRARY}")
+  enable_language(CUDA)
+  find_package(CUDAToolkit REQUIRED)
+  string(APPEND CMAKE_CUDA_FLAGS
+         " -Xcompiler -fno-strict-aliasing -lineinfo -use_fast_math"
+         " -Xptxas -dlcm=cg")
+  message(STATUS "CUDA toolkit version: ${CUDAToolkit_VERSION}")
+  message(STATUS "CUDA architectures: ${CMAKE_CUDA_ARCHITECTURES}")
 endif()
 
 if(NOT IMP_STATIC)
