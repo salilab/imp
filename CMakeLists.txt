@@ -564,7 +564,6 @@ foreach(mod ${enabled_modules})
 endforeach()
 
 # Install headers
-install(FILES ${CMAKE_BINARY_DIR}/include/IMP.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install_deref(${CMAKE_BINARY_DIR}/include/IMP * ${CMAKE_INSTALL_INCLUDEDIR}/IMP)
 
 # Install Python modules
