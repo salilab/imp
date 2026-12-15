@@ -40,7 +40,7 @@ class Symbol;
 
 typedef std::vector<Symbol> Production;
 typedef std::shared_ptr<Production> ProductionPtr;
-typedef boost::tuple<std::stack<ssize_t>, bool, ProductionPtr, ProductionPtr> RepeaterInfo;
+typedef boost::tuple<std::stack<avro_ssize_t>, bool, ProductionPtr, ProductionPtr> RepeaterInfo;
 typedef boost::tuple<ProductionPtr, ProductionPtr> RootInfo;
 
 class Symbol {
@@ -212,7 +212,7 @@ public:
     static Symbol repeater(const ProductionPtr &read,
                            const ProductionPtr &skip,
                            bool isArray) {
-        std::stack<ssize_t> s;
+        std::stack<avro_ssize_t> s;
         return Symbol(Kind::Repeater, RepeaterInfo(s, isArray, read, skip));
     }
 
@@ -432,7 +432,7 @@ public:
                         continue;
                     case Symbol::Kind::Repeater: {
                         auto *p = s.extrap<RepeaterInfo>();
-                        std::stack<ssize_t> &ns = boost::tuples::get<0>(*p);
+                        std::stack<avro_ssize_t> &ns = boost::tuples::get<0>(*p);
                         if (ns.empty()) {
                             throw Exception(
                                 "Empty item count stack in repeater advance");
@@ -559,12 +559,12 @@ public:
                 }
                 case Symbol::Kind::Repeater: {
                     auto *p = t.extrap<RepeaterInfo>();
-                    std::stack<ssize_t> &ns = boost::tuples::get<0>(*p);
+                    std::stack<avro_ssize_t> &ns = boost::tuples::get<0>(*p);
                     if (ns.empty()) {
                         throw Exception(
                             "Empty item count stack in repeater skip");
                     }
-                    ssize_t &n = ns.top();
+                    avro_ssize_t &n = ns.top();
                     if (n == 0) {
                         n = boost::tuples::get<1>(*p) ? d.arrayNext()
                                                       : d.mapNext();
@@ -675,7 +675,7 @@ public:
         Symbol &s = parsingStack.top();
         assertMatch(Symbol::Kind::Repeater, s.kind());
         auto *p = s.extrap<RepeaterInfo>();
-        std::stack<ssize_t> &nn = boost::tuples::get<0>(*p);
+        std::stack<avro_ssize_t> &nn = boost::tuples::get<0>(*p);
         nn.push(n);
     }
 
@@ -684,7 +684,7 @@ public:
         Symbol &s = parsingStack.top();
         assertMatch(Symbol::Kind::Repeater, s.kind());
         auto *p = s.extrap<RepeaterInfo>();
-        std::stack<ssize_t> &nn = boost::tuples::get<0>(*p);
+        std::stack<avro_ssize_t> &nn = boost::tuples::get<0>(*p);
         if (nn.empty() || nn.top() != 0) {
             throw Exception("Wrong number of items");
         }
@@ -696,7 +696,7 @@ public:
         Symbol &s = parsingStack.top();
         assertMatch(Symbol::Kind::Repeater, s.kind());
         auto *p = s.extrap<RepeaterInfo>();
-        std::stack<ssize_t> &ns = boost::tuples::get<0>(*p);
+        std::stack<avro_ssize_t> &ns = boost::tuples::get<0>(*p);
         if (ns.empty()) {
             throw Exception("Incorrect number of items (empty)");
         }

@@ -20,6 +20,9 @@ The following changes were made to the upstream source:
   (`FILE_SHARE_READ` in `impl/FileStream.cc`), so that the same RMF file
   can be opened more than once, as on other platforms.
 
+- The `ssize_t` type is renamed to `avro_ssize_t` to avoid conflicting with
+  HDF5's redefinition of `ssize_t` on Windows systems.
+
 - Tabs and trailing whitespace were removed.
 
 Earlier versions of RMF bundled a patched fork of Avro 1.7.5

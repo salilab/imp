@@ -103,7 +103,7 @@ double BinaryDecoder::decodeDouble() {
 }
 
 size_t BinaryDecoder::doDecodeLength() {
-    ssize_t len = decodeInt();
+    avro_ssize_t len = decodeInt();
     if (len < 0) {
         throw Exception(
             boost::format("Cannot have negative length: %1%") % len);

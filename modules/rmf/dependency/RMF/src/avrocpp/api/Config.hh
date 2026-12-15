@@ -33,7 +33,9 @@
 #endif // AVRO_DYN_LINK
 
 #include <intsafe.h>
-using ssize_t = SSIZE_T;
+using avro_ssize_t = SSIZE_T;
+#else
+#define avro_ssize_t ssize_t
 #endif // _WIN32
 
 #ifndef AVRO_DECL
