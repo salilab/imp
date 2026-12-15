@@ -288,6 +288,10 @@ else()
 endif()
 
 set(Boost_NO_BOOST_CMAKE ON)
+# Don't warn about Boost versions newer than FindBoost knows about; we don't
+# use FindBoost's imported targets, and the dependencies of the components
+# we use rarely change
+set(Boost_NO_WARN_NEW_VERSIONS ON)
 find_package(Boost 1.53.0 COMPONENTS filesystem thread program_options REQUIRED)
 if("${Boost_FILESYSTEM_LIBRARY_RELEASE}" MATCHES ".*NOTFOUND.*")
   message(FATAL_ERROR "Boost is required to build IMP.")
