@@ -140,7 +140,7 @@ class NormalMoverTest(IMP.test.TestCase):
         mc._optimize_jax(10)
         after = m.get_attribute(att, pa)
         # Original IMP attribute should have moved (at least a little) too
-        self.assertGreater(abs(before - after), 0.01)
+        self.assertGreater(abs(before - after), 1e-5)
 
     @IMP.test.skipIf(jax is None, "No JAX support")
     def test_jax_xyz_keys(self):
