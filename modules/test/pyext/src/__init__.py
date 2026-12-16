@@ -121,23 +121,23 @@ def numerical_derivative(func, val, step):
 def xyz_numerical_derivatives(sf, xyz, step):
     """Calculate the x,y and z derivatives of the scoring function `sf`
        on the `xyz` particle. The derivatives are approximated numerically
-       using the numerical_derivatives() function."""
-    class _XYZDerivativeFunc:
-        def __init__(self, sf, xyz, basis_vector):
-            self._xyz = xyz
-            self._sf = sf
-            self._basis_vector = basis_vector
-            self._starting_coordinates = xyz.get_coordinates()
+       using the numerical_derivatives() function. The particle is
+       returned to its original position afterwards."""
+    starting_coordinates = xyz.get_coordinates()
 
-        def __call__(self, val):
-            self._xyz.set_coordinates(self._starting_coordinates +
-                                      self._basis_vector * val)
-            return self._sf.evaluate(False)
+    def _xyz_func(basis_vector):
+        def func(val):
+            xyz.set_coordinates(starting_coordinates + basis_vector * val)
+            return sf.evaluate(False)
+        return func
 
-    return tuple([IMP.test.numerical_derivative(
-                  _XYZDerivativeFunc(sf, xyz, IMP.algebra.Vector3D(*x)),
-                  0, 0.01)
-                  for x in ((1, 0, 0), (0, 1, 0), (0, 0, 1))])
+    try:
+        return tuple([numerical_derivative(
+                      _xyz_func(IMP.algebra.Vector3D(*x)), 0, step)
+                      for x in ((1, 0, 0), (0, 1, 0), (0, 0, 1))])
+    finally:
+        # numerical_derivative() leaves the particle displaced
+        xyz.set_coordinates(starting_coordinates)
 
 
 class TestCase(unittest.TestCase):
