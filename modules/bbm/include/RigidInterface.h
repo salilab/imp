@@ -92,6 +92,29 @@ class IMPBBMEXPORT RigidInterface
       return ret;
     }
   
+    //! True if each side is a single rigid body, so the cached path is used
+    bool get_use_rigid_bodies() const { return use_rb_; }
+
+    //! Cached Kabsch alignment of body i's internal coordinates onto its
+    //! reference coordinates (A for i == 0, B for i == 1)
+    /** Only meaningful when get_use_rigid_bodies() is true. */
+    algebra::Transformation3D get_cached_alignment(unsigned int i) const {
+      IMP_USAGE_CHECK(use_rb_,
+                      "No cached alignment: not a rigid-body interface");
+      IMP_USAGE_CHECK(i < 2, "Body index must be 0 or 1");
+      return i == 0 ? A_ : B_;
+    }
+
+    //! Centroid of body 1 particles in body 1's internal coordinates
+    algebra::Vector3D get_centroid_local_1() const {
+      IMP_USAGE_CHECK(use_rb_,
+                      "No cached centroid: not a rigid-body interface");
+      return cen_local_1_;
+    }
+
+    //! Centroid of the body 1 reference coordinates
+    algebra::Vector3D get_reference_centroid() const { return c_ref_; }
+
   private:
     // inputs
     ParticleIndexes ps0_; 

@@ -558,7 +558,8 @@ class GaussianVMFMixturePairRestraint(IMP.pmi.restraints.RestraintBase):
             interface satisfies two groups, so each group weighs 1/2 and
             an interface counts once.
 
-        @param beta
+        @param beta Inverse temperature of the soft-OR over copy pairs: 1
+            gives the mixture marginal; large values approach a hard max.
 
         @param well False (default) for the original score, -log p(pose).
             True for a plateaued well: the original score shifted by a

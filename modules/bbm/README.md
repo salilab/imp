@@ -225,6 +225,21 @@ groove.add_to_model()
 
 Each pair restraint must have a distinct `label`; the output reports the groove score, the expected number of occupied grooves, and the expected number of bound motifs for each pair restraint. (Excluded volume between receptor domains is still required to prevent two mobile grooves from co-localizing onto the same motif.)
 
+## JAX support
+The C++ restraint has a [JAX](https://docs.jax.dev/) implementation, so a scoring function that contains it can be run by IMP's JAX machinery, for example `IMP.pmi.macros.ReplicaExchange(..., use_jax=True)`, and differentiated with `jax.grad` (the C++ restraint has no derivatives). It needs a recent IMP with JAX support and the `jax` package; `import IMP.bbm` works without JAX.
+
+- **Supported:** copy pairs between two rigid bodies (what PMI builds when each molecule is a rigid body), all `ambiguity` modes, any `beta`, and the restraint and PMI weights. The PMI wrapper needs no change.
+- **Not supported:** a copy pair whose selection is not exactly one rigid body on each side (e.g. flexible beads, or a selection spanning two rigid bodies); a restraint with a plateaued well (`set_well_depth`); and `GaussianVMFMixtureGrooveRestraint`. Asking for the JAX version of any of these raises `NotImplementedError`.
+- **Precision:** JAX uses float32 unless told otherwise. Against the C++ restraint, on a two-site complex ($\kappa = 750$, $\sigma \approx 0.2$ Å, weight 10), the relative error in float32 was at most $8 \times 10^{-4}$ over poses near and far from the modes and along a Monte Carlo run; in float64 the two agree to $\sim 10^{-11}$. To use float64, call `jax.config.update("jax_enable_x64", True)` before anything else uses JAX. The JAX version normalizes the rigid-body quaternions and the C++ restraint uses them as stored, so the two agree only while the quaternions are unit length (IMP's movers keep them so).
+- **Speed:** under JAX, excluded volume (`IMP.container.ClosePairContainer`) scores *all* pairs of beads, so its cost grows with the square of the number of beads. In one test (Xeon w7-3455, RTX A4000) a Monte Carlo step with excluded volume and BBM took 0.77 / 0.38 / 0.23 ms (C++ / JAX on CPU / JAX on GPU) with 1386 beads, but 4.2 / 14.5 / 2.9 ms with 8316 beads. Measure on your own system before switching.
+
+```python
+r = IMP.bbm.GaussianVMFMixturePairRestraint(m, iface, weights, mu_q, kappa, mu_t, sigma)
+print(r.evaluate(False), r._evaluate_jax())   # C++ and JAX scores
+
+rex = IMP.pmi.macros.ReplicaExchange(m, root_hier=root_hier, ..., use_jax=True)
+```
+
 # Examples
 The two types of parameterization (from given binding modes, or by inferring them) are demonstrated in the `examples/modeling.py` script, which applies the restraint (plus an excluded-volume restraint) to the $\alpha$–$\beta$ interface of a G-protein trimer (PDB ID: [1GP2](https://www.rcsb.org/structure/1GP2)). 100 conformations were generated with AlphaFold-Multimer. Run without arguments, the script uses two binding modes that differ mainly in the placement of subunit $\beta$; run with `python modeling.py -i`, it uses all 100 conformations, clustering them into two modes with DBSCAN and then obtaining MLE estimates of a two-component Gaussian–vMF mixture model.
 
