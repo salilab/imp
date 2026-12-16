@@ -11,7 +11,8 @@ jobs:
         - os: windows-latest
           python-version: "3.13"
           cxxflags: "/DBOOST_ALL_DYN_LINK /EHsc /D_HDF5USEDLL_ /DH5_BUILT_AS_DYNAMIC_LIB /DWIN32 /DGSL_DLL /bigobj"
-          skiptests: "expensive|medium|IMP\\.modeller\\-"
+          # test_analysis_rmsd needs the PMI input files we can't check out
+          skiptests: "expensive|medium|IMP\\.modeller\\-|IMP\\.pmi\\-test_analysis_rmsd"
           show_build: Release
           cmake_build: Release
           max_checks: USAGE
@@ -20,7 +21,19 @@ jobs:
       run:
         shell: cmd /C CALL {0}
     steps:
+      # Some PMI test input files contain ':' in their names, which is not
+      # a valid character in Windows filenames, so don't check them out.
+      # Git for Windows refuses to even add such paths to the index unless
+      # core.protectNTFS is off (system config is used because
+      # actions/checkout overrides HOME, hiding any global config).
+      - name: Allow checkout of invalid Windows paths
+        run: git config --system core.protectNTFS false
       - uses: actions/checkout@v7
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/modules/pmi/test/input/1mda/gmm/
       - name: Set up conda environment
         uses: conda-incubator/setup-miniconda@v3
         with:
