@@ -76,7 +76,7 @@ if not INFER_BINDING_MODES:
     )
 else:
     print("Parameterizing restraint from ensemble of binding modes...")
-    pdb_files = glob.glob(os.path.join(AF_PDB_DIR, "*.pdb"))
+    pdb_files = sorted(glob.glob(os.path.join(AF_PDB_DIR, "*.pdb")))
     parameterize.params_from_inferred_binding_modes(
         pdb_files=pdb_files,
         out_prefix="1gp2_gvmf",
@@ -88,7 +88,7 @@ else:
 # create the restraint
 params = IMP.bbm.restraints.GaussianVMFMixtureParameters.from_file("1gp2_gvmf_params.pkl")
 
-#-----JSON Serialization for BBM parameters (Optional)
+# SON Serialization for BBM parameters (Optional)
 # params.to_json("1gp2_gvmf_params.json",selection1="A",selection2="B",parameterization_method="given_modes")
 
 # params_json = IMP.bbm.restraints.GaussianVMFMixtureParameters.from_json("1gp2_gvmf_params.json")

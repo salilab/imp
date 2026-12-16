@@ -278,6 +278,15 @@ def get_atoms_from_spec(hier, spec):
     return get_particles_from_spec(hier, spec, _item_fn)
 
 
+def _read_structure(pdb_file, m, selector):
+    """Read a PDB or mmCIF file into model m"""
+    if pdb_file.endswith(('.cif', '.mmcif')):
+        return IMP.atom.read_mmcif(pdb_file, m, selector)
+    if pdb_file.endswith('.pdb'):
+        return IMP.atom.read_pdb(pdb_file, m, selector)
+    raise ValueError(f'The format of {pdb_file} is not supported.')
+
+
 def get_particles_from_pdb(pdb_file,
                            selection1,
                            selection2,
@@ -316,12 +325,7 @@ def get_particles_from_pdb(pdb_file,
             selector = IMP.atom.get_default_pdb_selector()
 
     m = IMP.Model()
-    if pdb_file.endswith(('.cif', '.mmcif')):
-        rh = IMP.atom.read_mmcif(pdb_file, m, selector)
-    elif pdb_file.endswith('.pdb'):
-        rh = IMP.atom.read_pdb(pdb_file, m, selector)
-    else:
-        raise ValueError(f'The format of {pdb_file} is not supported.')
+    rh = _read_structure(pdb_file, m, selector)
 
     def _pdb_item_fn(rh, item):
         sel_kwargs = _get_pdb_selection_kwargs(item)
@@ -1659,6 +1663,70 @@ class GeneralizedExpectationMaximization:
         return a + b
 
 
+def _centroid(coords):
+    c = IMP.algebra.Vector3D(0.0, 0.0, 0.0)
+    for x in coords:
+        c += x
+    return c / float(len(coords))
+
+
+def _component_writer(params, ref_pdb_file, selection1, selection2,
+                      resolution):
+    """Return write(mu_q, mu_t, path), which writes ref_pdb_file with
+       selection1 in the parameterization reference frame and selection2
+       at the pose (mu_q, mu_t), as RigidInterface measures it.
+
+       The template need not be in the reference pose, nor even the same
+       conformation: each body is placed by aligning its reference points,
+       at the resolution of the parameterization, and the pose is then
+       recovered exactly. All the atoms of the template are written, at
+       any resolution.
+    """
+    # the reference-point indices refer to the beads (CA atoms at
+    # resolution 1), which are read here only for their coordinates.
+    # m must stay alive while they are read
+    m, _, (ps0, ps1) = get_particles_from_pdb(
+        ref_pdb_file, selection1, selection2, resolution=resolution)
+    ref_0, ref_1 = params.ref_coords_0, params.ref_coords_1
+    idx_0, idx_1 = params.ref_indices_0, params.ref_indices_1
+
+    # body 0 onto its reference
+    tr_align_0 = IMP.algebra.get_transformation_aligning_first_to_second(
+        [ps0[i].get_coordinates() for i in idx_0],
+        [ref_0[i] for i in idx_0])
+    coords_1 = [tr_align_0 * p.get_coordinates() for p in ps1]
+
+    # body 1 relative to its reference: identity if the template is in
+    # the reference pose
+    rot_align_1 = IMP.algebra.get_transformation_aligning_first_to_second(
+        [coords_1[i] for i in idx_1],
+        [ref_1[i] for i in idx_1]).get_rotation()
+    template_centroid_1 = _centroid(coords_1)
+    ref_centroid_1 = _centroid(ref_1)
+    del m
+
+    def write(mu_q, mu_t, path):
+        # RigidInterface measures the rotation aligning body 1 onto its
+        # reference, rot_align_1 * R^-1 for body 1 rotated by R, and the
+        # translation as the change in its centroid (not the translation
+        # of that alignment): solve both for the pose (mu_q, mu_t)
+        rot = IMP.algebra.get_rotation_from_vector4d(mu_q).get_inverse()
+        rot = rot * rot_align_1
+        tr_pose = IMP.algebra.Transformation3D(
+            rot, ref_centroid_1 + mu_t - rot * template_centroid_1)
+
+        # reload for every pose, so that transforms do not accumulate
+        m = IMP.Model()
+        rh = _read_structure(ref_pdb_file, m,
+                             IMP.atom.get_default_pdb_selector())
+        IMP.atom.transform(rh, tr_align_0)
+        for p in get_atoms_from_spec(rh, selection2):
+            IMP.core.transform(IMP.core.XYZ(p), tr_pose)
+        IMP.atom.write_pdb(rh, path)
+
+    return write
+
+
 def render_mixture_model_modes(
     ref_pdb_file, out_prefix, params,
     selection1="A", selection2="B"
@@ -1681,37 +1749,13 @@ def render_mixture_model_modes(
                               tuple (residue1, residue2, chain_ID)
     """
 
-    # get decreasing sort order of weights
-    idx = np.argsort(-params.weights)
+    write = _component_writer(params, ref_pdb_file, selection1, selection2,
+                              params.resolution)
 
-    # read reference file
-    m, rh, ps = get_particles_from_pdb(
-        ref_pdb_file, selection1=selection1, selection2=selection2)
-
-    # record reference coords of the 7 points
-    ref_coords_0_7p = [params.ref_coords_0[i] for i in params.ref_indices_0]
-
-    for ii, i in enumerate(idx):
-        # align one monomer to the reference
-        coords_0_7p = [ps[0][i].get_coordinates()
-                       for i in params.ref_indices_0]
-        tr_align = IMP.algebra.get_transformation_aligning_first_to_second(
-            coords_0_7p, ref_coords_0_7p
-        )
-        IMP.atom.transform(rh, tr_align)
-
-        # get Transformation3D from pose
-        q, t = params.mu_q[i], params.mu_t[i]
-        tr_pose = IMP.algebra.Transformation3D(
-            IMP.algebra.get_rotation_from_vector4d(q), t
-        )
-
-        # apply inverse pose transform to the second chain
-        [IMP.core.transform(p, tr_pose.get_inverse()) for p in ps[1]]
-
-        # write pdb file
-        pdb_file = f"{out_prefix}_w={params.weights[i]}.pdb"
-        IMP.atom.write_pdb(rh, pdb_file)
+    # in decreasing order of weight
+    for i in np.argsort(-np.asarray(params.weights)):
+        write(params.mu_q[i], params.mu_t[i],
+              f"{out_prefix}_w={params.weights[i]}.pdb")
 
 
 def write_component_pdbs(
@@ -1728,7 +1772,10 @@ def write_component_pdbs(
 
     The output structures show the reference rigid body from `selection1`
     fixed in the parameterization reference frame, with the rigid body from
-    `selection2` transformed to each mixture-component mean pose.
+    `selection2` transformed to each mixture-component mean pose. All the
+    atoms of the template are written, at any resolution, and the template
+    need not be in the reference pose: RigidInterface on a written file
+    gives back the component mean (mu_q, mu_t).
 
     Args:
         params: GaussianVMFMixtureParameters object containing mixture weights,
@@ -1798,95 +1845,23 @@ def write_component_pdbs(
             "Expected 'weight' or 'index'."
         )
 
-    def _centroid(coords):
-        c = IMP.algebra.Vector3D(0.0, 0.0, 0.0)
-        for x in coords:
-            c += x
-        c /= float(len(coords))
-        return c
-
     def _vector_to_list(v, n):
         return [float(v[i]) for i in range(n)]
 
-    ref_coords_0 = params.ref_coords_0
-    ref_coords_1 = params.ref_coords_1
-    ref_indices_0 = params.ref_indices_0
-
-    ref_coords_0_points = [ref_coords_0[i] for i in ref_indices_0]
-    ref_centroid_1 = _centroid(ref_coords_1)
+    write = _component_writer(params, ref_pdb_file, selection1, selection2,
+                              resolution)
 
     records = []
 
     for out_component_index, mixture_index in enumerate(component_order):
         weight = float(weights[mixture_index])
 
-        # Reload the reference hierarchy for every component so transforms
-        # from previous components do not accumulate.
-        m, rh, ps = get_particles_from_pdb(
-            ref_pdb_file,
-            selection1,
-            selection2,
-            resolution=resolution,
-        )
-        ps0, ps1 = ps
-
-        # Align rigid body 0 to the parameterization reference frame using
-        # the same reference-point indices used by the BBM restraint.
-        coords_0_points = [
-            ps0[i].get_coordinates()
-            for i in ref_indices_0
-        ]
-
-        tr_align = IMP.algebra.get_transformation_aligning_first_to_second(
-            coords_0_points,
-            ref_coords_0_points,
-        )
-        IMP.atom.transform(rh, tr_align)
-
-        # Transform coarse-grained beads
-        if resolution > 1:
-            for p in ps0 + ps1:
-                IMP.core.transform(IMP.core.XYZ(p), tr_align)
-
-        # After alignment, ps1 coordinates are in the reference frame.
-        # Construct the component mean pose explicitly.
-        #
-        # Important: BBM stores translation as the centroid displacement
-        # c_current - c_reference, not as the affine translation part of the
-        # quaternion alignment transform. Therefore we should not simply apply
-        # Transformation3D(mu_q, mu_t).get_inverse().
-        q = params.mu_q[mixture_index]
-        t = params.mu_t[mixture_index]
-
-        rot_current_to_ref = IMP.algebra.get_rotation_from_vector4d(q)
-        rot_ref_to_current = rot_current_to_ref.get_inverse()
-
-        template_centroid_1 = _centroid(
-            [p.get_coordinates() for p in ps1]
-        )
-        target_centroid_1 = ref_centroid_1 + t
-
-        # x_new = R * (x - c_template) + c_target, as a rigid transform so it
-        # can be applied to the beads and to the atoms behind them alike
-        tr_pose = IMP.algebra.Transformation3D(
-             rot_ref_to_current,
-             target_centroid_1 - rot_ref_to_current * template_centroid_1)
-
-        posed = [p.get_particle() for p in ps1]
-        if resolution > 1:
-            # the beads are what carries the pose, but the atoms are what
-            # gets written out, so move both
-            posed += get_atoms_from_spec(rh, selection2)
-
-        for p in posed:
-            IMP.core.transform(IMP.core.XYZ(p), tr_pose)
-
         pdb_name = (
             f"component_{out_component_index:02d}_"
             f"weight_{weight:.2f}.pdb"
         )
-        pdb_path = os.path.join(out_dir, pdb_name)
-        IMP.atom.write_pdb(rh, pdb_path)
+        write(params.mu_q[mixture_index], params.mu_t[mixture_index],
+              os.path.join(out_dir, pdb_name))
 
         mu_q = _vector_to_list(params.mu_q[mixture_index], 4)
         mu_t = _vector_to_list(params.mu_t[mixture_index], 3)
