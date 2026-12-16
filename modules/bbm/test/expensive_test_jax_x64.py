@@ -23,6 +23,7 @@ import bbm_jaxtests as jt  # noqa: E402
 
 
 class Tests(jt.JAXTests, jt.X64OnlyTests, jt.MonteCarloTests,
+            jt.WellGrooveTests, jt.X64WellGrooveTests,
             IMP.test.TestCase):
     X64 = True
     Q0_SKIP = 1e-6

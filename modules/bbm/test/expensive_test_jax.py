@@ -16,7 +16,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bbm_jaxtests as jt  # noqa: E402
 
 
-class Tests(jt.JAXTests, jt.MonteCarloTests, IMP.test.TestCase):
+class Tests(jt.JAXTests, jt.MonteCarloTests, jt.WellGrooveTests,
+            IMP.test.TestCase):
     X64 = False
     # float32 quaternion components carry ~1e-7 error; 1e-3 keeps a wide
     # margin around the sign flip at q0 = 0
@@ -36,12 +37,15 @@ class Tests(jt.JAXTests, jt.MonteCarloTests, IMP.test.TestCase):
            all pairs under JAX) runs and agrees with C++ afterwards"""
         if jt.jax is None:
             self.skipTest("No JAX support")
+        if not jt.HAS_IMP_JAX:
+            self.skipTest("IMP before IMP.jax cannot move rigid bodies "
+                          "in JAX Monte Carlo")
         m, mc, r, rbs, sf = jt.setup_mc(n_extra_copies=1, ev=True)
         with warnings.catch_warnings():
             # "No JAX support for close pairs, so using all possible pairs"
             warnings.simplefilter("ignore", IMP.JAXWarning)
             mc._optimize_jax(200)
-            ji = sf._get_jax(jt.IMP.jax.FreeSpace)
+            ji = jt.get_jax(sf)
         self.assertScore(sf.evaluate(False),
                          float(ji.score_func(ji.get_jax_model())),
                          self.NEAR_ATOL, self.RANDOM_RTOL)

@@ -1,5 +1,6 @@
 """@namespace IMP.bbm._jax_util
-   JAX implementation of GaussianVMFMixturePairRestraint.
+   JAX implementation of GaussianVMFMixturePairRestraint (with or without
+   the plateaued well) and of GaussianVMFMixtureGrooveRestraint.
 
    Only the rigid-body path of RigidInterface::get_pose_transform() is
    implemented. Each step mirrors a line of the C++ code; the constants
@@ -64,8 +65,9 @@ def _log_cosh(x):
     return ax + jnp.log1p(jnp.exp(-2.0 * ax)) - jnp.log(2.0)
 
 
-def get_restraint_score_function(r):
-    """Return score(jm) for a GaussianVMFMixturePairRestraint"""
+def _get_log_likelihood_function(r):
+    """Return L(jm), the log mixture density of every copy pair of a
+       GaussianVMFMixturePairRestraint (get_log_likelihood() in C++)"""
     m = r.get_model()
     ifaces = r.get_interfaces()
     for i, iface in enumerate(ifaces):
@@ -73,10 +75,6 @@ def get_restraint_score_function(r):
             raise NotImplementedError(
                 f"{r.get_name()}: copy pair {i} is not between two rigid "
                 "bodies; only the rigid-body path has a JAX implementation")
-    if r.get_has_well():
-        raise NotImplementedError(
-            f"{r.get_name()}: the plateaued well (set_well_depth) has no "
-            "JAX implementation")
 
     # position of each rigid body in jm['rigid_bodies'].quaternion
     rb_pis = [int(p) for p in IMP.core._jax_rigid._get_rigid_body_indexes(m)]
@@ -102,14 +100,11 @@ def get_restraint_score_function(r):
     sigma = np.array(r.get_sigma(), dtype=float)               # (3,)
     inv_var = 1.0 / (sigma * sigma + _EPS)
     kappa = r.get_kappa()
-    beta = r.get_beta()
-    log_pi = np.array(r.get_log_priors(), dtype=float)          # (P,)
-    logconst = r.get_log_constant()
 
     # get_pose for all copy pairs at once
     pose = jax.vmap(get_pose)
 
-    def score(jm):
+    def log_likelihood(jm):
         rbs = jm['rigid_bodies']
         q, t = pose(rbs.quaternion[rbi[:, 0]], jm['xyz'][pis[:, 0]],
                     rbs.quaternion[rbi[:, 1]], jm['xyz'][pis[:, 1]],
@@ -126,9 +121,94 @@ def get_restraint_score_function(r):
         # get_log_likelihood, including its safe_log clip
         dmax = jnp.max(d, axis=1)
         s = jnp.sum(w * jnp.exp(d - dmax[:, None]), axis=1)
-        L = dmax + jnp.log(jnp.maximum(_EPS, s))                # (P,)
+        return dmax + jnp.log(jnp.maximum(_EPS, s))              # (P,)
+
+    return log_likelihood
+
+
+def plateaued_well_energy(delta, depth, tail_fraction):
+    """get_plateaued_well_energy() of the C++ header, for an excess delta
+       over the best pose. Safe under jax.grad: the exponent of the unused
+       tail branch is clamped, so it never overflows (0 * inf = NaN in the
+       gradient of jnp.where)."""
+    d = jnp.maximum(delta, 0.0)
+    dt = tail_fraction * depth
+    a = depth - dt
+    excess = jnp.maximum(d - dt, 0.0)
+    return jnp.where(d <= dt, -depth + d, -a * jnp.exp(-excess / a))
+
+
+def _get_well_energy_function(r):
+    """Return E(jm), the plateaued-well energy of every copy pair of a
+       GaussianVMFMixturePairRestraint with a well (get_well_energies())"""
+    if not r.get_has_well():
+        raise ValueError(f"{r.get_name()} has no well")
+    log_likelihood = _get_log_likelihood_function(r)
+    log_peak = r.get_log_peak()
+    depth = r.get_well_depth()
+    tail_fraction = r.get_tail_fraction()
+
+    def energies(jm):
+        return plateaued_well_energy(log_peak - log_likelihood(jm), depth,
+                                     tail_fraction)
+
+    return energies
+
+
+def get_restraint_score_function(r):
+    """Return score(jm) for a GaussianVMFMixturePairRestraint"""
+    beta = r.get_beta()
+    log_pi = np.array(r.get_log_priors(), dtype=float)          # (P,)
+
+    if r.get_has_well():
+        # the well replaces log p_c by -E_c, and its energies are already
+        # relative to the unbound state (no normalizing constant)
+        energies = _get_well_energy_function(r)
+
+        def well_score(jm):
+            return -logsumexp(log_pi - beta * energies(jm)) / beta
+
+        return well_score
+
+    log_likelihood = _get_log_likelihood_function(r)
+    logconst = r.get_log_constant()
+
+    def score(jm):
         # unprotected_evaluate
-        logprob = logsumexp(log_pi + beta * L) / beta
+        logprob = logsumexp(log_pi + beta * log_likelihood(jm)) / beta
         return -(logconst + logprob)
+
+    return score
+
+
+# matches BBM_GROOVE_DEEP in GaussianVMFMixtureGrooveRestraint.h
+_GROOVE_DEEP = 30.0
+
+
+def get_groove_score_function(r):
+    """Return score(jm) for a GaussianVMFMixtureGrooveRestraint: minus the
+       sum over grooves of log Z_g, Z_g = 1 + sum_c (e^u_c - 1), u_c = -E_c,
+       with the two regimes of get_log_partitions() in C++"""
+    pairs = list(r.get_pair_restraints())
+    energy_fns = [_get_well_energy_function(p) for p in pairs]
+    groove = np.array(r.get_groove_indices(), dtype=int)         # (C,)
+    n = r.get_number_of_grooves()
+    # candidates per groove
+    count = np.bincount(groove, minlength=n).astype(float)
+
+    def score(jm):
+        e = jnp.concatenate([f(jm) for f in energy_fns])          # (C,)
+        u = jnp.maximum(-e, 0.0)
+        top = jnp.zeros(n).at[groove].max(-e)
+        # shallow: log1p(sum expm1(u)); u is clamped where unused, so that
+        # expm1 neither overflows nor gives an infinite gradient
+        u_shallow = jnp.minimum(u, _GROOVE_DEEP)
+        w_shallow = jnp.zeros(n).at[groove].add(jnp.expm1(u_shallow))
+        log_z_shallow = jnp.log1p(w_shallow)
+        # deep: top + log(sum e^(u - top) + (1 - m) e^-top)
+        w_deep = jnp.zeros(n).at[groove].add(jnp.exp(u - top[groove]))
+        log_z_deep = top + jnp.log(w_deep + (1.0 - count) * jnp.exp(-top))
+        log_z = jnp.where(top < _GROOVE_DEEP, log_z_shallow, log_z_deep)
+        return -jnp.sum(log_z)
 
     return score

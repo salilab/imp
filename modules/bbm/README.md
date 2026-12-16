@@ -228,14 +228,18 @@ Each pair restraint must have a distinct `label`; the output reports the groove 
 ## JAX support
 The C++ restraint has a [JAX](https://docs.jax.dev/) implementation, so a scoring function that contains it can be run by IMP's JAX machinery, for example `IMP.pmi.macros.ReplicaExchange(..., use_jax=True)`, and differentiated with `jax.grad` (the C++ restraint has no derivatives). It needs a recent IMP with JAX support and the `jax` package; `import IMP.bbm` works without JAX.
 
-- **Supported:** copy pairs between two rigid bodies (what PMI builds when each molecule is a rigid body), all `ambiguity` modes, any `beta`, and the restraint and PMI weights. The PMI wrapper needs no change.
-- **Not supported:** a copy pair whose selection is not exactly one rigid body on each side (e.g. flexible beads, or a selection spanning two rigid bodies); a restraint with a plateaued well (`set_well_depth`); and `GaussianVMFMixtureGrooveRestraint`. Asking for the JAX version of any of these raises `NotImplementedError`.
+- **Supported:** copy pairs between two rigid bodies (what PMI builds when each molecule is a rigid body), all `ambiguity` modes, any `beta`, the restraint and PMI weights, the plateaued well (`set_well_depth`, PMI `well=True`) and `GaussianVMFMixtureGrooveRestraint` (C++ and PMI). The PMI wrappers need no change. The well and groove scores stay finite and differentiable with `jax.grad` for any depth (tested to 800 kT, where $e^{u}$ itself overflows).
+- **Not supported:** a copy pair whose selection is not exactly one rigid body on each side (e.g. flexible beads, or a selection spanning two rigid bodies), alone or inside a groove restraint. Asking for the JAX version raises `NotImplementedError`.
+- **IMP versions:** works with IMP 2.24 (which needs `jax >= 0.4.36`) and with IMP releases that have `IMP.jax` (October 2026 on). On IMP 2.24 the JAX scores and gradients are available, but JAX Monte Carlo (`mc._optimize_jax`, `ReplicaExchange(use_jax=True)`) cannot move rigid bodies; use a later IMP for that.
 - **Precision:** JAX uses float32 unless told otherwise. Against the C++ restraint, on a two-site complex ($\kappa = 750$, $\sigma \approx 0.2$ Å, weight 10), the relative error in float32 was at most $8 \times 10^{-4}$ over poses near and far from the modes and along a Monte Carlo run; in float64 the two agree to $\sim 10^{-11}$. To use float64, call `jax.config.update("jax_enable_x64", True)` before anything else uses JAX. The JAX version normalizes the rigid-body quaternions and the C++ restraint uses them as stored, so the two agree only while the quaternions are unit length (IMP's movers keep them so).
 - **Speed:** under JAX, excluded volume (`IMP.container.ClosePairContainer`) scores *all* pairs of beads, so its cost grows with the square of the number of beads. In one test (Xeon w7-3455, RTX A4000) a Monte Carlo step with excluded volume and BBM took 0.77 / 0.38 / 0.23 ms (C++ / JAX on CPU / JAX on GPU) with 1386 beads, but 4.2 / 14.5 / 2.9 ms with 8316 beads. Measure on your own system before switching.
 
 ```python
 r = IMP.bbm.GaussianVMFMixturePairRestraint(m, iface, weights, mu_q, kappa, mu_t, sigma)
 print(r.evaluate(False), r._evaluate_jax())   # C++ and JAX scores
+r.set_well_depth(10.0)                         # the well is supported too
+groove = IMP.bbm.GaussianVMFMixtureGrooveRestraint(m, [r], [[0]])
+print(groove.evaluate(False), groove._evaluate_jax())
 
 rex = IMP.pmi.macros.ReplicaExchange(m, root_hier=root_hier, ..., use_jax=True)
 ```
