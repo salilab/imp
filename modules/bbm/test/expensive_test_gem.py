@@ -131,5 +131,112 @@ class GEMTests(IMP.test.TestCase):
                            float(gem.log_prob_history[0]))
 
 
+def _one_mode(n, q_scale, t_scale, seed=1):
+    """Poses around the identity rotation and the origin"""
+    rng = np.random.default_rng(seed)
+    q = np.array([1.0, 0, 0, 0]) + rng.normal(scale=q_scale, size=(n, 4))
+    q /= np.linalg.norm(q, axis=1)[:, None]
+    q *= np.where(q[:, :1] < 0, -1.0, 1.0)
+    t = rng.normal(scale=t_scale, size=(n, 3))
+    return np.hstack([q, t])
+
+
+@IMP.test.skipIf(tf is None, "No tensorflow")
+class BoundsTests(IMP.test.TestCase):
+    """kappa and sigma stay within their bounds through the fit"""
+
+    def _fit(self, data, kappa, sigma, maxiter=300):
+        with _quiet():
+            mm = ifc.GaussianVMFMixtureModel(n_components=1)
+            mm.init_dict({"weights": np.array([1.0]),
+                          "mu_q": np.array([[1.0, 0, 0, 0]]),
+                          "kappa": kappa,
+                          "mu_t": np.zeros((1, 3)),
+                          "sigma": np.full(3, sigma)})
+            mm.build()
+            gem = ifc.GeneralizedExpectationMaximization(
+                mm, data, out_prefix="unused", lr=0.5, lrq=0.01,
+                early_stop=False)
+            gem.run(maxiter=maxiter)
+        history = np.array([float(x) for x in gem.log_prob_history])
+        self.assertTrue(np.all(np.isfinite(history)))
+        p = mm.get_params()
+        tol = 1e-5
+        self.assertGreaterEqual(float(p["kappa"]), ifc.KAPPA_MIN * (1 - tol))
+        self.assertLessEqual(float(p["kappa"]), ifc.KAPPA_MAX * (1 + tol))
+        self.assertTrue(np.all(p["sigma"] >= ifc.SIGMA_MIN * (1 - tol)))
+        self.assertTrue(np.all(p["sigma"] <= ifc.SIGMA_MAX * (1 + tol)))
+        return p
+
+    def test_tight_poses_stop_at_the_narrow_bounds(self):
+        """Near-identical poses would drive sigma to 0 and kappa up
+        without limit"""
+        data = _one_mode(100, 1e-4, 1e-3)
+        p = self._fit(data, kappa=700.0, sigma=0.3)
+        self.assertAlmostEqual(float(p["kappa"]), ifc.KAPPA_MAX,
+                               delta=1e-2)
+        np.testing.assert_allclose(p["sigma"], ifc.SIGMA_MIN, rtol=1e-4)
+
+    def test_starting_on_the_bounds_stays_finite(self):
+        data = _one_mode(100, 1e-4, 1e-3)
+        p = self._fit(data, kappa=ifc.KAPPA_MAX, sigma=ifc.SIGMA_MIN,
+                      maxiter=50)
+        self.assertAlmostEqual(float(p["kappa"]), ifc.KAPPA_MAX,
+                               delta=1e-2)
+        data = _one_mode(100, 10.0, 500.0)
+        self._fit(data, kappa=ifc.KAPPA_MIN, sigma=ifc.SIGMA_MAX,
+                  maxiter=50)
+
+    def test_broad_poses_stop_at_the_wide_bounds(self):
+        """Translations spread over 500 A would drive sigma beyond
+        SIGMA_MAX; uniform rotations lower kappa (slowly: the likelihood
+        is flat in kappa near 0, and the lower bound is checked by
+        starting on it)"""
+        data = _one_mode(200, 10.0, 500.0)
+        p = self._fit(data, kappa=1.0, sigma=80.0)
+        self.assertLess(float(p["kappa"]), 1.0)
+        np.testing.assert_allclose(p["sigma"], ifc.SIGMA_MAX, rtol=1e-4)
+
+
+@IMP.test.skipIf(tf is None, "No tensorflow")
+class SmallClusterTests(IMP.test.TestCase):
+    """Clusters of fewer than 2 poses give finite starting parameters"""
+
+    def _check(self, mm):
+        p = mm.get_params()
+        for v in p.values():
+            self.assertTrue(np.all(np.isfinite(v)))
+        self.assertTrue(np.all(p["sigma"] >= ifc.SIGMA_MIN * (1 - 1e-5)))
+
+    def test_dbscan_singletons(self):
+        # 6 distinct poses and an eps below every distance: with
+        # min_samples=1 every pose is a cluster of its own
+        data = np.array([np.concatenate([_quaternion([0, 0, 1], 0.4 * i),
+                                         [30.0 * i, 0.0, 0.0]])
+                         for i in range(6)])
+        mm = ifc.GaussianVMFMixtureModel()
+        with _quiet():
+            mm.init_dbscan(data=data, eps=1e-6, min_samples=1)
+        self.assertEqual(mm.n_components, 6)
+        self._check(mm)
+        np.testing.assert_allclose(mm.get_params()["sigma"],
+                                   ifc.SIGMA_MIN, rtol=1e-5)
+
+    def test_kmeans_singleton(self):
+        # two groups of 30 and one outlier: 3 clusters, one a singleton
+        a = _one_mode(30, 0.01, 1.0, seed=2)
+        b = _one_mode(30, 0.01, 1.0, seed=3)
+        b[:, 4] += 40.0
+        c = _one_mode(1, 0.01, 1.0, seed=4)
+        c[:, 5] += 200.0
+        data = np.vstack([a, b, c])
+        mm = ifc.GaussianVMFMixtureModel(n_components=3)
+        with _quiet():
+            mm.init_kmeans(data, n_init=10, random_state=0)
+        self._check(mm)
+        # the spread comes from the two real clusters
+        self.assertGreater(float(np.min(mm.get_params()["sigma"])), 0.5)
+
+
 if __name__ == "__main__":
     IMP.test.main()

@@ -573,6 +573,32 @@ class PMITests(IMP.test.TestCase):
         self.assertEqual(len(set(keys)), 6)
 
     @IMP.test.skipIf(tf is None, "No tensorflow")
+    def test_flexible_only_selection_is_rejected(self):
+        """A selection made only of flexible beads has no particles for
+        the restraint"""
+        m = IMP.Model()
+        with _quiet():
+            s = IMP.pmi.topology.System(m)
+            st = s.create_state()
+            seqs = IMP.pmi.topology.Sequences(
+                os.path.join(_DATA, "sequences.fa"))
+            alpha = st.create_molecule("alpha", sequence=seqs["alpha"],
+                                       chain_id="A")
+            alpha.add_representation(resolutions=[10])
+            beta = st.create_molecule("beta", sequence=seqs["beta"],
+                                      chain_id="B")
+            b_st = beta.add_structure(
+                os.path.join(_DATA, "1gp2-beta.pdb"), chain_id="B")
+            beta.add_representation(b_st, resolutions=[1])
+            root_hier = s.build()
+            IMP.pmi.dof.DegreesOfFreedom(m).create_rigid_body(beta)
+        with self.assertRaisesRegex(ValueError, "no rigid-body particles"):
+            IMP.bbm.restraints.GaussianVMFMixturePairRestraint(
+                root_hier=root_hier, selection1="alpha",
+                selection2="beta", params=self._params(),
+                ambiguity="single", label="flexible")
+
+    @IMP.test.skipIf(tf is None, "No tensorflow")
     def test_groove_needs_wells(self):
         self.assertRaises(
             ValueError, IMP.bbm.restraints.GaussianVMFMixtureGrooveRestraint,
