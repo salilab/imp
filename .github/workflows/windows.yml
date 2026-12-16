@@ -10,7 +10,7 @@ jobs:
         include:
         - os: windows-latest
           python-version: "3.13"
-          cxxflags: "/DBOOST_ALL_DYN_LINK /EHsc /D_HDF5USEDLL_ /DH5_BUILT_AS_DYNAMIC_LIB /DWIN32 /DGSL_DLL /bigobj"
+          cxxflags: "/DBOOST_ALL_DYN_LINK /EHsc /D_HDF5USEDLL_ /DH5_BUILT_AS_DYNAMIC_LIB /DWIN32 /DGSL_DLL /bigobj /DBOOST_ZLIB_BINARY=kernel32"
           # test_analysis_rmsd needs the PMI input files we can't check out
           skiptests: "expensive|medium|IMP\\.modeller\\-|IMP\\.pmi\\-test_analysis_rmsd"
           show_build: Release
@@ -59,7 +59,8 @@ jobs:
         run: |
           mkdir build
           cd build
-          cmake .. -G Ninja -DCMAKE_BUILD_TYPE="${{ matrix.cmake_build }}" -DCMAKE_CXX_FLAGS="${{ matrix.cxxflags }}" -DCMAKE_PREFIX_PATH="%CONDA_PREFIX%\Library" -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache -DIMP_TIMEOUT_FACTOR=4 -DIMP_MAX_CHECKS="${{ matrix.max_checks }}" -DIMP_MAX_LOG="${{ matrix.max_log }}" || exit /b 1
+          cmake .. -G Ninja -DCMAKE_BUILD_TYPE="${{ matrix.cmake_build }}" -DCMAKE_CXX_FLAGS="${{ matrix.cxxflags }}" -DCMAKE_PREFIX_PATH="%CONDA_PREFIX%\Library" -DCMAKE_IGNORE_PREFIX_PATH="C:/Strawberry/c;C:/Strawberry/perl" -DCGAL_DIR="%CONDA_PREFIX%\Library\lib\cmake\CGAL" -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache -DIMP_TIMEOUT_FACTOR=4 -DIMP_MAX_CHECKS="${{ matrix.max_checks }}" -DIMP_MAX_LOG="${{ matrix.max_log }}" || exit /b 1
+          findstr /B /C:"jpeg_LIBRARY:" /C:"LIBJPEG_INCLUDE_DIR:" /C:"CGAL_DIR:" CMakeCache.txt
           ninja -k 0 -j 2
       - name: Test IMP
         if: matrix.cmake_build != 'Debug'
