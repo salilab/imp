@@ -203,7 +203,7 @@ P_SMALLK = dict(weights=np.array([0.5, 0.5]),
                 mu_t=np.array([[0., 0., 0.], [3., 3., 3.]]),
                 sigma=np.array([2.0, 2.0, 2.0]))
 
-# kappa >= 750: Hankel-expansion branch of safe_log_bessel_i
+# kappa >= 700: Hankel-expansion branch of safe_log_bessel_i
 P_BIGK = dict(weights=np.array([1.0]),
               mu_q=np.array([_normalize([1, 0, 0, 0])]),
               kappa=1000.0,
@@ -246,7 +246,11 @@ def safe_log(x):
 
 
 def log_constant(P):
-    """logconst_ as computed in GaussianVMFMixturePairRestraint::init()"""
+    """logconst_ as computed in GaussianVMFMixturePairRestraint::init()
+
+       log I_1 comes from IMP.bbm.safe_log_bessel_i itself, so this does
+       not check that function (test_safe_log_bessel_i.py does).
+    """
     return (safe_log(P["kappa"]) - 3.5 * np.log(2 * np.pi)
             - IMP.bbm.safe_log_bessel_i(float(P["kappa"]))
             - np.sum(safe_log(P["sigma"])))

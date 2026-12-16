@@ -8,7 +8,9 @@ out), and that a full run increases the log likelihood and converges.
 """
 
 import contextlib
+import math
 import os
+import sys
 
 import numpy as np
 try:
@@ -18,6 +20,9 @@ except ImportError:
 import IMP.test
 if tf:
     import IMP.bbm.interface_cluster as ifc
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bbm_testutil as tu  # noqa: E402
 
 
 def _quaternion(axis, angle):
@@ -166,6 +171,11 @@ class BoundsTests(IMP.test.TestCase):
         self.assertLessEqual(float(p["kappa"]), ifc.KAPPA_MAX * (1 + tol))
         self.assertTrue(np.all(p["sigma"] >= ifc.SIGMA_MIN * (1 - tol)))
         self.assertTrue(np.all(p["sigma"] <= ifc.SIGMA_MAX * (1 + tol)))
+        # the C++ restraint accepts and scores the fitted parameters
+        m, iface, _, _, _, _ = tu.make_rigid_pair(tu.MODEL_PDBS[0])
+        r = tu.make_restraint(m, iface, p)
+        self.assertTrue(math.isfinite(r.get_log_constant()))
+        self.assertTrue(math.isfinite(r.unprotected_evaluate(None)))
         return p
 
     def test_tight_poses_stop_at_the_narrow_bounds(self):
@@ -176,6 +186,23 @@ class BoundsTests(IMP.test.TestCase):
         self.assertAlmostEqual(float(p["kappa"]), ifc.KAPPA_MAX,
                                delta=1e-2)
         np.testing.assert_allclose(p["sigma"], ifc.SIGMA_MIN, rtol=1e-4)
+
+    def test_cpp_accepts_every_fitted_kappa(self):
+        """The C++ restraint scores any kappa GEM can return
+
+        The tight fits above end at exactly KAPPA_MAX in float32, but a fit
+        can stop anywhere below it; boost's I_1 overflows just below 714.
+        """
+        m, iface, _, _, _, _ = tu.make_rigid_pair(tu.MODEL_PDBS[0])
+        below = float(np.nextafter(np.float32(ifc.KAPPA_MAX), np.float32(0)))
+        kappas = list(np.linspace(ifc.KAPPA_MIN, ifc.KAPPA_MAX, 76))
+        for kappa in kappas + [713.99, 714.0, 730.0, below]:
+            p = dict(tu.P_TIGHT, kappa=float(kappa))
+            r = tu.make_restraint(m, iface, p)
+            self.assertTrue(math.isfinite(r.get_log_constant()),
+                            msg="kappa = %r" % kappa)
+            self.assertTrue(math.isfinite(r.unprotected_evaluate(None)),
+                            msg="kappa = %r" % kappa)
 
     def test_starting_on_the_bounds_stays_finite(self):
         data = _one_mode(100, 1e-4, 1e-3)

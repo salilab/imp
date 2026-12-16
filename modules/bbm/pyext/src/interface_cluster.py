@@ -68,7 +68,9 @@ CHECK_TOL = 1e-5
 
 # limits for kappa and sigma
 KAPPA_MIN = IMP.bbm.BESSEL_I_XMIN
-KAPPA_MAX = IMP.bbm.BESSEL_I_XMAX
+# above BESSEL_I_XMAX (700) safe_log_bessel_i uses the Hankel expansion,
+# which stays accurate, so GEM may fit kappa up to 750
+KAPPA_MAX = 750.0
 
 SIGMA_MIN = 0.1
 SIGMA_MAX = 100.0

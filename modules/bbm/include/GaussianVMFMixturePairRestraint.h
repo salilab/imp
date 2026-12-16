@@ -21,7 +21,9 @@ IMPBBM_BEGIN_NAMESPACE
 const double EPS = 1e-9;
 
 const double BESSEL_I_XMIN = 0.1;
-const double BESSEL_I_XMAX = 750.0;
+//! log I_1 switches from boost to the Hankel expansion here; boost's
+//! cyl_bessel_i(1, x) overflows a double just below x = 714
+const double BESSEL_I_XMAX = 700.0;
 
 //! Standard-state volume (A^3) of one molecule at 1 M, 1 / (N_A * 1e-27)
 const double BBM_STANDARD_VOLUME = 1660.5390666;
@@ -261,20 +263,20 @@ inline double log_cosh(const double x) {
 
 inline double safe_log_bessel_i(const double x) {
     if (x <= BESSEL_I_XMIN) {
-        return safe_log(x) - std::log(2.0);
+        // I_1(x) = (x/2) (1 + x^2/8 + ...)
+        return safe_log(x) - std::log(2.0) + 0.125 * x * x;
     
     } else if (BESSEL_I_XMIN < x && x < BESSEL_I_XMAX) {
         return safe_log(boost::math::cyl_bessel_i(1, x));
     
     } else {
 
-        // n = 0,1,2 terms Hankel expansion:
-        // taken from https://dlmf.nist.gov/10.41
+        // n = 0,1,2 terms Hankel expansion for nu = 1 (mu = 4):
+        // taken from https://dlmf.nist.gov/10.40.1
         double hankel_sum = 1.0 
-                            + 0.375/x
+                            - 0.375/x
                             - 0.1171875/(x*x);
-                            // + 0.1025390625/(x*x*x)
-                            // - 0.144195556640625/(x*x*x*x)
+                            // - 0.1025390625/(x*x*x)
         
         double result = -0.5 * std::log(2*algebra::PI) 
                         + x - 0.5 * safe_log(x)

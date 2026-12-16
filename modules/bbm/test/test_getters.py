@@ -134,14 +134,14 @@ class Tests(IMP.test.TestCase):
 
     def test_log_constant(self):
         """get_log_constant() is the formula of init(), and agrees with
-           scipy's Bessel function in the exact-Bessel branch"""
+           scipy's Bessel function in every branch of safe_log_bessel_i"""
         m, iface, _, _, _, _ = tu.make_rigid_pair(tu.MODEL_PDBS[0])
         for name, P in tu.PARAMETER_SETS.items():
             r = tu.make_restraint(m, iface, P)
             self.assertAlmostEqual(r.get_log_constant(), tu.log_constant(P),
                                    delta=1e-12, msg=name)
             k = P["kappa"]
-            if ive is not None and 0.1 < k < 750:
+            if ive is not None:
                 exact = (np.log(k) - 3.5 * np.log(2 * np.pi)
                          - (np.log(ive(1, k)) + k)
                          - np.sum(np.log(P["sigma"])))

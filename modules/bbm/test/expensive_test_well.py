@@ -460,9 +460,15 @@ class PMITests(IMP.test.TestCase):
         match alpha and beta (as in expensive_test_ambiguity)"""
         if getattr(PMITests, "_cached_params", None) is not None:
             return PMITests._cached_params
+        p = self._params_for(self._side("alpha"), self._side("beta"))
+        PMITests._cached_params = p
+        return p
+
+    def _params_for(self, ps0, ps1):
+        """mm_params.pkl, with the stored sequences and reference made to
+        match the particles ps0 and ps1"""
         p = IMP.bbm.restraints.GaussianVMFMixtureParameters.from_file(
             self.get_input_file_name("mm_params.pkl"))
-        ps0, ps1 = self._side("alpha"), self._side("beta")
         p._seq_0 = p.seq_0 = ifc.get_residue_sequence(ps0)
         p._seq_1 = p.seq_1 = ifc.get_residue_sequence(ps1)
         p._bead_layout_0 = p.bead_layout_0 = ifc.get_bead_layout(ps0)
@@ -473,8 +479,40 @@ class PMITests(IMP.test.TestCase):
         p.ref_indices_1 = list(range(7))
         if not hasattr(p, "_mle_pose"):
             p._mle_pose = None
-        PMITests._cached_params = p
         return p
+
+    def _small_system(self, n_alpha, n_beta):
+        """A new system with n_alpha copies of alpha and n_beta of beta,
+        each a rigid body. The model is kept on self."""
+        self._small_model = m = IMP.Model()
+        with _quiet():
+            s = IMP.pmi.topology.System(m)
+            st = s.create_state()
+            seqs = IMP.pmi.topology.Sequences(
+                os.path.join(_DATA, "sequences.fa"))
+            mols = []
+            for name, chains, n in (("alpha", "ACD", n_alpha),
+                                    ("beta", "BEF", n_beta)):
+                if n == 0:
+                    continue
+                mol = st.create_molecule(name, sequence=seqs[name],
+                                         chain_id=chains[0])
+                pdb_st = mol.add_structure(
+                    os.path.join(_DATA, "1gp2-%s.pdb" % name),
+                    chain_id=chains[0])
+                mol.add_representation(pdb_st, resolutions=[1])
+                mols += [mol] + [mol.create_clone(c)
+                                 for c in chains[1:n]]
+            root_hier = s.build()
+            dof = IMP.pmi.dof.DegreesOfFreedom(m)
+            for mol in mols:
+                dof.create_rigid_body(mol)
+        return root_hier
+
+    def _rigid(self, root_hier, **kw):
+        ps = IMP.atom.Selection(root_hier, resolution=1,
+                                **kw).get_selected_particles()
+        return [p for p in ps if IMP.core.RigidMember.get_is_setup(p)]
 
     def _pair(self, **kw):
         kw.setdefault("ambiguity", "single")
@@ -555,28 +593,59 @@ class PMITests(IMP.test.TestCase):
     def test_identical_groups_are_scored_once(self):
         """ambiguity="all" with one copy of each species, or two copies
         of a species with itself, drives one interface, not two"""
-        r = self._pair(ambiguity="all", label="dedup")
-        r.copy_pairs = [(0, 0)]
-        groups = r._group_pairs("alpha", "beta", [0], [0])
-        self.assertEqual(len(groups), 1)
-        r._self_pair = True
-        r.copy_pairs = [(0, 1), (1, 0)]
-        groups = r._group_pairs("alpha", "alpha", [0, 1], [0, 1])
-        self.assertEqual(len(groups), 1)
-        self.assertEqual(groups[0][1], [0, 1])
+        hetero = self._small_system(1, 1)
+        params = self._params_for(self._rigid(hetero, molecule="alpha"),
+                                  self._rigid(hetero, molecule="beta"))
+        r = IMP.bbm.restraints.GaussianVMFMixturePairRestraint(
+            root_hier=hetero, selection1="alpha", selection2="beta",
+            params=params, ambiguity="all", label="dedup_ab")
+        self.assertEqual(r.copy_pairs, [(0, 0)])
+        self._check_one_group(r)
+
+        homo = self._small_system(2, 0)
+        ps = self._rigid(homo, molecule="alpha", copy_index=0)
+        r = IMP.bbm.restraints.GaussianVMFMixturePairRestraint(
+            root_hier=homo, selection1="alpha", selection2="alpha",
+            params=self._params_for(ps, ps), ambiguity="all",
+            label="dedup_aa")
+        self.assertTrue(r._self_pair)
+        self.assertEqual(r.copy_pairs, [(0, 1), (1, 0)])
+        self._check_one_group(r)
+        self.assertEqual(r.pair_groups[0][1], [0, 1])
+
+    def _check_one_group(self, r):
+        self.assertEqual(len(r.pair_groups), 1)
+        self.assertEqual(len(r._restraints), 1)
+        self.assertEqual(r.group_weight, 1.0)
+        score = r.evaluate()
+        self.assertTrue(math.isfinite(score))
+        self.assertAlmostEqual(
+            score, r._restraints[0].unprotected_evaluate(None), delta=1e-9)
 
     @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_two_domains_of_one_molecule_are_not_a_self_pair(self):
         """Different particles on the two sides: both sides grouped, with
         keys that tell them apart"""
-        r = self._pair(ambiguity="all", label="domains")
+        sel1, sel2 = (1, 100, "alpha"), (200, 300, "alpha")
+        params = self._params_for(
+            self._rigid(self.root_hier, molecule="alpha", copy_index=0,
+                        residue_indexes=range(1, 101)),
+            self._rigid(self.root_hier, molecule="alpha", copy_index=0,
+                        residue_indexes=range(200, 301)))
+        r = IMP.bbm.restraints.GaussianVMFMixturePairRestraint(
+            root_hier=self.root_hier, selection1=sel1, selection2=sel2,
+            params=params, ambiguity="all", label="domains")
         self.assertFalse(r._self_pair)
-        r.copy_pairs = list(itertools.product(range(3), range(3)))
-        groups = r._group_pairs((1, 100, "alpha"), (200, 300, "alpha"),
-                                [0, 1, 2], [0, 1, 2])
-        keys = [k for k, _ in groups]
-        self.assertEqual(len(keys), 6)
-        self.assertEqual(len(set(keys)), 6)
+        # the two domains of one copy are a candidate pair too
+        self.assertEqual(sorted(r.copy_pairs),
+                         list(itertools.product(range(3), range(3))))
+        keys = [k for k, _ in r.pair_groups]
+        self.assertEqual(sorted(keys),
+                         ["alpha.s%d.%d" % (s, c)
+                          for s in (1, 2) for c in range(3)])
+        self.assertEqual(len(r._restraints), 6)
+        self.assertEqual(r.group_weight, 0.5)
+        self.assertTrue(math.isfinite(r.evaluate()))
 
     @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_flexible_only_selection_is_rejected(self):

@@ -192,7 +192,7 @@ class Tests(IMP.test.TestCase):
         self._check_numpy(tu.P_ZEROW)
 
     def test_bessel_branches(self):
-        """Small (kappa <= 0.1) and large (kappa >= 750) kappa match NumPy"""
+        """Small (kappa <= 0.1) and large (kappa >= 700) kappa match NumPy"""
         self._check_numpy(tu.P_SMALLK)
         self._check_numpy(tu.P_BIGK)
 

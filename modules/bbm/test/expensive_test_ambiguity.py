@@ -638,12 +638,37 @@ class EnumerationTests(IMP.test.TestCase):
 
     def test_self_pair_with_one_copy_is_rejected(self):
         """A-A needs two copies to have any candidate pair at all"""
-        self.assertRaises(
-            ValueError,
-            IMP.bbm.restraints.GaussianVMFMixturePairRestraint,
-            root_hier=self.root_hier, selection1="alpha",
-            selection2="alpha", params=self._params("alpha", "alpha"),
-            ambiguity="explicit", label="bad")
+        params = self._params("alpha", "alpha")
+        lo, hi = IMP.bbm.restraints.GaussianVMFMixturePairRestraint \
+            ._get_residue_range(self.root_hier, "alpha")
+        # one named copy with itself
+        with self.assertRaisesRegex(ValueError, "No candidate copy pairs"):
+            IMP.bbm.restraints.GaussianVMFMixturePairRestraint(
+                root_hier=self.root_hier, selection1=(lo, hi, "alpha", 0),
+                selection2=(lo, hi, "alpha", 0), params=params,
+                ambiguity="explicit", label="bad")
+        # a species with a single copy, in every mode
+        m = IMP.Model()
+        with _quiet():
+            s = IMP.pmi.topology.System(m)
+            st = s.create_state()
+            seqs = IMP.pmi.topology.Sequences(
+                os.path.join(_DATA, "sequences.fa"))
+            alpha = st.create_molecule("alpha", sequence=seqs["alpha"],
+                                       chain_id="A")
+            a_st = alpha.add_structure(
+                os.path.join(_DATA, "1gp2-alpha.pdb"), chain_id="A")
+            alpha.add_representation(a_st, resolutions=[1])
+            root_hier = s.build()
+            IMP.pmi.dof.DegreesOfFreedom(m).create_rigid_body(alpha)
+        for ambiguity in ("explicit", "single", "all"):
+            with self.subTest(ambiguity=ambiguity):
+                with self.assertRaisesRegex(ValueError,
+                                            "No candidate copy pairs"):
+                    IMP.bbm.restraints.GaussianVMFMixturePairRestraint(
+                        root_hier=root_hier, selection1="alpha",
+                        selection2="alpha", params=params,
+                        ambiguity=ambiguity, label="bad_" + ambiguity)
 
     # -- ambiguity modes ----------------------------------------------
     def test_ambiguity_all_saturates_the_scarcer_species(self):

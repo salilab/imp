@@ -259,14 +259,14 @@ $$
 \log\cosh(x) = |x| + \log\!\left(1 + e^{-2|x|}\right) - \log 2,
 $$
 
-which is exact at $x = 0$ and approaches $|x| - \log 2$ smoothly for large $|x|$. Third, to prevent underflow at small $\kappa$ and overflow at large $\kappa$ when evaluating $\log I_1(\kappa)$, we use the small-argument limit for $\kappa \le 0.1$, direct evaluation for $0.1 < \kappa < 750$, and the Hankel asymptotic expansion (Abramowitz & Stegun, 1964) for $\kappa \ge 750$:
+which is exact at $x = 0$ and approaches $|x| - \log 2$ smoothly for large $|x|$. Third, to prevent underflow at small $\kappa$ and overflow at large $\kappa$ when evaluating $\log I_1(\kappa)$, we use the small-argument series for $\kappa \le 0.1$, direct evaluation for $0.1 < \kappa < 700$, and the Hankel asymptotic expansion (Abramowitz & Stegun, 1964) for $\kappa \ge 700$:
 
 $$
-I_1(\kappa) \approx \frac{\kappa}{2}, \qquad \kappa \le 0.1,
+\log I_1(\kappa) \approx \log\frac{\kappa}{2} + \frac{\kappa^2}{8}, \qquad \kappa \le 0.1,
 $$
 
 $$
-\log I_1(\kappa) \approx \kappa - \frac{1}{2}\log(2\pi\kappa) + \log\!\left(1 + \frac{3}{8\kappa} - \frac{15}{128\kappa^2}\right), \qquad \kappa \ge 750.
+\log I_1(\kappa) \approx \kappa - \frac{1}{2}\log(2\pi\kappa) + \log\!\left(1 - \frac{3}{8\kappa} - \frac{15}{128\kappa^2}\right), \qquad \kappa \ge 700.
 $$
 
 Fourth, mixture and copy-pair log-sum-exp reductions factor out the maximum exponent $d_{\max} = \max_k d_k$:
