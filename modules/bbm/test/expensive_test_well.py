@@ -23,11 +23,15 @@ import math
 import os
 
 import numpy as np
-import scipy.special
 try:
     import tensorflow as tf
 except ImportError:
     tf = None
+try:
+    import scipy.special
+    import sklearn
+except ImportError:
+    scipy = sklearn = None
 
 import IMP
 import IMP.algebra
@@ -37,7 +41,9 @@ import IMP.test
 import IMP.pmi.topology
 import IMP.pmi.dof
 
-if tf:
+# interface_cluster needs sklearn; scipy computes reference values
+HAS_DEPS = tf is not None and scipy is not None and sklearn is not None
+if HAS_DEPS:
     import IMP.bbm
     import IMP.bbm.interface_cluster as ifc
     import IMP.bbm.restraints
@@ -68,8 +74,8 @@ class WellTests(IMP.test.TestCase):
         # the reference surfaces are slow to compute: once for all tests
         super().setUpClass()
         # All tests are skipped (and ifc is not present)
-        # if tensorflow is not available
-        if not tf:
+        # if tensorflow, scipy or sklearn is not available
+        if not HAS_DEPS:
             return
         t = WellTests("test_energy_shape")
         ref = t.get_input_file_name("1gp2_alpha_beta_model_ref.pdb")
@@ -112,7 +118,7 @@ class WellTests(IMP.test.TestCase):
         return IMP.bbm.GaussianVMFMixturePairRestraint(
             self.m_ref, iface, p.weights, p.mu_q, p.kappa, p.mu_t, p.sigma)
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_default_is_the_original_restraint(self):
         """No well unless asked, and clear_well() restores the original
         score bit for bit"""
@@ -126,7 +132,7 @@ class WellTests(IMP.test.TestCase):
         r.clear_well()
         self.assertEqual(r.unprotected_evaluate(None), s0)
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_energy_shape(self):
         """-eps at the bottom, C1 at the switch, monotone, 0 far away"""
         f = IMP.bbm.get_plateaued_well_energy
@@ -148,7 +154,7 @@ class WellTests(IMP.test.TestCase):
             self.assertTrue(np.all(e <= 0))
             self.assertAlmostEqual(e[-1], 0.0, delta=1e-6)
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_inside_the_well_is_the_original_shifted(self):
         """Within the well the score differs from the original by one
         constant, -eps - u_min; beyond it follows the tail"""
@@ -174,7 +180,7 @@ class WellTests(IMP.test.TestCase):
         # and far from the mode nothing is left
         self.assertAlmostEqual(well, 0.0, delta=1e-6)
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_geometric_depth_single_mode(self):
         """ln Z_site = ln[(2 pi)^1.5 prod sigma] + ln[2 I1(k) / (k cosh k)]"""
         iface = self._iface()
@@ -190,7 +196,7 @@ class WellTests(IMP.test.TestCase):
             self.assertAlmostEqual(r.get_geometric_depth(),
                                    math.log(V0) - ln_t - ln_r, delta=1e-6)
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_rotation_fraction_by_sampling(self):
         """The orientation part of Z_site is the fraction of rotation
         space in the well: checked against uniform random rotations"""
@@ -209,7 +215,7 @@ class WellTests(IMP.test.TestCase):
         self.assertAlmostEqual(r.get_log_site_volume() - ln_t,
                                math.log(frac), delta=0.02)
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_kd_shifts_the_geometric_depth(self):
         r = self._original(self._iface())
         g = r.get_geometric_depth()
@@ -218,7 +224,7 @@ class WellTests(IMP.test.TestCase):
             self.assertAlmostEqual(r.get_depth_from_kd(kd) - g,
                                    -math.log(kd), delta=1e-9)
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_narrower_modes_are_deeper(self):
         iface = self._iface()
         broad = self._fitted([iface], (0, 0, 0), (6, 6, 6), 10.0)
@@ -226,7 +232,7 @@ class WellTests(IMP.test.TestCase):
         self.assertGreater(narrow.get_geometric_depth(),
                            broad.get_geometric_depth())
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_copy_pairs_marginalize_the_wells(self):
         """Two candidate pairs: -log sum pi_c exp(-E_c), and the docked
         pair takes the probability"""
@@ -248,7 +254,7 @@ class WellTests(IMP.test.TestCase):
         self.assertAlmostEqual(sum(prob), 1.0, delta=1e-12)
         self.assertGreater(prob[0], 0.999)
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_bad_settings_are_rejected(self):
         if not _usage_checks():
             self.skipTest("usage checks are off in this build")
@@ -286,7 +292,7 @@ class GrooveTests(IMP.test.TestCase):
         return IMP.bbm.GaussianVMFMixtureGrooveRestraint(
             self.w.m_ref, rs, grooves)
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_one_candidate_per_groove_is_the_sum_of_wells(self):
         rs = [self._pair(0.0), self._pair(3.0), self._pair(30.0)]
         g = self._groove(rs, [[0], [1], [2]])
@@ -295,7 +301,7 @@ class GrooveTests(IMP.test.TestCase):
         self.assertAlmostEqual(g.unprotected_evaluate(None), sum(e),
                                delta=1e-9)
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_two_motifs_compete_for_one_groove(self):
         """Both docked: -log(1 + 2(e^eps - 1)) ~ -eps - log 2, not -2 eps"""
         eps = 10.0
@@ -311,7 +317,7 @@ class GrooveTests(IMP.test.TestCase):
         self.assertAlmostEqual(shared.unprotected_evaluate(None),
                                -eps - math.log(2.0), delta=1e-4)
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_far_candidates_do_not_count(self):
         docked, far = self._pair(0.0), self._pair(60.0)
         alone = self._groove([docked], [[0]])
@@ -319,7 +325,7 @@ class GrooveTests(IMP.test.TestCase):
         self.assertAlmostEqual(both.unprotected_evaluate(None),
                                alone.unprotected_evaluate(None), delta=1e-6)
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_occupancies(self):
         rs = [self._pair(0.0), self._pair(2.0), self._pair(60.0)]
         g = self._groove(rs, [[0], [0], [1]])
@@ -333,7 +339,7 @@ class GrooveTests(IMP.test.TestCase):
         # the better-docked candidate holds the groove
         self.assertGreater(occ[0], occ[1])
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_deep_wells_stay_finite(self):
         eps = 800.0
         rs = [self._pair(0.0, eps) for _ in range(3)]
@@ -341,7 +347,7 @@ class GrooveTests(IMP.test.TestCase):
         self.assertAlmostEqual(g.unprotected_evaluate(None),
                                -eps - math.log(3.0), delta=1e-6)
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_deep_well_occupancies_stay_finite(self):
         """e^-E_c overflows for eps > 709; the occupancies must not"""
         eps = 800.0
@@ -357,7 +363,7 @@ class GrooveTests(IMP.test.TestCase):
         self.assertLess(groove[1], 1e-3)
         self.assertAlmostEqual(occ[3], groove[1], delta=1e-15)
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_both_regimes_agree(self):
         """The direct sum (shallow) and the shifted sum (deep) meet at the
         switch depth"""
@@ -375,7 +381,7 @@ class GrooveTests(IMP.test.TestCase):
             for x, y in zip(occ, w / (1.0 + w.sum())):
                 self.assertAlmostEqual(x, y, delta=1e-12)
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_many_far_candidates_score_zero(self):
         """No positive scores from rounding when several candidates share a
         groove far from all of them"""
@@ -386,7 +392,7 @@ class GrooveTests(IMP.test.TestCase):
             self.assertLessEqual(s, 0.0)
             self.assertAlmostEqual(s, 0.0, delta=1e-12)
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_getters(self):
         rs = [self._pair(0.0), self._pair(1.0)]
         g = self._groove(rs, [[5], [2]])
@@ -394,7 +400,7 @@ class GrooveTests(IMP.test.TestCase):
         self.assertEqual([r.get_name() for r in g.get_pair_restraints()],
                          [r.get_name() for r in rs])
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_inputs_cover_every_pair(self):
         rs = [self._pair(0.0), self._pair(1.0)]
         g = self._groove(rs, [[0], [1]])
@@ -403,7 +409,7 @@ class GrooveTests(IMP.test.TestCase):
             self.assertTrue(set(o.get_name() for o in r.get_inputs())
                             <= inputs)
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_bad_input_is_rejected(self):
         if not _usage_checks():
             self.skipTest("usage checks are off in this build")
@@ -476,13 +482,13 @@ class PMITests(IMP.test.TestCase):
             root_hier=self.root_hier, selection1="alpha",
             selection2="beta", params=self._params(), **kw)
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_default_has_no_well(self):
         r = self._pair(label="plain")
         self.assertIsNone(r.well_depth)
         self.assertFalse(any(x.get_has_well() for x in r._restraints))
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_depth_options(self):
         geo = self._pair(well=True, label="geo")
         g = geo._restraints[0].get_geometric_depth()
@@ -498,14 +504,14 @@ class PMITests(IMP.test.TestCase):
         # a well score is never positive
         self.assertLessEqual(geo.evaluate(), 0.0)
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_depth_options_are_checked(self):
         self.assertRaises(ValueError, self._pair, kd=1e-6, label="x1")
         self.assertRaises(ValueError, self._pair, depth=5.0, label="x2")
         self.assertRaises(ValueError, self._pair, well=True, kd=1e-6,
                           depth=5.0, label="x3")
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_groove_restraint(self):
         """alpha motifs on beta grooves: 2 grooves, shared by two
         restraints that select the same beta particles"""
@@ -529,7 +535,7 @@ class PMITests(IMP.test.TestCase):
                                delta=1e-6)
         self.assertLessEqual(float(out["_TotalScore"]), 0.0)
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_groove_labels_must_differ(self):
         a = self._pair(well=True, depth=6.0, label="same")
         b = self._pair(well=True, depth=6.0, label="same")
@@ -537,7 +543,7 @@ class PMITests(IMP.test.TestCase):
             ValueError, IMP.bbm.restraints.GaussianVMFMixtureGrooveRestraint,
             [a, b])
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_named_copy_with_ambiguity_is_rejected(self):
         self.assertRaises(
             ValueError, IMP.bbm.restraints.GaussianVMFMixturePairRestraint,
@@ -545,7 +551,7 @@ class PMITests(IMP.test.TestCase):
             selection2="beta", params=self._params(), ambiguity="single",
             label="pinned")
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_identical_groups_are_scored_once(self):
         """ambiguity="all" with one copy of each species, or two copies
         of a species with itself, drives one interface, not two"""
@@ -559,7 +565,7 @@ class PMITests(IMP.test.TestCase):
         self.assertEqual(len(groups), 1)
         self.assertEqual(groups[0][1], [0, 1])
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_two_domains_of_one_molecule_are_not_a_self_pair(self):
         """Different particles on the two sides: both sides grouped, with
         keys that tell them apart"""
@@ -572,7 +578,7 @@ class PMITests(IMP.test.TestCase):
         self.assertEqual(len(keys), 6)
         self.assertEqual(len(set(keys)), 6)
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_flexible_only_selection_is_rejected(self):
         """A selection made only of flexible beads has no particles for
         the restraint"""
@@ -598,7 +604,7 @@ class PMITests(IMP.test.TestCase):
                 selection2="beta", params=self._params(),
                 ambiguity="single", label="flexible")
 
-    @IMP.test.skipIf(tf is None, "No tensorflow")
+    @IMP.test.skipIf(not HAS_DEPS, "No tensorflow, scipy or sklearn")
     def test_groove_needs_wells(self):
         self.assertRaises(
             ValueError, IMP.bbm.restraints.GaussianVMFMixtureGrooveRestraint,

@@ -1,11 +1,11 @@
 """Check quaternions sign convention that BBM inherits from IMP.
 
-BBM doesn't do any quaternion sign handling as it it only reads 
-get_quaternion() out of transforms returned by IMP. The poses it clusters 
+BBM doesn't do any quaternion sign handling as it it only reads
+get_quaternion() out of transforms returned by IMP. The poses it clusters
 and scores are therefore canonical (q0 >= 0) only because IMP's make
 them canonical.
 
-Keep this test in case future IMP drops the canonicalization. 
+Keep this test in case future IMP drops the canonicalization.
 """
 
 import contextlib
@@ -109,7 +109,7 @@ class ConventionTests(IMP.test.TestCase):
                 pts, moved).get_rotation()
             self.assertGreaterEqual(_quat(rot)[0], 0.0)
 
-    
+
 class PoseTests(IMP.test.TestCase):
     """ Quaternions sign convention through get_pose_transform()"""
 

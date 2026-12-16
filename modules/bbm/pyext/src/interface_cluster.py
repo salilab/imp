@@ -1081,7 +1081,10 @@ class GaussianVMFMixtureModel(tf.Module):
         Args:
             data (numpy ndarray): 2D array containing interface poses.
 
-            weight_policy (str): Must be learn (Uniform weights; optimized), population (Proportional to DBSCAN populations; optimized), or fixed (Proportional to DBSCAN populations; fixed)
+            weight_policy (str): Must be learn (uniform weights;
+            optimized), population (proportional to DBSCAN populations;
+            optimized), or fixed (proportional to DBSCAN populations;
+            fixed)
 
             kwargs (dict): Any other kwargs will be passed on to the DBScan
             API from sklearn.cluster
@@ -1129,13 +1132,15 @@ class GaussianVMFMixtureModel(tf.Module):
         # weights
         # params["weights"] = np.array([s/sum(sizes) for s in sizes])
         if weight_policy not in ("learn", "population", "fixed"):
-            raise ValueError("weight_policy must be learn, population, or fixed")
+            raise ValueError(
+                "weight_policy must be learn, population, or fixed")
         if n_clusters == 0:
-            raise ValueError("DBSCAN found no clusters; adjust eps/min_samples")
+            raise ValueError(
+                "DBSCAN found no clusters; adjust eps/min_samples")
         # DBSCAN outliers are excluded from population normalization.
         self.dbscan_cluster_sizes = np.asarray(sizes, dtype=int)
-        self.dbscan_population_weights = self.dbscan_cluster_sizes.astype(float)
-        self.dbscan_population_weights /= self.dbscan_population_weights.sum()
+        pop = self.dbscan_cluster_sizes.astype(float)
+        self.dbscan_population_weights = pop / pop.sum()
         if weight_policy in ("population", "fixed"):
             params["weights"] = self.dbscan_population_weights.copy()
         else:
@@ -1480,13 +1485,17 @@ class GeneralizedExpectationMaximization:
         self.vardict = {v.name.split(":0")[0]: v
                         for v in self.model.trainable_variables}
         if weight_policy not in ("learn", "population", "fixed"):
-            raise ValueError("weight_policy must be learn, population, or fixed")
+            raise ValueError(
+                "weight_policy must be learn, population, or fixed")
         if weight_policy == "fixed":
-            # Exclude the transformed categorical-weight variables from Adam updates.
-            frozen_ids = {id(v) for v in self.model.weights.trainable_variables}
+            # Exclude the transformed categorical-weight variables from
+            # Adam updates.
+            frozen_ids = {id(v)
+                          for v in self.model.weights.trainable_variables}
             model_ids = {id(v) for v in self.vardict.values()}
             if not frozen_ids or not (frozen_ids & model_ids):
-                raise RuntimeError("Could not locate mixture-weight variables to freeze")
+                raise RuntimeError(
+                    "Could not locate mixture-weight variables to freeze")
         else:
             frozen_ids = set()
         self._other_vars = [v for vname, v in self.vardict.items()

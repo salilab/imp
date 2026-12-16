@@ -1,3 +1,4 @@
+## \example bbm/modeling.py
 """
 Protein complex structure modeling from binary interface based statistical
 potentials.
@@ -6,7 +7,6 @@ potentials.
 import os
 import sys
 import glob
-import numpy as np
 
 import IMP
 import IMP.pmi.topology
@@ -22,7 +22,7 @@ except ImportError:
     sys.exit(0)
 
 import IMP.bbm
-from IMP.bbm import parameterize
+import IMP.bbm.parameterize
 
 IMP.setup_from_argv(sys.argv, "Protein complex structure modeling")
 if IMP.get_check_level() >= IMP.USAGE_AND_INTERNAL:
@@ -77,7 +77,7 @@ if not INFER_BINDING_MODES:
 else:
     print("Parameterizing restraint from ensemble of binding modes...")
     pdb_files = sorted(glob.glob(os.path.join(AF_PDB_DIR, "*.pdb")))
-    parameterize.params_from_inferred_binding_modes(
+    IMP.bbm.parameterize.params_from_inferred_binding_modes(
         pdb_files=pdb_files,
         out_prefix="1gp2_gvmf",
         dbscan_eps=0.1,

@@ -7,6 +7,7 @@
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
+
 #ifndef IMPBBM_GAUSSIAN_VMF_MIXTURE_PAIR_RESTRAINT_H
 #define IMPBBM_GAUSSIAN_VMF_MIXTURE_PAIR_RESTRAINT_H
 
@@ -17,17 +18,17 @@
 
 IMPBBM_BEGIN_NAMESPACE
 
-#define EPS 1e-9
+const double EPS = 1e-9;
 
-#define BESSEL_I_XMIN 0.1
-#define BESSEL_I_XMAX 750.0
+const double BESSEL_I_XMIN = 0.1;
+const double BESSEL_I_XMAX = 750.0;
 
 //! Standard-state volume (A^3) of one molecule at 1 M, 1 / (N_A * 1e-27)
-#define BBM_STANDARD_VOLUME 1660.5390666
+const double BBM_STANDARD_VOLUME = 1660.5390666;
 
 //! Default fraction of the well depth over which the well follows the
 //! original score before it turns into the tail
-#define BBM_DEFAULT_TAIL_FRACTION 0.75
+const double BBM_DEFAULT_TAIL_FRACTION = 0.75;
 
 
 //! BBM restraint: a Gaussian x antipodally symmetric VMF mixture over the

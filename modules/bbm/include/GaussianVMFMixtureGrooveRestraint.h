@@ -6,6 +6,7 @@
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
+
 #ifndef IMPBBM_GAUSSIAN_VMF_MIXTURE_GROOVE_RESTRAINT_H
 #define IMPBBM_GAUSSIAN_VMF_MIXTURE_GROOVE_RESTRAINT_H
 
@@ -14,10 +15,10 @@
 #include <IMP/bbm/GaussianVMFMixturePairRestraint.h>
 #include <cmath>
 
-//! Groove free energies switch to a shifted sum above this well depth (kT)
-#define BBM_GROOVE_DEEP 30.0
-
 IMPBBM_BEGIN_NAMESPACE
+
+//! Groove free energies switch to a shifted sum above this well depth (kT)
+const double BBM_GROOVE_DEEP = 30.0;
 
 //! BBM wells of several motif-groove pairs, with one motif per groove.
 /** Each copy pair of each given GaussianVMFMixturePairRestraint (which must

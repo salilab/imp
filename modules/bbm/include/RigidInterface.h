@@ -157,4 +157,4 @@ get_principal_axes_reference_frame(const algebra::Vector3Ds &coords);
 
 
 IMPBBM_END_NAMESPACE
-#endif  /* IMPBBM_RIGID_INTERFACE_H */
+#endif /* IMPBBM_RIGID_INTERFACE_H */
