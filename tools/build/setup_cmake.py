@@ -111,7 +111,10 @@ def make_dependency_check(descr_path, module):
         descr["pkgconfigs"] = ";".join(descr["pkg_config_name"])
         descr["includes"] = "\n".join(["#include <%s>" % h
                                        for h in descr["headers"]])
-        descr["headers"] = ";".join(descr["headers"])
+        # Only have CMake's find_path search for the last header; any others
+        # are prerequisites (e.g. <cstdio> for jpeglib.h) and may live
+        # elsewhere.
+        descr["headers"] = descr["headers"][-1] if descr["headers"] else ""
         descr["libraries"] = ";".join(descr["libraries"])
         descr["body"] = tools.quote(descr["body"])
         if len(descr["cmake"]) > 0:
