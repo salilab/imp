@@ -25,6 +25,7 @@ where $w_k$ are the mixture weights and $\lambda$ is the restraint weight, used 
 
 By construction, BBM is a *pairwise* restraint: it applies to one pair of rigid bodies at a time. Larger, multi-body assemblies are modeled by summing several `IMP.bbm` restraints, one per interacting pair.
 
+<img align="right" width="200" height="220" src="doc/bbm_workflow.png"/>
 
 # Parameterization of mixture model
 
@@ -75,8 +76,6 @@ parameterize.params_from_inferred_binding_modes(
 
 In both cases, the parameters are written to a Python `pickle` file, `<out_prefix>_params.pkl`; pickle remains the primary format for backward compatibility. Optionally, passing `write_json=True` also writes a human-readable JSON sidecar, `<out_prefix>_params.json`, with the same parameters plus provenance metadata such as the selections, source files, and parameterization method. When the parameters are estimated from a set of conformations, the log-likelihood is also plotted across iterations to record the optimization.
 
-
-<img align="right" width="200" height="220" src="doc/reference_points.png"/>
 
 Other than the usual parameters, we also record *reference coordinates* from the first structure in the list of `pdb_files`. 
 This reference structure is used to first align a candidate interface with the reference, by superposing on the first chain (i.e., the one given by `selection1`) and then calculating the $[\mathbf{q}, \mathbf{t}]$ vector. Since alignments using all the atoms of a monomer can be inefficient while calculating the restraint, 7 reference particles nearest to where the principal axes of the point cloud representing the protein intersect the protein surface and each other, are pre-computed prior to parameterization (see figure on the right). All atom coordinates of the reference dimer are recorded in `numpy` arrays and the indices of atoms corresponding to the reference points are recorded and used to locate these atoms.  
