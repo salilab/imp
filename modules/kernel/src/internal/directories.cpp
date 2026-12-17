@@ -96,13 +96,21 @@ bool get_install_location(std::string &dir) {
 
 std::string backup_search_path;
 
+// Separator for multiple directories in IMP_DATA and IMP_EXAMPLE_DATA
+// (on Windows, ':' is used in drive letters, so ';' is used instead)
+#ifdef _WIN32
+#define IMP_PATH_SEP ";"
+#else
+#define IMP_PATH_SEP ":"
+#endif
+
 Strings get_data_prefixes(std::string) {
   Strings ret;
   {
     char *env = getenv("IMP_DATA");
     if (env) {
       Strings cur;
-      boost::split(cur, env, boost::is_any_of(":"));
+      boost::split(cur, env, boost::is_any_of(IMP_PATH_SEP));
       ret += cur;
     }
   }
@@ -130,7 +138,7 @@ Strings get_example_prefixes(std::string) {
     char *env = getenv("IMP_EXAMPLE_DATA");
     if (env) {
       Strings cur;
-      boost::split(cur, env, boost::is_any_of(":"));
+      boost::split(cur, env, boost::is_any_of(IMP_PATH_SEP));
       ret += cur;
     }
   }

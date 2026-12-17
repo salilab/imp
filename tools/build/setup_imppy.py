@@ -86,7 +86,8 @@ class FileGenerator:
                  "@PATH@":
                  ("PATH", os.pathsep.join(uniq([bindir] + path)), True, True),
                  "@PRECOMMAND@": ("precommand", precommand, False, False),
-                 "@IMP_DATA@": ("IMP_DATA", ":".join([datadir] + externdata),
+                 "@IMP_DATA@": ("IMP_DATA",
+                                os.pathsep.join([datadir] + externdata),
                                 True, False),
                  "@IMP_EXAMPLE_DATA@": ("IMP_EXAMPLE_DATA",
                                         os.pathsep.join([exampledir]),
