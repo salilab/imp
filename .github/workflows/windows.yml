@@ -39,7 +39,7 @@ jobs:
             /*
             !/modules/pmi/test/input/1mda/gmm/
       - name: Set up conda environment
-        uses: conda-incubator/setup-miniconda@v3
+        uses: conda-incubator/setup-miniconda@v4
         with:
           python-version: ${{ matrix.python-version }}
           miniforge-version: latest
