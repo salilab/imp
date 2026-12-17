@@ -295,7 +295,7 @@ def link_py_apps(module):
     # rewrite Python shebang to use current version of Python (2 or 3)
     for source_bin in bins:
         contents = """#!%s
-fname = '%s'
+fname = %r
 with open(fname) as fh:
     exec(compile(fh.read(), fname, 'exec'))
 """ % (sys.executable, source_bin)
