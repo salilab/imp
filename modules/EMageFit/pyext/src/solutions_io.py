@@ -132,6 +132,7 @@ def gather_best_solution_results(fns, fn_output, max_number=50000,
     # failed (memory errors, locks, writing errors ...)
     ratio = float(n_problems) / float(len(fns))
     if ratio > raisef:
+        out_db.close()
         raise IOError("There are %8.1f %s of the database "
                       "files to merge with problems! " % (ratio * 100, "%"))
     # append the native data to the best_records
@@ -180,6 +181,7 @@ def gather_solution_results(fns, fn_output, raisef=0.1):
             n_problems += 1
     ratio = float(n_problems) / float(len(fns))
     if ratio > raisef:
+        out_db.close()
         raise IOError("There are %8.1f %s of the database "
                       "files to merge with problems! " % (ratio * 100, "%"))
     out_db.close()

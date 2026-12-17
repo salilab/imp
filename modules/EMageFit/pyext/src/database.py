@@ -27,7 +27,7 @@ class Database2:
         log.info("Creating database")
         if overwrite and os.path.exists(filename):
             os.remove(filename)
-        sqlite.connect(filename)
+        sqlite.connect(filename).close()
 
     def connect(self, filename):
         """ Connects to the database in filename """
@@ -371,6 +371,7 @@ def merge_databases(fns, fn_output, tbl):
     indices = get_sorting_indices(names)
     sorted_names = [names[i] for i in indices]
     sorted_types = [types[i] for i in indices]
+    db.close()
     log.info("Merging databases. Saving to %s", fn_output)
     out_db = Database2()
     out_db.create(fn_output, overwrite=True)
