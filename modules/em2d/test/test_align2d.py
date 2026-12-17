@@ -303,7 +303,9 @@ class Tests(IMP.test.TestCase):
                     P1.get_data(), P2.get_data())
         self.assertTransformationsAlmostEqual(result[0], packed_result[0],
                                               1e-6)
-        self.assertAlmostEqual(result[1], packed_result[1], delta=1e-6)
+        # Rotational scores are large (~1e10), so use a relative tolerance
+        self.assertAlmostEqual(result[1], packed_result[1],
+                               delta=1e-9 * abs(packed_result[1]))
 
     def test_complete_alignment_with_centers_no_preprocessing(self):
         """Test alignment with centers and preprocessed data"""
@@ -330,7 +332,9 @@ class Tests(IMP.test.TestCase):
                     c1, c2, P1.get_data(), P2.get_data())
         self.assertTransformationsAlmostEqual(result[0], packed_result[0],
                                               1e-6)
-        self.assertAlmostEqual(result[1], packed_result[1], delta=1e-6)
+        # Rotational scores are large (~1e10), so use a relative tolerance
+        self.assertAlmostEqual(result[1], packed_result[1],
+                               delta=1e-9 * abs(packed_result[1]))
 
 
 if __name__ == '__main__':
