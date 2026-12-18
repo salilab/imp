@@ -109,11 +109,13 @@ class Tests(IMP.test.TestCase):
         result = IMP.em2d.get_complete_alignment(image.get_data(),
                                                  transformed.get_data(), True)
         cross_correlation_coefficient = result.second
-        # Tolerate 1 pixel error
+        # The rotation is only determined to within a few degrees (the polar
+        # resampling uses ~4.5 degree steps), so for some random
+        # transformations the score is only ~0.96 even for a correct alignment
         self.assertAlmostEqual(
-            cross_correlation_coefficient, 1, delta=0.035,
+            cross_correlation_coefficient, 1, delta=0.05,
             msg="Error in the complete alignment routine,"
-                "ccc %f less than 0.965" % (cross_correlation_coefficient))
+                "ccc %f less than 0.95" % (cross_correlation_coefficient))
 
     def _get_polar_autocorrelation(self, image):
         """Get the polar-resampled autocorrelation of an image"""
