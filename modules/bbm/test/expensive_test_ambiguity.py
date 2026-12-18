@@ -267,7 +267,7 @@ class MathTests(IMP.test.TestCase):
         ifaces = [self._iface("1gp2_alpha_beta_model_1.pdb"),
                   self._iface("1gp2_alpha_beta_model_2.pdb")]
         for bad in ([0.5], [0.5, 0.7], [-0.5, 1.5]):
-            self.assertRaises(Exception, self._restraint, ifaces, bad)
+            self.assertRaisesUsageException(self._restraint, ifaces, bad)
 
 
 @IMP.test.skipIf(tf is None, "No tensorflow")

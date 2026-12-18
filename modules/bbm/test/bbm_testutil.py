@@ -33,12 +33,20 @@ REF_INDICES_1 = [231, 19, 90, 159, 42, 193, 273]
 EPS = 1e-9
 
 
+# (pdb, chain) -> CA coordinates as tuples; parsing is slow in debug builds
+_CA_COORDS = {}
+
+
 def read_ca_coords(pdb, chain):
-    """CA coordinates of one chain, as Vector3Ds, in file order"""
-    m = IMP.Model()
-    h = IMP.atom.read_pdb(pdb, m, IMP.atom.CAlphaPDBSelector())
-    ps = IMP.atom.Selection(h, chain_id=chain).get_selected_particles()
-    return [IMP.core.XYZ(p).get_coordinates() for p in ps]
+    """CA coordinates of one chain, as new Vector3Ds, in file order"""
+    key = (os.path.abspath(pdb), chain)
+    if key not in _CA_COORDS:
+        m = IMP.Model()
+        h = IMP.atom.read_pdb(pdb, m, IMP.atom.CAlphaPDBSelector())
+        ps = IMP.atom.Selection(h, chain_id=chain).get_selected_particles()
+        _CA_COORDS[key] = tuple(tuple(IMP.core.XYZ(p).get_coordinates())
+                                for p in ps)
+    return [IMP.algebra.Vector3D(*xyz) for xyz in _CA_COORDS[key]]
 
 
 def get_reference(with_indices=True):

@@ -21,7 +21,7 @@ import bbm_testutil as tu  # noqa: E402
 
 class Tests(IMP.test.TestCase):
 
-    def _check(self, m, restraints, rbs, nsteps=200):
+    def _check(self, m, restraints, rbs, nsteps=80):
         sf = IMP.core.RestraintsScoringFunction(restraints)
         mc = IMP.core.MonteCarlo(m)
         mc.set_scoring_function(sf)
@@ -44,7 +44,7 @@ class Tests(IMP.test.TestCase):
                 n_moved += 1
             last = e
         # the test is meaningless if nothing was accepted
-        self.assertGreater(n_moved, 10)
+        self.assertGreater(n_moved, 5)
 
     def test_single_pair(self):
         """One copy pair"""

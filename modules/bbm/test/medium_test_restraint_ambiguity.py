@@ -33,30 +33,32 @@ NUMPY_RTOL = 1e-12
 
 class Tests(IMP.test.TestCase):
 
-    def setUp(self):
+    @classmethod
+    def setUpClass(cls):
         """Body A (chain A of model_1) and three copies B1, B2, B3 of chain
            B, each its own rigid body. B1 is at the model_1 (bound) pose,
-           B2 and B3 are moved off it."""
-        IMP.test.TestCase.setUp(self)
+           B2 and B3 are moved off it. Built once: tests that move a body
+           put it back."""
+        super().setUpClass()
         rng = np.random.default_rng(20)
-        self.m = IMP.Model()
+        cls.m = IMP.Model()
         pdb = tu.MODEL_PDBS[0]
         ca, cb = tu.read_ca_coords(pdb, "A"), tu.read_ca_coords(pdb, "B")
-        self.rba, pisa = tu.make_rigid_body(self.m, ca, "A")
-        self.rbs = []
-        self.ifaces = []
+        cls.rba, pisa = tu.make_rigid_body(cls.m, ca, "A")
+        cls.rbs = []
+        cls.ifaces = []
         for i in range(3):
-            rb, pisb = tu.make_rigid_body(self.m, cb, "B%d" % (i + 1))
+            rb, pisb = tu.make_rigid_body(cls.m, cb, "B%d" % (i + 1))
             if i > 0:
                 # moderate displacement, so that every copy pair contributes
                 # to the sum and the beta dependence is visible
-                c = tu.get_centroid(self.m, pisb)
+                c = tu.get_centroid(cls.m, pisb)
                 tr = (IMP.algebra.Transformation3D(
                       IMP.algebra.Vector3D(*rng.normal(scale=2., size=3)))
                       * tu.rotation_about_point(c, rng.normal(size=3), 0.3))
-                tu.set_frame(self.m, rb, tr * tu.get_frame(rb))
-            self.rbs.append(rb)
-            self.ifaces.append(tu.make_interface(self.m, pisa, pisb))
+                tu.set_frame(cls.m, rb, tr * tu.get_frame(rb))
+            cls.rbs.append(rb)
+            cls.ifaces.append(tu.make_interface(cls.m, pisa, pisb))
 
     def _single_scores(self, P):
         return np.array([tu.make_restraint(self.m, f, P).evaluate(False)
@@ -163,13 +165,17 @@ class Tests(IMP.test.TestCase):
     def test_far_pose_is_finite(self):
         """Body 1 1000 A away: huge but finite score"""
         rb = self.rbs[0]
+        orig = tu.get_frame(rb)
         tu.set_frame(self.m, rb, IMP.algebra.Transformation3D(
-            IMP.algebra.Vector3D(1000., 0, 0)) * tu.get_frame(rb))
-        for name in ("P_MM", "P_TIGHT"):
-            s = tu.make_restraint(self.m, self.ifaces[0],
-                                  tu.PARAMETER_SETS[name]).evaluate(False)
-            self.assertTrue(np.isfinite(s), msg=name)
-            self.assertGreater(s, 1e3, msg=name)
+            IMP.algebra.Vector3D(1000., 0, 0)) * orig)
+        try:
+            for name in ("P_MM", "P_TIGHT"):
+                s = tu.make_restraint(self.m, self.ifaces[0],
+                                      tu.PARAMETER_SETS[name]).evaluate(False)
+                self.assertTrue(np.isfinite(s), msg=name)
+                self.assertGreater(s, 1e3, msg=name)
+        finally:
+            tu.set_frame(self.m, rb, orig)
 
     def _check_numpy(self, P):
         poses = self._poses()
