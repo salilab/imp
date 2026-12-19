@@ -53,6 +53,17 @@ div.tabs {
     margin-bottom: 15px;
 }
 
+/* Newer doxygen draws a line under the entire navigation bar. If there is
+   only one row of tabs this duplicates the div.tabs border above, so only
+   draw it under any additional rows (navrow2 and later). */
+#main-nav {
+    border-bottom: none;
+}
+
+#main-nav > div:last-child:not(.tabs) {
+    border-bottom: 1px solid #C4CFE5;
+}
+
 .tabs {
     background-image: none;
 }
