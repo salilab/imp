@@ -35,6 +35,7 @@ missing_pages = [
     'namespacecustom__hierarchy',
     'namespacesetup',
     'namespacelog',
+    'namespacemodeling',
     'namespaceIMP_1_1bayesianem_1_1restraint',
     'namespaceIMP_1_1bff_1_1spectroscopy_1_1kappa2',
     'namespaceIMP_1_1isd_1_1Replica',
@@ -43,7 +44,8 @@ missing_pages = [
     'namespacereplica__exchange',
     # Modules that are not part of IMP
     'namespaceihm_1_1metadata',
-    'namespacemodeller_1_1terms']
+    'namespacemodeller_1_1terms',
+    'namespacetf']
 
 # Don't remove links to any page that does now exist (e.g. because
 # documentation was added to the module)

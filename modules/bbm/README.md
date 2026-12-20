@@ -25,7 +25,7 @@ where $w_k$ are the mixture weights and $\lambda$ is the restraint weight, used 
 
 By construction, BBM is a *pairwise* restraint: it applies to one pair of rigid bodies at a time. Larger, multi-body assemblies are modeled by summing several `IMP.bbm` restraints, one per interacting pair.
 
-<img src="doc/bbm_workflow.png" width="100%">
+![BBM workflow](doc/bbm_workflow.png)
 
 # Parameterization of mixture model
 

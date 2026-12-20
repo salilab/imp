@@ -17,6 +17,9 @@
 
 IMPBBM_BEGIN_NAMESPACE
 
+//! The 3D interface between two rigid bodies, relative to a reference.
+/** Computes the pose of one body relative to the other, after aligning
+    each to its reference coordinates (see set_reference()). */
 class IMPBBMEXPORT RigidInterface
 {
   public:

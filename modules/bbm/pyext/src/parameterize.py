@@ -1,4 +1,4 @@
-""" @namespace IMP.bbm.parametrize
+""" @namespace IMP.bbm.parameterize
 Parametrize binary binding modes
 """
 
