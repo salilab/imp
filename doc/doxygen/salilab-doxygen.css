@@ -125,6 +125,11 @@ div.doxnavlinks {
   text-align: right;
 }
 
+/* Scale down images that are wider than the page */
+div.contents img {
+  max-width: 100%;
+}
+
 div.doxnavlinks img {
   height: 1.4em;
 }
