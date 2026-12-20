@@ -93,7 +93,7 @@ class Tests(IMP.test.TestCase):
     def test_fast_equals_fallback_moving(self):
         """Fast and fallback paths agree as the rigid bodies move,
            including relative rotations close to 180 degrees"""
-        rng = np.random.default_rng(10)
+        rng = tu.get_rng(10)
         m, fast, rb0, rb1, pis0, pis1 = tu.make_rigid_pair(tu.MODEL_PDBS[0])
         ms, slow, spis0, spis1 = tu.make_flexible_pair(tu.MODEL_PDBS[0])
         f0, f1 = tu.get_frame(rb0), tu.get_frame(rb1)
@@ -140,7 +140,7 @@ class Tests(IMP.test.TestCase):
 
     def test_global_invariance(self):
         """Moving both bodies by the same transformation changes nothing"""
-        rng = np.random.default_rng(11)
+        rng = tu.get_rng(11)
         m, iface, rb0, rb1, _, _ = tu.make_rigid_pair(tu.MODEL_PDBS[0])
         rs = [tu.make_restraint(m, iface, P) for P in (tu.P_MM, tu.P_TIGHT)]
         pose0 = _pose(iface)
@@ -158,7 +158,7 @@ class Tests(IMP.test.TestCase):
     def test_known_relative_motions(self):
         """Convention-free checks: pure translation and pure rotation of
            body 1 relative to body 0"""
-        rng = np.random.default_rng(12)
+        rng = tu.get_rng(12)
         m, iface, rb0, rb1, pis0, pis1 = tu.make_rigid_pair(tu.REF_PDB)
         start = tu.get_frame(rb1)
         identity = np.array([1., 0, 0, 0])
@@ -184,7 +184,7 @@ class Tests(IMP.test.TestCase):
 
     def test_pose_is_canonical(self):
         """Fast-path pose quaternions have q0 >= 0"""
-        rng = np.random.default_rng(13)
+        rng = tu.get_rng(13)
         m, iface, rb0, rb1, _, _ = tu.make_rigid_pair(tu.MODEL_PDBS[0])
         for _ in range(100):
             tu.set_frame(m, rb1, tu.random_transform(rng))

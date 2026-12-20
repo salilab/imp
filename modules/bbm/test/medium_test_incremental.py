@@ -7,8 +7,6 @@ restraints whose inputs moved, so the rigid bodies must be listed as inputs.
 import os
 import sys
 
-import numpy as np
-
 import IMP
 import IMP.algebra
 import IMP.core
@@ -55,7 +53,7 @@ class Tests(IMP.test.TestCase):
     def test_ambiguous_with_second_restraint(self):
         """Three copy pairs sharing body A, plus an unrelated restraint so
            that not every restraint is re-scored at every step"""
-        rng = np.random.default_rng(30)
+        rng = tu.get_rng(30)
         m = IMP.Model()
         pdb = tu.MODEL_PDBS[0]
         rba, pisa = tu.make_rigid_body(m, tu.read_ca_coords(pdb, "A"), "A")

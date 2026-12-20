@@ -119,6 +119,17 @@ def get_frame(rb):
     return rb.get_reference_frame().get_transformation_to()
 
 
+def get_rng(seed):
+    """Seeded random number generator.
+
+    NumPy older than 1.17 (e.g. on RHEL 8) has no default_rng(); RandomState
+    provides the same methods (normal, uniform) but different numbers."""
+    if hasattr(np.random, 'default_rng'):
+        return np.random.default_rng(seed)
+    else:
+        return np.random.RandomState(seed)
+
+
 def random_rotation(rng):
     q = rng.normal(size=4)
     return IMP.algebra.Rotation3D(*(q / np.linalg.norm(q)))

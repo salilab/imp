@@ -6,7 +6,6 @@ Each concrete test class sets X64 and the tolerances below. The C++
 restraint (and the NumPy pose of test_getters.py) is the reference.
 """
 
-import dataclasses
 import os
 import subprocess
 import sys
@@ -26,6 +25,8 @@ except ImportError:
     jax = None
 HAS_IMP_JAX = False
 if jax is not None:
+    # Not available in Python 3.6 (but neither is a recent enough JAX)
+    import dataclasses
     # Not inside the try: if JAX is present but these fail to import
     # (e.g. an IMP API change), the tests must fail, not be skipped
     import IMP.bbm._jax_util
