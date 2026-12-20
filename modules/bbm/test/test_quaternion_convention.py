@@ -10,6 +10,7 @@ Keep this test in case future IMP drops the canonicalization.
 
 import contextlib
 import os
+import sys
 
 import numpy as np
 
@@ -21,6 +22,9 @@ import IMP.pmi.macros
 import IMP.pmi.topology
 import IMP.test
 import IMP.bbm
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bbm_testutil as tu  # noqa: E402
 
 _DATA = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -60,7 +64,7 @@ class ConventionTests(IMP.test.TestCase):
 
     def test_constructor_canonicalizes_random_quaternions(self):
         """Every Rotation3D built from random coefficients has q0 >= 0"""
-        rng = np.random.default_rng(0)
+        rng = tu.get_rng(0)
         for _ in range(N_TRIALS):
             q = _random_unit_quaternion(rng)
             out = _quat(IMP.algebra.Rotation3D(*q))
@@ -76,7 +80,7 @@ class ConventionTests(IMP.test.TestCase):
         a = IMP.algebra.Rotation3D(0.1, np.sqrt(1 - 0.01), 0.0, 0.0)
         self.assertGreaterEqual(_quat(IMP.algebra.compose(a, a))[0], 0.0)
 
-        rng = np.random.default_rng(1)
+        rng = tu.get_rng(1)
         for _ in range(N_TRIALS):
             ra = IMP.algebra.Rotation3D(*_random_unit_quaternion(rng))
             rb = IMP.algebra.Rotation3D(*_random_unit_quaternion(rng))
@@ -84,7 +88,7 @@ class ConventionTests(IMP.test.TestCase):
 
     def test_transformation_composition_returns_canonical_quaternions(self):
         """The fast path composes Transformation3Ds and inverts them"""
-        rng = np.random.default_rng(2)
+        rng = tu.get_rng(2)
         for _ in range(N_TRIALS):
             ta = IMP.algebra.Transformation3D(
                 IMP.algebra.Rotation3D(*_random_unit_quaternion(rng)),
@@ -97,7 +101,7 @@ class ConventionTests(IMP.test.TestCase):
 
     def test_kabsch_alignment_returns_canonical_quaternions(self):
         """get_transformation_aligning_first_to_second is the slow-path source"""
-        rng = np.random.default_rng(3)
+        rng = tu.get_rng(3)
         for _ in range(N_TRIALS):
             pts = IMP.algebra.Vector3Ds(
                 [IMP.algebra.Vector3D(*x) for x in rng.normal(size=(8, 3)) * 10])
@@ -154,7 +158,7 @@ class PoseTests(IMP.test.TestCase):
         iface, _, ps1 = self._rigid_interface()
         rb1 = IMP.core.RigidMember(ps1[0]).get_rigid_body()
         start = rb1.get_reference_frame()
-        rng = np.random.default_rng(4)
+        rng = tu.get_rng(4)
         try:
             smallest = 1.0
             for _ in range(N_TRIALS):

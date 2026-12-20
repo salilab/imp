@@ -40,7 +40,7 @@ class Tests(IMP.test.TestCase):
            B2 and B3 are moved off it. Built once: tests that move a body
            put it back."""
         super().setUpClass()
-        rng = np.random.default_rng(20)
+        rng = tu.get_rng(20)
         cls.m = IMP.Model()
         pdb = tu.MODEL_PDBS[0]
         ca, cb = tu.read_ca_coords(pdb, "A"), tu.read_ca_coords(pdb, "B")

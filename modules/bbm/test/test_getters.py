@@ -96,7 +96,7 @@ class Tests(IMP.test.TestCase):
     def _ambiguous_fixture(self):
         """Body A and three copies of B, two of them moved off the bound
            pose. Returns (m, rigid bodies, interfaces)"""
-        rng = np.random.default_rng(40)
+        rng = tu.get_rng(40)
         m = IMP.Model()
         pdb = tu.MODEL_PDBS[0]
         rba, pisa = tu.make_rigid_body(m, tu.read_ca_coords(pdb, "A"), "A")
@@ -189,7 +189,7 @@ class Tests(IMP.test.TestCase):
 
     def test_numpy_pose_reference(self):
         """The NumPy pose from the getters equals get_pose_transform()"""
-        rng = np.random.default_rng(41)
+        rng = tu.get_rng(41)
         for with_indices in (True, False):
             m, iface, rb0, rb1, _, _ = tu.make_rigid_pair(tu.MODEL_PDBS[0],
                                                           with_indices)
