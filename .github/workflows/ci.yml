@@ -15,7 +15,7 @@ jobs:
           cgaldir: "/usr/lib/x86_64-linux-gnu/cmake/CGAL/"
           skiptests: "expensive|medium|IMP\\.modeller\\-"
           # Newer versions of jax need numpy 2 (Ubuntu 24.04 has numpy 1)
-          pip_extra_packages: jax==0.7.1 tensorflow
+          pip_extra_packages: jax==0.7.1 tensorflow tensorflow-probability
           qtver: 5
           show_build: Release
           cmake_build: Release
