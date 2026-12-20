@@ -183,6 +183,8 @@ class Tests(IMP.test.TestCase):
     def test_group_pairs_all_hetero_unequal(self):
         """all: groups are keyed by the species with fewer copies (key
            "<molecule>.<copy>"), weight 1; the surplus species stays free"""
+        if IMP.get_check_level() >= IMP.USAGE_AND_INTERNAL:
+            self.skipTest("test too slow to run in debug mode")
         m, hier, _ = build_system(2, 3)
         w = make_wrapper(hier, "alpha", "beta", make_params(hier),
                          ambiguity="all")
