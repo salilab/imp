@@ -134,5 +134,6 @@ class Tests(IMP.test.TestCase):
         self.assertAlmostEqual(float(s1), float(s2), delta=INVARIANCE_ATOL,
                                msg="%.6f vs %.6f" % (s1, s2))
 
+
 if __name__ == '__main__':
     IMP.test.main()
