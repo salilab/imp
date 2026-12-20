@@ -1,3 +1,9 @@
+rmf (1.8.0-1~@CODENAME@) @CODENAME@; urgency=low
+
+  * RMF 1.8.0 release
+
+ -- Ben Webb <benjamin.webb@ucsf.edu>  Wed, 16 Dec 2026 11:22:11 -0800
+
 rmf (1.7.2-1~@CODENAME@) @CODENAME@; urgency=low
 
   * RMF 1.7.2 release
