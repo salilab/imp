@@ -169,8 +169,8 @@ where $\Delta = \max(0, u - u_{\min})$ is the excess score above the best bindin
 The well depth can be set in three ways:
 
 - **From mode geometry (default):** $\epsilon_{\mathrm{geo}} = \ln(V_0 / Z_{\mathrm{site}})$, comparing the bound-state pose volume $Z_{\mathrm{site}} = e^{u_{\min}} / (2\pi^2)$ against the $1\,\mathrm{M}$ standard-state volume $V_0 = 1660.5$ Å$^3$. Narrow, consistent predictions give a deeper well, and inside the well every BBM restraint shifts by the same constant, preserving relative restraint weights.
-- **From a dissociation constant (`kd`, in $\mathrm{M}$):** $\epsilon(K_d) = \epsilon_{\mathrm{geo}} - \ln(K_d / 1\,\mathrm{M})$.
-- **Directly (`depth`, in $k_{\mathrm{B}}T$):** required if the modes are too broad for $\epsilon_{\mathrm{geo}} > 0$.
+- **From a dissociation constant** (`kd`, in $\mathrm{M}$): $\epsilon(K_d) = \epsilon_{\mathrm{geo}} - \ln(K_d / 1\,\mathrm{M})$.
+- **Directly** (`depth`, in $k_{\mathrm{B}}T$): required if the modes are too broad for $\epsilon_{\mathrm{geo}} > 0$.
 
 ```python
 r = IMP.bbm.restraints.GaussianVMFMixturePairRestraint(
