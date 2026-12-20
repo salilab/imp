@@ -341,6 +341,9 @@ python3 test_mock.py -v
 %endif
 
 %changelog
+* Tue Dec 22 2026 Ben Webb <benjamin.webb@ucsf.edu>   2.26.0-1
+- 2.26.0 release.
+
 * Wed Aug 05 2026 Ben Webb <benjamin.webb@ucsf.edu>   2.25.0-1
 - 2.25.0 release.
 

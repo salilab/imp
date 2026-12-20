@@ -1,7 +1,7 @@
 ChangeLog {#changelog}
 =========
 
-# HEAD
+# 2.26.0 - 2026-12-22 # {#changelog_2_26_0}
 - The new Binary Binding Mode (BBM) module, IMP::bbm, implements a Bayesian
   restraint that incorporates uncertain binding mode predictions into Bayesian
   integrative modeling.
