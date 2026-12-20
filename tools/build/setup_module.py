@@ -398,6 +398,31 @@ in Markdown.
     return links
 
 
+# Match Markdown code (which should be left alone) or GitHub-style math.
+# As on GitHub, the $ delimiters of inline math must be adjacent to the
+# formula, so that other uses of $ (e.g. shell variables) are not matched.
+markdown_math_re = re.compile(
+    r"""(?P<code>^[ ]*(?P<fence>```+|~~~+).*?^[ ]*(?P=fence)
+               | (?P<tick>(?<!`)`+(?!`))(?:(?!\n\s*\n).)+?
+                 (?<!`)(?P=tick)(?!`))
+      | \$\$(?P<display>.+?)\$\$
+      | (?<![\\$])\$(?P<inline>(?![\s$])(?:(?!\n\s*\n)[^$])*?(?<![\s\\]))
+        \$(?![\d$])""", re.DOTALL | re.MULTILINE | re.VERBOSE)
+
+
+def convert_markdown_math(md):
+    """Convert GitHub-style math ($x$ or $$x$$) in Markdown to the
+       equivalent doxygen commands, since doxygen does not support it."""
+    def convert(m):
+        if m.group('code'):
+            return m.group('code')
+        elif m.group('display'):
+            return r'\f[' + m.group('display') + r'\f]'
+        else:
+            return r'\f$' + m.group('inline') + r'\f$'
+    return markdown_math_re.sub(convert, md)
+
+
 def make_overview(module, cmdline_tools):
     cmdline_links = find_cmdline_links(module.name, module.path, cmdline_tools)
     pickle.dump(cmdline_links,
@@ -410,6 +435,7 @@ def make_overview(module, cmdline_tools):
     # Markdown closes this comment (and thus truncates the page). This fixes
     # truncation of the help page for IMP.sampcon.
     rmd = rmd.replace('*/', r'*\/')
+    rmd = convert_markdown_math(rmd)
     tools.rewrite(
         os.path.join("doxygen", "generated", "IMP_%s.dox" % module.name),
         """/** \\namespace %s
