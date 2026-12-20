@@ -21,6 +21,7 @@ jobs:
           qtver: 5
           show_build: Release
           cmake_build: Release
+          ccache_size: 500M
           max_checks: USAGE
           max_log: VERBOSE
         - os: ubuntu-24.04
@@ -32,6 +33,7 @@ jobs:
           qtver: 5
           show_build: Debug
           cmake_build: Debug
+          ccache_size: 2G
           max_checks: INTERNAL
           max_log: VERBOSE
         - os: ubuntu-26.04
@@ -43,6 +45,7 @@ jobs:
           qtver: 6
           show_build: Fast
           cmake_build: Release
+          ccache_size: 500M
           max_checks: NONE
           max_log: NONE
         - os: macos-latest
@@ -53,6 +56,7 @@ jobs:
           skiptests: "expensive|medium|IMP\\.modeller\\-|IMP\\.parallel\\-test_tasks|IMP\\.parallel\\-test_startup"
           show_build: Release
           cmake_build: Release
+          ccache_size: 500M
           max_checks: USAGE
           max_log: VERBOSE
     steps:
@@ -83,7 +87,7 @@ jobs:
         with:
           create-symlink: true
           key: ${{ matrix.os }}-${{ matrix.show_build }}
-          max-size: 1G
+          max-size: ${{ matrix.ccache_size }}
       - name: Set up git
         run: ./setup_git.py
       - name: Build IMP
