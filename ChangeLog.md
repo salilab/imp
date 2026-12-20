@@ -2,7 +2,9 @@ ChangeLog {#changelog}
 =========
 
 # HEAD
-- The minimum supported CMake version is now 3.20.
+- The new Binary Binding Mode (BBM) module, IMP::bbm, implements a Bayesian
+  restraint that incorporates uncertain binding mode predictions into Bayesian
+  integrative modeling.
 - Most of the commonly-used restraints and optimizers now have JAX
   implementations. Similar JAX restraints are fused into a single evaluation
   for improved performance. Most JAX restraints and optimizers support
@@ -24,6 +26,7 @@ ChangeLog {#changelog}
   numbers when reading a PDB file.
 - IMP Python extensions can now be built using the Python limited API using
   the `IMP_PY_LIMITED_API` CMake option.
+- The minimum supported CMake version is now 3.20.
 - The Windows .exe installer now supports Python 3.10 through 3.15, and is
   built using the Python limited API so it is substantially smaller than in
   previous IMP versions.
