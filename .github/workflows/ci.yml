@@ -82,6 +82,7 @@ jobs:
         with:
           create-symlink: true
           key: ${{ matrix.os }}-${{ matrix.show_build }}
+          max-size: 1G
       - name: Set up git
         run: ./setup_git.py
       - name: Build IMP
