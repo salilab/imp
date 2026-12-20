@@ -81,6 +81,7 @@ jobs:
         uses: hendrikmuhs/ccache-action@v1.2
         with:
           create-symlink: true
+          key: ${{ matrix.os }}-${{ matrix.show_build }}
       - name: Set up git
         run: ./setup_git.py
       - name: Build IMP
