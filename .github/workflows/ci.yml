@@ -16,7 +16,8 @@ jobs:
           cgaldir: "/usr/lib/x86_64-linux-gnu/cmake/CGAL/"
           skiptests: "expensive|medium|IMP\\.modeller\\-"
           # Keep Ubuntu's numpy (numpy 1)
-          pip_extra_packages: jax==0.7.1 tensorflow tensorflow-probability[tf] scikit-learn "numpy<2"
+          # tensorflow 2.22 crashes with numpy 1, despite claiming to support it
+          pip_extra_packages: jax==0.7.1 "tensorflow<2.22" tensorflow-probability[tf] scikit-learn "numpy<2"
           qtver: 5
           show_build: Release
           cmake_build: Release
