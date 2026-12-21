@@ -204,18 +204,6 @@ ResultAlign2D get_complete_alignment_no_preprocessing(
   }
 }
 
-ResultAlign2D get_complete_alignment_no_preprocessing(
-    const DoubleMatrix &input, const DoubleMatrix &INPUT,
-    const DoubleMatrix &POLAR1, DoubleMatrix &m_to_align,
-    const DoubleMatrix &POLAR2, bool apply) {
-  IMPEM2D_DEPRECATED_FUNCTION_DEF(
-      2.26, "Use the overload that takes FourierTransform2D objects instead.");
-  return get_complete_alignment_no_preprocessing(
-      input, internal::get_fourier_transform_from_packed(INPUT),
-      internal::get_fourier_transform_from_packed(POLAR1), m_to_align,
-      internal::get_fourier_transform_from_packed(POLAR2), apply);
-}
-
 ResultAlign2D get_rotational_alignment_no_preprocessing(
     const FourierTransform2D &POLAR1, const FourierTransform2D &POLAR2) {
   IMP_LOG_TERSE("starting 2D rotational alignment with no preprocessing"
@@ -244,19 +232,6 @@ ResultAlign2D get_rotational_alignment_no_preprocessing(
   return RA;
 }
 
-ResultAlign2D get_rotational_alignment_no_preprocessing(
-    const DoubleMatrix &POLAR1, const DoubleMatrix &POLAR2) {
-  IMPEM2D_DEPRECATED_FUNCTION_DEF(
-      2.26, "Use the overload that takes FourierTransform2D objects instead.");
-  IMP_USAGE_CHECK(
-      ((POLAR1.rows() == POLAR2.rows()) && (POLAR1.cols() == POLAR2.cols())),
-      "get_rotational_alignment_no_preprocessing: Matrices have different "
-      "size.");
-  return get_rotational_alignment_no_preprocessing(
-      internal::get_fourier_transform_from_packed(POLAR1),
-      internal::get_fourier_transform_from_packed(POLAR2));
-}
-
 ResultAlign2D get_translational_alignment_no_preprocessing(
     const FourierTransform2D &M1, const FourierTransform2D &M2) {
   IMP_LOG_TERSE("starting 2D translational alignment with no preprocessing"
@@ -282,18 +257,6 @@ ResultAlign2D get_translational_alignment_no_preprocessing(
   return ResultAlign2D(t, max_cc);
 }
 
-ResultAlign2D get_translational_alignment_no_preprocessing(
-    const DoubleMatrix &M1, const DoubleMatrix &M2) {
-  IMPEM2D_DEPRECATED_FUNCTION_DEF(
-      2.26, "Use the overload that takes FourierTransform2D objects instead.");
-  IMP_USAGE_CHECK(((M1.rows() == M2.rows()) && (M1.cols() == M2.cols())),
-                  "get_translational_alignment_no_preprocessing: "
-                  "Matrices have different size.");
-  return get_translational_alignment_no_preprocessing(
-      internal::get_fourier_transform_from_packed(M1),
-      internal::get_fourier_transform_from_packed(M2));
-}
-
 ResultAlign2D get_complete_alignment_with_centers_no_preprocessing(
     const algebra::Vector2D &center1, const algebra::Vector2D &center2,
     const FourierTransform2D &AUTOC_POLAR1,
@@ -310,17 +273,6 @@ ResultAlign2D get_complete_alignment_with_centers_no_preprocessing(
   algebra::Vector2D displacement = center1 - R.get_rotated(center2);
   algebra::Transformation2D t(R, displacement);
   return ResultAlign2D(t, RA.second);
-}
-
-ResultAlign2D get_complete_alignment_with_centers_no_preprocessing(
-    const algebra::Vector2D &center1, const algebra::Vector2D &center2,
-    const DoubleMatrix &AUTOC_POLAR1, const DoubleMatrix &AUTOC_POLAR2) {
-  IMPEM2D_DEPRECATED_FUNCTION_DEF(
-      2.26, "Use the overload that takes FourierTransform2D objects instead.");
-  return get_complete_alignment_with_centers_no_preprocessing(
-      center1, center2,
-      internal::get_fourier_transform_from_packed(AUTOC_POLAR1),
-      internal::get_fourier_transform_from_packed(AUTOC_POLAR2));
 }
 
 IMPEM2D_END_NAMESPACE

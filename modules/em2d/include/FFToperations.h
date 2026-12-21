@@ -212,35 +212,6 @@ IMPEM2DEXPORT void get_correlation2d(const FourierTransform2D &A,
                                      const FourierTransform2D &B,
                                      DoubleMatrix &corr);
 
-//! Correlation without preprocessing.
-/** Returns the correlation matrix between two 2D matrices using FFT
-    \param[in]  M1 matrix containing the dft of the first matrix,
-                in OpenCV's packed format (see get_fft_using_optimal_size())
-    \param[in]  M2 matrix containing the dft of the second matrix
-    \param[out] corr matrix of results (It MUST have the right size in advance)
-    \deprecated_at{2.26} Use get_correlation2d() with FourierTransform2D
-                         objects instead.
-*/
-IMPEM2D_DEPRECATED_FUNCTION_DECL(2.26)
-IMPEM2DEXPORT void get_correlation2d_no_preprocessing(const DoubleMatrix &M1,
-                                                      const DoubleMatrix &M2,
-                                                      DoubleMatrix &corr);
-
-/**
- * Get the FFT of a matrix using padding with other matrix that can be
- * computed with FFT in an optimal way. i.e. with a size that makes the
- * FFT algorithm work faster
- * @param m The input matrix
- * @param M The output matrix with the FFT, in OpenCV's packed (CCS)
- *          format. It has the same dimensions as the input matrix; if the
- *          matrix was padded, only part of the FFT is kept.
- * \deprecated_at{2.26} Use get_fourier_transform() instead, which returns
- *                     the complete transform in FFTW's native format.
- */
-IMPEM2D_DEPRECATED_FUNCTION_DECL(2.26)
-IMPEM2DEXPORT void get_fft_using_optimal_size(const DoubleMatrix &m,
-                                              DoubleMatrix &M);
-
 //! Get the Fourier transform of a matrix, padded to an efficient size.
 /** The matrix is padded with zeros to get_optimal_dft_size() rows and
     columns, for a faster transform, so the transform may be larger than

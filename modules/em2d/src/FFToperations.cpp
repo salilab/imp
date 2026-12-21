@@ -288,34 +288,6 @@ void get_correlation2d(const DoubleMatrix &A, const DoubleMatrix &B,
   get_inverse_dft(ws.spectrum1, corr, true, ws.real);
 }
 
-void get_correlation2d_no_preprocessing(const DoubleMatrix &M1,
-                                        const DoubleMatrix &M2,
-                                        DoubleMatrix &corr) {
-
-  IMPEM2D_DEPRECATED_FUNCTION_DEF(
-      2.26, "Use get_correlation2d() with FourierTransform2D objects "
-            "instead.");
-  IMP_LOG_VERBOSE("Computing 2D correlation no preprocessing " << std::endl);
-
-  IMP_USAGE_CHECK(((M1.rows() == M2.rows()) && (M1.cols() == M2.cols())),
-                  "em2d:get_correlation2d: Matrices have different size.");
-  Workspace &ws = get_workspace();
-  do_unpack_ccs(M1, ws.spectrum1);
-  do_unpack_ccs(M2, ws.spectrum2);
-  do_multiply_by_conjugate(ws.spectrum1, ws.spectrum2);
-  get_inverse_dft(ws.spectrum1, corr, true, ws.real);
-}
-
-void get_fft_using_optimal_size(const DoubleMatrix &m, DoubleMatrix &M) {
-  IMPEM2D_DEPRECATED_FUNCTION_DEF(2.26, "Use get_fourier_transform() instead.");
-  Workspace &ws = get_workspace();
-  get_forward_dft(m, get_optimal_dft_size(m.rows()),
-                  get_optimal_dft_size(m.cols()), ws.spectrum1, ws.real);
-  // Keep only the top-left region of the packed spectrum, with the size of m
-  M.resize(m.rows(), m.cols());
-  do_pack_ccs(ws.spectrum1, M);
-}
-
 FourierTransform2D get_fourier_transform(const DoubleMatrix &m) {
   FourierTransform2D H;
   get_forward_dft(m, get_optimal_dft_size(m.rows()),

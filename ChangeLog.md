@@ -4,6 +4,8 @@ ChangeLog {#changelog}
 # HEAD
 - Several unused IMP::em2d functions, which were deprecated in the
   last release, are now removed.
+- Several IMP::em2d functions, which take or produce FFTs in OpenCV
+  format and that were deprecated in the last release, are now removed.
 
 # 2.26.0 - 2026-12-22 # {#changelog_2_26_0}
 - The new Binary Binding Mode (BBM) module, IMP::bbm, implements a Bayesian
