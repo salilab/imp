@@ -1,8 +1,8 @@
 /**
  *  \file ClosePairContainer.cpp
- *  \brief internal implementation of close pair container
+ *  \brief internal implementation of close pair container.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -272,6 +272,10 @@ ParticleIndexPairs ClosePairContainer::get_range_indexes() const {
   }
   core::internal::filter_close_pairs(this, ret);
   return ret;
+}
+
+ParticleIndexPairs ClosePairContainer::get_filtered_range_indexes() const {
+  return cpf_->filter_possible_pairs(get_model(), get_range_indexes());
 }
 
 ParticleIndexes ClosePairContainer::get_all_possible_indexes() const {

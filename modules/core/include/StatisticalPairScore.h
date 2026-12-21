@@ -1,8 +1,8 @@
 /**
  *  \file IMP/core/StatisticalPairScore.h
- *  \brief Functions to read mol2s
+ *  \brief A pairwise statistical potential read from a file.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -58,23 +58,23 @@ IMPCORE_BEGIN_NAMESPACE
 template <class Key, bool BIPARTITE, bool INTERPOLATE, bool SPARSE = false>
 class StatisticalPairScore
     : public score_functor::DistancePairScore<
-          score_functor::Statistical<Key, BIPARTITE, INTERPOLATE, SPARSE> > {
+          score_functor::Statistical<Key, BIPARTITE, INTERPOLATE, SPARSE>> {
   typedef score_functor::Statistical<Key, BIPARTITE, INTERPOLATE, SPARSE> S;
   typedef score_functor::DistancePairScore<S> P;
 
  public:
   /** \param[in] k The attribute to use for determining the particle types
       \param[in] threshold The maximum distance to score
-      \param[in] data_file Where to load the file from.
+      \param[in] data_file Where to load the file from
   */
   StatisticalPairScore(IntKey k, double threshold, TextInput data_file)
       : P(S(k, threshold, data_file)) {}
   /** \param[in] k The attribute to use for determining the particle types
       \param[in] threshold The maximum distance to score
-      \param[in] data_file Where to load the file from.
+      \param[in] data_file Where to load the file from
       \param[in] shift The offset for the types of the second set of types.
       eg, if the score is on protein and ligand atoms, the ligand atom types
-      start with the value shift.
+      start with the value shift
   */
   StatisticalPairScore(IntKey k, double threshold, TextInput data_file,
                        unsigned int shift)

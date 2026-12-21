@@ -11,7 +11,7 @@ class Statistics:
     Also manages the restart file (TODO).
     - prefix: all outputted files will have this prefix
     - rate: print statistics every so many gibbs sampling steps
-    - trajrate: print trajectories (pdb) every multiple of rate (default 1).
+    - trajrate: print trajectories (PDB) every multiple of rate (default 1).
                 implies that update_coordinates() has been called by that time
                 otherwise writing will not occur.
     - statfile: suffix of the statistics file

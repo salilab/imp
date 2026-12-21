@@ -2,7 +2,7 @@
  *  \file IMP/atom/Charged.h
  *  \brief A decorator for a point particle that has an electrostatic charge.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -48,7 +48,7 @@ class IMPATOMEXPORT Charged : public IMP::core::XYZ {
 
   IMP_DECORATOR_GET_SET(charge, get_charge_key(), Float, Float);
 
-  //! Return true if the particle is an instance of a Charged
+  //! Return true if the particle is an instance of a Charged.
   static bool get_is_setup(Model *m, ParticleIndex pi) {
     return XYZ::get_is_setup(m, pi) &&
            m->get_has_attribute(get_charge_key(), pi);

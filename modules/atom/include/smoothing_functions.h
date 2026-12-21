@@ -1,8 +1,8 @@
 /**
  *  \file IMP/atom/smoothing_functions.h
- *  \brief Classes to smooth nonbonded interactions
+ *  \brief Classes to smooth nonbonded interactions.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPATOM_SMOOTHING_FUNCTIONS_H
@@ -35,13 +35,13 @@ class IMPATOMEXPORT SmoothingFunction : public IMP::Object {
   SmoothingFunction();
 
   //! Smooth the score at a given distance.
-  /** \return the smoothed score.
+  /** \return the smoothed score
    */
   virtual double operator()(double score, double distance) const = 0;
 
   //! Smooth the score and its first derivative at a given distance.
   /** \return a DerivativePair containing the smoothed score and its
-              first derivative.
+              first derivative
    */
   virtual DerivativePair operator()(double score, double deriv,
                                     double distance) const = 0;

@@ -1,8 +1,8 @@
 /**
  *  \file IMP/isd/Nuisance.h
- *  \brief A decorator for nuisance parameters particles
+ *  \brief A decorator for nuisance parameters particles.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPISD_NUISANCE_H
@@ -17,7 +17,7 @@
 
 IMPISD_BEGIN_NAMESPACE
 
-//! Add nuisance parameter to particle
+//! Add nuisance parameter to particle.
 /** The value of the nuisance parameter may express data
     or theory uncertainty. It can be initialized with or without
     specifying its value. Default is 1. On construction, the Nuisance is
@@ -50,6 +50,8 @@ class IMPISDEXPORT Nuisance : public Decorator {
    * created on-the-fly.
    */
   bool get_has_lower() const;
+  bool get_has_lower_float() const;
+  bool get_has_lower_particle() const;
   Float get_lower() const;
   static FloatKey get_lower_key();
   static ParticleIndexKey get_lower_particle_key();
@@ -58,6 +60,8 @@ class IMPISDEXPORT Nuisance : public Decorator {
   void remove_lower();
 
   bool get_has_upper() const;
+  bool get_has_upper_float() const;
+  bool get_has_upper_particle() const;
   Float get_upper() const;
   static FloatKey get_upper_key();
   static ParticleIndexKey get_upper_particle_key();
@@ -92,7 +96,7 @@ class IMPISDEXPORT Nuisance : public Decorator {
 
 IMP_DECORATORS(Nuisance, Nuisances, ParticlesTemp);
 
-#if !defined(IMP_DOXYGEN) && !defined(SWIG)
+//! Constrain a Nuisance to lie within its bounds.
 class IMPISDEXPORT NuisanceScoreState : public ScoreState {
   ParticleIndex pi_;
 
@@ -102,14 +106,15 @@ class IMPISDEXPORT NuisanceScoreState : public ScoreState {
   }
   IMP_OBJECT_SERIALIZE_DECL(NuisanceScoreState);
 
- private:
+ public:
   NuisanceScoreState(Particle *p)
       : ScoreState(p->get_model(), "NuisanceScoreState%1%"),
         pi_(p->get_index()) {}
 
   NuisanceScoreState() {}
 
- public:
+  ParticleIndex get_index() const { return pi_; }
+
   friend class Nuisance;
   virtual void do_before_evaluate() override;
   virtual void do_after_evaluate(DerivativeAccumulator *da) override;
@@ -117,7 +122,6 @@ class IMPISDEXPORT NuisanceScoreState : public ScoreState {
   virtual ModelObjectsTemp do_get_outputs() const override;
   IMP_OBJECT_METHODS(NuisanceScoreState);
 };
-#endif
 
 IMPISD_END_NAMESPACE
 

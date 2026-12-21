@@ -1,8 +1,8 @@
 /**
  *  \file vector_generators.cpp
- *  \brief Support for rigid bodies.
+ *  \brief Functions to generate vectors.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -30,7 +30,7 @@ VectorD<2> get_random_vector_in(const SphereD<2> &s) {
   return ret + s.get_center();
 }
 
-//! Generate a random vector in a cylinder with uniform density
+//! Generate a random vector in a cylinder with uniform density.
 /** \relatesalso VectorD
     \relatesalso Cylinder3D
  */
@@ -149,17 +149,21 @@ Vector3Ds get_random_chain(unsigned int n, double r, const Vector3D &start,
                   "If r is too small, it won't succeed in placing the spheres");
   unsigned int max_failures = 30;
   Vector3Ds ret;
+  if (n == 0) {
+    return ret;
+  }
   Vector<unsigned int> failures;
   ret.push_back(start);
   failures.push_back(0);
   while (ret.size() != n) {
-    if (ret.empty()) {
-      IMP_FAILURE("Cannot place first random point");
-    }
     if (failures.back() > max_failures) {
       IMP_LOG_VERBOSE("Popping " << ret.back() << std::endl);
       ret.pop_back();
       failures.pop_back();
+      // Check here, before ret.back() is used below
+      if (ret.empty()) {
+        IMP_FAILURE("Cannot place first random point");
+      }
     }
     Vector3D v = get_random_vector_on(Sphere3D(ret.back(), 2 * r));
     IMP_LOG_VERBOSE("Trying " << v << " (" << ret.size() << ")" << std::endl);

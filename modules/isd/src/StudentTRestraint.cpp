@@ -1,8 +1,8 @@
 /**
  *  \file isd/StudentTRestraint.cpp
- *  \brief A Student-t distribution restraint
+ *  \brief A Student-t distribution restraint.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

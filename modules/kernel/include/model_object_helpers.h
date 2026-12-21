@@ -1,8 +1,8 @@
 /**
  *  \file IMP/model_object_helpers.h
- *  \brief Classes used in the construction of ModelObjects
+ *  \brief Classes used in the construction of ModelObjects.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKERNEL_MODEL_OBJECT_HELPERS_H
@@ -14,7 +14,7 @@
 #include "ScoreState.h"
 IMPKERNEL_BEGIN_NAMESPACE
 
-//! Base class for objects that take particle arguments and read from them
+//! Base class for objects that take particle arguments and read from them.
 class IMPKERNELEXPORT ParticleInputs {
  public:
   //! Get the ModelObjects read when the given list of particles is used.
@@ -28,7 +28,7 @@ class IMPKERNELEXPORT ParticleInputs {
   virtual ~ParticleInputs() {}
 };
 
-//! Base class for objects that take particle arguments and modify them
+//! Base class for objects that take particle arguments and modify them.
 class IMPKERNELEXPORT ParticleOutputs {
  public:
   //! Get the ModelObjects changed when the given list of particles is used.

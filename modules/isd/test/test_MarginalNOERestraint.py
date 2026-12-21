@@ -1,5 +1,5 @@
 # general imports
-from numpy import *
+from math import log, exp, sqrt
 from random import uniform
 import IMP
 import IMP.test
@@ -282,6 +282,7 @@ class Tests(IMP.test.TestCase):
                                                       range(3)]))
             self.assertAlmostEqual(self.noe.get_probability(),
                                    exp(-self.noe.evaluate(False)), delta=0.001)
+
 
 if __name__ == '__main__':
     IMP.test.main()

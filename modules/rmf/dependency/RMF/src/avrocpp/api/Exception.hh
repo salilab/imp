@@ -7,7 +7,7 @@
  * "License"); you may not use this file except in compliance
  * with the License.  You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -20,8 +20,8 @@
 #define avro_Exception_hh__
 
 #include "Config.hh"
-#include <stdexcept>
 #include <boost/format.hpp>
+#include <stdexcept>
 
 namespace internal_avro {
 
@@ -29,12 +29,12 @@ namespace internal_avro {
 /// for boost::format objects
 
 class AVRO_DECL Exception : public virtual std::runtime_error {
- public:
-  Exception(const std::string &msg) : std::runtime_error(msg) {}
+public:
+    explicit Exception(const std::string &msg) : std::runtime_error(msg) {}
 
-  Exception(const boost::format &msg) : std::runtime_error(boost::str(msg)) {}
+    explicit Exception(const boost::format &msg) : std::runtime_error(boost::str(msg)) {}
 };
 
-}  // namespace internal_avro
+} // namespace internal_avro
 
 #endif

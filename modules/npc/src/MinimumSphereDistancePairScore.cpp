@@ -1,8 +1,8 @@
 /**
  *  \file MinimumSphereDistancePairScore.cpp
- *  \brief Apply a UnaryFunction to the minimum transformed distance
+ *  \brief Apply a UnaryFunction to the minimum transformed distance.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <IMP/npc/MinimumSphereDistancePairScore.h>

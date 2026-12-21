@@ -1,8 +1,8 @@
 /**
  *  \file IMP/multifit/connolly_surface.h
- *  \brief Generate surface for a set of atoms
+ *  \brief Generate surface for a set of atoms.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

@@ -35,7 +35,7 @@
     def _get_static_contents(self):
         warnings.warn("No JAX support for close pairs, so using all "
                       "possible pairs; this may be slow.", IMP.JAXWarning)
-        return self.get_range_indexes()
+        return self.get_filtered_range_indexes()
   %}
 }
 
@@ -44,23 +44,23 @@
     def _get_static_contents(self):
         warnings.warn("No JAX support for close pairs, so using all "
                       "possible pairs; this may be slow.", IMP.JAXWarning)
-        return self.get_range_indexes()
+        return self.get_filtered_range_indexes()
   %}
 }
 
 %extend IMP::container::SingletonsRestraint {
   %pythoncode %{
-    def _get_jax(self):
+    def _get_jax(self, space):
         from . import _jax_util
-        return _jax_util._get_jax_container_restraint(self)
+        return _jax_util._get_jax_container_restraint(self, space)
   %}
 }
 
 %extend IMP::container::PairsRestraint {
   %pythoncode %{
-    def _get_jax(self):
+    def _get_jax(self, space):
         from . import _jax_util
-        return _jax_util._get_jax_container_restraint(self)
+        return _jax_util._get_jax_container_restraint(self, space)
   %}
 }
 

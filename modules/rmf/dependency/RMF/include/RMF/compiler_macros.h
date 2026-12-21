@@ -1,6 +1,6 @@
 /**
  *  \file RMF/compiler_macros.h
- *  \brief Various compiler workarounds
+ *  \brief Various compiler workarounds.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  */

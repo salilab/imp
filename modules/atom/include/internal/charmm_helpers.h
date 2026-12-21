@@ -2,7 +2,7 @@
  *  \file charmm_helpers.h
  *  \brief Helpers for the CHARMM forcefield support.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -16,6 +16,9 @@
 
 #include <IMP/base_types.h>
 #include <IMP/Particle.h>
+
+#include <string>
+#include <tuple>
 
 IMPATOM_BEGIN_NAMESPACE
 class CHARMMParameters;
@@ -37,7 +40,7 @@ class CHARMMBondNames {
     return a_ == other.a_ && b_ == other.b_;
   }
   inline bool operator<(const CHARMMBondNames &other) const {
-    return a_ + b_ < other.a_ + other.b_;
+    return std::tie(a_, b_) < std::tie(other.a_, other.b_);
   }
 };
 
@@ -56,7 +59,7 @@ class CHARMMAngleNames {
     return a_ == other.a_ && b_ == other.b_ && c_ == other.c_;
   }
   inline bool operator<(const CHARMMAngleNames &other) const {
-    return a_ + b_ + c_ < other.a_ + other.b_ + other.c_;
+    return std::tie(a_, b_, c_) < std::tie(other.a_, other.b_, other.c_);
   }
 };
 
@@ -94,12 +97,12 @@ class CHARMMDihedralNames {
   }
 };
 
-//! Create a Dihedral on the given Particles, and add it to the list
+//! Create a Dihedral on the given Particles, and add it to the list.
 IMPATOMEXPORT void add_dihedral_to_list(
     const CHARMMParameters *param, Particle *p1, Particle *p2,
     Particle *p3, Particle *p4, Particles &ps);
 
-//! A visitor to get chains of connected residues from a Hierarchy
+//! A visitor to get chains of connected residues from a Hierarchy.
 /** When called via visit_depth_first(), it calls the given functor
     for each such set. \see visit_connected_chains() */
 template<class Inserter>
@@ -155,7 +158,7 @@ public:
   }
 
 private:
-  //! Return true iff two fragments are adjacent in sequence
+  //! Return true iff two fragments are adjacent in sequence.
   /** This is taken to be the case only if the last residue in the first
       fragment and the first residue in the second fragment are contiguous */
   bool fragments_adjacent(Fragment f1, Fragment f2) {

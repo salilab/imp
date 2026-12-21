@@ -1,7 +1,7 @@
 /**
- * \file KMCentersNode.h \brief generic node of the kc-tree
+ * \file KMCentersNode.h \brief generic node of the kc-tree.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -15,7 +15,7 @@ IMPSTATISTICS_BEGIN_INTERNAL_NAMESPACE
 
 #ifndef IMP_DOXYGEN
 
-//! Generic KMCentersTree node
+//! Generic KMCentersTree node.
 /** Nodes in kc-trees are of two types, splitting nodes which contain
 splitting information (a splitting hyperplane orthogonal to one of the
 coordinate axes) and leaf nodes which contain point information (an array of
@@ -25,13 +25,13 @@ points stored in a bucket).
 class IMPSTATISTICSEXPORT KMCentersNode {
  public:
   KMCentersNode() {}
-  //!Constructor
+  //!Constructor.
   /**
 \param[in] the bounding box of the points
      */
   KMCentersNode(const KMRectangle &bb, KMCenters *centers, int level);
   virtual ~KMCentersNode();
-  //! Get the number of nodes in this subtree
+  //! Get the number of nodes in this subtree.
   /**
   /note we assume that the number of data points in the leafs is 1
    */
@@ -43,14 +43,14 @@ class IMPSTATISTICSEXPORT KMCentersNode {
   {
     return bnd_box_;
   }
-  //! Compute sums of points
+  //! Compute sums of points.
   virtual void compute_sums() = 0;
   const KMPoint *get_sums() const { return &sum_; }
   double get_sum_sq() const { return sum_sq_; }
   //! Compute neighbors for centers - TODO should cands be const & ?
   virtual void get_neighbors(const Ints &cands, KMPointArray *sums,
                              KMPoint *sum_sqs, Ints *weights) = 0;
-  //! get assignments for leaf node
+  //! get assignments for leaf node.
   virtual void get_assignments(const Ints &cands, Ints &close_center) = 0;
   // sample a center point c
   virtual KMPoint sample_center() = 0;
@@ -58,12 +58,12 @@ class IMPSTATISTICSEXPORT KMCentersNode {
   virtual void show(std::ostream &out = std::cout) const = 0;
 
  protected:
-  //! Find the center closest to the middle of the bounding box of the node
+  //! Find the center closest to the middle of the bounding box of the node.
   /**
    \param[in] cands a set of center indexes, one of which should be the closest
   */
   int mid_center(const Ints &cands);
-  //! Determine if a candidate center is close enough
+  //! Determine if a candidate center is close enough.
   /** \param[in] candidate_centers_inds the indexes of the candidate centers
     \param[in] close_centers_inds returned subset of candidate_centers_inds
                that are close enough to the bounding box of the node according

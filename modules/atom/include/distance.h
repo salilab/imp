@@ -1,8 +1,8 @@
 /**
  *  \file IMP/atom/distance.h
- *  \brief distance metrics
+ *  \brief distance metrics.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -110,7 +110,7 @@ inline double get_drmsd_Q(const Vector3DsOrXYZs0& m0,
 }
 
 
-//! Computes the native overlap between two sets of 3D points
+//! Computes the native overlap between two sets of 3D points.
 /**
   \param[in] m1 first set
   \param[in] m2 second set
@@ -173,7 +173,7 @@ inline double get_drms(const Vector3DsOrXYZs0& m1, const Vector3DsOrXYZs1& m2) {
   \param[in] m2 set of points
   \param[in] ranges of points considered to be the same rigid body. Eg,
         (0-29,30-49) means two rigid bodies, first with the 30 first atoms,
-        second with the last 20
+        second with the last 20.
 */
 template <class Vector3DsOrXYZs0, class Vector3DsOrXYZs1>
 inline double get_rigid_bodies_drms(const Vector3DsOrXYZs0& m1,
@@ -222,7 +222,7 @@ inline double get_rigid_bodies_drms(const Vector3DsOrXYZs0& m1,
   return sqrt(drms);
 }
 
-//! Measure the difference between two placements of the same set of points
+//! Measure the difference between two placements of the same set of points.
 /**
    \param[in] source The reference placement represented by XYZ coordinates
    \param[in] target The modeled placement represented by XYZ coordinates
@@ -239,7 +239,7 @@ inline double get_rigid_bodies_drms(const Vector3DsOrXYZs0& m1,
 IMPATOMEXPORT FloatPair
     get_placement_score(const core::XYZs& source, const core::XYZs& target);
 
-//! Measure the difference between two placements of the same set of points
+//! Measure the difference between two placements of the same set of points.
 /**
 \param[in] ref1 The reference placement of the first component represented
                by XYZ coordinates
@@ -263,7 +263,7 @@ IMPATOMEXPORT FloatPair get_component_placement_score(const core::XYZs& ref1,
                                                       const core::XYZs& mdl1,
                                                       const core::XYZs& mdl2);
 
-//! Measure the RMSD between two placements of the same set of points
+//! Measure the RMSD between two placements of the same set of points.
 /**
 \param[in] ref1 The reference placement of the first component represented
                by XYZ coordinates

@@ -1,8 +1,8 @@
 /**
  * \file IMP/kinematics/ProteinKinematics.h
- * \brief functionality for defining a kinematic forest for proteins
+ * \brief functionality for defining a kinematic forest for proteins.
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *  \authors Dina Schneidman, Barak Raveh
  *
  */
@@ -58,9 +58,9 @@ class IMPKINEMATICSEXPORT ProteinKinematics : public IMP::Object {
   
  public:
 
-  //! Constructor with all phi/psi rotatable
+  //! Constructor with all phi/psi rotatable.
   /**
-     @param mhd hierarchy of a protein, obtained by e.g. reading a Pdb using IMP::Atom::read_pdb()
+     @param mhd hierarchy of a protein, obtained by e.g. reading a PDB using IMP::Atom::read_pdb()
      @param flexible_backbone whether all phi/psi angles are flexible
      @param flexible_side_chains whether all chi angles are flexible      
                (currently not implemented)
@@ -70,7 +70,7 @@ class IMPKINEMATICSEXPORT ProteinKinematics : public IMP::Object {
 
   // Constructor; torsions from custom_dihedral_angles list are rotatable
   /**
-     @param mhd hierarchy of a protein, obtained by e.g. reading a Pdb using IMP::Atom::read_pdb()
+     @param mhd hierarchy of a protein, obtained by e.g. reading a PDB using IMP::Atom::read_pdb()
      @param flexible_residues all residues for which non-custom backbone of side-chain dihedrals may
                               be flexible (side-chains are not implemented as of May 2017)
      @param custom_dihedral_angles IMP::ParticleIndexQuads - list of four particles that define a 
@@ -88,11 +88,11 @@ class IMPKINEMATICSEXPORT ProteinKinematics : public IMP::Object {
 
   // Constructor; torsions from custom_dihedral_angles list are rotatable
   /**
-     @param mhd hierarchy of a protein, obtained by e.g. reading a Pdb using IMP::Atom::read_pdb()
+     @param mhd hierarchy of a protein, obtained by e.g. reading a PDB using IMP::Atom::read_pdb()
      @param flexible_residues all residues for which non-custom backbone of side-chain dihedrals may
                               be flexible (side-chains are not implemented as of May 2017)
      @param custom_dihedral_atoms lists of four atoms that define a custom dihedral angle !!Only accessible from C++
-                              use custom_dihedral_angles if constructingi n python.
+                              use custom_dihedral_angles if constructing in Python
      @param open_loop_bond_atoms TODO: document
      @param flexible_backbone whether all phi/psi angles in flexible_residues are flexible
      @param flexible_side_chains whether all chi angles in flexible_residues are flexible      
@@ -108,7 +108,7 @@ class IMPKINEMATICSEXPORT ProteinKinematics : public IMP::Object {
 
   // Constructor; torsions from custom_dihedral_angles list are rotatable
   /**
-     @param mhd hierarchy of a protein, obtained by e.g. reading a Pdb using IMP::Atom::read_pdb()
+     @param mhd hierarchy of a protein, obtained by e.g. reading a PDB using IMP::Atom::read_pdb()
      @param flexible_residues all residues for which non-custom backbone of side-chain dihedrals may
                               be flexible (side-chains are not implemented as of May 2017)
      @param custom_dihedral_angles IMP::ParticleIndexQuads - list of four particles that define a 
@@ -137,7 +137,7 @@ class IMPKINEMATICSEXPORT ProteinKinematics : public IMP::Object {
      @param custom_dihedral_angles IMP::ParticleIndexQuads - list of four particles that define a 
                               custom dihedral angle
      @param custom_dihedral_atoms lists of four atoms that define a custom dihedral angle !!Only accessible from C++
-                              use custom_dihedral_angles if constructingi n python.
+                              use custom_dihedral_angles if constructing in Python
      @param custom_dihedral_angle_types the types of all custom dihedral angles (a list of the same size)
      @param open_loop_bond_atoms TODO: document
      @param flexible_backbone are dihedral joints defined for the backbone
@@ -158,19 +158,19 @@ class IMPKINEMATICSEXPORT ProteinKinematics : public IMP::Object {
  public:
   /* Access methods */
 
-  //! get phi angle associated with residue r
+  //! get phi angle associated with residue r.
   double get_phi(const atom::Residue r) const {
     // TODO: what happens if user queries N' residue?
     return get_phi_joint(r)->get_angle();
   }
 
-  //! get psi angle associated with residue r
+  //! get psi angle associated with residue r.
   double get_psi(const atom::Residue r) const {
     // TODO: what happens if user queries C' residue?
     return get_psi_joint(r)->get_angle();
   }
 
-  //! returns a list of all joints associated with the ProteinKinematics structure
+  //! returns a list of all joints associated with the ProteinKinematics structure.
   DihedralAngleRevoluteJoints get_joints() { return joints_; }
 
   DihedralAngleRevoluteJoints get_loop_joints() { return loop_joints_;
@@ -233,7 +233,7 @@ class IMPKINEMATICSEXPORT ProteinKinematics : public IMP::Object {
   //! rotatable bond from graph_, and add it to rb_graph
   void mark_rotatable_angle(const std::vector<atom::Atom>& dihedral_angle);
 
-  //! automatically build rigid bodies for the protein kinematics structure
+  //! automatically build rigid bodies for the protein kinematics structure.
   void build_rigid_bodies();
 
   //void add_dihedral_joints(const std::vector<atom::Atoms>& dihedral_angles,
@@ -318,7 +318,7 @@ class IMPKINEMATICSEXPORT ProteinKinematics : public IMP::Object {
   atom::Hierarchy mhd_;
 
 
-  //! all atom particles in the protein
+  //! all atom particles in the protein.
   ParticlesTemp atom_particles_;
 
   // topology graph: nodes = atoms, edges = bonds - includes all the atoms and non-rotatable bonds from the input protein hierarchy
@@ -348,7 +348,7 @@ class IMPKINEMATICSEXPORT ProteinKinematics : public IMP::Object {
     // map between residue phi/psi/chis and joints
   AngleToJointMap joint_map_;
 
-  boost::unordered_map<int, boost::unordered_map<int, Pointer<DihedralAngleRevoluteJoint> > > rigid_bodies_2_joint_map_;
+  boost::unordered_map<int, boost::unordered_map<int, Pointer<DihedralAngleRevoluteJoint>>> rigid_bodies_2_joint_map_;
 
   DihedralAngleRevoluteJoints loop_joints_;
 };

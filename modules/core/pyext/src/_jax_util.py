@@ -5,15 +5,16 @@ import jax.random
 import jax.tree_util
 import jax.numpy as jnp
 from dataclasses import dataclass
+import IMP.jax
 import IMP._jax_util
 
 
-def _get_jax_restraint(r):
+def _get_jax_restraint(r, space):
     """Return a JAX implementation for SingletonRestraint,
        PairRestraint, etc."""
     score = r.get_score_object().get_derived_object()
     indexes = jnp.array([r.get_index()])
-    ji = score._get_jax(r.get_model(), indexes)
+    ji = score._get_jax(r.get_model(), indexes, space)
     score_jax = ji.score_func
 
     def jax_restraint(jm):
@@ -21,14 +22,41 @@ def _get_jax_restraint(r):
     return r._wrap_jax(jax_restraint, keys=ji._keys)
 
 
+def _get_jax_multi_restraint(rcls, restraints, space):
+    """Return a JAX implementation for multiple SingletonRestraint,
+       PairRestraint, etc."""
+    def get_jax_multiple(group):
+        first_r = group[0]
+        score = first_r.get_score_object().get_derived_object()
+        indexes = jnp.array([r.get_index() for r in group])
+        weights = jnp.array([r.get_weight() for r in group])
+        ji = score._get_jax(first_r.get_model(), indexes, space)
+        score_jax = ji.score_func
+
+        def jax_restraint(jm):
+            return score_jax(jm) * weights
+        return rcls._wrap_jax_multiple(first_r, jax_restraint,
+                                       keys=ji._keys)
+
+    # Get all groups of restraints that use the same score object
+    def rsrkey(r):
+        if type(r) is rcls:
+            return r.get_score_object().get_derived_object()
+
+    groups, ungrouped = IMP._jax_util.get_grouped_restraints(
+        restraints, rsrkey, minsize=2)
+    return [get_jax_multiple(g) for g in groups], ungrouped
+
+
 class JAXMoverInfo:
     """Information about a JAX implementation of a MonteCarloMover."""
     def __init__(self, init_func, propose_func, accept_func, sync_func,
-                 keys):
+                 reset_stats_func, keys):
         self.init_func = init_func
         self.propose_func = propose_func
         self.accept_func = accept_func
         self.sync_func = sync_func
+        self.reset_stats_func = reset_stats_func
         self._keys = frozenset(keys or ())
 
 
@@ -65,10 +93,11 @@ class _MonteCarlo:
 
 
 class _MCJAXInfo(IMP._jax_util.JAXOptimizerInfo):
-    def __init__(self, mc):
-        super().__init__(mc)
+    def __init__(self, mc, space):
+        super().__init__(mc, space)
         score_func = self.score_func
-        movers = [mover.get_derived_object()._get_jax() for mover in mc.movers]
+        movers = [mover.get_derived_object()._get_jax(self._space)
+                  for mover in mc.movers]
         self._keys = frozenset(x for m in movers for x in m._keys)
         _temperature = mc.get_kt()
         return_best = mc.get_return_best()
@@ -89,6 +118,16 @@ class _MCJAXInfo(IMP._jax_util.JAXOptimizerInfo):
                 temperature=_temperature)
             for js in jax_optstates:
                 ms = js.init_func(ms)
+            return ms
+
+        def reset_stats_func(ms):
+            ms.accepted_steps = 0
+            ms.downward_steps_taken = 0
+            ms.upward_steps_taken = 0
+            ms.rejected_steps = 0
+            ms.mover_state = [m.reset_stats_func(mvst)
+                              if m.reset_stats_func else mvst
+                              for (m, mvst) in zip(movers, ms.mover_state)]
             return ms
 
         def apply_func(ms):
@@ -157,6 +196,7 @@ class _MCJAXInfo(IMP._jax_util.JAXOptimizerInfo):
 
         self.init_func = init_func
         self.apply_func = apply_func
+        self.reset_stats_func = reset_stats_func
 
 
 def _sync_stats(imp_mc, jax_mc, movers, mover_sync_funcs):
@@ -176,9 +216,10 @@ def _sync_stats(imp_mc, jax_mc, movers, mover_sync_funcs):
 
 class _JAXOptimizer:
     """Helper base class to run an IMP Optimizer using JAX."""
-    def __init__(self, opt, max_steps):
+    def __init__(self, opt, max_steps, space):
         self.opt = opt
-        self._jax_info = opt._get_jax()
+        self._space = space or IMP.jax.FreeSpace
+        self._jax_info = opt._get_jax(space=self._space)
 
         # Get all OptimizerStates that have no explicit JAX implementation
         self._imp_opt_states = [s for s in opt.optimizer_states
@@ -195,7 +236,7 @@ class _JAXOptimizer:
     def get_initial_state(self):
         """Get the JAX optimizer object for the current IMP Model"""
         jm = self._jax_info.get_jax_model()
-        return self.init_func(jm, key=IMP._jax_util.get_random_key())
+        return self.init_func(jm, key=IMP.jax.get_random_key())
 
     def _loop(self):
         """Run the outer loop (in Python) of the Optimizer. On each yield,
@@ -215,10 +256,13 @@ class _SyncIMPModel:
        This is intended to be called during sampling, and will copy
        XYZ coordinates and rigid body information"""
 
-    def __init__(self, imp_model, jax_model):
+    def __init__(self, imp_model, jax_model, mover_keys):
         from . import _jax_rigid
         self._imp_model = imp_model
         self._xyz = imp_model.get_spheres_numpy()[0]
+        # Sync arbitrary FloatKeys moved by Movers too (e.g. Nuisances)
+        self._floats = [k.get_string() for k in mover_keys
+                        if isinstance(k, IMP.FloatKey)]
         self._rigid_bodies = 'rigid_bodies' in jax_model
         if self._rigid_bodies:
             self._non_rigid = jax_model['rigid_bodies'].non_rigid_members
@@ -235,6 +279,8 @@ class _SyncIMPModel:
 
     def __call__(self, jm):
         self._xyz[:] = jm['xyz']
+        for f in self._floats:
+            jm[f].sync()
         if self._rigid_bodies:
             rbs = jm['rigid_bodies']
             self._quaternion[self._rigid_body_indexes] = rbs.quaternion
@@ -246,23 +292,26 @@ class _SyncIMPModel:
 
 class _MCJAXOptimizer(_JAXOptimizer):
     """Do MC sampling with JAX, and update the IMP Model with the result"""
-    def __init__(self, mc, max_steps):
-        super().__init__(mc, max_steps)
+    def __init__(self, mc, max_steps, space):
+        super().__init__(mc, max_steps, space)
         ji = self._jax_info
         self.init_func = jax.jit(ji.init_func)
+        self._reset_stats_func = jax.jit(ji.reset_stats_func)
         self.apply_func = jax.jit(
             lambda jm: jax.lax.fori_loop(0, self.inner_steps,
                                          lambda i, jm: ji.apply_func(jm), jm))
         self._movers = [mover.get_derived_object() for mover in mc.movers]
-        self._mover_sync_funcs = [mover._get_jax().sync_func
+        self._mover_sync_funcs = [mover._get_jax(self._space).sync_func
                                   for mover in self._movers]
+        self._mover_keys = ji._keys
 
     def optimize(self, mc_state):
         """Run max_steps of sampling with JAX and update the IMP Model with
            the result. Return the final score and the new JAX optimizer
            object."""
+        mc_state = self._reset_stats_func(mc_state)
         m = self.opt.get_model()
-        sync_model = _SyncIMPModel(m, mc_state.jm)
+        sync_model = _SyncIMPModel(m, mc_state.jm, self._mover_keys)
         for _ in self._loop():
             mc_state = self.apply_func(mc_state)
             # Resync IMP Model arrays with JAX
@@ -306,15 +355,30 @@ def _spline(feature, minrange, lowbin, highbin, spacing, values,
             * (spacing * spacing) / 6.)
 
 
+def _safe_norm(v):
+    """Return the magnitude of the Nx3 vectors v. Unlike jnp.linalg.norm, this
+       has a gradient of zero (rather than NaN) for zero-length vectors."""
+    squared = jnp.vecdot(v, v)
+    nonzero = squared > 0.
+    return jnp.where(nonzero, jnp.sqrt(jnp.where(nonzero, squared, 1.)), 0.)
+
+
+def _safe_atan2(y, x):
+    """Like jnp.arctan2, but return pi/2 with a gradient of zero if x and y
+       are both close to zero. The acos-based C++ code acts similarly, and uses
+       the same threshold on the product of vector magnitudes,
+       sqrt(x^2 + y^2)."""
+    degenerate = x * x + y * y <= 1e-24
+    return jnp.where(degenerate, 0.5 * math.pi,
+                     jnp.arctan2(jnp.where(degenerate, 1., y),
+                                 jnp.where(degenerate, 1., x)))
+
+
 def _angle(rij, rkj):
     """Return the N angles (in radians) between Nx3 vectors rij and rkj."""
-    scalar_product = jnp.vecdot(rij, rkj)
-    # Avoid division by zero if colinear
-    mag_product = jnp.clip(jnp.linalg.norm(rij, axis=1)
-                           * jnp.linalg.norm(rkj, axis=1), 1e-6)
-    # Clip to valid domain for cos
-    cosangle = jnp.clip(scalar_product / mag_product, -1.0, 1.0)
-    return jnp.acos(cosangle)
+    # Unlike acos(), the gradient of atan2() is finite for colinear vectors,
+    # and it does not lose precision for near-colinear vectors
+    return _safe_atan2(_safe_norm(jnp.cross(rij, rkj)), jnp.vecdot(rij, rkj))
 
 
 def _dihedral(rij, rkj, rkl):
@@ -322,13 +386,52 @@ def _dihedral(rij, rkj, rkl):
        rkj and rkl."""
     v1 = jnp.cross(rij, rkj)
     v2 = jnp.cross(rkj, rkl)
-    angle = _angle(v1, v2)
-    # Get sign
-    v0 = jnp.cross(v1, v2)
-    sign = jnp.vecdot(rkj, v0)
-    return jnp.copysign(angle, sign)
+    # sin(dihedral) and cos(dihedral), both scaled by |v1||v2|. atan2() has
+    # a finite gradient at 0 and pi, unlike acos().
+    return _safe_atan2(_safe_norm(rkj) * jnp.vecdot(rij, v2),
+                       jnp.vecdot(v1, v2))
 
 
 def _get_angle_difference(a1, a2):
     """Get smallest angle difference (between -pi and +pi) between a1 and a2"""
     return jnp.mod(a2 - a1 + math.pi, 2.0 * math.pi) - math.pi
+
+
+def _get_offset_propose_func(indexes, keys, offset_func):
+    """Get a MonteCarloMover propose function that applies an offset to the
+       given particle indexes and attributes"""
+    from IMP.core import RigidBodyMember, XYZ
+
+    # We work on XYZ coordinates, internal coordinates, or arbitrary sets
+    # of non-special-cased FloatKeys:
+    keys = frozenset(keys)
+    if keys == frozenset(XYZ.get_xyz_keys()):
+        str_keys = 'xyz'
+        keys = []
+    elif keys == frozenset(RigidBodyMember.get_internal_coordinate_keys()):
+        str_keys = 'intcoord'
+        keys = ['rigid_bodies']
+    else:
+        for k in keys:
+            if k.get_index() < 7:
+                raise NotImplementedError(
+                    f"No implementation for special FloatKey {k}")
+        str_keys = [k.get_string() for k in keys]
+
+    def propose_func(jm, key):
+        if str_keys == 'xyz':
+            val = jm['xyz']
+            key, v = offset_func(key, val.shape[:-2] + (len(indexes), 3))
+            jm['xyz'] = val.at[..., indexes, :].add(v)
+        elif str_keys == 'intcoord':
+            rbs = jm['rigid_bodies']
+            key, v = offset_func(key, (len(indexes), 3))
+            rbs.intcoord = rbs.intcoord.at[indexes].add(v)
+        else:
+            for k in str_keys:
+                val = jm[k]
+                key, v = offset_func(key, val.shape[:-1] + (len(indexes),))
+                jm[k] = val.at[..., indexes].add(v)
+        return jm, key, 1.0
+
+    return propose_func, keys

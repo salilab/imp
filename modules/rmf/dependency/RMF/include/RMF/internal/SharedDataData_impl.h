@@ -1,6 +1,6 @@
 /**
- *  \file RMF/internal/SharedData.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file RMF/internal/SharedDataData_impl.h
+ *  \brief Inline implementation of SharedData data access methods.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

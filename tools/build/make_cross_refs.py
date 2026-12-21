@@ -154,6 +154,10 @@ def traverse_class(name, et, module):
     if et.tag in ['listofallmembers', 'collaborationgraph',
                   'inheritancegraph']:
         return
+    # Private members are included in the XML but not in the HTML output,
+    # so we cannot link to them
+    if et.tag == 'memberdef' and et.attrib.get('prot') == 'private':
+        return
     if et.tag == 'memberdef' and et.attrib["kind"] == "function":
         membername = get_function_link(name, et, module)
         if membername:

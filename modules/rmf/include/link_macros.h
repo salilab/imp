@@ -1,8 +1,8 @@
 /**
  *  \file IMP/rmf/link_macros.h
- *  \brief macros for display classes
+ *  \brief Macros for RMF linkers.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPRMF_LINK_MACROS_H

@@ -1,7 +1,8 @@
 /**
- *  \file grid_range_D.h   \brief Simple D vector class.
+ *  \file IMP/algebra/internal/grid_range_d.h
+ *  \brief Iteration over the vertices of a grid.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -31,7 +32,7 @@ std::ostream &operator<<(std::ostream &out, const GridRangeData<D> &d) {
 
 template <int D>
 class GridIteratorD {
-  Pointer<GridRangeData<D> > data_;
+  Pointer<GridRangeData<D>> data_;
   VectorD<D> cur_;
 
  public:
@@ -41,20 +42,20 @@ class GridIteratorD {
   typedef const VectorD<D> *pointer;
   typedef std::forward_iterator_tag iterator_category;
 
-  GridIteratorD(Pointer<GridRangeData<D> > d, reference cur)
+  GridIteratorD(Pointer<GridRangeData<D>> d, reference cur)
       : data_(d), cur_(cur) {}
   reference operator*() const { return cur_; }
   pointer operator->() const { return &cur_; }
   const GridIteratorD &operator++() {
     for (unsigned int i = 0; i < data_->bb.get_dimension(); ++i) {
       cur_[i] += data_->step;
-      if (cur_[i] > data_->bb.get_corner(1)[i]) {
-        cur_[i] = data_->bb.get_corner(0)[i];
+      if (cur_[i] > data_->bb.get_corner_1()[i]) {
+        cur_[i] = data_->bb.get_corner_0()[i];
       } else {
         return *this;
       }
     }
-    cur_ = data_->bb.get_corner(1);
+    cur_ = data_->bb.get_corner_1();
     return *this;
   }
 
@@ -78,7 +79,7 @@ class GridIteratorD {
   }
 };
 
-//! A Boost.Range over the vertices of a grid
+//! A Boost.Range over the vertices of a grid.
 /** This range range the VectorD objects whose coordinates
     are
     \f$ \mathbf{v}= \mathbf{\min}+ \sum_i q_i \hat{\mathbf{x}}_i \f$
@@ -90,24 +91,24 @@ class GridIteratorD {
 template <int D>
 class GridRangeD {
  private:
-  IMP::Pointer<GridRangeData<D> > data_;
+  IMP::Pointer<GridRangeData<D>> data_;
 
  public:
   typedef GridIteratorD<D> iterator;
   typedef iterator const_iterator;
-  //! Create a new range on the volume [min, max] with step step
+  //! Create a new range on the volume [min, max] with step step.
   GridRangeD(const BoundingBoxD<D> &bb, double step)
       : data_(new GridRangeData<D>(bb, step)) {}
 #if !defined(SWIG)
   const_iterator begin() const {
-    return iterator(data_, data_->bb.get_corner(0));
+    return iterator(data_, data_->bb.get_corner_0());
   }
   const_iterator end() const {
-    return iterator(data_, data_->bb.get_corner(1));
+    return iterator(data_, data_->bb.get_corner_1());
   }
 #endif
-  Vector<VectorD<D> > get() const {
-    return Vector<VectorD<D> >(begin(), end());
+  Vector<VectorD<D>> get() const {
+    return Vector<VectorD<D>>(begin(), end());
   }
 };
 

@@ -4,7 +4,7 @@ import IMP.test
 import IMP.core
 import IMP.atom
 import IMP.multifit
-from load_anchor_graph import *
+from load_anchor_graph import load_anchor_graph
 
 
 class Tests(IMP.test.TestCase):
@@ -38,6 +38,7 @@ class Tests(IMP.test.TestCase):
         self.assertAlmostEqual(probs[0], 0, 1)
         self.assertAlmostEqual(probs[2], 0.92, 1)
         self.anchor_graph.show()
+
 
 if __name__ == '__main__':
     IMP.test.main()

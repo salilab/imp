@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.14.0)
+cmake_minimum_required(VERSION 3.20.0)
 
 project(IMP)
 
@@ -57,11 +57,6 @@ if(POLICY CMP0056)
 cmake_policy(SET CMP0056 NEW)
 endif(POLICY CMP0056)
 
-# Don't complain about our use of FindCUDA for now
-if(POLICY CMP0146)
-cmake_policy(SET CMP0146 OLD)
-endif(POLICY CMP0146)
-
 include(${CMAKE_SOURCE_DIR}/cmake_modules/IMPExecuteProcess.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake_modules/IMPAddTests.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake_modules/CheckCompiles.cmake)
@@ -109,6 +104,7 @@ set(SWIG_EXECUTABLE swig CACHE STRING "Swig program")
 set(IMP_DISABLED_MODULES CACHE STRING "A colon-separated list of disabled modules")
 set(IMP_STATIC off CACHE BOOL "Link all binaries and libraries statically; currently only supported on Linux systems with gcc.")
 set(IMP_USE_PYTHON_SOABI off CACHE BOOL "If set, add Python ABI tag to extension modules")
+set(IMP_PY_LIMITED_API "" CACHE STRING "If set, build Python extension modules using the Python limited API at given version (e.g. '3.10') (requires SWIG 4.2 or later)")
 if (${CMAKE_BUILD_TYPE} MATCHES "Debug")
 set(timeout_factor "${timeout_factor} * 2")
 set(IMP_MAX_CHECKS "INTERNAL" CACHE STRING "One of NONE, USAGE, INTERNAL")
@@ -292,6 +288,10 @@ else()
 endif()
 
 set(Boost_NO_BOOST_CMAKE ON)
+# Don't warn about Boost versions newer than FindBoost knows about; we don't
+# use FindBoost's imported targets, and the dependencies of the components
+# we use rarely change
+set(Boost_NO_WARN_NEW_VERSIONS ON)
 find_package(Boost 1.53.0 COMPONENTS filesystem thread program_options REQUIRED)
 if("${Boost_FILESYSTEM_LIBRARY_RELEASE}" MATCHES ".*NOTFOUND.*")
   message(FATAL_ERROR "Boost is required to build IMP.")
@@ -355,23 +355,13 @@ file(WRITE "${CMAKE_BINARY_DIR}/build_info/Boost.Serialization" "ok=True")
 file(WRITE "${CMAKE_BINARY_DIR}/build_info/Boost.Thread" "ok=True")
 
 if(DEFINED IMP_CUDA_REQUESTED)
-  find_package(CUDA REQUIRED)
-  include(FindCUDA)
-  list(APPEND CUDA_NVCC_FLAGS --compiler-options -fno-strict-aliasing -lineinfo -use_fast_math -Xptxas -dlcm=cg)
-  list(APPEND CUDA_NVCC_FLAGS -lcufft)
-  # Support for the Fermi architecture was removed in CUDA toolkit 9
-  if (CUDA_VERSION_MAJOR LESS 9)
-    list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_20,code=sm_20)
-  endif()
-  if (CUDA_VERSION_MAJOR LESS 11)
-    list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_30,code=sm_30)
-    list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_35,code=sm_35)
-  endif()
-  list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_52,code=sm_52)
-  list(APPEND CUDA_NVCC_FLAGS -arch sm_53)
-  message(STATUS "CUDA libraries: " "${CUDA_LIBRARIES}")
-  message(STATUS "CUDA curand library: " "${CUDA_curand_LIBRARY}")
-  message(STATUS "CUDA cufft library: " "${CUDA_cufft_LIBRARY}")
+  enable_language(CUDA)
+  find_package(CUDAToolkit REQUIRED)
+  string(APPEND CMAKE_CUDA_FLAGS
+         " -Xcompiler -fno-strict-aliasing -lineinfo -use_fast_math"
+         " -Xptxas -dlcm=cg")
+  message(STATUS "CUDA toolkit version: ${CUDAToolkit_VERSION}")
+  message(STATUS "CUDA architectures: ${CMAKE_CUDA_ARCHITECTURES}")
 endif()
 
 if(NOT IMP_STATIC)
@@ -379,7 +369,7 @@ if(NOT IMP_STATIC)
   find_package(OpenMP3)
 endif()
 
-find_package(Eigen3 3.0 REQUIRED)
+find_package(Eigen3 3.3 REQUIRED)
 # Add Eigen3 to 'system' include path. Amongst other things, this will suppress
 # many compiler warnings about Eigen code which a) clutter the output and
 # b) we're not going to fix, since Eigen isn't our code.
@@ -406,17 +396,8 @@ endforeach(mod)
 # build modules
 file(STRINGS "${CMAKE_BINARY_DIR}/build_info/sorted_modules" enabled_modules)
 
-if(NOT DEFINED IMP_NO_SWIG_DEPENDENCIES)
-# the make_containers.py call is needed to let swig find all headers it needs
-imp_execute_process("setup_swig_dependencies" ${CMAKE_BINARY_DIR}
-                    COMMAND ${PYTHON_EXECUTABLE}
-                    ${CMAKE_SOURCE_DIR}/tools/build/setup_swig_deps.py
-                    "--swig=${SWIG_EXECUTABLE}")
-endif()
-
 # Static builds don't include Python extensions
 if(NOT IMP_STATIC)
-  # Can't set up pyext until we have SWIG dependencies
   foreach(mod ${enabled_modules})
     add_subdirectory("${CMAKE_SOURCE_DIR}/modules/${mod}/pyext")
   endforeach(mod)
@@ -430,8 +411,7 @@ foreach(mod ${enabled_modules})
   ${IMP_${mod}_TESTS}
   ${IMP_${mod}_BENCHMARKS}
   ${IMP_${mod}_PYTHON}
-  ${IMP_${mod}_EXAMPLES}
-  ${IMP_${mod}_DOC})
+  ${IMP_${mod}_EXAMPLES})
 endforeach(mod)
 
 list(INSERT IMP_PYTHONPATH 0 "${CMAKE_BINARY_DIR}/lib")
@@ -471,15 +451,14 @@ if(IMP_DOXYGEN_FOUND)
     COMMAND ${IMP_DOXYGEN_EXECUTABLE} doxygen/ref.html
     COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/build/doxygen_show_warnings.py --warn=${CMAKE_BINARY_DIR}/doxygen/ref-warnings.txt
     COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/build/doxygen_fix_links.py ${CMAKE_BINARY_DIR}/doc/ref
-    COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/build/doxygen_fix_php.py ${CMAKE_BINARY_DIR}/doc/ref
     COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/build/doxygen_add_ref_nav.py ${CMAKE_SOURCE_DIR}
     # Rebuild manual so that it can link to the refguide tags
     COMMAND ${IMP_DOXYGEN_EXECUTABLE} doxygen/manual.html
     COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/build/doxygen_show_warnings.py --warn=${CMAKE_BINARY_DIR}/doxygen/manual-warnings.txt
     COMMAND patch -p1 < ${CMAKE_SOURCE_DIR}/doc/doxygen/search.patch
-    COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/build/doxygen_fix_php.py ${CMAKE_BINARY_DIR}/doc/manual
     COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/build/doxygen_add_nav.py ${CMAKE_SOURCE_DIR} . doc/manual tools
     COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/build/doxygen_spell_check.py doxygen/manual/xml ${CMAKE_SOURCE_DIR}/doc/standards_exceptions
+    COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/build/doxygen_check_graphs.py ${CMAKE_BINARY_DIR}/doc/manual ${CMAKE_BINARY_DIR}/doc/ref
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     DEPENDS ${IMP_DOC_DEPENDS} ${docs} ${IMP_DOXYGEN_FETCH} IMP-version
     COMMENT "Building documentation")
@@ -536,7 +515,7 @@ file(WRITE ${CMAKE_BINARY_DIR}/cmake/IMPConfig.cmake
 list(REMOVE_DUPLICATES IMP_ALL_DEPENDS_VARS)
 foreach(cmakefile ${CMAKE_BINARY_DIR}/IMPConfig.cmake
                   ${CMAKE_BINARY_DIR}/cmake/IMPConfig.cmake)
-  foreach(var IMP_LIB_TYPE IMP_NO_SWIG_DEPENDENCIES IMP_STATIC IMP_MAX_CHECKS
+  foreach(var IMP_LIB_TYPE IMP_STATIC IMP_MAX_CHECKS
               IMP_MAX_LOG IMP_SWIG_LIBRARIES EIGEN3_INCLUDE_DIR
               cereal_INCLUDE_DIRS Boost_INCLUDE_DIR ${IMP_ALL_DEPENDS_VARS})
     file(APPEND "${cmakefile}"
@@ -574,7 +553,6 @@ foreach(mod ${enabled_modules})
 endforeach()
 
 # Install headers
-install(FILES ${CMAKE_BINARY_DIR}/include/IMP.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install_deref(${CMAKE_BINARY_DIR}/include/IMP * ${CMAKE_INSTALL_INCLUDEDIR}/IMP)
 
 # Install Python modules

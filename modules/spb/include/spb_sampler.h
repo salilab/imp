@@ -1,8 +1,8 @@
 /**
  *  \file IMP/spb/spb_sampler.h
- *  \brief SPB Sampler
+ *  \brief SPB Sampler.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

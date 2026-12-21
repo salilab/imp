@@ -1,8 +1,8 @@
 /**
  *  \file  Line3D.cpp
- *  \brief Simple implementation of lines in 3D
+ *  \brief Simple implementation of lines in 3D.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 #include <IMP/algebra/Line3D.h>
 #include <cmath>

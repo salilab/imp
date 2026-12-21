@@ -139,11 +139,11 @@
 
 %extend IMP::core::GenericDistanceToSingletonScore<UnaryFunction> {
   %pythoncode %{
-    def _get_jax(self, m, indexes):
+    def _get_jax(self, m, indexes, space):
         import jax.numpy as jnp
         def score(jm, point, uf):
             xyzs = jm['xyz'][indexes]
-            drs = jnp.linalg.norm(xyzs - point, axis=1)
+            drs = space.distance(xyzs - point)
             return uf(drs)
         uf = self.get_unary_function().get_derived_object()
         f = functools.partial(score, point=jnp.array(self.get_point()),
@@ -154,19 +154,17 @@
 
 %extend IMP::core::GenericBoundingBox3DSingletonScore<UnaryFunction> {
   %pythoncode %{
-    def _get_jax(self, m, indexes):
+    def _get_jax(self, m, indexes, space):
         import jax.numpy as jnp
         def score(jm, box_min, box_max, uf):
             xyzs = jm['xyz'][indexes]
-            # This calculates the distance and the score for every point,
-            # even those inside the box. IMP just returns zero for points
-            # inside the box, skipping the distance calculation.
-            # The implementation here is *probably* faster on a GPU since
-            # we reduce the use of conditionals, and JAX will likely skip
-            # the sqrt if uf is a harmonic, but this should be benchmarked.
-            drs = jnp.linalg.norm(
-                xyzs - jnp.clip(xyzs, box_min, box_max), axis=1)
-            return uf(drs)
+            diff = xyzs - jnp.clip(xyzs, box_min, box_max)
+            outside = jnp.any(diff != 0., axis=-1)
+            # Avoid taking the distance of a zero vector for points inside
+            # the box, since the gradient of sqrt(0) is infinite (NaN)
+            safe_diff = jnp.where(outside[..., jnp.newaxis], diff, 1.)
+            drs = jnp.where(outside, space.distance(safe_diff), 0.)
+            return jnp.where(outside, uf(drs), 0.)
         uf = self.get_unary_function().get_derived_object()
         bb = self.get_bounding_box()
         f = functools.partial(score, box_min=jnp.asarray(bb.get_corner(0)),
@@ -178,46 +176,28 @@
 
 %extend IMP::core::GenericBoundingSphere3DSingletonScore<UnaryFunction> {
   %pythoncode %{
-    def _get_jax(self, m, indexes):
+    def _get_jax(self, m, indexes, space):
+        import numpy as np
         import jax.numpy as jnp
-        import jax.lax
-        def score_with_radius(jm, inds, center, radius):
-            xyzs = jm['xyz'][inds]
-            radii = jm['r'][inds]
-            drs = jnp.linalg.norm(xyzs - center) + radii - radius
-            return jax.lax.select(drs < 0.000001, jnp.zeros_like(drs), uf(drs))
-        def score_without_radius(jm, inds, center, radius):
-            xyzs = jm['xyz'][inds]
-            drs = jnp.linalg.norm(xyzs - center) - radius
-            return jax.lax.select(drs < 0.000001, jnp.zeros_like(drs), uf(drs))
-        without_radii_inds = []
-        with_radii_inds = []
-        for ind in indexes:
-            if XYZR.get_is_setup(m, ind):
-                with_radii_inds.append(ind)
-            else:
-                without_radii_inds.append(ind)
-        without_radii_inds = jnp.asarray(without_radii_inds)
-        with_radii_inds = jnp.asarray(with_radii_inds)
-        uf = self.get_unary_function().get_derived_object()._get_jax()
+        def score(jm, use_radii, center, radius, uf):
+            xyzs = jm['xyz'][indexes]
+            radii = jnp.where(use_radii, jm['r'][indexes], 0.0)
+            drs = space.distance(xyzs - center) + radii - radius
+            return jnp.where(drs < 0.000001, 0.0, uf(drs))
+        use_radii = np.array([XYZR.get_is_setup(m, IMP.ParticleIndex(ind))
+                              for ind in indexes])
+        uf = self.get_unary_function().get_derived_object()
         sphere = self.get_sphere()
-        radius = sphere.get_radius()
-        center = jnp.asarray(sphere.get_center())
-        def score(jm):
-            s = 0.
-            if without_radii_inds.size > 0:
-                s += score_without_radius(jm, without_radii_inds,
-                                          center, radius)
-            if with_radii_inds.size > 0:
-                s += score_with_radius(jm, with_radii_inds, center, radius)
-            return s
-        return self._wrap_jax(m, score)
+        f = functools.partial(score, use_radii=use_radii,
+                              center=jnp.asarray(sphere.get_center()),
+                              radius=sphere.get_radius(), uf=uf._get_jax())
+        return self._wrap_jax(m, f)
   %}
 }
 
 %extend IMP::core::GenericAttributeSingletonScore<UnaryFunction> {
   %pythoncode %{
-    def _get_jax(self, m, indexes):
+    def _get_jax(self, m, indexes, space):
         def score_float_key(jm, key, uf):
             return uf(jm[key][indexes])
 
@@ -246,12 +226,12 @@
 
 %extend IMP::core::HarmonicDistancePairScore {
   %pythoncode %{
-    def _get_jax(self, m, indexes):
+    def _get_jax(self, m, indexes, space):
         import jax.numpy as jnp
         def jax_harmonic_distance_pair_score(jm, d, k):
             xyzs = jm['xyz'][indexes]
             diff = xyzs[:,0] - xyzs[:,1]
-            drs = jnp.linalg.norm(diff, axis=1)
+            drs = space.distance(diff)
             return 0.5 * k * (d - drs)**2
         f = functools.partial(jax_harmonic_distance_pair_score,
                               d=self.get_x0(), k=self.get_k())
@@ -261,13 +241,13 @@
 
 %extend IMP::core::HarmonicSphereDistancePairScore {
   %pythoncode %{
-    def _get_jax(self, m, indexes):
+    def _get_jax(self, m, indexes, space):
         import jax.numpy as jnp
         def jax_score(jm, d, k):
             xyzs = jm['xyz'][indexes]
             rs = jm['r'][indexes]
             diff = xyzs[:,0] - xyzs[:,1]
-            drs = jnp.linalg.norm(diff, axis=1) - rs.sum(axis=1)
+            drs = space.distance(diff) - rs.sum(axis=-1)
             return 0.5 * k * (d - drs)**2
         f = functools.partial(jax_score, d=self.get_x0(), k=self.get_k())
         return self._wrap_jax(m, f)
@@ -276,14 +256,14 @@
 
 %extend IMP::core::HarmonicUpperBoundSphereDistancePairScore {
   %pythoncode %{
-    def _get_jax(self, m, indexes):
+    def _get_jax(self, m, indexes, space):
         import jax.numpy as jnp
         import jax.lax
         def jax_score(jm, d, k):
             xyzs = jm['xyz'][indexes]
             rs = jm['r'][indexes]
             diff = xyzs[:,0] - xyzs[:,1]
-            drs = jnp.linalg.norm(diff, axis=1) - rs.sum(axis=1)
+            drs = space.distance(diff) - rs.sum(axis=-1)
             return 0.5 * k * jax.lax.min(d - drs, 0.0) ** 2
         f = functools.partial(jax_score, d=self.get_x0(), k=self.get_k())
         return self._wrap_jax(m, f)
@@ -292,14 +272,14 @@
 
 %extend IMP::core::SoftSpherePairScore {
   %pythoncode %{
-    def _get_jax(self, m, indexes):
+    def _get_jax(self, m, indexes, space):
         import jax.numpy as jnp
         import jax.lax
         def jax_score(jm, k):
             xyzs = jm['xyz'][indexes]
             rs = jm['r'][indexes]
             diff = xyzs[:,0] - xyzs[:,1]
-            drs = jnp.linalg.norm(diff, axis=1) - rs.sum(axis=1)
+            drs = space.distance(diff) - rs.sum(axis=-1)
             return 0.5 * k * jax.lax.min(drs, 0.0) ** 2
         f = functools.partial(jax_score, k=self.get_k())
         return self._wrap_jax(m, f)
@@ -308,13 +288,13 @@
 
 %extend IMP::core::SphereDistancePairScore {
   %pythoncode %{
-    def _get_jax(self, m, indexes):
+    def _get_jax(self, m, indexes, space):
         import jax.numpy as jnp
         def jax_score(jm, uf):
             xyzs = jm['xyz'][indexes]
             rs = jm['r'][indexes]
             diff = xyzs[:,0] - xyzs[:,1]
-            drs = jnp.linalg.norm(diff, axis=1) - rs.sum(axis=1)
+            drs = space.distance(diff) - rs.sum(axis=-1)
             return uf(drs)
         sfnc = self.get_score_functor()
         uf = sfnc.get_unary_function().get_derived_object()
@@ -325,12 +305,12 @@
 
 %extend IMP::core::DistancePairScore {
   %pythoncode %{
-    def _get_jax(self, m, indexes):
+    def _get_jax(self, m, indexes, space):
         import jax.numpy as jnp
         def jax_score(jm, uf):
             xyzs = jm['xyz'][indexes]
             diff = xyzs[:,0] - xyzs[:,1]
-            drs = jnp.linalg.norm(diff, axis=1)
+            drs = space.distance(diff)
             return uf(drs)
         sfnc = self.get_score_functor()
         uf = sfnc.get_unary_function().get_derived_object()
@@ -341,26 +321,57 @@
 
 %extend IMP::core::DistanceRestraint {
   %pythoncode %{
-    def _get_jax(self):
+    def _get_jax(self, space):
         import jax.numpy as jnp
+        import IMP._jax_util
         ps = self.get_score_object()
         indexes = jnp.array([self.get_index()])
-        ji = ps._get_jax(self.get_model(), indexes)
+        ji = ps._get_jax(self.get_model(), indexes, space=space)
         def score(jm):
-            return jnp.sum(ji.score_func(jm))
+            return jnp.sum(ji.score_func(jm), axis=-1)
         return self._wrap_jax(score)
+  %}
+}
+
+%extend IMP::core::ExcludedVolumeRestraint {
+  %pythoncode %{
+    def _get_jax(self, space):
+        import jax.numpy as jnp
+        import IMP.container
+        # We need all indexes for JAX but ExcludedVolumeRestraint does not
+        # provide a suitable method, so make a temporary ClosePairContainer
+        # instead with the same set of indexes (we use all pairs for JAX so
+        # the cutoff and slack are unimportant here)
+        c = IMP.container.ClosePairContainer(self.get_container(), 10.0, 1.0)
+        c.pair_filters.extend(self.pair_filters)
+        indexes = c._get_static_contents()
+
+        score = self.get_score_object().get_derived_object()
+        ji = score._get_jax(self.get_model(), indexes, space)
+        score_jax = ji.score_func
+
+        def jax_restraint(jm):
+            return jnp.sum(score_jax(jm), axis=-1)
+        return self._wrap_jax(jax_restraint, keys=ji._keys)
   %}
 }
 
 %extend IMP::core::RestraintsScoringFunction {
   %pythoncode %{
-    def _get_jax(self):
+    def _get_jax(self, space=None):
+        import jax.numpy as jnp
+        import IMP.jax
         import IMP._jax_util
-        jis = [r.get_derived_object()._get_jax() for r in self.restraints]
-        funcs = [j.score_func for j in jis]
-        keys = frozenset(x for j in jis for x in j._keys)
+        restraints = [r.get_derived_object() for r in self.restraints]
+        space = space or IMP.jax.FreeSpace
+        multi_funcs, funcs, keys = IMP._jax_util.get_restraints_jax_funcs_keys(
+            restraints, space)
         def jax_sf(jm):
-            return sum(f(jm) for f in funcs)
+            rets = [f(jm) for f in multi_funcs]
+            if funcs:
+                rets.append(jnp.stack([f(jm) for f in funcs], axis=-1))
+            scores = jnp.concatenate(rets, axis=-1)
+            return jnp.sum(scores, axis=-1)
         return IMP._jax_util.JAXRestraintInfo(
             m=self.get_model(), score_func=jax_sf, weight=1.0, keys=keys)
   %}
@@ -368,17 +379,27 @@
 
 %extend IMP::core::SingletonRestraint {
   %pythoncode %{
-    def _get_jax(self):
+    def _get_jax(self, space):
         from . import _jax_util
-        return _jax_util._get_jax_restraint(self)
+        return _jax_util._get_jax_restraint(self, space)
+
+    @classmethod
+    def _get_jax_multiple(cls, restraints, space):
+        from . import _jax_util
+        return _jax_util._get_jax_multi_restraint(cls, restraints, space)
   %}
 }
 
 %extend IMP::core::PairRestraint {
   %pythoncode %{
-    def _get_jax(self):
+    def _get_jax(self, space):
         from . import _jax_util
-        return _jax_util._get_jax_restraint(self)
+        return _jax_util._get_jax_restraint(self, space)
+
+    @classmethod
+    def _get_jax_multiple(cls, restraints, space):
+        from . import _jax_util
+        return _jax_util._get_jax_multi_restraint(cls, restraints, space)
   %}
 }
 
@@ -432,16 +453,19 @@
 
 %extend IMP::core::MonteCarloMover {
   %pythoncode %{
-    def _get_jax(self):
+    def _get_jax(self, space):
         """Return a JAX implementation of this mover.
            Implement this method in a MonteCarloMover subclass to provide
            equivalent functionality using [JAX](https://docs.jax.dev/).
            See _wrap_jax for more information.
+
+           @param space The space in which the mover operates
+                  (e.g. a periodic box). See IMP._jax_util.Space.
         """
         raise NotImplementedError(f"No JAX implementation for {self}")
 
     def _wrap_jax(self, init_func, propose_func, accept_func=None,
-                  sync_func=None, keys=None):
+                  sync_func=None, reset_stats_func=None, keys=None):
         """Create the return value for _get_jax.
            Use this method in _get_jax() to wrap the JAX functions
            with other mover-specific information.
@@ -465,21 +489,25 @@
                   at the end of a Monte Carlo sampling run to sync mover
                   data back to IMP. It is called with the persistent state
                   and the IMP Mover object.
+           @param reset_stats_func If provided, a JAX function which is called
+                  at the beginning of a Monte Carlo run to reset this mover's
+                  statistics. It is called with the persistent state object and
+                  should return a new state.
            @param keys If given, a set of IMP::Key objects describing Model
                   attributes (other than xyz and radius) that are altered
                   by this mover.
         """
         from IMP.core._jax_util import JAXMoverInfo
         return JAXMoverInfo(init_func, propose_func, accept_func, sync_func,
-                            keys)
+                            reset_stats_func, keys)
   %}
 }
 
 %extend IMP::core::BallMover {
   %pythoncode %{
-    def _get_jax(self):
+    def _get_jax(self, space):
         import jax.random
-        from IMP.algebra._jax_util import get_random_vector_in_3d_sphere
+        from IMP.algebra.jax import get_random_vector_in_3d_sphere
         indexes = self.get_indexes()
         keys = frozenset(self.get_keys())
         if keys == frozenset(IMP.core.XYZ.get_xyz_keys()):
@@ -497,12 +525,17 @@
 
         def propose_func(jm, key):
             key, subkey = jax.random.split(key)
-            v = get_random_vector_in_3d_sphere(subkey, radius)
             if intcoord:
                 rbs = jm['rigid_bodies']
-                rbs.intcoord = rbs.intcoord.at[indexes].add(v)
+                val = rbs.intcoord
             else:
-                jm['xyz'] = jm['xyz'].at[indexes].add(v)
+                val = jm['xyz']
+            v = get_random_vector_in_3d_sphere(
+                subkey, radius, shape=val.shape[:-2] + (1,))
+            if intcoord:
+                rbs.intcoord = space.shift_indexes(val, indexes, v)
+            else:
+                jm['xyz'] = space.shift_indexes(val, indexes, v)
             return jm, key, 1.0
         return self._wrap_jax(init_func, propose_func,
                               keys=['rigid_bodies'] if intcoord else None)
@@ -511,13 +544,13 @@
 
 %extend IMP::core::RigidBodyMover {
   %pythoncode %{
-    def _get_jax(self):
+    def _get_jax(self, space):
         import jax.random
         import IMP.core._jax_rigid
-        from IMP.algebra._jax_util import (get_random_vector_on_3d_sphere,
-                                           get_random_vector_in_3d_sphere,
-                                           get_rotation_about_normalized_axis,
-                                           _quaternion_multiply)
+        from IMP.algebra.jax import (get_random_vector_on_3d_sphere,
+                                     get_random_vector_in_3d_sphere,
+                                     get_rotation_about_normalized_axis,
+                                     _quaternion_multiply)
         max_angle = self.get_maximum_rotation()
         max_translation = self.get_maximum_translation()
         particle_index = self.get_index()
@@ -533,8 +566,9 @@
 
             if max_translation > 0:
                 key, subkey = jax.random.split(key)
-                tf.translation += get_random_vector_in_3d_sphere(
-                    subkey, max_translation)[0]
+                tf.translation = space.shift(
+                    tf.translation,
+                    get_random_vector_in_3d_sphere(subkey, max_translation)[0])
             if max_angle > 0:
                 key, subkey1, subkey2 = jax.random.split(key, 3)
                 axis_norm = get_random_vector_on_3d_sphere(subkey1, 1.0)[0]
@@ -551,12 +585,12 @@
 
 %extend IMP::core::SerialMover {
   %pythoncode %{
-    def _get_jax(self):
+    def _get_jax(self, space):
         import jax.random
         import jax.lax
         import jax.numpy as jnp
         from IMP.core._jax_util import _SerialMover
-        movers = [m.get_derived_object()._get_jax()
+        movers = [m.get_derived_object()._get_jax(space)
                   for m in self.get_movers()]
 
         def sub_propose_func(jm, sms, i):
@@ -580,6 +614,14 @@
                 proposed_mover_steps=jnp.zeros(len(movers), dtype=int),
                 accepted_mover_steps=jnp.zeros(len(movers), dtype=int))
 
+        def reset_stats_func(sms):
+            sms.mover_state = [m.reset_stats_func(ms)
+                               if m.reset_stats_func else ms
+                               for (m, ms) in zip(movers, sms.mover_state)]
+            sms.proposed_mover_steps = jnp.zeros(len(movers), dtype=int)
+            sms.accepted_mover_steps = jnp.zeros(len(movers), dtype=int)
+            return sms
+
         def propose_func(jm, sms):
             sms.imov = jnp.mod(sms.imov + 1, len(movers))
             return jax.lax.switch(sms.imov, sub_propose_funcs, jm, sms)
@@ -599,23 +641,58 @@
 
         return self._wrap_jax(
             init_func, propose_func, accept_func, sync_func,
+            reset_stats_func=reset_stats_func,
             keys=frozenset(x for m in movers for x in m._keys))
   %}
 }
 
 %extend IMP::core::MonteCarlo {
   %pythoncode %{
-    def _get_jax(self):
+    def _get_jax(self, space=None):
         from IMP.core._jax_util import _MCJAXInfo
-        return _MCJAXInfo(self)
+        return _MCJAXInfo(self, space)
 
-    def _get_jax_optimizer(self, max_steps):
+    def _get_jax_optimizer(self, max_steps, space=None):
         import IMP.core._jax_util
-        return IMP.core._jax_util._MCJAXOptimizer(self, max_steps)
+        return IMP.core._jax_util._MCJAXOptimizer(self, max_steps, space)
 
-    def _optimize_jax(self, max_steps):
-        opt = self._get_jax_optimizer(max_steps)
+    def _optimize_jax(self, max_steps, space=None):
+        opt = self._get_jax_optimizer(max_steps, space=space)
         score, mc_state = opt.optimize(opt.get_initial_state())
+        return score
+  %}
+}
+
+%extend IMP::core::SteepestDescent {
+  %pythoncode %{
+    def _get_jax(self, space=None):
+        from IMP.core._jax_minimize import _SDJAXInfo
+        return _SDJAXInfo(self, space)
+
+    def _get_jax_optimizer(self, max_steps, space=None):
+        from IMP.core._jax_minimize import _SDJAXOptimizer
+        return _SDJAXOptimizer(self, max_steps, space)
+
+    def _optimize_jax(self, max_steps, space=None):
+        opt = self._get_jax_optimizer(max_steps, space=space)
+        score, sd_state = opt.optimize(opt.get_initial_state())
+        return score
+  %}
+}
+
+%extend IMP::core::ConjugateGradients {
+  %pythoncode %{
+    def _get_jax(self, space=None):
+        from IMP.core._jax_minimize import _CGJAXInfo
+        return _CGJAXInfo(self, space)
+
+    def _get_jax_optimizer(self, max_steps, space=None):
+        from IMP.core._jax_minimize import _CGJAXOptimizer
+        return _CGJAXOptimizer(self, max_steps, space)
+
+    def _optimize_jax(self, max_steps, space=None):
+        opt = self._get_jax_optimizer(max_steps, space=space)
+        score, cg_state = opt.optimize(opt.get_initial_state())
         return score
   %}
 }
@@ -623,13 +700,12 @@
 %extend IMP::core::internal::_RigidBodyNormalizeConstraint {
   %pythoncode %{
     def _get_jax(self):
-        from IMP.algebra._jax_util import _quaternion_normalize
+        from IMP.algebra.jax import _quaternion_normalize
         import jax
-        normalize_rotations = jax.vmap(_quaternion_normalize, in_axes=0)
         def apply_func(jm):
             # Assume that constraint acts on all rigid bodies
             allrbs = jm['rigid_bodies']
-            allrbs.quaternion = normalize_rotations(allrbs.quaternion)
+            allrbs.quaternion = _quaternion_normalize(allrbs.quaternion)
             return jm
         return self._wrap_jax(apply_func, keys=['rigid_bodies'])
   %}
@@ -639,15 +715,55 @@
   %pythoncode %{
     def _get_jax(self):
         import jax
-        def apply_func(jm):
-            # Assume that constraint acts on all rigid bodies
-            bodies = jm['rigid_bodies'].bodies
+        from IMP.core import _jax_rigid
+        def apply_func(jm, index):
+            body = jm['rigid_bodies'].bodies[index]
             # todo: this could perhaps be better parallelized, as in most
             # cases (at least, without nested rigid bodies) the update of
             # one rigid body does not affect members of another body
-            for body in bodies:
-                jm = body.update_members(jm)
-            return jm
-        return self._wrap_jax(apply_func, keys=['rigid_bodies'])
+            return body.update_members(jm)
+        # Get rigid body index from particle index
+        pindex = self.get_index()
+        rbindex = _jax_rigid._get_rigid_body_index(self.get_model(), pindex)
+        f = functools.partial(apply_func, index=rbindex)
+        return self._wrap_jax(f, keys=['rigid_bodies'])
+  %}
+}
+
+%extend IMP::core::NormalMover {
+  %pythoncode %{
+    def _get_jax(self, space):
+        import jax.random
+        from IMP.core._jax_util import _get_offset_propose_func
+        keys = self.get_keys()
+        sigma = self.get_sigma()
+
+        def offset_func(key, shape):
+            key, subkey = jax.random.split(key)
+            return key, jax.random.normal(subkey, shape) * sigma
+
+        propose_func, keys = _get_offset_propose_func(
+            self.get_indexes(), keys, offset_func)
+
+        return self._wrap_jax(lambda key: key, propose_func, keys=keys)
+  %}
+}
+
+%extend IMP::core::LogNormalMover {
+  %pythoncode %{
+    def _get_jax(self, space):
+        import jax.random
+        from IMP.core._jax_util import _get_offset_propose_func
+        keys = self.get_keys()
+        sigma = self.get_sigma()
+
+        def offset_func(key, shape):
+            key, subkey = jax.random.split(key)
+            return key, jax.random.lognormal(subkey, sigma, shape)
+
+        propose_func, keys = _get_offset_propose_func(
+            self.get_indexes(), keys, offset_func)
+
+        return self._wrap_jax(lambda key: key, propose_func, keys=keys)
   %}
 }

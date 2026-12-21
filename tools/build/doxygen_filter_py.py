@@ -16,6 +16,8 @@
 
 import sys
 import ast
+import re
+import textwrap
 
 
 # ast.Constant replaces ast.Num and ast.Str in newer Python (3.8+)
@@ -151,7 +153,8 @@ def get_deprecation_docstring(node):
        deprecation decorators, add the runtime warning to the docstring too."""
     if hasattr(node, 'decorator_list'):
         for d in node.decorator_list:
-            if hasattr(d, 'func') and d.func.attr.startswith('deprecated_'):
+            if (hasattr(d, 'func') and hasattr(d.func, 'attr')
+                    and d.func.attr.startswith('deprecated_')):
                 return '\n@deprecated_at{%s} %s' % (d.args[0].value,
                                                     d.args[1].value)
     return ''
@@ -248,6 +251,51 @@ class OutputPrinter:
         self.last_line_was_comment = lines[-1].startswith('#')
 
 
+example_re = re.compile(r'##\s*[\\@]example\b')
+
+
+def convert_example_docstring(lines):
+    """If the \\example command is immediately followed by a module docstring,
+       convert the docstring to comments, so that doxygen uses it as the
+       description of the example. Line numbering is preserved."""
+    a = ast.parse("".join(lines))
+    if ast.get_docstring(a) is None:
+        return lines
+    node = a.body[0]
+    # Python 3.7 or older does not provide the extent of the docstring
+    if not hasattr(node, 'end_lineno'):
+        return lines
+    start, end = node.lineno - 1, node.end_lineno
+    if start == 0 or not example_re.match(lines[start - 1]):
+        return lines
+    # The first line follows the opening quotes, so is not indented
+    first, newline, rest = node.value.value.partition('\n')
+    doc = [first.strip()]
+    if newline:
+        doc.extend(textwrap.dedent(rest).split('\n'))
+    doc.extend([''] * (end - start - len(doc)))
+    return (lines[:start] + [('# ' + d).rstrip() + '\n' for d in doc]
+            + lines[end:])
+
+
+def filter_example(lines):
+    """Mark the description that follows an \\example command as a detailed
+       description, and pass everything else through unchanged. Otherwise,
+       doxygen treats the first sentence as a brief description, and shows it
+       twice on the example page."""
+    in_header = False
+    for line in lines:
+        if example_re.match(line):
+            in_header = True
+        elif in_header:
+            m = re.match(r'#\s*(\S.*)', line, re.DOTALL)
+            if m:
+                line = '# \\details ' + m.group(1)
+            # Skip any blank comment lines before the description
+            in_header = line.rstrip() == '#'
+        yield line
+
+
 def parse_file(fname):
     # Exclude non-IMP code
     if '_compat_python' in fname or 'compat_subprocess' in fname:
@@ -256,11 +304,11 @@ def parse_file(fname):
     # (which get symlinked into bin dir)
     if '/bin/' in fname:
         return
-    # Pass examples through unchanged
     if '/examples/' in fname:
         with open(fname) as fh:
-            for line in fh:
-                sys.stdout.write(line)
+            lines = convert_example_docstring(fh.readlines())
+        for line in filter_example(lines):
+            sys.stdout.write(line)
         return
     with open(fname) as fh:
         lines = fh.readlines()

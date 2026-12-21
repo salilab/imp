@@ -1,8 +1,8 @@
 /**
  *  \file IMP/cache.h
- *  \brief Helper classes for various types of caching
+ *  \brief Helper classes for various types of caching.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -28,7 +28,7 @@
 
 IMPKERNEL_BEGIN_NAMESPACE
 
-//! Helper class for writing memoizers
+//! Helper class for writing memoizers.
 /** A memoizer stores the results of a computation to look up later.
     The result type must support
        - \c operator=
@@ -36,7 +36,7 @@ IMPKERNEL_BEGIN_NAMESPACE
        - default construction
  */
 template <class Generator,
-          class Checker = std::equal_to<typename Generator::result_type> >
+          class Checker = std::equal_to<typename Generator::result_type>>
 class Memoizer {
   Generator gen_;
   Checker checker_;
@@ -71,7 +71,7 @@ class Memoizer {
                        "Wrong result returned from generator");
     return result_;
   }
-  //! Update the stored result manually
+  //! Update the stored result manually.
   void set(const Value &v) const {
     IMP_INTERNAL_CHECK(checker_(v, gen_()), "Wrong result passed on set");
     has_result_ = true;
@@ -214,7 +214,7 @@ class SparseSymmetricPairMemoizer {
     IMP_FUNCTION_LOG;
     return do_apply(cache_.begin(), cache_.end(), f);
   }
-  //! Clear all entries involve the Key
+  //! Clear all entries involving the Key.
   /** The removed entries are returned */
   void remove(const Key &a) {
     if (std::find(cleared_.begin(), cleared_.end(), a) != cleared_.end()) {
@@ -250,7 +250,7 @@ class SparseSymmetricPairMemoizer {
     - Generator::operator()(Key, Cache);
 */
 template <class Generator,
-          class Checker = std::equal_to<typename Generator::result_type> >
+          class Checker = std::equal_to<typename Generator::result_type>>
 class LRUCache {
  public:
   typedef typename Generator::result_type Value;
@@ -271,7 +271,7 @@ class LRUCache {
   typedef boost::multi_index::hashed_unique<KeyMember> HashIndex;
   typedef boost::multi_index::sequenced<> Sequenced;
   typedef boost::multi_index_container<
-      KVP, boost::multi_index::indexed_by<HashIndex, Sequenced> > Map;
+      KVP, boost::multi_index::indexed_by<HashIndex, Sequenced>> Map;
   mutable Map map_;
   typedef typename boost::multi_index::template nth_index<
       Map, 0>::type::const_iterator LookupIterator;

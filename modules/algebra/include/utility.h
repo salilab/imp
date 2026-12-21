@@ -1,8 +1,8 @@
 /**
  *  \file IMP/algebra/utility.h
- *  \brief Functions to deal with very common math operations
+ *  \brief Functions to deal with very common math operations.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 
 #ifndef IMPALGEBRA_UTILITY_H
@@ -14,13 +14,13 @@
 
 IMPALGEBRA_BEGIN_NAMESPACE
 #ifndef IMP_DOXYGEN
-//! xor operation between two values
+//! xor operation between two values.
 inline bool xorT(bool x, bool y) { return (((x) && !(y)) || (!(x) && (y))); }
 #endif
 
 inline double get_squared(double x) { return x * x; }
 
-//! Sign of a number. 1 if the number is higher or equal to 0 and -1 otherwise
+//! Sign of a number. 1 if the number is higher or equal to 0 and -1 otherwise.
 template <typename T>
 inline int get_sign(const T& x) {
   if (x >= 0) return 1;
@@ -48,7 +48,7 @@ inline int get_rounded(const T& x) {
   }
 }
 
-//! Constrain a value between two given limits
+//! Constrain a value between two given limits.
 /*
  * The limits act as the constraint to saturate the value. Examples:
  *
@@ -68,7 +68,7 @@ inline T get_constrained(const T x, const T x0, const T xF) {
   return x;
 }
 
-//! Closest power of 2 that can contain a number x
+//! Closest power of 2 that can contain a number x.
 inline float get_next_larger_power_of_2(float x) {
   float p = 1;
   while (p < x) {
@@ -77,7 +77,7 @@ inline float get_next_larger_power_of_2(float x) {
   return p;
 }
 
-//! Closest power of 2 that can contain a number x
+//! Closest power of 2 that can contain a number x.
 inline double get_next_larger_power_of_2(double x) {
   double p = 1;
   while (p < x) {
@@ -86,7 +86,7 @@ inline double get_next_larger_power_of_2(double x) {
   return p;
 }
 
-//! Closest power of 2 for a number, not necessarily higher
+//! Closest power of 2 for a number, not necessarily higher.
 inline double get_closer_power_of_2(double x) {
   double p = 1;
   double q = 1;
@@ -100,7 +100,7 @@ inline double get_closer_power_of_2(double x) {
   return p;
 }
 
-//! Compare two values for "almost equal" (intended for doubles)
+//! Compare two values for "almost equal" (intended for doubles).
 /**
  * epsilon is the tolerance allowed to consider the values as equal
  */

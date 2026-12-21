@@ -1,8 +1,8 @@
 /**
  *  \file tunneler_helpers.cpp
- *  \brief helper classes for RigidBodyTunneler
+ *  \brief helper classes for RigidBodyTunneler.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

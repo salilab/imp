@@ -1,8 +1,8 @@
 /**
  *  \file IMP/atom/bond_graph.h     
- *  \brief Represents a graph of the bonds within an atomic structure
+ *  \brief Represents a graph of the bonds within an atomic structure.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -22,7 +22,7 @@
 
 IMPATOM_BEGIN_NAMESPACE
 
-//! Represent a bond graph as a boost graph
+//! Represent a bond graph as a boost graph.
 /** The BondGraph class implements the following boost graph concepts
     - bidirectional_graph
     - adjacency_graph
@@ -63,7 +63,7 @@ class IMPATOMEXPORT BondGraph {
  public:
   IMP_NO_DOXYGEN(mutable Particles sc_);
 
-  //! The graph is on the leaves of the atom::Hierarchy
+  //! The graph is on the leaves of the atom::Hierarchy.
   /** All the leaves will be made Bonded particles if they are not already.
       \note The hierarchy must not have any bonds to particles not in the
       hierarchy.
@@ -100,14 +100,14 @@ class IMPATOMEXPORT BondGraph {
       the Boost.PropertyMap documentation}.
       @{
   */
-  //! Provide boost access to a Float attribute each vertex
+  //! Provide boost access to a Float attribute each vertex.
   typename VertexFloatPropertyMap;
-  //! Provide boost access to an Int attribute each vertex
+  //! Provide boost access to an Int attribute each vertex.
   typename VertexIntPropertyMap;
-  //! Provide boost access to a Particle attribute each vertex
+  //! Provide boost access to a Particle attribute each vertex.
   /** The particles in question must be Bonded particles. */
   typename VertexVertexPropertyMap;
-  //! Provide boost access to a Float attribute on the edges such as length
+  //! Provide boost access to a Float attribute on the edges such as length.
   typename EdgeFloatPropertyMap;
   //! Provide boost access to an Int attribute on each edge.
   typename EdgeIntPropertyMap;

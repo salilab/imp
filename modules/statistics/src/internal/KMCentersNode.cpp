@@ -1,8 +1,8 @@
 /**
- * \file KMCenetersNode.cpp
- * \brief generic node of the kc-tree
+ * \file KMCentersNode.cpp
+ * \brief generic node of the kc-tree.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <IMP/statistics/internal/KMCentersNode.h>
@@ -65,7 +65,7 @@ void KMCentersNode::compute_close_centers(const Ints &candidate_centers_inds,
     }
   }
 }
-//! Assign neighbors to center
+//! Assign neighbors to center.
 /**
 /param[in] p the node posting
 /param[in] sum the sum of coordinates

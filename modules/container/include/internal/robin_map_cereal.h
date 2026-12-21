@@ -1,8 +1,8 @@
 /**
  *  \file container/internal/robin_map_cereal.h
- *  \brief Serialization support for robin_map
+ *  \brief Serialization support for robin_map.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCONTAINER_INTERNAL_ROBIN_MAP_CEREAL_H

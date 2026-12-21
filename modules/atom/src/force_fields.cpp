@@ -1,7 +1,8 @@
 /**
- * \file force_fields \brief
+ * \file force_fields.cpp
+ * \brief Define functions to add bonds and radii to atoms.
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

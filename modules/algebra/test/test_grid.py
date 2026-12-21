@@ -52,6 +52,18 @@ class Tests(IMP.test.TestCase):
             count = count - g[i]
         self.assertEqual(count, 0)
 
+    def test_sparse_bounding_box(self):
+        """Check bounding box of a sparse grid"""
+        V = IMP.algebra.Vector3D
+        g = IMP.algebra.SparseUnboundedIntGrid3D(1.0, V(0, 0, 0), 0)
+        g.add_voxel(g.get_extended_index(V(0.5, 0.5, 0.5)), 1)
+        g.add_voxel(g.get_extended_index(V(5.5, 2.5, 3.5)), 2)
+        bb = g.get_bounding_box()
+        self.assertLess(IMP.algebra.get_distance(bb.get_corner(0),
+                                                 V(0, 0, 0)), 1e-6)
+        self.assertLess(IMP.algebra.get_distance(bb.get_corner(1),
+                                                 V(6, 3, 4)), 1e-6)
+
 
 if __name__ == '__main__':
     IMP.test.main()

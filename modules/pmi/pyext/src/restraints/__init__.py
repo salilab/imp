@@ -26,8 +26,8 @@ class RestraintBase:
                     This is used for outputs and particle/restraint names
                     and should be set by the child class.
         @param label A unique label to be used in outputs and
-                     particle/restraint names.
-        @param weight The weight to apply to all internal restraints.
+                     particle/restraint names
+        @param weight The weight to apply to all internal restraints
         @param restraint_set_class The class to use for the restraint set
         """
         self.model = m
@@ -112,7 +112,7 @@ class RestraintBase:
         scorers = [RestraintStatScorer(rs.get_name() + suffix, self, rs)
                    for rs in self.restraint_sets] + [scorer]
 
-        return lambda jm: {s.name: str(s(jm)) for s in scorers}
+        return lambda jd: {s.name: str(s(jd)) for s in scorers}
 
     def _create_restraint_set(self, name=None, cls=IMP.RestraintSet):
         """Create ``IMP.RestraintSet``."""
@@ -183,7 +183,7 @@ class _RestraintNuisanceMixin:
 class _NuisancesBase:
 
     """This base class is used to provide nuisance setup and interface
-    for the ISD cross-link restraints"""
+    for the ISD cross-link restraints."""
 
     sigma_dictionary = {}
     psi_dictionary = {}

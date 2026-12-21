@@ -1,8 +1,8 @@
 /**
  *  \file IMP/file.h
- *  \brief Handling of file input/output
+ *  \brief Handling of file input/output.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -48,7 +48,7 @@ struct TextProxy {
     \see TextInput
 */
 class IMPKERNELEXPORT TextOutput : public InputAdaptor {
-  std::shared_ptr<internal::IOStorage<std::ostream> > out_;
+  std::shared_ptr<internal::IOStorage<std::ostream>> out_;
 
  public:
 #ifndef IMP_DOXYGEN
@@ -87,7 +87,7 @@ class IMPKERNELEXPORT TextOutput : public InputAdaptor {
     \see TextOutput
 */
 class IMPKERNELEXPORT TextInput : public InputAdaptor {
-  std::shared_ptr<internal::IOStorage<std::istream> > in_;
+  std::shared_ptr<internal::IOStorage<std::istream>> in_;
 
  public:
 #ifndef IMP_DOXYGEN
@@ -129,18 +129,16 @@ class IMPKERNELEXPORT TextInput : public InputAdaptor {
 //! Set the target for the log.
 /** See TextOutput for options. Python users should use
     SetLogTarget instead.
-    \ingroup logging
  */
 #ifndef SWIG
 IMPKERNELEXPORT void set_log_target(TextOutput l);
 IMPKERNELEXPORT TextOutput get_log_target();
 #endif
 
-//! Temporarily set log target
+//! Temporarily set log target.
 /** Set the log target to a given value and reset it
     when the object is destroyed. Use this in Python
     to set the target of logs.
-    \ingroup logging
 */
 class SetLogTarget : public RAII {
   /* Python deletes all Python objects before static

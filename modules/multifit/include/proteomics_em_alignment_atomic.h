@@ -1,8 +1,8 @@
 /**
  *  \file IMP/multifit/proteomics_em_alignment_atomic.h
- *  \brief align proteomics graph to em density map
+ *  \brief align proteomics graph to em density map.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -24,7 +24,7 @@
 
 IMPMULTIFIT_BEGIN_NAMESPACE
 
-//! Align proteomics graph to EM density map
+//! Align proteomics graph to EM density map.
 /** The alignment is from the em anchors to the proteomics graph
  */
 class IMPMULTIFITEXPORT ProteomicsEMAlignmentAtomic : public Object {
@@ -89,7 +89,7 @@ class IMPMULTIFITEXPORT ProteomicsEMAlignmentAtomic : public Object {
   IntsLists sampled_solutions_;              // instead of cg
   domino::Assignments sampled_assignments_;  // instead of sampled_solutions
   // configurations sorted by score
-  std::vector<std::pair<int, float> > cg_sorted_;
+  std::vector<std::pair<int, float>> cg_sorted_;
   Pointer<RestraintSet> conn_rs_;
   Pointer<RestraintSet> conn_rs_with_filter_;
   Pointer<RestraintSet> xlink_rs_;

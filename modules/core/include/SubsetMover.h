@@ -1,8 +1,8 @@
 /**
  *  \file IMP/core/SubsetMover.h
- *  \brief  A mover that applies a random subset of movers
+ *  \brief  A mover that applies a random subset of movers.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -19,7 +19,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Applies a subset of a list of movers
+//! Applies a subset of a list of movers.
 /** Each time a move is requested, a random fixed-length subset
     of the list of moves is applied. Movers are sampled without
     replacement with uniform probabilities.

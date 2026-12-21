@@ -1,8 +1,8 @@
 /**
  *  \file internal/SimpleTimer.h
- *  \brief Simple subsecond timer for benchmarking or logging
+ *  \brief Simple subsecond timer for benchmarking or logging.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKERNEL_INTERNAL_SIMPLE_TIMER_H
@@ -27,7 +27,7 @@ public:
   double elapsed() const {
     auto end_time = std::chrono::steady_clock::now();
     auto time_span = std::chrono::duration_cast<
-                      std::chrono::duration<double> >(end_time - start_time_);
+                      std::chrono::duration<double>>(end_time - start_time_);
     return time_span.count();
   }
 };

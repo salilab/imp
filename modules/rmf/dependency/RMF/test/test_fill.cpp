@@ -1,6 +1,6 @@
 /**
  *  \file test_fill.cpp
- *  \brief A nullptr-initialized pointer to an \imp Object.
+ *  \brief Test filling an HDF5 data set using the HDF5 C API.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

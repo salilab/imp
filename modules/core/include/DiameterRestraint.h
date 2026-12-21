@@ -1,8 +1,8 @@
 /**
  *  \file IMP/core/DiameterRestraint.h
- *  \brief A restraint to maintain the diameter of a set of points
+ *  \brief A restraint to maintain the diameter of a set of points.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_DIAMETER_RESTRAINT_H
@@ -18,7 +18,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Restrain the diameter of a set of points
+//! Restrain the diameter of a set of points.
 /** This class also serves as an example of how to build restraints which
     have internal ScoreStates and perhaps more than one actual restraint
     object.
@@ -39,7 +39,7 @@ class IMPCOREEXPORT DiameterRestraint : public Restraint {
   void init();
 
  public:
-  //! Use f to restrain sc to be within diameter of one another
+  //! Use f to restrain sc to be within diameter of one another.
   /** f should have a minimum at 0 and be an upper bound-style function.
    */
   DiameterRestraint(UnaryFunction *f, SingletonContainer *sc, Float diameter);

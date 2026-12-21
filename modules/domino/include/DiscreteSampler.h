@@ -2,7 +2,7 @@
  *  \file IMP/domino/DiscreteSampler.h
  *  \brief A base class for discrete samplers.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -20,7 +20,7 @@
 #include <IMP/base_types.h>
 IMPDOMINO_BEGIN_NAMESPACE
 
-//! A base class for discrete samplers in Domino2
+//! A base class for discrete samplers in Domino2.
 /** All the samplers derived from it share some common properties:
     - each particle is allowed to have one of a discrete set of
     conformations, as stored in a ParticleStatesTable

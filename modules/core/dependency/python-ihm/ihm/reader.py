@@ -481,6 +481,10 @@ class SystemReader:
         self.revisions = IDMapper(self.system.revisions, ihm.Revision,
                                   *(None,) * 4)
 
+        #: Mapping from ID to :class:`ihm.Collection` objects
+        self.collections = IDMapper(self.system.collections, ihm.Collection,
+                                    None)
+
         #: Mapping from ID to :class:`ihm.Entity` objects
         self.entities = IDMapper(self.system.entities, _make_new_entity)
 
@@ -512,6 +516,10 @@ class SystemReader:
 
         #: Mapping from ID to :class:`ihm.Assembly` objects
         self.assemblies = IDMapper(self.system.orphan_assemblies, ihm.Assembly)
+
+        #: Mapping from ID to :class:`ihm.AssemblyClass` objects
+        self.assembly_classes = IDMapper(self.system.assembly_classes,
+                                         ihm.AssemblyClass)
 
         #: Mapping from ID to :class:`ihm.AsymUnitRange`
         #: or :class:`ihm.EntityRange` objects
@@ -613,6 +621,18 @@ class SystemReader:
             self.system.restraints, ihm.restraint.DerivedDistanceRestraint,
             *(None,) * 4)
 
+        #: Mapping from ID to :class:`ihm.restraint.DerivedAngleRestraint`
+        #: objects
+        self.angle_restraints = IDMapper(
+            self.system.restraints, ihm.restraint.DerivedAngleRestraint,
+            *(None,) * 5)
+
+        #: Mapping from ID to :class:`ihm.restraint.DerivedDihedralRestraint`
+        #: objects
+        self.dihedral_restraints = IDMapper(
+            self.system.restraints, ihm.restraint.DerivedDihedralRestraint,
+            *(None,) * 6)
+
         #: Mapping from ID to :class:`ihm.restraint.HDXRestraint` objects
         self.hdx_restraints = IDMapper(
             self.system.restraints, ihm.restraint.HDXRestraint,
@@ -633,6 +653,16 @@ class SystemReader:
         #: Mapping from ID to :class:`ihm.restraint.RestraintGroup` of
         #: :class:`ihm.restraint.DerivedDistanceRestraint` objects
         self.dist_restraint_groups = IDMapper(
+            self.system.restraint_groups, ihm.restraint.RestraintGroup)
+
+        #: Mapping from ID to :class:`ihm.restraint.RestraintGroup` of
+        #: :class:`ihm.restraint.DerivedAngleRestraint` objects
+        self.angle_restraint_groups = IDMapper(
+            self.system.restraint_groups, ihm.restraint.RestraintGroup)
+
+        #: Mapping from ID to :class:`ihm.restraint.RestraintGroup` of
+        #: :class:`ihm.restraint.DerivedDihedralRestraint` objects
+        self.dihedral_restraint_groups = IDMapper(
             self.system.restraint_groups, ihm.restraint.RestraintGroup)
 
         #: Mapping from ID to :class:`ihm.restraint.RestraintGroup` of
@@ -1060,8 +1090,17 @@ class _CollectionHandler(Handler):
     category = '_ihm_entry_collection'
 
     def __call__(self, id, name, details):
-        c = ihm.Collection(id=id, name=name, details=details)
-        self.system.collections.append(c)
+        c = self.sysr.collections.get_by_id(id)
+        c.name = name
+        c.details = details
+
+
+class _CollectionMappingHandler(Handler):
+    category = '_ihm_entry_collection_mapping'
+
+    def __call__(self, collection_id, entry_id):
+        c = self.sysr.collections.get_by_id(collection_id)
+        c.entries.append(entry_id)
 
 
 class _StructHandler(Handler):
@@ -1078,6 +1117,19 @@ class _StructHandler(Handler):
             locals(), keys=('pdbx_descriptor', 'pdbx_details',
                             'pdbx_model_type_details'),
             mapkeys={'pdbx_casp_flag': 'pdbx_CASP_flag'})
+
+
+class _EntryDetailsHandler(Handler):
+    category = '_pdbx_entry_details'
+
+    def __call__(self, nonpolymer_details, sequence_details, compound_details,
+                 source_details, has_ligand_of_interest,
+                 has_protein_modification):
+        self.system._entry_details = self.preserve_optional_fields(
+            locals(), keys=('nonpolymer_details', 'sequence_details',
+                            'compound_details', 'source_details',
+                            'has_ligand_of_interest',
+                            'has_protein_modification'))
 
 
 class _AuditConformHandler(Handler):
@@ -1115,9 +1167,9 @@ class _CitationHandler(Handler):
     category = '_citation'
 
     def __call__(self, id, title, year, pdbx_database_id_pubmed,
-                 journal_abbrev, journal_volume, pdbx_database_id_doi,
-                 page_first, page_last, journal_id_astm, journal_id_csd,
-                 journal_id_issn):
+                 journal_abbrev, journal_volume, journal_issue,
+                 pdbx_database_id_doi, page_first, page_last, journal_id_astm,
+                 journal_id_csd, journal_id_issn):
         s = self.sysr.citations.get_by_id(id)
         s.is_primary = (id == 'primary')
         self.copy_if_present(
@@ -1125,6 +1177,7 @@ class _CitationHandler(Handler):
             mapkeys={'pdbx_database_id_pubmed': 'pmid',
                      'journal_abbrev': 'journal',
                      'journal_volume': 'volume',
+                     'journal_issue': 'issue',
                      'journal_id_astm': 'journal_astm',
                      'journal_id_csd': 'journal_csd',
                      'journal_id_issn': 'journal_issn',
@@ -1292,13 +1345,13 @@ class _ChemDescriptorHandler(Handler):
     category = '_ihm_chemical_component_descriptor'
 
     def __call__(self, id, auth_name, chemical_name, common_name,
-                 smiles, smiles_canonical, inchi, inchi_key):
+                 smiles, smiles_canonical, inchi, inchi_key, details):
         d = self.sysr.chem_descriptors.get_by_id(id)
         self.copy_if_present(
             d, locals(),
             keys=('auth_name', 'chemical_name',
                   'common_name', 'smiles', 'smiles_canonical', 'inchi',
-                  'inchi_key'))
+                  'inchi_key', 'details'))
 
 
 class _EntityHandler(Handler):
@@ -1374,7 +1427,7 @@ class _StructRefHandler(Handler):
             and x[1] is not ihm.reference.Sequence)
 
     def __call__(self, id, entity_id, db_name, db_code, pdbx_db_accession,
-                 pdbx_seq_one_letter_code, details):
+                 pdbx_db_isoform, pdbx_seq_one_letter_code, details):
         # todo: handle things that aren't sequences
         e = self.sysr.entities.get_by_id(entity_id)
         typ = self.type_map.get(db_name.lower())
@@ -1386,6 +1439,7 @@ class _StructRefHandler(Handler):
         self.copy_if_present(
             ref, locals(), keys=('db_name', 'db_code', 'details'),
             mapkeys={'pdbx_db_accession': 'accession',
+                     'pdbx_db_isoform': 'isoform',
                      'pdbx_seq_one_letter_code': '_partial_sequence'})
         e.references.append(ref)
 
@@ -1591,6 +1645,24 @@ class _AssemblyDetailsHandler(Handler):
             return comp.asym
         else:
             return comp
+
+
+class _AssemblyClassHandler(Handler):
+    category = '_ihm_struct_assembly_class'
+
+    def __call__(self, id, name, type, description):
+        c = self.sysr.assembly_classes.get_by_id(id)
+        c.name, c.type = name, type
+        c.description = description
+
+
+class _AssemblyClassLinkHandler(Handler):
+    category = '_ihm_struct_assembly_class_link'
+
+    def __call__(self, class_id, assembly_id):
+        c = self.sysr.assembly_classes.get_by_id(class_id)
+        a = self.sysr.assemblies.get_by_id(assembly_id)
+        c.append(a)
 
 
 class _LocalFiles(ihm.location.Repository):
@@ -1800,15 +1872,32 @@ def _make_feature_segment(asym, rigid, primitive, count, smodel, description):
         count=count, starting_model=smodel, description=description)
 
 
+def _make_omitted_segment(asym, rigid, primitive, count, smodel, description):
+    return ihm.representation._UnknownSegment(
+        asym_unit=asym, rigid=rigid, primitive=primitive,
+        count=count, starting_model=smodel, description=description,
+        granularity=None)
+
+
+def _make_unknown_segment(asym, rigid, primitive, count, smodel, description):
+    return ihm.representation._UnknownSegment(
+        asym_unit=asym, rigid=rigid, primitive=primitive,
+        count=count, starting_model=smodel, description=description,
+        granularity=ihm.unknown)
+
+
 class _ModelRepresentationDetailsHandler(Handler):
     category = '_ihm_model_representation_details'
     ignored_keywords = ['entity_description']
 
-    _rigid_map = {'rigid': True, 'flexible': False, None: None}
+    _rigid_map = {'rigid': True, 'flexible': False, None: None,
+                  ihm.unknown: ihm.unknown}
     _segment_factory = {'by-atom': _make_atom_segment,
                         'by-residue': _make_residue_segment,
                         'multi-residue': _make_multi_residue_segment,
-                        'by-feature': _make_feature_segment}
+                        'by-feature': _make_feature_segment,
+                        None: _make_omitted_segment,
+                        ihm.unknown: _make_unknown_segment}
 
     def __init__(self, *args):
         super().__init__(*args)
@@ -1861,7 +1950,7 @@ class _StartingModelDetailsHandler(Handler):
         self.copy_if_present(
             m, locals(), keys=('description',),
             mapkeys={'starting_model_auth_asym_id': 'asym_id'})
-        if starting_model_sequence_offset is not None:
+        if starting_model_sequence_offset not in (None, ihm.unknown):
             m.offset = int(starting_model_sequence_offset)
 
     def finalize(self):
@@ -1897,7 +1986,8 @@ class _StartingComparativeModelsHandler(Handler):
                  starting_model_seq_id_end: int,
                  template_seq_id_begin: int, template_seq_id_end: int,
                  template_sequence_identity: float,
-                 template_sequence_identity_denominator: int):
+                 template_sequence_identity_denominator: int,
+                 details):
         m = self.sysr.starting_models.get_by_id(starting_model_id)
         dataset = self.sysr.datasets.get_by_id(template_dataset_list_id)
         aln = self.sysr.external_files.get_by_id_or_none(alignment_file_id)
@@ -1908,7 +1998,7 @@ class _StartingComparativeModelsHandler(Handler):
             template_sequence_identity, template_sequence_identity_denominator)
         t = ihm.startmodel.Template(
             dataset, asym_id, seq_id_range, template_seq_id_range,
-            identity, aln)
+            identity, aln, details=details)
         m.templates.append(t)
 
     def finalize(self):
@@ -1978,25 +2068,36 @@ class _PostProcessHandler(Handler):
                              if issubclass(x[1], ihm.analysis.Step)
                              and x[1] is not ihm.analysis.Step)
 
+        # Map _ihm_modeling_post_process.feature to corresponding subclass
+        # of ihm.analysis.Feature
+        self.feat_map = {x[1].type.lower(): x[1]
+                         for x in inspect.getmembers(ihm.analysis,
+                                                     inspect.isclass)
+                         if issubclass(x[1], ihm.analysis.Feature)}
+
     def __call__(self, protocol_id, analysis_id, type, id,
                  num_models_begin: int, num_models_end: int,
                  struct_assembly_id, dataset_group_id,
-                 software_id, script_file_id, feature, details):
+                 software_id, script_file_id, feature, feature_name, details):
         protocol = self.sysr.protocols.get_by_id(protocol_id)
         analysis = self.sysr.analyses.get_by_id((protocol_id, analysis_id))
         if analysis._id not in [a._id for a in protocol.analyses]:
             protocol.analyses.append(analysis)
 
-        typ = type.lower() if type is not None else 'other'
+        typ = type.lower() if type not in (None, ihm.unknown) else 'other'
         step = self.sysr.analysis_steps.get_by_id(
             id, self.type_map.get(typ, ihm.analysis.Step))
         analysis.steps.append(step)
         step.details = details
+        if feature not in (None, ihm.unknown):
+            # Default invalid feature type to 'other'
+            feat_cls = self.feat_map.get(feature.lower(), ihm.analysis.Feature)
+            feature = feat_cls(name=feature_name)
 
         if typ == 'none':
             # If this step was forward referenced, feature will have been set
-            # to Python None - set it to explicit 'none' instead
-            step.feature = 'none'
+            # to Python None - set it to the correct value
+            step.feature = feature
         else:
             step.num_models_begin = num_models_begin
             step.num_models_end = num_models_end
@@ -2007,11 +2108,7 @@ class _PostProcessHandler(Handler):
             step.software = self.sysr.software.get_by_id_or_none(software_id)
             step.script_file = self.sysr.external_files.get_by_id_or_none(
                 script_file_id)
-            # Default to "other" if invalid method/feature read
-            try:
-                self.copy_if_present(step, locals(), keys=['feature'])
-            except ValueError:
-                step.feature = "other"
+            step.feature = feature
 
 
 class _ModelListHandler(Handler):
@@ -2090,16 +2187,20 @@ class _MultiStateHandler(Handler):
     category = '_ihm_multi_state_modeling'
 
     def __call__(self, state_group_id, state_id, population_fraction: float,
+                 population_fraction_sd: float,
                  experiment_type, details, state_name, state_type):
         state_group = self.sysr.state_groups.get_by_id(state_group_id)
         state = self.sysr.states.get_by_id(state_id)
         state_group.append(state)
 
         state.population_fraction = population_fraction
+        state.population_fraction_sd = population_fraction_sd
+        # If an invalid experiment_type is present, preserve it
         self.copy_if_present(
             state, locals(),
-            keys=['experiment_type', 'details'],
-            mapkeys={'state_name': 'name', 'state_type': 'type'})
+            keys=['details'],
+            mapkeys={'state_name': 'name', 'state_type': 'type',
+                     'experiment_type': '_experiment_type'})
 
 
 class _MultiStateLinkHandler(Handler):
@@ -2170,12 +2271,12 @@ class _NotModeledResidueRangeHandler(Handler):
     category = '_ihm_residues_not_modeled'
 
     def __call__(self, model_id, asym_id, seq_id_begin, seq_id_end,
-                 reason):
+                 reason, details):
         model = self.sysr.models.get_by_id(model_id)
         asym = self.sysr.asym_units.get_by_id(asym_id)
         # Allow for out-of-range seq_ids for now
         rr = ihm.model.NotModeledResidueRange(
-            asym, int(seq_id_begin), int(seq_id_end))
+            asym, int(seq_id_begin), int(seq_id_end), details=details)
         # Default to "Other" if invalid reason read
         try:
             rr.reason = reason
@@ -2390,7 +2491,7 @@ class _AtomSiteHandler(Handler):
                  b_iso_or_equiv: float, label_seq_id: int, label_atom_id,
                  type_symbol, cartn_x: float, cartn_y: float, cartn_z: float,
                  occupancy: float, group_pdb, auth_seq_id, pdbx_pdb_ins_code,
-                 auth_asym_id, label_comp_id, label_alt_id):
+                 auth_asym_id, label_comp_id, label_alt_id, auth_atom_id):
         # seq_id can be None for non-polymers (HETATM)
         seq_id = label_seq_id
         # todo: handle fields other than those output by us
@@ -2421,7 +2522,8 @@ class _AtomSiteHandler(Handler):
             asym_unit=asym, seq_id=our_seq_id, atom_id=label_atom_id,
             type_symbol=type_symbol, x=cartn_x, y=cartn_y,
             z=cartn_z, het=het, biso=b_iso_or_equiv,
-            occupancy=occupancy, alt_id=label_alt_id)
+            occupancy=occupancy, alt_id=label_alt_id,
+            auth_atom_id=auth_atom_id)
         model.add_atom(a)
 
         # Note any residues that have different seq_id and auth_seq_id
@@ -2479,10 +2581,11 @@ class _StartingModelSeqDifHandler(Handler):
     category = '_ihm_starting_model_seq_dif'
 
     def __call__(self, starting_model_id, db_seq_id: int, seq_id: int,
-                 db_comp_id, details):
+                 db_comp_id, db_entity_id, details):
         model = self.sysr.starting_models.get_by_id(starting_model_id)
         sd = ihm.startmodel.SeqDif(db_seq_id=db_seq_id, seq_id=seq_id,
                                    db_comp_id=db_comp_id,
+                                   db_entity_id=db_entity_id,
                                    details=details)
         model.add_seq_dif(sd)
 
@@ -2579,24 +2682,32 @@ class _PseudoSiteHandler(Handler):
         p.description = description
 
 
-def _make_harmonic(low, up):
-    return ihm.restraint.HarmonicDistanceRestraint(up if low is None else low)
+def _make_harmonic(low, up, low_esd=None, up_esd=None, mean=None,
+                   mean_esd=None):
+    if mean is None:
+        mean = up if low is None else low
+    return ihm.restraint.HarmonicDistanceRestraint(mean, esd=mean_esd)
 
 
-def _make_upper_bound(low, up):
-    return ihm.restraint.UpperBoundDistanceRestraint(up)
+def _make_upper_bound(low, up, low_esd=None, up_esd=None, mean=None,
+                      mean_esd=None):
+    return ihm.restraint.UpperBoundDistanceRestraint(up, esd=up_esd)
 
 
-def _make_lower_bound(low, up):
-    return ihm.restraint.LowerBoundDistanceRestraint(low)
+def _make_lower_bound(low, up, low_esd=None, up_esd=None, mean=None,
+                      mean_esd=None):
+    return ihm.restraint.LowerBoundDistanceRestraint(low, esd=low_esd)
 
 
-def _make_lower_upper_bound(low, up):
+def _make_lower_upper_bound(low, up, low_esd=None, up_esd=None, mean=None,
+                            mean_esd=None):
     return ihm.restraint.LowerUpperBoundDistanceRestraint(
-        distance_lower_limit=low, distance_upper_limit=up)
+        distance_lower_limit=low, distance_upper_limit=up,
+        distance_lower_limit_esd=low_esd, distance_upper_limit_esd=up_esd)
 
 
-def _make_unknown_distance(low, up):
+def _make_unknown_distance(low, up, low_esd=None, up_esd=None, mean=None,
+                           mean_esd=None):
     return ihm.restraint.DistanceRestraint()
 
 
@@ -2609,12 +2720,18 @@ _handle_distance = {'harmonic': _make_harmonic,
 
 class _DerivedDistanceRestraintHandler(Handler):
     category = '_ihm_derived_distance_restraint'
-    _cond_map = {'ALL': True, 'ANY': False, None: None}
+    _cond_map = {'ALL': True, 'ANY': False, None: None,
+                 ihm.unknown: ihm.unknown}
 
     def __call__(self, id, group_id, dataset_list_id, feature_id_1,
                  feature_id_2, restraint_type, group_conditionality,
                  probability: float, mic_value: float,
-                 distance_lower_limit: float, distance_upper_limit: float):
+                 random_exclusion_fraction: float,
+                 distance_lower_limit: float, distance_upper_limit: float,
+                 distance_lower_limit_esd: float,
+                 distance_upper_limit_esd: float,
+                 distance_threshold_mean: float,
+                 distance_threshold_esd: float):
         r = self.sysr.dist_restraints.get_by_id(id)
         if group_id is not None:
             rg = self.sysr.dist_restraint_groups.get_by_id(group_id)
@@ -2622,11 +2739,73 @@ class _DerivedDistanceRestraintHandler(Handler):
         r.dataset = self.sysr.datasets.get_by_id_or_none(dataset_list_id)
         r.feature1 = self.sysr.features.get_by_id(feature_id_1)
         r.feature2 = self.sysr.features.get_by_id(feature_id_2)
-        r.distance = _handle_distance[restraint_type](distance_lower_limit,
-                                                      distance_upper_limit)
+        r.distance = _handle_distance[restraint_type](
+            distance_lower_limit, distance_upper_limit,
+            distance_lower_limit_esd, distance_upper_limit_esd,
+            distance_threshold_mean, distance_threshold_esd)
         r.restrain_all = self._cond_map[group_conditionality]
         r.probability = probability
         r.mic_value = mic_value
+        r.random_exclusion_fraction = random_exclusion_fraction
+
+
+class _DerivedAngleRestraintHandler(Handler):
+    category = '_ihm_derived_angle_restraint'
+    _cond_map = {'ALL': True, 'ANY': False, None: None,
+                 ihm.unknown: ihm.unknown}
+
+    def __call__(self, id, group_id, dataset_list_id, feature_id_1,
+                 feature_id_2, feature_id_3, restraint_type,
+                 group_conditionality, probability: float,
+                 angle_lower_limit: float, angle_upper_limit: float,
+                 angle_lower_limit_esd: float,
+                 angle_upper_limit_esd: float,
+                 angle_threshold_mean: float,
+                 angle_threshold_esd: float):
+        r = self.sysr.angle_restraints.get_by_id(id)
+        if group_id is not None:
+            rg = self.sysr.angle_restraint_groups.get_by_id(group_id)
+            rg.append(r)
+        r.dataset = self.sysr.datasets.get_by_id_or_none(dataset_list_id)
+        r.feature1 = self.sysr.features.get_by_id(feature_id_1)
+        r.feature2 = self.sysr.features.get_by_id(feature_id_2)
+        r.feature3 = self.sysr.features.get_by_id(feature_id_3)
+        r.angle = _handle_distance[restraint_type](
+            angle_lower_limit, angle_upper_limit,
+            angle_lower_limit_esd, angle_upper_limit_esd,
+            angle_threshold_mean, angle_threshold_esd)
+        r.restrain_all = self._cond_map[group_conditionality]
+        r.probability = probability
+
+
+class _DerivedDihedralRestraintHandler(Handler):
+    category = '_ihm_derived_dihedral_restraint'
+    _cond_map = {'ALL': True, 'ANY': False, None: None,
+                 ihm.unknown: ihm.unknown}
+
+    def __call__(self, id, group_id, dataset_list_id, feature_id_1,
+                 feature_id_2, feature_id_3, feature_id_4, restraint_type,
+                 group_conditionality, probability: float,
+                 dihedral_lower_limit: float, dihedral_upper_limit: float,
+                 dihedral_lower_limit_esd: float,
+                 dihedral_upper_limit_esd: float,
+                 dihedral_threshold_mean: float,
+                 dihedral_threshold_esd: float):
+        r = self.sysr.dihedral_restraints.get_by_id(id)
+        if group_id is not None:
+            rg = self.sysr.dihedral_restraint_groups.get_by_id(group_id)
+            rg.append(r)
+        r.dataset = self.sysr.datasets.get_by_id_or_none(dataset_list_id)
+        r.feature1 = self.sysr.features.get_by_id(feature_id_1)
+        r.feature2 = self.sysr.features.get_by_id(feature_id_2)
+        r.feature3 = self.sysr.features.get_by_id(feature_id_3)
+        r.feature4 = self.sysr.features.get_by_id(feature_id_4)
+        r.dihedral = _handle_distance[restraint_type](
+            dihedral_lower_limit, dihedral_upper_limit,
+            dihedral_lower_limit_esd, dihedral_upper_limit_esd,
+            dihedral_threshold_mean, dihedral_threshold_esd)
+        r.restrain_all = self._cond_map[group_conditionality]
+        r.probability = probability
 
 
 class _HDXRestraintHandler(Handler):
@@ -2807,7 +2986,8 @@ class _PlaneHandler(Handler):
 class _GeometricRestraintHandler(Handler):
     category = '_ihm_geometric_object_distance_restraint'
 
-    _cond_map = {'ALL': True, 'ANY': False, None: None}
+    _cond_map = {'ALL': True, 'ANY': False, None: None,
+                 ihm.unknown: ihm.unknown}
 
     # Map object_characteristic to corresponding subclass
     _type_map = dict((x[1].object_characteristic.lower(), x[1])
@@ -2818,7 +2998,10 @@ class _GeometricRestraintHandler(Handler):
     def __call__(self, object_characteristic, id, dataset_list_id, object_id,
                  feature_id, restraint_type, harmonic_force_constant: float,
                  group_conditionality, distance_lower_limit: float,
-                 distance_upper_limit: float):
+                 distance_upper_limit: float,
+                 distance_lower_limit_esd: float,
+                 distance_upper_limit_esd: float,
+                 distance_probability: float, details):
         typ = (object_characteristic or 'other').lower()
         r = self.sysr.geom_restraints.get_by_id(
             id, self._type_map.get(typ, ihm.restraint.GeometricRestraint))
@@ -2827,8 +3010,13 @@ class _GeometricRestraintHandler(Handler):
         r.feature = self.sysr.features.get_by_id(feature_id)
         r.distance = _handle_distance[restraint_type](distance_lower_limit,
                                                       distance_upper_limit)
+        r.distance = _handle_distance[restraint_type](
+            distance_lower_limit, distance_upper_limit,
+            distance_lower_limit_esd, distance_upper_limit_esd)
         r.harmonic_force_constant = harmonic_force_constant
         r.restrain_all = self._cond_map[group_conditionality]
+        r.probability = distance_probability
+        r.details = details
 
 
 class _PolySeqSchemeHandler(Handler):
@@ -3159,7 +3347,8 @@ class _CrossLinkListHandler(Handler):
 class _CrossLinkRestraintHandler(Handler):
     category = '_ihm_cross_link_restraint'
 
-    _cond_map = {'ALL': True, 'ANY': False, None: None}
+    _cond_map = {'ALL': True, 'ANY': False, None: None,
+                 ihm.unknown: ihm.unknown}
     _distance_map = {'harmonic': ihm.restraint.HarmonicDistanceRestraint,
                      'lower bound': ihm.restraint.LowerBoundDistanceRestraint,
                      'upper bound': ihm.restraint.UpperBoundDistanceRestraint}
@@ -3360,6 +3549,12 @@ class _MultiStateSchemeConnectivityHandler(Handler):
 class _KineticRateHandler(Handler):
     category = '_ihm_kinetic_rate'
 
+    # Map equilibrium type to EquilibriumConstant subclass
+    _eq_type_map = dict(
+        (x[1].method.lower(), x[1])
+        for x in inspect.getmembers(ihm.multi_state_scheme, inspect.isclass)
+        if issubclass(x[1], ihm.multi_state_scheme.EquilibriumConstant))
+
     def __call__(self, id,
                  transition_rate_constant,
                  equilibrium_constant,
@@ -3373,31 +3568,14 @@ class _KineticRateHandler(Handler):
         k = self.sysr.kinetic_rates.get_by_id(id)
         # if information for an equilibrium is given, create an object
         eq_const = None
-        if (equilibrium_constant is not None) \
-                and (equilibrium_constant_determination_method is not None):
-            if equilibrium_constant_determination_method == 'equilibrium ' \
-                                                            'constant is ' \
-                                                            'determined from '\
-                                                            'population':
-                eq_const = \
-                    ihm.multi_state_scheme.PopulationEquilibriumConstant(
-                        value=equilibrium_constant,
-                        unit=equilibrium_constant_unit)
-            elif equilibrium_constant_determination_method == 'equilibrium ' \
-                                                              'constant is ' \
-                                                              'determined ' \
-                                                              'from kinetic ' \
-                                                              'rates, ' \
-                                                              'kAB/kBA':
-                eq_const = \
-                    ihm.multi_state_scheme.KineticRateEquilibriumConstant(
-                        value=equilibrium_constant,
-                        unit=equilibrium_constant_unit)
-            else:
-                eq_const = \
-                    ihm.multi_state_scheme.EquilibriumConstant(
-                        value=equilibrium_constant,
-                        unit=equilibrium_constant_unit)
+        if (equilibrium_constant is not None
+                and equilibrium_constant_determination_method is not None):
+            typ = (equilibrium_constant_determination_method.lower()
+                   if equilibrium_constant_determination_method else 'other')
+            cls = self._eq_type_map.get(
+                typ, ihm.multi_state_scheme.EquilibriumConstant)
+            eq_const = cls(value=equilibrium_constant,
+                           unit=equilibrium_constant_unit)
         # Add the content
         k.transition_rate_constant = transition_rate_constant
         k.equilibrium_constant = eq_const
@@ -4154,7 +4332,8 @@ class IHMVariant(Variant):
     system_reader = SystemReader
 
     _handlers = [
-        _CollectionHandler, _StructHandler, _SoftwareHandler, _CitationHandler,
+        _CollectionHandler, _CollectionMappingHandler, _StructHandler,
+        _EntryDetailsHandler, _SoftwareHandler, _CitationHandler,
         _DatabaseHandler, _DatabaseStatusHandler,
         _AuditAuthorHandler, _AuditRevisionHistoryHandler,
         _AuditRevisionDetailsHandler, _AuditRevisionGroupHandler,
@@ -4165,7 +4344,8 @@ class IHMVariant(Variant):
         _StructRefHandler, _StructRefSeqHandler, _StructRefSeqDifHandler,
         _EntityPolyHandler, _EntityPolySeqHandler, _EntityNonPolyHandler,
         _EntityPolySegmentHandler, _StructAsymHandler, _AssemblyDetailsHandler,
-        _AssemblyHandler, _ExtRefHandler, _ExtFileHandler, _DatasetListHandler,
+        _AssemblyHandler, _AssemblyClassHandler, _AssemblyClassLinkHandler,
+        _ExtRefHandler, _ExtFileHandler, _DatasetListHandler,
         _DatasetGroupHandler, _DatasetGroupLinkHandler, _DatasetExtRefHandler,
         _DatasetDBRefHandler, _DataTransformationHandler,
         _RelatedDatasetsHandler, _ModelRepresentationHandler,
@@ -4182,7 +4362,8 @@ class IHMVariant(Variant):
         _PolyResidueFeatureHandler, _PolyAtomFeatureHandler,
         _InterfaceResidueFeatureHandler,
         _NonPolyFeatureHandler, _PseudoSiteFeatureHandler, _PseudoSiteHandler,
-        _DerivedDistanceRestraintHandler, _HDXRestraintHandler,
+        _DerivedDistanceRestraintHandler, _DerivedAngleRestraintHandler,
+        _DerivedDihedralRestraintHandler, _HDXRestraintHandler,
         _PredictedContactRestraintHandler,
         _HydroxylRadicalRestraintHandler, _EPRRestraintHandler,
         _CenterHandler, _TransformationHandler, _GeometricObjectHandler,

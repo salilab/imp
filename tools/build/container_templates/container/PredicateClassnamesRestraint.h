@@ -2,7 +2,7 @@
  *  \file IMP/container/PredicateClassnamesRestraint.h
  *  \brief Apply a ClassnameScore to each Classname in a list.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -11,6 +11,7 @@
 
 #include <IMP/container/container_config.h>
 #include <IMP/container/internal/robin_map_cereal.h>
+#include <IMP/container/internal/dense_hash_map_cereal.h>
 #include <IMP/ClassnamePredicate.h>
 #include "generic.h"
 #include <cereal/access.hpp>
@@ -35,7 +36,7 @@
 
 IMPCONTAINER_BEGIN_NAMESPACE
 
-//! Applies a ClassnameScore to each Classname in a list based on a predicate
+//! Applies a ClassnameScore to each Classname in a list based on a predicate.
 /** This restraint uses a passed predicate to choose which score to apply
     to each tuple in the input container. The selections are cached, making it
     substantially faster than using a core::TypedPairScore.
@@ -49,13 +50,13 @@ class IMPCONTAINEREXPORT PredicateClassnamesRestraint : public Restraint {
   PointerMember<ClassnameContainer> input_;
 #if IMP_CONTAINER_HAS_ROBIN_MAP==1
   typedef tsl::robin_map<int, PLURALINDEXTYPE> t_lists_map;
-  typedef tsl::robin_map<int, PointerMember<ClassnameScore> > t_score_map;
+  typedef tsl::robin_map<int, PointerMember<ClassnameScore>> t_score_map;
 #elif IMP_CONTAINER_HAS_GOOGLE_DENSE_HASH_MAP==1
   typedef google::dense_hash_map<int, PLURALINDEXTYPE> t_lists_map;
-  typedef google::dense_hash_map<int, PointerMember<ClassnameScore> > t_score_map;
+  typedef google::dense_hash_map<int, PointerMember<ClassnameScore>> t_score_map;
 #else
   typedef IMP_KERNEL_LARGE_UNORDERED_MAP<int, PLURALINDEXTYPE> t_lists_map;
-  typedef IMP_KERNEL_LARGE_UNORDERED_MAP<int, PointerMember<ClassnameScore> > t_score_map;
+  typedef IMP_KERNEL_LARGE_UNORDERED_MAP<int, PointerMember<ClassnameScore>> t_score_map;
 #endif
   mutable t_lists_map lists_;
   t_score_map scores_;
@@ -89,7 +90,12 @@ class IMPCONTAINEREXPORT PredicateClassnamesRestraint : public Restraint {
                                std::string name =
                                    "PredicateClassnamesRestraint %1%");
 
-  PredicateClassnamesRestraint() {}
+  PredicateClassnamesRestraint() {
+#ifdef IMP_CONTAINER_PREDICATE_USE_GOOGLE_DENSE_HASH_MAP
+    lists_.set_empty_key(-1);
+    scores_.set_empty_key(-1);
+#endif
+  }
 
   /** Apply the passed score to all pairs whose predicate values match
       the passed value.*/

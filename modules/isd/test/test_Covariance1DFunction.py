@@ -1,12 +1,12 @@
 # general imports
-from numpy import *
-
+from math import isnan, exp
+from numpy import ndenumerate, linspace, random
 
 # imp general
 import IMP
 
 # our project
-from IMP.isd import *
+from IMP.isd import Covariance1DFunction, Scale
 
 # unit testing framework
 import IMP.test
@@ -214,7 +214,6 @@ class Tests(IMP.test.TestCase):
             expected = IMP.test.numerical_derivative(LamFunc, lam, 0.01)
             self.assertAlmostEqual(expected, observed, delta=1e-2)
 
-    @IMP.test.unstable
     def testDerivOne(self):
         """
         test the derivatives of the function by shuffling all particles
@@ -236,7 +235,7 @@ class Tests(IMP.test.TestCase):
                     if isnan(expected):
                         skipped += 1
                         continue
-                    if expected != 0:
+                    if abs(expected) > 1e-7:
                         self.assertAlmostEqual(
                             observed /
                             expected,
@@ -255,9 +254,9 @@ class Tests(IMP.test.TestCase):
                     if isnan(expected):
                         skipped += 1
                         continue
-                    if expected != 0:
+                    if abs(expected) > 1e-7:
                         self.assertAlmostEqual(
-                            observed / expected, 1.0, delta=0.005)
+                            observed / expected, 1.0, delta=0.001)
                     else:
                         self.assertAlmostEqual(
                             observed, expected, delta=0.001)
@@ -356,7 +355,7 @@ class Tests(IMP.test.TestCase):
                         [xlist[j]],
                         self.DA)
                     expected = part.get_nuisance_derivative()
-                    if abs(expected) > 1e-7:
+                    if abs(expected) > 1e-6:
                         self.assertAlmostEqual(obs / expected, 1, delta=1e-5)
                     else:
                         self.assertAlmostEqual(obs, 0, delta=1e-5)
@@ -378,6 +377,7 @@ class Tests(IMP.test.TestCase):
                         self.assertAlmostEqual(
                             self.particles[jpart].get_nuisance_derivative(),
                             0.0)
+
 
 if __name__ == '__main__':
     IMP.test.main()

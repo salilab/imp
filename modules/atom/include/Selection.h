@@ -2,7 +2,7 @@
  *  \file IMP/atom/Selection.h
  *  \brief Select a subset of a hierarchy.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPATOM_SELECTION_H
@@ -141,14 +141,14 @@ class IMPATOMEXPORT Selection :
       share the same list of predicates). */
   Selection create_clone();
 
-  //! Return the hierarchies that the Selection was constructed with
+  //! Return the hierarchies that the Selection was constructed with.
   Hierarchies get_hierarchies() const;
   //! Select based on the molecule name.
   void set_molecules(Strings mols);
 
   //! Select at a Representation node with a resolution close to r.
   void set_resolution(double r) { resolution_ = r; }
-  //! Try to find this representation type
+  //! Try to find this representation type.
   void set_representation_type(RepresentationType t)
   { representation_type_ = t; }
   //! Select State with the passed index.
@@ -201,7 +201,7 @@ class IMPATOMEXPORT Selection :
   void set_particle_types(core::ParticleTypes t);
   /** Select only particles whose type matches the passed type, eg
       Molecule, Fragment, Residue etc. See GetByType for how to
-      specify the types. Ints are used to make swig happy.*/
+      specify the types. Ints are used to make SWIG happy.*/
   void set_hierarchy_types(Ints types);
   //! Select elements that are in both this Selection and the passed one.
   /** \note both Selections must be on the same Hierarchy or Hierarchies */
@@ -215,11 +215,11 @@ class IMPATOMEXPORT Selection :
   //! Select elements that are in this Selection but not the passed one.
   /** \note both Selections must be on the same Hierarchy or Hierarchies */
   void set_difference(const Selection &s);
-  //! Get the selected particles
+  //! Get the selected particles.
   /** \see get_selected_particle_indexes().
    */
   ParticlesTemp get_selected_particles(bool with_representation=true) const;
-  //! Get the indexes of the selected particles
+  //! Get the indexes of the selected particles.
   /** \note The particles are those selected at the time this method is called,
             not when the Selection object was created.
       \param with_representation If true (the default) then extend the search
@@ -229,7 +229,7 @@ class IMPATOMEXPORT Selection :
              particles in that residue (not the Residue particle itself).
              If false, stop the search at the highest level of the hierarchy
              that matches (so, in the case above, return the Residue particle).
-      \return the indexes of the selected particles.
+      \return the indexes of the selected particles
    */
   ParticleIndexes
   get_selected_particle_indexes(bool with_representation=true) const;
@@ -351,7 +351,7 @@ IMPATOMEXPORT Hierarchies get_leaves(const Selection &h);
 */
 class IMPATOMEXPORT SelectionGeometry : public display::Geometry {
   atom::Selection res_;
-  mutable boost::unordered_map<Particle *, Pointer<Geometry> >
+  mutable boost::unordered_map<Particle *, Pointer<Geometry>>
       components_;
 
  public:

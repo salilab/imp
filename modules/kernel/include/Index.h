@@ -1,8 +1,8 @@
 /**
  *  \file IMP/Index.h
- *  \brief Utility types to refer to various types of indices
+ *  \brief Utility types to refer to various types of indices.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -86,7 +86,7 @@ namespace {
     do not implement operator== (e.g. VectorD, SphereD), a custom comparison
     functor should be provided. */
 template <class Tag, class T, class Allocator = std::allocator<T>,
-          class Equal = std::equal_to<T> >
+          class Equal = std::equal_to<T>>
 class IndexVector : public Vector<T, Allocator> {
   typedef Vector<T, Allocator> P;
 
@@ -184,8 +184,8 @@ void resize_to_fit(Container &v, Index<Tag> i, const T &default_value = T()) {
 IMPKERNEL_END_NAMESPACE
 
 namespace cereal {
-  template <class Archive, class Tag, class T>
-  struct specialize<Archive, IMP::IndexVector<Tag, T>,
+  template <class Archive, class Tag, class T, class Allocator, class Equal>
+  struct specialize<Archive, IMP::IndexVector<Tag, T, Allocator, Equal>,
                     cereal::specialization::member_load_save> {};
 }
 

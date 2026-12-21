@@ -2,7 +2,7 @@
  *  \file IMP/ClassnamePredicate.h
  *  \brief Define ClassnamePredicate.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKERNEL_CLASSNAME_PREDICATE_H
@@ -16,7 +16,7 @@
 
 IMPKERNEL_BEGIN_NAMESPACE
 
-//! Abstract predicate function
+//! Abstract predicate function.
 /** A predicate is a function which returns one of a discrete set of
     values (eg -1, 0, 1 depending on whether a value is negative, zero
     or positive). ClassnamePredicates will evaluate the predicate for the passed
@@ -32,10 +32,10 @@ class IMPKERNELEXPORT ClassnamePredicate : public ParticleInputs,
   ClassnamePredicate(std::string name = "ClassnamePredicate %1%");
 
 #if !defined(IMP_DOXYGEN) && !defined(SWIG)
-  //! remove any particles in ps for which this predicate evaluates to v
+  //! remove any particles in ps for which this predicate evaluates to v.
   virtual void remove_if_equal(Model *m, PLURALINDEXTYPE &ps,
                                int v) const;
-  //! remove any particles in ps for which this predicate does not evaluate to v
+  //! remove any particles in ps for which this predicate does not evaluate to v.
   virtual void remove_if_not_equal(Model *m, PLURALINDEXTYPE &ps,
                                    int v) const;
 #endif
@@ -55,7 +55,7 @@ class IMPKERNELEXPORT ClassnamePredicate : public ParticleInputs,
     return get_value_index(m, vt);
   }
 
-  //! Enable them to be use as functors
+  //! Enable them to be use as functors.
   /** But beware of slicing.
    */
   int operator()(Model *m, PASSINDEXTYPE vt) const {

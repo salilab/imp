@@ -1,9 +1,9 @@
 /**
  * \file IMP/integrative_docking/NMR_RTCResult.h
- * \brief A class that stores one docking model with NMR_RTC related scores
+ * \brief A class that stores one docking model with NMR_RTC related scores.
  *
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

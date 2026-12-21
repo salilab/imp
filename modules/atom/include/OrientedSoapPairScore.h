@@ -1,8 +1,8 @@
 /**
  *  \file IMP/atom/OrientedSoapPairScore.h
- *  \brief Orientation-dependent SOAP scoring
+ *  \brief Orientation-dependent SOAP scoring.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -34,7 +34,7 @@ class OrientedSoapPairScore
   OrientedSoapPairScore(std::string library)
       : P(score_functor::OrientedSoap(library)), library_(library) {}
 
-  //! Get a filter that returns pairs that this score should use
+  //! Get a filter that returns pairs that this score should use.
   SoapPairFilter *get_pair_filter() { return new SoapPairFilter(library_); }
 };
 

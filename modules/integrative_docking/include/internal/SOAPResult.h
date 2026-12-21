@@ -1,9 +1,9 @@
 /**
  * \file IMP/integrative_docking/SOAPResult.h
- * \brief store SOAP scores for a docking model
+ * \brief store SOAP scores for a docking model.
  *
  * \authors Dina Schneidman
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

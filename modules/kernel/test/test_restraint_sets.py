@@ -8,6 +8,32 @@ except ImportError:
     jax = None
 
 
+class JAXMultiConstRestraint(IMP.Restraint):
+    """Like IMP._ConstRestraint but supporting get_jax_multiple()"""
+    def __init__(self, m, ps, value, multi_value):
+        super().__init__(m, "JAXMultiConstRestraint%1%")
+        self.m, self.ps = m, ps
+        self.value, self.multi_value = value, multi_value
+
+    def do_get_inputs(self):
+        return self.ps
+
+    def _get_jax(self, space):
+        return self._wrap_jax(lambda jm: self.value)
+
+    @classmethod
+    def _get_jax_multiple(cls, restraints, space):
+        import jax.numpy as jnp
+        ours, rest = [], []
+        for r in restraints:
+            (ours if isinstance(r, cls) else rest).append(r)
+        if ours:
+            values = jnp.array([r.multi_value * r.get_weight() for r in ours])
+            return [cls._wrap_jax_multiple(ours[0], lambda jm: values)], rest
+        else:
+            return None, restraints
+
+
 class LinkScoreState(IMP.ScoreState):
     """ScoreState that links one particle to another"""
 
@@ -278,6 +304,7 @@ class Tests(IMP.test.TestCase):
     @IMP.test.skipIf(jax is None, "No JAX support")
     def test_jax_score(self):
         """Test JAX RestraintSet score"""
+        import IMP.jax
         m = IMP.Model()
         p = IMP.Particle(m)
         r1 = IMP._ConstRestraint(m, [p], 42)
@@ -287,7 +314,7 @@ class Tests(IMP.test.TestCase):
         r = IMP.RestraintSet(m)
         r.set_weight(4.0)
         r.add_restraints([r1, r2])
-        ji = r._get_jax()
+        ji = r._get_jax(space=IMP.jax.FreeSpace)
         X = ji.get_jax_model()
         j = jax.jit(ji.score_func)
         self.assertAlmostEqual(j(X), 552.0, delta=0.1)
@@ -296,13 +323,94 @@ class Tests(IMP.test.TestCase):
         r = IMP.RestraintSet(m)
         for weight in (1.0, 4.0):
             r.set_weight(weight)
-            ji = r._get_jax()
+            ji = r._get_jax(space=IMP.jax.FreeSpace)
             X = ji.get_jax_model()
             j = jax.jit(ji.score_func)
             g = jax.jit(jax.grad(ji.score_func))
             self.assertAlmostEqual(j(X), 0.0, delta=0.1)
             dX = g(X)
             self.assertEqual(dX['xyz'].shape, (0, 3))
+
+        # RestraintSet of weight zero should score zero
+        m = IMP.Model()
+        r = IMP.RestraintSet(m)
+        p = IMP.Particle(m)
+        r1 = IMP._ConstRestraint(m, [p], 42)
+        r1.set_weight(2.0)
+        r.add_restraint(r1)
+        r.set_weight(0.0)
+        self.assertAlmostEqual(r._evaluate_jax(), 0.0, delta=1e-4)
+
+    @IMP.test.skipIf(jax is None, "No JAX support")
+    def test_jax_score_periodic(self):
+        """Test JAX RestraintSet score with PBC"""
+        import IMP.jax
+        space = IMP.jax.PeriodicSpace([10., 10., 10.])
+        m = IMP.Model()
+        p1 = IMP.Particle(m)
+        d1 = IMP.core.XYZ.setup_particle(p1, IMP.algebra.Vector3D(0, 0, 0))
+        p2 = IMP.Particle(m)
+        d2 = IMP.core.XYZ.setup_particle(p2, IMP.algebra.Vector3D(7, 0, 0))
+        uf = IMP.core.Linear(0.0, 1.0)
+        dr = IMP.core.DistanceRestraint(m, uf, p1, p2)
+        rs = IMP.RestraintSet(m, 1.0)
+        rs.add_restraint(dr)
+        jax_score = rs._evaluate_jax(space=space)
+
+        # In periodic space, distance is 3.0, not 7.0
+        self.assertAlmostEqual(jax_score, 3.0, delta=1e-3)
+
+    @IMP.test.skipIf(jax is None, "No JAX support")
+    def test_jax_score_multi(self):
+        """Test JAX RestraintSet with _get_jax_multiple()"""
+        import IMP.jax
+        m = IMP.Model()
+        p = IMP.Particle(m)
+        r1 = JAXMultiConstRestraint(m, [p], 42.0, 100.0)
+        r1.set_weight(2.0)
+        r2 = JAXMultiConstRestraint(m, [p], 18.0, 200.0)
+        r2.set_weight(3.0)
+        r = IMP.RestraintSet(m)
+        r.set_weight(4.0)
+        r.add_restraints([r1, r2])
+        # JAXMultiConstRestraint deliberately returns a different score
+        # via _get_jax() or _get_jax_multiple() so that we can test them here
+        # (normally they should return the same value)
+        # Score via _get_jax():
+        self.assertAlmostEqual(
+            (r1._evaluate_jax() + r2._evaluate_jax()) * 4.0, 552.0, delta=1e-4)
+        # RestraintSet should fuse the two restraints using
+        # _get_jax_multiple():
+        self.assertAlmostEqual(r._evaluate_jax(), 3200.0, delta=1e-4)
+
+    @IMP.test.skipIf(jax is None, "No JAX support")
+    def test_jax_multi_attr(self):
+        """Test JAX RestraintSet with multiple attribute sets"""
+        import IMP.jax
+
+        # First set
+        m = IMP.Model()
+        p = IMP.Particle(m)
+        IMP.core.XYZ.setup_particle(p, IMP.algebra.Vector3D(4,0,0))
+
+        func = IMP.core.Harmonic(1.0, 4.0)
+        s = IMP.core.DistanceToSingletonScore(
+            func, IMP.algebra.Vector3D(0,0,0))
+        r = IMP.core.SingletonRestraint(m, s, p)
+        rs = IMP.RestraintSet(m)
+        rs.restraints.append(r)
+        imp_score1 = rs.evaluate(False)
+
+        # Second set
+        m.set_number_of_sphere_attribute_sets(2)
+        m.set_active_sphere_attribute_set(1)
+        IMP.core.XYZ.setup_particle(p, IMP.algebra.Vector3D(14,0,0))
+        imp_score2 = rs.evaluate(False)
+
+        jax_score = rs._evaluate_jax()
+        self.assertEqual(jax_score.shape, (2,))
+        self.assertAlmostEqual(jax_score[0], imp_score1, delta=1e-4)
+        self.assertAlmostEqual(jax_score[1], imp_score2, delta=1e-4)
 
 
 if __name__ == '__main__':

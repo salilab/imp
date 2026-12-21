@@ -2,7 +2,7 @@
  *  \file IMP/rmf/SaveOptimizerState.h
  *  \brief Dump the state of all associated objects into the RMF file.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -43,12 +43,12 @@ class IMPRMFEXPORT SaveOptimizerState : public OptimizerState {
                   display::Geometry *, display::Geometries,
   { rmf::add_geometries(fh_, display::GeometriesTemp(1, obj)); }, {}, {});
 #endif
-  //! Use the simulator to tag frames with current time
+  //! Use the simulator to tag frames with current time.
   /** \note This may change to a more general mechanism at some point
       in the future.
    */
   void set_simulator(atom::Simulator *sim);
-  //! Write a frame with a given name
+  //! Write a frame with a given name.
   void update_always(std::string name);
   // to prevent it from being hidden
   void update_always() { OptimizerState::update_always(); }

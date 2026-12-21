@@ -1,8 +1,8 @@
 /**
- *  \file IMP/kernel/internal/random_number_generation_boost.h
- *  \brief GPU or CPU pooled random number generation
+ *  \file IMP/internal/random_number_generation_boost.h
+ *  \brief GPU or CPU pooled random number generation.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -30,7 +30,7 @@ void get_random_numbers_normal_boost(RealType* p_random_array, unsigned int n,
                                   RealType mean, RealType stddev)
 {
   typedef boost::variate_generator<RandomNumberGenerator &,
-                                     boost::normal_distribution<RealType> > RNG;
+                                     boost::normal_distribution<RealType>> RNG;
   boost::normal_distribution<RealType> nd(mean, stddev);
   RNG sampler(IMP::random_number_generator, nd);
   for(unsigned int i=0; i<n; i++)

@@ -1,8 +1,8 @@
 /**
  *  \file test_serialize.cpp
- *  \brief Test of serialize/deserialize functionality
+ *  \brief Test of serialize/deserialize functionality.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <sstream>
@@ -84,7 +84,7 @@ void test_optimizer() {
 }
 
 void test_matrix3d() {
-  Eigen::Matrix3d mat;
+  Eigen::Matrix3d mat = Eigen::Matrix3d::Zero();
   mat(0, 1) = 1;
   mat(0, 2) = 2;
   IMP_NEW(IMP::core::Matrix3D, m, (mat));

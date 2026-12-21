@@ -1,8 +1,8 @@
 /**
  *  \file IMP/example/ExampleComplexRestraint.h
- *  \brief A restraint to maintain the diameter of a set of points
+ *  \brief Restrain the diameter of a set of points.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPEXAMPLE_EXAMPLE_COMPLEX_RESTRAINT_H
@@ -18,11 +18,11 @@
 
 IMPEXAMPLE_BEGIN_NAMESPACE
 
-//! Restrain the diameter of a set of points
+//! Restrain the diameter of a set of points.
 /** This restraint shows how to write a restraint that includes
     a ScoreState which is needed to compute some invariant.
 
-    \note Be sure to check out the swig wrapper file and how it
+    \note Be sure to check out the SWIG wrapper file and how it
     wraps this class.
 
     The source code is as follows:
@@ -39,7 +39,7 @@ class IMPEXAMPLEEXPORT ExampleComplexRestraint : public Restraint {
   FloatKey dr_;
 
  public:
-  //! Use f to restrain particles in sc to be within diameter of one another
+  //! Use f to restrain particles in sc to be within diameter of one another.
   /** f should have a minimum at 0 and be an upper bound-style function.
    */
   ExampleComplexRestraint(UnaryFunction *f, SingletonContainer *sc,

@@ -2,7 +2,7 @@
  *  \file IMP/Model.h
  *  \brief Storage of a model, its restraints, constraints and particles.
  *
- *  Copyright 2007-2025 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -124,10 +124,10 @@ class IMPKERNELEXPORT Model : public Object
   boost::unordered_map<FloatKey, FloatRange> ranges_;
 
   ParticleIndexes free_particles_;
-  IndexVector<ParticleIndexTag, Pointer<Particle> > particle_index_;
+  IndexVector<ParticleIndexTag, Pointer<Particle>> particle_index_;
   IndexVector<ParticleIndexTag, Undecorators> undecorators_index_;
 
-  internal::KeyVector<ModelKey, PointerMember<Object> > model_data_;
+  internal::KeyVector<ModelKey, PointerMember<Object>> model_data_;
 
 #if !defined(IMP_DOXYGEN)
   // Map unique ID to Model*
@@ -178,6 +178,12 @@ class IMPKERNELEXPORT Model : public Object
   internal::MovedParticlesParticleCache moved_particles_particle_cache_;
   // time when moved_particles_*_cache_ were last updated, or 0
   unsigned moved_particles_cache_age_;
+
+  // cache of ordered ScoreStates
+  ScoreStatesTemp ordered_score_states_cache_;
+
+  // time when ordered_score_states_cache was last updated, or 0
+  unsigned ordered_score_states_cache_age_;
 
   void register_unique_id();
 
@@ -252,6 +258,7 @@ class IMPKERNELEXPORT Model : public Object
       saved_dependencies_age_ = 0;
       dependencies_saved_ = false;
       moved_particles_cache_age_ = 0;
+      ordered_score_states_cache_age_ = 0;
     }
   }
 
@@ -292,12 +299,12 @@ class IMPKERNELEXPORT Model : public Object
   // the stage of evaluation
   internal::Stage cur_stage_;
 
-  //! Get all Restraints that depend on the given particle
+  //! Get all Restraints that depend on the given particle.
   const std::set<Restraint *> &get_dependent_restraints(ParticleIndex pi) {
     return moved_particles_restraint_cache_.get_dependent_restraints(pi);
   }
 
-  //! Get all particles that depend on the given particle
+  //! Get all particles that depend on the given particle.
   const ParticleIndexes &get_dependent_particles(ParticleIndex pi) {
     return moved_particles_particle_cache_.get_dependent_particles(pi);
   }
@@ -338,7 +345,7 @@ class IMPKERNELEXPORT Model : public Object
   void do_remove_model_object(ModelObject *mo);
 
  public:
-  //! Construct an empty model
+  //! Construct an empty model.
   Model(std::string name = "Model %1%");
 
  public:
@@ -361,6 +368,11 @@ class IMPKERNELEXPORT Model : public Object
   IMP_MODEL_SPARSE_IMPORT(internal::SparseParticleAttributeTable);
   IMP_MODEL_DERIV_IMPORT(internal::Vector3DDerivAttributeTable);
   IMP_MODEL_DERIV_IMPORT(internal::Vector4DDerivAttributeTable);
+  IMP_MODEL_ATTRIBUTE_SET_IMPORT(internal::FloatAttributeTable);
+  IMP_MODEL_ATTRIBUTE_SET_IMPORT(internal::Vector3DAttributeTable);
+  IMP_MODEL_ATTRIBUTE_SET_IMPORT(internal::Vector4DAttributeTable);
+  IMP_MODEL_ATTRIBUTE_SET_IMPORT(internal::Vector3DDerivAttributeTable);
+  IMP_MODEL_ATTRIBUTE_SET_IMPORT(internal::Vector4DDerivAttributeTable);
 
   void zero_derivatives() {
     internal::FloatAttributeTable::zero_derivatives();
@@ -372,10 +384,10 @@ class IMPKERNELEXPORT Model : public Object
   //! Clear all the cache attributes of a given particle.
   void clear_particle_caches(ParticleIndex pi);
 
-  //! Add particle to the model
+  //! Add particle to the model.
   ParticleIndex add_particle(std::string name);
 
-  //! Get the name of a particle
+  //! Get the name of a particle.
   std::string get_particle_name(ParticleIndex pi);
 
   //! Add the passed Undecorator to the particle.
@@ -411,14 +423,14 @@ class IMPKERNELEXPORT Model : public Object
   using Object::clear_caches;
 #endif
 
-  //! Sometimes it is useful to be able to make sure the model is up to date
+  //! Sometimes it is useful to be able to make sure the model is up to date.
   /** This method updates all the state but does not necessarily compute the
       score. Use this to make sure that your containers and rigid bodies are
       up to date.
   */
   void update();
 
-  //! Determine and return the correct order to evaluate ScoreStates in
+  //! Determine and return the correct order to evaluate ScoreStates in.
   /** ScoreStates are not evaluated in the order in which they were added
       to the Model; instead, the Model's dependency graph is used to ensure
       that a ScoreState that takes particle x as an input is always
@@ -436,22 +448,22 @@ class IMPKERNELEXPORT Model : public Object
       (where, eg, TypeKey is FloatKey or StringKey)
       @{
   */
-  //! add particle attribute with the specified key and initial value
+  //! add particle attribute with the specified key and initial value.
   /** \pre get_has_attribute(attribute_key, particle) is false*/
   void add_attribute(TypeKey attribute_key, ParticleIndex particle, Type value);
 
-  //! remove particle attribute with the specified key
+  //! remove particle attribute with the specified key.
   /** \pre get_has_attribute(attribute_key, particle) is true*/
   void remove_attribute(TypeKey attribute_key, ParticleIndex particle);
 
-  //! return true if particle has attribute with the specified key
+  //! return true if particle has attribute with the specified key.
   bool get_has_attribute(TypeKey attribute_key, ParticleIndex particle) const;
 
-  //! set the value of particle attribute with the specified key
+  //! set the value of particle attribute with the specified key.
   /** \pre get_has_attribute(attribute_key, particle) is true*/
   void set_attribute(TypeKey attribute_key, ParticleIndex particle, Type value);
 
-  //! get the value of the particle attribute with the specified key
+  //! get the value of the particle attribute with the specified key.
   /** \pre get_has_attribute(attribute_key, particle) is true*/
   Type get_attribute(TypeKey attribute_key, ParticleIndex particle);
 
@@ -525,6 +537,116 @@ class IMPKERNELEXPORT Model : public Object
   void set_is_optimized(FloatKey, ParticleIndex, bool);
   void add_to_derivative(FloatKey k, ParticleIndex particle, double v,
                          const DerivativeAccumulator &da);
+
+  using internal::FloatAttributeTable::get_number_of_attribute_sets;
+  using internal::FloatAttributeTable::set_number_of_attribute_sets;
+  using internal::FloatAttributeTable::set_active_attribute_set;
+  using internal::FloatAttributeTable::set_attribute_sets_external;
+  using internal::FloatAttributeTable::get_attribute_sets_external;
+
+  /** \name Attribute sets
+      Normally the Model contains a single set of attributes. However, more
+      can be added if needed for certain applications.
+
+      Note that currently, for performance reasons, particle attributes
+      cannot be added if there is more than one attribute set. Set the
+      attributes for the first set before increasing the number of sets.
+
+      Currently, only Float attributes and spheres (XYZ coordinates, radii)
+      support attribute sets, not including internal coordinates.
+      @{
+   */
+
+  //! Get the current number of attribute sets (normally 1).
+  int get_number_of_attribute_sets(FloatKey k) const;
+
+  //! Set whether the attribute sets are stored externally or not.
+  /** If external is false, the attribute values are stored in the Model
+      object itself. If set to true, the values are expected to be stored
+      elsewhere (for example in a NumPy array). */
+  void set_attribute_sets_external(FloatKey k, bool external);
+
+  //! Return whether the attribute sets are stored externally.
+  bool get_attribute_sets_external(FloatKey k) const;
+
+  //! Set the number of attribute sets.
+  /** The Model must contain at least one set, and this value can only be
+      changed when set 0 is active. */
+  void set_number_of_attribute_sets(FloatKey k, int nsets);
+
+  //! Return whether the sphere attribute sets are stored externally.
+  bool get_sphere_attribute_sets_external() const;
+
+  //! Set whether the sphere attribute sets are stored externally.
+  void set_sphere_attribute_sets_external(bool external);
+
+  //! Set the currently active attribute set.
+  /** Only a single attribute set can be active at a time. All get or set
+      of particle attributes will use the active set. This is only supported
+      for attributes stored internally. */
+  void set_active_attribute_set(FloatKey k, int set);
+
+  //! Get the current number of sphere attribute sets (normally 1).
+  int get_number_of_sphere_attribute_sets() const;
+
+  //! Set the number of sphere attribute sets.
+  /** The Model must contain at least one set, and this value can only be
+      changed when set 0 is active. */
+  void set_number_of_sphere_attribute_sets(int nsets);
+
+  //! Get the number of XYZ attribute sets.
+  /** This can only be used when external storage is being used
+      (for internal storage, use get_number_of_sphere_attribute_sets instead)
+   */
+  int get_number_of_xyz_attribute_sets() const;
+
+  //! Set the number of XYZ attribute sets.
+  void set_number_of_xyz_attribute_sets(int nsets);
+
+  //! Get the number of radius attribute sets.
+  int get_number_of_radius_attribute_sets() const;
+
+  //! Set the number of radius attribute sets.
+  void set_number_of_radius_attribute_sets(int nsets);
+
+  //! Set the currently active sphere attribute set.
+  /** Only a single attribute set can be active at a time. All get or set
+      of particle coordinates/radii will use the active set. */
+  void set_active_sphere_attribute_set(int set);
+
+  //! Get the current number of internal coordinate attribute sets (normally 1).
+  int get_number_of_internal_coordinate_attribute_sets() const;
+
+  //! Set the number of internal coordinate attribute sets.
+  /** The Model must contain at least one set, and this value can only be
+      changed when set 0 is active. */
+  void set_number_of_internal_coordinate_attribute_sets(int nsets);
+
+  //! Return whether internal coordinate attribute sets are stored externally.
+  bool get_internal_coordinate_attribute_sets_external() const;
+
+  //! Set whether internal coordinate attribute sets are stored externally.
+  void set_internal_coordinate_attribute_sets_external(bool external);
+
+  //! Set the currently active internal coordinate attribute set.
+  /** Only a single attribute set can be active at a time. All get or set
+      of particle internal coordinates will use the active set. */
+  void set_active_internal_coordinate_attribute_set(int set);
+
+#define IMP_MODEL_ATTRIBUTE_SET_METHODS(Type)                     \
+  int get_number_of_attribute_sets(Type##Key k) const;    \
+  void set_number_of_attribute_sets(Type##Key k, int nsets); \
+  void set_active_attribute_set(Type##Key k, int set);    \
+  void set_attribute_sets_external(Type##Key k, bool external);    \
+  bool get_attribute_sets_external(Type##Key k) const;    \
+
+  IMP_MODEL_ATTRIBUTE_SET_METHODS(Vector3D);
+  IMP_MODEL_ATTRIBUTE_SET_METHODS(Vector4D);
+  IMP_MODEL_ATTRIBUTE_SET_METHODS(Vector3DDeriv);
+  IMP_MODEL_ATTRIBUTE_SET_METHODS(Vector4DDeriv);
+
+  /** @} */
+
 #endif
 
   //! Get the particle from an index.
@@ -539,7 +661,7 @@ class IMPKERNELEXPORT Model : public Object
     return particle_index_[p];
   }
 
-  //! Get all particle indexes
+  //! Get all particle indexes.
   ParticleIndexes get_particle_indexes();
 
   //! Get all the ModelObjects associated with this Model.
@@ -608,7 +730,7 @@ class IMPKERNELEXPORT Model : public Object
     }
   }
 
-  //! Update the given trigger
+  //! Update the given trigger.
   void set_trigger_updated(TriggerKey tk) {
     if (tk.get_index() >= trigger_age_.size()) {
       trigger_age_.resize(tk.get_index() + 1, 0);

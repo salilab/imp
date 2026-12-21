@@ -1,6 +1,6 @@
 /**
- *  \file RMF/Category.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file backend/deprecated_hdf5/HDF5SharedData.cpp
+ *  \brief Shared data implementation for the deprecated HDF5 backend.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

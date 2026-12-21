@@ -38,10 +38,10 @@ class Rotation2D : public GeometricPrimitiveD<2> {
  public:
   Rotation2D() : angle_(std::numeric_limits<double>::quiet_NaN()) {};
 
-  //! Build the matrix for the given angle
+  //! Build the matrix for the given angle.
   Rotation2D(double angle) { set_angle(angle); }
 
-  //! Rotate a 2D point
+  //! Rotate a 2D point.
   /**
   * \param[in] o a 2D vector to be rotated
   */
@@ -51,21 +51,21 @@ class Rotation2D : public GeometricPrimitiveD<2> {
     return get_rotated(o[0], o[1]);
   }
 
-  //! Rotate a 2D point
+  //! Rotate a 2D point.
   Vector2D get_rotated(const double x, const double y) const {
     IMP_INTERNAL_CHECK(!IMP::isnan(angle_),
                        "Attempting to use uninitialized rotation");
     return Vector2D(c_ * x - s_ * y, s_ * x + c_ * y);
   }
 
-  //! Return the matrix for the inverse rotation
+  //! Return the matrix for the inverse rotation.
   Rotation2D get_inverse() const {
     IMP_INTERNAL_CHECK(!IMP::isnan(angle_),
                        "Attempting to use uninitialized rotation");
     return Rotation2D(-angle_);
   }
 
-  //! Set the angle for the rotation
+  //! Set the angle for the rotation.
   /**
   * \param[in] angle the angle
   */
@@ -75,10 +75,10 @@ class Rotation2D : public GeometricPrimitiveD<2> {
     s_ = sin(angle);
   }
 
-  //! Get the angle
+  //! Get the angle.
   double get_angle() const { return angle_; }
 
-  //! Print the angle
+  //! Print the angle.
   IMP_SHOWABLE_INLINE(Rotation2D, out << "Rotation2D (radians): " << angle_;);
 
 private:
@@ -99,10 +99,10 @@ private:
   }
 };
 
-//! Build an identity rotation in 2D
+//! Build an identity rotation in 2D.
 inline Rotation2D get_identity_rotation_2d() { return Rotation2D(0.0); }
 
-//! Build an identity rotation in 2D
+//! Build an identity rotation in 2D.
 inline Rotation2D get_random_rotation_2d() {
   return Rotation2D(2 * PI *
                     boost::uniform_01<>()(random_number_generator));

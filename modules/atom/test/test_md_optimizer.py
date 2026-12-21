@@ -3,6 +3,7 @@ import IMP.test
 import IMP.core
 import IMP.atom
 import functools
+import pickle
 try:
     import jax
     import jax.random
@@ -40,7 +41,7 @@ class XTransRestraint(IMP.Restraint):
                 m.add_to_derivative(xkey, pi, self.strength, accum)
         return e
 
-    def _get_jax(self):
+    def _get_jax(self, space):
         import jax.numpy as jnp
         indexes = self.get_model().get_particle_indexes()
         strength = self.strength
@@ -103,7 +104,7 @@ class Tests(IMP.test.TestCase):
 
     """Test molecular dynamics optimizer"""
 
-    def make_model(self):
+    def make_model(self, multi=False):
         """Set up particles and optimizer"""
         self.model = IMP.Model()
         self.particles = []
@@ -112,10 +113,63 @@ class Tests(IMP.test.TestCase):
         self.particles[-1].add_attribute(masskey, cmass, False)
         self.md = IMP.atom.MolecularDynamics(self.model)
 
+        if multi:
+            self.md.assign_velocities(100.0)
+            self.model.set_number_of_sphere_attribute_sets(2)
+            xyz, _ = self.model.get_spheres_numpy()
+            xyz[1, ...] = xyz[0, ...]
+            lk = IMP.atom.LinearVelocity.get_velocity_key()
+            self.model.set_number_of_attribute_sets(lk, 2)
+
     def test_standard_object_methods(self):
         """Check MD standard object methods"""
         self.make_model()
         self.check_standard_object_methods(self.md)
+
+    def test_pickle(self):
+        """Test (un-)pickle of MolecularDynamics"""
+        self.make_model()
+        self.md.set_name("foo")
+        self.md.set_velocity_cap(42.0)
+        self.md.set_temperature(390.0)
+        self.md.set_maximum_time_step(10.0)
+        self.assertEqual(self.md.get_degrees_of_freedom(), 3)
+        dump = pickle.dumps(self.md)
+        newmd = pickle.loads(dump)
+        self.assertAlmostEqual(newmd.get_temperature(), 390.0, delta=1e-4)
+        self.assertAlmostEqual(newmd.get_maximum_time_step(), 10.0, delta=1e-4)
+        self.assertEqual(len(newmd.get_simulation_particle_indexes()), 1)
+        self.assertAlmostEqual(newmd.get_velocity_cap(), 42.0, delta=1e-4)
+        self.assertEqual(newmd.get_degrees_of_freedom(), 3)
+        self.assertEqual(newmd.get_name(), "foo")
+
+    def test_restart(self):
+        """Test restart of MolecularDynamics"""
+        def run_100(md):
+            md.assign_velocities(300.0)
+            return md.optimize(100)
+
+        self.make_model()
+        s = IMP.core.DistanceToSingletonScore(
+            IMP.core.Harmonic(1.0, 10.0), IMP.algebra.Vector3D(0,0,0))
+        r = IMP.core.SingletonRestraint(self.model, s, self.particles[0])
+        sf = IMP.core.RestraintsScoringFunction([r])
+        self.md.set_scoring_function(sf)
+        score1 = run_100(self.md)
+
+        # Save state of MD and random number generator
+        rstate = IMP.random_number_generator.get_state()
+        dump = pickle.dumps((self.model, self.md, rstate))
+
+        score2 = run_100(self.md)
+
+        # Restore state of MD and random number generator
+        newm, newmd, newrstate = pickle.loads(dump)
+        IMP.random_number_generator.set_state(rstate)
+        score3 = run_100(newmd)
+
+        self.assertGreater(abs(score1 - score2), 10.0)
+        self.assertAlmostEqual(score2, score3, delta=1e-4)
 
     def test_get_scoring_function_core_restraints_sf(self):
         """Test get_scoring_function() using core.RestraintsScoringFunction"""
@@ -225,7 +279,6 @@ class Tests(IMP.test.TestCase):
                  "for step %d, particle %d"
         for (num, step) in enumerate(traj[:-1]):
             newvx = vxfunc(vx)
-            print(num)
             for n in range(len(coor)):
                 self.assertAlmostEqual(vx, step[n][3][0], delta=1e-3,
                                        msg=velmsg % (vx, step[n][3][0],
@@ -335,13 +388,22 @@ class Tests(IMP.test.TestCase):
         ekinetic = self.md.get_kinetic_energy()
         self.assertNotEqual(ekinetic, 0.0)
         self._check_temperature(100.0, 20.0)
+
         # Make sure that the random number generator is working properly;
         # we should get different particle velocities each time we assign
         # velocities (NOT the case with r452 or earlier):
-        velocity = IMP.atom.LinearVelocity(self.particles[0]).get_velocity()[0]
+        # Compare all particles' velocities, not a single component, as two
+        # independent random draws of one number can occasionally be very
+        # close by chance.
+        def get_velocities():
+            return [IMP.atom.LinearVelocity(p).get_velocity()
+                    for p in self.particles]
+        velocities = get_velocities()
         self.md.assign_velocities(100.0)
-        velocity2 = IMP.atom.LinearVelocity(self.particles[0]).get_velocity()[0]
-        self.assertNotAlmostEqual(velocity, velocity2, delta=1e-6)
+        velocities2 = get_velocities()
+        maxdiff = max((v1 - v2).get_magnitude()
+                      for v1, v2 in zip(velocities, velocities2))
+        self.assertGreater(maxdiff, 1e-6)
         # Kinetic energy, however, should be almost identical
         ekinetic2 = self.md.get_kinetic_energy()
         self.assertAlmostEqual(ekinetic, ekinetic2, delta=1e-2)
@@ -396,6 +458,38 @@ class Tests(IMP.test.TestCase):
         self.md.add_optimizer_state(scaler)
         self.md._optimize_jax(10)
         self._check_temperature(298.0, 0.1)
+
+    @IMP.test.skipIf(jax is None, "No JAX support")
+    def test_jax_rescaling_multi(self):
+        """Test JAX thermostatting of multi attrsets by velocity rescaling"""
+        self.make_model(multi=True)
+        self.md.set_scoring_function([])
+        self.md.assign_velocities(100.0)
+        scaler = IMP.atom.VelocityScalingOptimizerState(self.model,
+                                                        self.particles, 298.0)
+        self.md.add_optimizer_state(scaler)
+
+        ji = self.md._get_jax()
+        jm = ji.get_jax_model()
+        jm['linvel'][1,:] = jm['linvel'][0,:] * 3.0
+
+        init = jax.jit(ji.init_func)
+        mds = init(jm, jax.random.key(42))
+        temp = mds.get_kinetic_temperature(mds.get_kinetic_energy())
+        self.assertEqual(temp.shape, (2,))
+        # velocity*3, so temperature*9
+        self.assertAlmostEqual(temp[1] / temp[0], 9.0, delta=1e-3)
+
+        def run_opt(jm, apply_func, nsteps):
+            return jax.lax.fori_loop(0, nsteps, apply_func, jm)
+
+        jit_apply_func = jax.jit(functools.partial(
+            run_opt, apply_func=lambda i, x: ji.apply_func(x), nsteps=10))
+        mds = jit_apply_func(mds)
+        temp = mds.get_kinetic_temperature(mds.get_kinetic_energy())
+        self.assertEqual(temp.shape, (2,))
+        self.assertAlmostEqual(temp[0], 298.0, delta=1e-2)
+        self.assertAlmostEqual(temp[1], 298.0, delta=1e-2)
 
     def test_linear_velocity_numpy(self):
         """Test access to linear velocities from NumPy"""
@@ -461,6 +555,62 @@ class Tests(IMP.test.TestCase):
         # High level
         make_md()
         self.md._optimize_jax(2)
+
+    @IMP.test.skipIf(jax is None, "No JAX support")
+    def test_jax_periodic_sampling(self):
+        """Test that JAX MD sampling respects periodic boundaries"""
+        import IMP._jax_util
+        bb = IMP.algebra.BoundingBox3D(IMP.algebra.Vector3D(0,0,0),
+                                       IMP.algebra.Vector3D(10,10,10))
+        coords = [IMP.algebra.get_random_vector_in(bb) for _ in range(10)]
+
+        m = IMP.Model()
+        # Gently push all particles away from the origin
+        uf = IMP.core.Linear(0., -1.0)
+        s = IMP.core.DistanceToSingletonScore(uf, IMP.algebra.Vector3D(0,0,0))
+        ps = []
+        for c in coords:
+            p = IMP.Particle(m)
+            _ = IMP.atom.Mass.setup_particle(p, 1.0)
+            xyz = IMP.core.XYZ.setup_particle(p, c)
+            xyz.set_coordinates_are_optimized(True)
+            ps.append(p)
+        lsc = IMP.container.ListSingletonContainer(m, ps)
+        r = IMP.container.SingletonsRestraint(s, lsc)
+
+        md = IMP.atom.MolecularDynamics(m)
+        md.set_velocity_cap(42.0)
+        md.set_temperature(390.0)
+        md.set_maximum_time_step(10.0)
+        md.set_scoring_function(r)
+
+        space = IMP.jax.PeriodicSpace([20., 20., 20.])
+        md._optimize_jax(100, space=space)
+
+        # All particles should be inside the periodic box
+        self.assertGreaterEqual(m.get_spheres_numpy()[0].min(), 0.0)
+        self.assertLessEqual(m.get_spheres_numpy()[0].max(), 20.0)
+
+    @IMP.test.skipIf(jax is None, "No JAX support")
+    def test_jax_periodic_score(self):
+        """Test that JAX MD score respects periodic boundaries"""
+        import IMP._jax_util
+        m = IMP.Model()
+        p1 = IMP.Particle(m)
+        _ = IMP.core.XYZ.setup_particle(p1, IMP.algebra.Vector3D(0, 0, 0))
+        p2 = IMP.Particle(m)
+        _ = IMP.core.XYZ.setup_particle(p2, IMP.algebra.Vector3D(7, 0, 0))
+        uf = IMP.core.Linear(0.0, 1.0)
+        r = IMP.core.DistanceRestraint(m, uf, p1, p2)
+
+        md = IMP.atom.MolecularDynamics(m)
+        md.set_scoring_function(r)
+        # Nothing should move since we have no optimizable XYZ+Mass particles
+        space = IMP.jax.PeriodicSpace([10., 10., 10.])
+        score = md._optimize_jax(4, space=space)
+
+        # In periodic space, distance is 3.0, not 7.0
+        self.assertAlmostEqual(score, 3.0, delta=1e-3)
 
 
 if __name__ == '__main__':

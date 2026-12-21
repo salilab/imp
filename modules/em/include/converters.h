@@ -1,8 +1,8 @@
 /**
  *  \file IMP/em/converters.h
- *  \brief Converters of density values
+ *  \brief Converters of density values.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -21,7 +21,7 @@
 
 IMPEM_BEGIN_NAMESPACE
 
-//! Convert a density grid to a set of particles
+//! Convert a density grid to a set of particles.
 /** Each such particle will have xyz attributes and a density_val attribute
     of type Float.
     \param[in] dmap the density map
@@ -35,7 +35,7 @@ IMPEMEXPORT Particles density2particles(DensityMap *dmap,
                                         Float threshold,
                                         Model *m, int step = 1);
 
-//! Convert a density grid to a set of vectors
+//! Convert a density grid to a set of vectors.
 /** \param[in] dmap the density map
     \param[in] threshold only voxels with density above the given threshold will
                be converted to vectors
@@ -45,7 +45,7 @@ IMPEMEXPORT Particles density2particles(DensityMap *dmap,
 IMPEMEXPORT algebra::Vector3Ds density2vectors(DensityMap *dmap,
                                                Float threshold);
 
-//! Resample a set of particles into a density grid
+//! Resample a set of particles into a density grid.
 /**
 Each such particle should have xyz, radius and weight attributes
 \param[in] ps         the particles to sample
@@ -83,7 +83,7 @@ inline IMPEMEXPORT SampledDensityMap *particles2binarized_density(
   return dmap.release();
 }
 
-//! Resample a set of particles into a density grid
+//! Resample a set of particles into a density grid.
 /**
 Each such particle should have xyz radius and weight attributes
 \param[in] ps         the particles to sample

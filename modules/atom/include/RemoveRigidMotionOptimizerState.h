@@ -2,7 +2,7 @@
  *  \file IMP/atom/RemoveRigidMotionOptimizerState.h
  *  \brief Remove rigid rotation and translation during molecular dynamics.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -25,7 +25,7 @@ class IMPATOMEXPORT RemoveRigidMotionOptimizerState : public OptimizerState {
   //! Set the particles to use.
   void set_particles(const Particles &pis) { pis_ = pis; }
 
-  //! Remove rigid motion now
+  //! Remove rigid motion now.
   void remove_rigid_motion() const;
 
   IMP_OBJECT_METHODS(RemoveRigidMotionOptimizerState);

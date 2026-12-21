@@ -27,7 +27,7 @@ class ElectronMicroscopy2D:
                in angstroms
         @param projection_number Number of projections of the model
                to generate and fit to images. The lower the number, the
-               faster the evaluation, but the lower the accuracy
+               faster the evaluation, but the lower the accuracy.
         @param resolution Which level of
                [model representation](@ref pmi_resolution) to use in the fit
         @param micrographs_number Number of micrograph particles that
@@ -114,7 +114,7 @@ class ElectronMicroscopy2D:
 
 
 class ElectronMicroscopy2D_FFT:
-    """FFT based image alignment, developed by Javier Velazquez-Muriel"""
+    """FFT based image alignment, developed by Javier Velazquez-Muriel."""
     def __init__(self, hier, images=None, pixel_size=None,
                  image_resolution=None, projection_number=None,
                  resolution=None):
@@ -125,7 +125,7 @@ class ElectronMicroscopy2D_FFT:
         @param pixel_size sampling rate of the available EM images (angstroms)
         @param image_resolution resolution at which you want to generate the
                projections of the model. In principle you want "perfect"
-               projections, so use the highest resolution
+               projections, so use the highest resolution.
         @param projection_number Number of projections of the model (coarse
                registration) to estimate the registration parameters
         @param resolution Which level of

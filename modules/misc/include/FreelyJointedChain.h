@@ -1,8 +1,8 @@
 /**
  *  \file IMP/misc/FreelyJointedChain.h
- *  \brief Score on end-to-end distance of freely jointed chain
+ *  \brief Score on end-to-end distance of freely jointed chain.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPMISC_FREELY_JOINTED_CHAIN_H
@@ -14,7 +14,7 @@
 
 IMPMISC_BEGIN_NAMESPACE
 
-//! Score on end-to-end distance of freely jointed chain
+//! Score on end-to-end distance of freely jointed chain.
 /** A flexible linker can be represented by the freely jointed chain model as a
     polymer under a Gaussian random walk. The end-to-end distance \f$ z \f$ then
     follows the distribution

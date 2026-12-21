@@ -1,8 +1,8 @@
 /**
  *  \file tunneler_helpers.h
- *  \brief Helper functions for rigid body tunneler
+ *  \brief Helper functions for rigid body tunneler.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_TUNNELER_HELPERS_H
@@ -76,7 +76,7 @@ IMPCORE_BEGIN_INTERNAL_NAMESPACE
     typedef std::vector<Eigen::Vector3d> com_type;
     com_type coms;
     typedef std::vector<Eigen::Quaterniond,
-            Eigen::aligned_allocator<Eigen::Quaterniond> > quats_type;
+            Eigen::aligned_allocator<Eigen::Quaterniond>> quats_type;
     quats_type quats;
     Coord() {}
     explicit Coord(Floats);

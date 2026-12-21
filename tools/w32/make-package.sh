@@ -3,16 +3,12 @@
 # Make a Win32 installer
 
 # First run the following in the binary directory to install files:
-# cmake <source_dir> -DCMAKE_INSTALL_PYTHONDIR=/pylib/3.9 \
-#       -DSWIG_PYTHON_LIBRARIES=$w32py/3.9/lib/python39.lib \
-#       -DPYTHON_INCLUDE_DIRS=$w32py/3.9/include/ \
-#       -DPYTHON_INCLUDE_PATH=$w32py/3.9/include/ \
-#       -DPYTHON_LIBRARIES=$w32py/3.9/lib/python39.lib
+# cmake <source_dir> -DCMAKE_INSTALL_PYTHONDIR=/python \
+#                    -DPYTHON_LIBRARIES= \
+#                    -DIMP_PY_LIMITED_API=3.10 \
+#                    -DRMF_PY_LIMITED_API=3.10 \
+#                    -DIHM_PY_LIMITED_API=3.10
 # make DESTDIR=`pwd`/w32-inst install
-#
-# Where $w32py is the path containing Python headers and libraries.
-# Repeat for all desired Python versions (3.9, 3.10, 3.11, 3.12, 3.13,
-# and 3.14 for us)
 #
 # Then run (still in the binary directory)
 # <source_dir>/tools/w32/make-package.sh <version> <bits>
@@ -52,27 +48,11 @@ rmdir ${ROOT}/usr || exit 1
 # Add Windows-specific README
 cp ${TOOLDIR}/pkg-README.txt ${ROOT}/README.txt || exit 1
 
-# Move pure Python code to Windows location
-mkdir ${ROOT}/python || exit 1
-mkdir ${ROOT}/python/ihm || exit 1
-mkdir ${ROOT}/python/ihm/util || exit 1
-
-# Drop Python 2
-rm -rf ${ROOT}/pylib/2.7/
-
 # Remove .pyc files
 find ${ROOT} -name __pycache__ -exec rm -rf \{\} \; 2>/dev/null
 
-# Put pure Python files in correct location
-mv ${ROOT}/pylib/3.9/*.py ${ROOT}/pylib/3.9/IMP ${ROOT}/python || exit 1
-mv ${ROOT}/pylib/3.9/ihm/*.py ${ROOT}/python/ihm || exit 1
-mv ${ROOT}/pylib/3.9/ihm/util/*.py ${ROOT}/python/ihm/util || exit 1
-
-rm -rf ${ROOT}/pylib/*/*.py ${ROOT}/pylib/*/ihm/*.py ${ROOT}/pylib/*/ihm/util/*.py ${ROOT}/pylib/*/IMP || exit 1
-
-# Patch IMP/__init__.py, ihm/__init__.py, and RMF.py so they can find Python
-# version-specific extensions and the IMP/RMF DLLs
-${TOOLDIR}/add_search_path.py ${ROOT}/python/IMP/__init__.py ${ROOT}/python/RMF.py ${ROOT}/python/ihm/__init__.py || exit 1
+# Patch IMP/__init__.py and RMF.py so they can find the IMP/RMF DLLs
+${TOOLDIR}/add_search_path.py ${ROOT}/python/IMP/__init__.py ${ROOT}/python/RMF.py || exit 1
 
 # If there are any Python applications that don't have a file extension,
 # add .py extension and drop in wrapper so users can run them without an
@@ -90,24 +70,6 @@ for app in ${ROOT}/bin/*; do
   fi
 done
 
-# Make Python version-specific directories for extensions (.pyd)
-PYVERS="3.9 3.10 3.11 3.12 3.13 3.14"
-for PYVER in ${PYVERS}; do
-  mkdir ${ROOT}/python/python${PYVER} || exit 1
-  mkdir ${ROOT}/python/python${PYVER}/_ihm_pyd || exit 1
-  echo "pass" > ${ROOT}/python/python${PYVER}/_ihm_pyd/__init__.py || exit 1
-  mv ${ROOT}/pylib/${PYVER}/*.pyd ${ROOT}/python/python${PYVER} || exit 1
-  mv ${ROOT}/pylib/${PYVER}/ihm/*.pyd ${ROOT}/python/python${PYVER}/_ihm_pyd || exit 1
-  rmdir ${ROOT}/pylib/${PYVER}/ihm/util || exit 1
-  rmdir ${ROOT}/pylib/${PYVER}/ihm || exit 1
-  rmdir ${ROOT}/pylib/${PYVER} || exit 1
-done
-rmdir ${ROOT}/pylib || exit 1
-
-# Patch ihm to find _format.pyd
-perl -pi -e 's/from \. import _format/from _ihm_pyd import _format/' \
-     ${ROOT}/python/ihm/format.py || exit 1
-
 # Remove scratch module and example application/dependency
 # (if installed)
 rm -rf ${ROOT}/bin/imp_example_app.exe \
@@ -119,7 +81,6 @@ rm -rf ${ROOT}/bin/imp_example_app.exe \
 # Remove any .svn directories
 rm -rf `find ${ROOT} -name .svn`
 
-PYVERS="39 310 311 312 313 314"
 if [ "${BITS}" = "32" ]; then
   MAKENSIS="makensis"
   DLLSRC=/usr/lib/w32comp/windows/system
@@ -148,10 +109,9 @@ cp ${DLLSRC}/hdf5.dll ${DLLSRC}/libgsl.dll ${DLLSRC}/libgslcblas.dll \
    ${DLLSRC}/libmpfr-4.dll \
    ${DLLSRC}/libfftw3-3.dll \
    ${DLLSRC}/libTAU1.dll \
-   ${DLLSRC}/zlib1.dll \
-   ${DLLSRC}/opencv_core455.dll ${DLLSRC}/opencv_highgui455.dll \
-   ${DLLSRC}/opencv_imgcodecs455.dll ${DLLSRC}/opencv_videoio455.dll \
-   ${DLLSRC}/opencv_imgproc455.dll ${ROOT}/bin || exit 1
+   ${DLLSRC}/libjpeg.dll \
+   ${DLLSRC}/tiff.dll \
+   ${DLLSRC}/zlib1.dll ${ROOT}/bin || exit 1
 
 # Check all installed binaries for DLL dependencies, to make sure we
 # didn't miss any
@@ -206,10 +166,8 @@ done
 # of MS-MPI - we don't bundle it.
 echo "msmpi.dll" >> w32.dlls
 
-# Add DLLs of our prerequisites (Python)
-for PYVER in ${PYVERS}; do
-  echo "python${PYVER}.dll" >> w32.dlls
-done
+# Add DLLs of our prerequisites (Python stable API).
+echo "python3.dll" >> w32.dlls
 
 if grep -v -f w32.dlls w32.deps > w32.unmet_deps; then
   echo "The following non-standard libraries are linked against, and were"

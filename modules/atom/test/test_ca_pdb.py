@@ -7,7 +7,7 @@ import IMP.atom
 class Tests(IMP.test.TestCase):
 
     def test_one(self):
-        """Test that writing hierarchies to pdb as cas works"""
+        """Test that writing hierarchies to PDB as cas works"""
         m = IMP.Model()
         with self.open_input_file("input.pdb") as fh:
             h = IMP.atom.read_pdb(fh, m)

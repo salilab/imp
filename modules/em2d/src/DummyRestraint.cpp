@@ -1,8 +1,8 @@
 /**
  *  \file DummyRestraint.cpp
- *  \brief Dummy restraint
+ *  \brief Dummy restraint.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

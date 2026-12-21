@@ -1,5 +1,5 @@
 """@namespace IMP.pmi.io
-   Utility classes and functions for reading and storing PMI files
+   Utility classes and functions for reading and storing PMI files.
 """
 
 import IMP
@@ -24,7 +24,7 @@ def parse_dssp(dssp_fn, limit_to_chains='', name_map=None):
     @param limit_to_chains Only read/return these chain IDs
     @param name_map If passed, return tuples organized by molecule name
            (name_map should be a dictionary with chain IDs as keys and
-           molecule names as values).
+           molecule names as values)
 
     @return a dictionary with keys 'helix', 'beta', 'loop'.
             Each contains a list of SSEs.
@@ -132,7 +132,8 @@ def save_best_models(model, out_dir, stat_files,
     """Given a list of stat files, read them all and find the best models.
     Save to a single RMF along with a stat file.
     @param model The IMP Model
-    @param out_dir The output directory. Will save 3 files (RMF, stat, summary)
+    @param out_dir The output directory. Will save 3 files (RMF, stat,
+    summary).
     @param stat_files List of all stat files to collect
     @param number_of_best_scoring_models Num best models to gather
     @param get_every Skip frames
@@ -552,23 +553,22 @@ class _TotalScorer:
         self._jax_score = None
         self.name = name
 
-    def __call__(self, jm=None):
-        if jm is not None:
+    def __call__(self, jax_data=None):
+        if jax_data is not None:
             if self._jax_score is None:
                 import jax
-                ji = self._restraint._get_jax()
+                ji = self._restraint._get_jax(jax_data.space)
                 self._jax_score = jax.jit(ji.score_func)
-            return self._jax_score(jm)
+            return self._jax_score(jax_data.model)
         else:
             return self._restraint.evaluate(False)
 
 
 class TotalScoreOutput:
-    """A helper output for model evaluation"""
-    def __init__(self, model):
-        self.model = model
-        self.rs = IMP.pmi.tools.get_restraint_set(self.model)
+    """A helper output for model evaluation."""
+    def __init__(self, total_score_obj):
+        self._total_score_obj = total_score_obj
 
     def get_output(self):
-        scorer = _TotalScorer("Total_Score", self.rs)
-        return lambda jm: {scorer.name: str(scorer(jm))}
+        # Just pass the score returned from MD or MC to stat file
+        return {'Total_Score': str(self._total_score_obj.score)}

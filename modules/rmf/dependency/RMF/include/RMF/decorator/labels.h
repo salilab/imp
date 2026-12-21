@@ -1,6 +1,6 @@
 /**
  *  \file RMF/decorator/labels.h
- *  \brief Helper functions for manipulating RMF files.
+ *  \brief Decorators to label nodes as molecules or assemblies.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

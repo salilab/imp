@@ -1,6 +1,5 @@
 """@namespace IMP::test
    @brief Methods and classes for testing the IMP kernel and modules.
-   @ingroup python
 """
 
 import re
@@ -31,7 +30,7 @@ skipIf = unittest.skipIf
 skipUnless = unittest.skipUnless
 
 
-def unstable(reason="unstable test; enable by setting $IMP_UNSTABLE_TESTS"):
+def unstable(test_item):
     """Mark a test as 'unstable', i.e. that it fails randomly.
 
        'unstable' tests are tests that do not reliably pass or fail, such
@@ -39,7 +38,9 @@ def unstable(reason="unstable test; enable by setting $IMP_UNSTABLE_TESTS"):
        optimization and then assert on the results. This decorator can be
        used to mark such tests. They are skipped by default. To run the
        tests anyway, set the IMP_UNSTABLE_TESTS environment variable."""
-    return skipUnless('IMP_UNSTABLE_TESTS' in os.environ, reason)
+    reason = "unstable test; enable by setting $IMP_UNSTABLE_TESTS"
+    tf = unittest.skipUnless('IMP_UNSTABLE_TESTS' in os.environ, reason)
+    return tf(test_item)
 
 
 class _TempDir:
@@ -74,7 +75,7 @@ def temporary_directory(dir=None):
        @param dir If given, the temporary directory is made as a subdirectory
                   of that directory, rather than in the default temporary
                   directory location (e.g. /tmp)
-       @return the full path to the temporary directory.
+       @return the full path to the temporary directory
     """
     tmpdir = tempfile.mkdtemp(dir=dir)
     yield tmpdir
@@ -120,23 +121,23 @@ def numerical_derivative(func, val, step):
 def xyz_numerical_derivatives(sf, xyz, step):
     """Calculate the x,y and z derivatives of the scoring function `sf`
        on the `xyz` particle. The derivatives are approximated numerically
-       using the numerical_derivatives() function."""
-    class _XYZDerivativeFunc:
-        def __init__(self, sf, xyz, basis_vector):
-            self._xyz = xyz
-            self._sf = sf
-            self._basis_vector = basis_vector
-            self._starting_coordinates = xyz.get_coordinates()
+       using the numerical_derivatives() function. The particle is
+       returned to its original position afterwards."""
+    starting_coordinates = xyz.get_coordinates()
 
-        def __call__(self, val):
-            self._xyz.set_coordinates(self._starting_coordinates +
-                                      self._basis_vector * val)
-            return self._sf.evaluate(False)
+    def _xyz_func(basis_vector):
+        def func(val):
+            xyz.set_coordinates(starting_coordinates + basis_vector * val)
+            return sf.evaluate(False)
+        return func
 
-    return tuple([IMP.test.numerical_derivative(
-                  _XYZDerivativeFunc(sf, xyz, IMP.algebra.Vector3D(*x)),
-                  0, 0.01)
-                  for x in ((1, 0, 0), (0, 1, 0), (0, 0, 1))])
+    try:
+        return tuple([numerical_derivative(
+                      _xyz_func(IMP.algebra.Vector3D(*x)), 0, step)
+                      for x in ((1, 0, 0), (0, 1, 0), (0, 0, 1))])
+    finally:
+        # numerical_derivative() leaves the particle displaced
+        xyz.set_coordinates(starting_coordinates)
 
 
 class TestCase(unittest.TestCase):
@@ -147,12 +148,6 @@ class TestCase(unittest.TestCase):
        conventionally called `Tests` (this makes it easier to run an
        individual test from the command line) and use IMP::test::main()
        as their main function."""
-
-    # Provide assert(Not)Regex for Python 2 users (assertRegexMatches is
-    # deprecated in Python 3)
-    if not hasattr(unittest.TestCase, 'assertRegex'):
-        assertRegex = unittest.TestCase.assertRegexpMatches
-        assertNotRegex = unittest.TestCase.assertNotRegexpMatches
 
     def __init__(self, *args, **keys):
         super().__init__(*args, **keys)
@@ -245,7 +240,7 @@ class TestCase(unittest.TestCase):
                                delta=max(tolerance, abs(derivs[2]) * pct))
 
     def assertNumPyArrayEqual(self, numpy_array, exp_array):
-        """Fail if the given numpy array doesn't match expected"""
+        """Fail if the given NumPy array doesn't match expected"""
         if IMP.IMP_KERNEL_HAS_NUMPY:
             import numpy.testing
             self.assertIsInstance(numpy_array, numpy.ndarray)
@@ -676,7 +671,7 @@ class TestCase(unittest.TestCase):
                      "reject", "clear", "handle", "update", "apply",
                      "optimize", "reserve", "dump", "propose", "setup",
                      "teardown", "visit", "find", "run", "swap", "link",
-                     "validate", "erase", "check"])
+                     "validate", "erase", "check", "filter"])
         misspelled = []
         bad = self._check_function_names(module.__name__, None, all, verbs,
                                          all, exceptions, words, misspelled)
@@ -972,7 +967,7 @@ class ApplicationTestCase(TestCase):
     def run_application(self, app, args, cwd=None):
         """Run an application with the given list of arguments.
            @return a subprocess.Popen-like object containing the child stdin,
-                   stdout and stderr.
+                   stdout and stderr
         """
         filename = self._get_application_file_name(app)
         if sys.platform == 'win32':
@@ -987,7 +982,7 @@ class ApplicationTestCase(TestCase):
            The Python application should be self-runnable (i.e. it should
            be executable and with a #! on the first line).
            @return a subprocess.Popen-like object containing the child stdin,
-                   stdout and stderr.
+                   stdout and stderr
         """
         # Handle platforms where /usr/bin/python doesn't work
         if sys.executable != '/usr/bin/python' and 'IMP_BIN_DIR' in os.environ:
@@ -1000,7 +995,7 @@ class ApplicationTestCase(TestCase):
     def import_python_application(self, app):
         """Import an installed Python application, rather than running it.
            This is useful to directly test components of the application.
-           @return the Python module object."""
+           @return the Python module object"""
         import importlib.machinery
         import importlib.util
         name = os.path.splitext(app)[0]
@@ -1017,7 +1012,7 @@ class ApplicationTestCase(TestCase):
     def run_script(self, app, args):
         """Run an application with the given list of arguments.
            @return a subprocess.Popen-like object containing the child stdin,
-                   stdout and stderr.
+                   stdout and stderr
         """
         return _SubprocessWrapper(sys.executable, [app]+args)
 

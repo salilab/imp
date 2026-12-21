@@ -14,7 +14,7 @@ _AT_HET_CA = IMP.atom.AtomType("HET: CA ")
 
 
 def resnums2str(res):
-    """Take iterable of TempResidues and return compatified string"""
+    """Take iterable of TempResidues and return compatified string."""
     if len(res) == 0:
         return ''
     idxs = [r.get_index() for r in res]
@@ -36,7 +36,7 @@ def resnums2str(res):
 
 
 def _select_ca_or_p(hiers, **kwargs):
-    """Select all CA (amino acids) or P (nucleic acids) as appropriate"""
+    """Select all CA (amino acids) or P (nucleic acids) as appropriate."""
     sel_p = IMP.atom.Selection(hiers, atom_type=IMP.atom.AT_P, **kwargs)
     ps = sel_p.get_selected_particles()
     if ps:
@@ -52,7 +52,7 @@ def _select_ca_or_p(hiers, **kwargs):
 
 def get_structure(model, pdb_fn, chain_id, res_range=None, offset=0,
                   model_num=None, ca_only=False):
-    """read a structure from a PDB file and return a list of residues
+    """Read a structure from a PDB file and return a list of residues.
     @param model The IMP model
     @param pdb_fn  The file to read (in mmCIF, BinaryCIF, or legacy PDB format)
     @param chain_id  Chain ID to read
@@ -81,21 +81,18 @@ def get_structure(model, pdb_fn, chain_id, res_range=None, offset=0,
     else:
         sel = IMP.atom.get_default_pdb_selector()
 
+    if res_range:
+        if res_range[1] == "END":
+            sel &= IMP.atom.ResidueRangePDBSelector(res_range[0])
+        else:
+            sel &= IMP.atom.ResidueRangePDBSelector(*res_range)
+
     reader = read_file if model_num is None else read_multi_file
     mh = reader(pdb_fn, model, IMP.atom.ChainPDBSelector([chain_id]) & sel)
     if model_num is not None:
         mh = mh[model_num]
 
-    if res_range == [] or res_range is None:
-        ps = _select_ca_or_p(mh, chain=chain_id)
-    else:
-        start = res_range[0]
-        end = res_range[1]
-        if end == "END":
-            end = IMP.atom.Residue(
-                mh.get_children()[0].get_children()[-1]).get_index()
-        ps = _select_ca_or_p(mh, chain=chain_id,
-                             residue_indexes=range(start, end+1))
+    ps = _select_ca_or_p(mh, chain=chain_id)
     ret = []
 
     for p in ps:
@@ -110,7 +107,7 @@ def get_structure(model, pdb_fn, chain_id, res_range=None, offset=0,
 
 
 def build_bead(model, residues, input_coord=None):
-    """Generates a single bead"""
+    """Generates a single bead."""
 
     ds_frag = (residues[0].get_index(), residues[-1].get_index())
     prt = IMP.Particle(model)
@@ -149,7 +146,7 @@ def build_bead(model, residues, input_coord=None):
 
 
 def build_necklace(model, residues, resolution, input_coord=None):
-    """Generates a string of beads with given length"""
+    """Generates a string of beads with given length."""
     out_hiers = []
     for chunk in list(IMP.pmi.tools.list_chunks_iterator(residues,
                                                          resolution)):
@@ -158,7 +155,7 @@ def build_necklace(model, residues, resolution, input_coord=None):
 
 
 def build_ca_centers(model, residues):
-    """Create a bead on the CA position with coarsened size and mass"""
+    """Create a bead on the CA position with coarsened size and mass."""
     out_hiers = []
     for tempres in residues:
         residue = tempres.get_hierarchy()
@@ -199,7 +196,7 @@ def build_ca_centers(model, residues):
 
 
 def setup_bead_as_gaussian(mh):
-    """Setup bead as spherical gaussian, using radius as variance"""
+    """Setup bead as spherical gaussian, using radius as variance."""
     p = mh.get_particle()
     center = IMP.core.XYZ(p).get_coordinates()
     rad = IMP.core.XYZR(p).get_radius()
@@ -262,13 +259,14 @@ def build_representation(parent, rep, coord_finder, rephandler):
     will instead create a single Representation node.
     All reps are added as children of the passed parent.
     @param parent The Molecule to which we'll add representations
-    @param rep What to build. An instance of pmi::topology::_Representation
+    @param rep What to build. An instance of pmi::topology::_Representation.
     @param coord_finder A _FindCloseStructure object to help localize beads
     """
     built_reps = []
     atomic_res = 0
     ca_res = 1
     model = parent.hier.get_model()
+    _start_model = parent._start_model
     color = _get_color_for_representation(rep)
 
     # first get the primary representation (currently, the smallest bead size)
@@ -367,9 +365,9 @@ def build_representation(parent, rep, coord_finder, rephandler):
         elif name_count == 3:
             name_all += '...'
         name_count += 1
-        segp = IMP.Particle(model, name)
-        IMP.atom.Fragment.setup_particle(segp, res_nums)
         if not single_node:
+            segp = IMP.Particle(model, name)
+            IMP.atom.Fragment.setup_particle(segp, res_nums)
             this_representation = IMP.atom.Representation.setup_particle(
                 segp, primary_resolution)
             built_reps.append(this_representation)
@@ -385,22 +383,22 @@ def build_representation(parent, rep, coord_finder, rephandler):
                 # if structured, merge particles as needed
                 if resolution == atomic_res:
                     for residue in frag_res:
-                        this_resolution.add_child(residue.get_hierarchy())
+                        this_resolution.add_child(residue.get_hierarchy(model))
                 elif resolution == ca_res and rep.bead_ca_centers:
                     beads = build_ca_centers(model, frag_res)
                     for bead in beads:
                         this_resolution.add_child(bead)
                 else:
-                    tempc = IMP.atom.Chain.setup_particle(IMP.Particle(model),
-                                                          "X")
+                    tempc = IMP.atom.Chain.setup_particle(
+                        IMP.Particle(_start_model), "X")
                     for residue in frag_res:
-                        tempc.add_child(IMP.atom.create_clone(residue.hier))
+                        tempc.add_child(residue.hier)
                     beads = IMP.atom.create_simplified_along_backbone(
-                        tempc, resolution)
+                        tempc, resolution, False, model)
                     for bead in beads.get_children():
                         this_resolution.add_child(bead)
-                    del tempc
-                    del beads
+                    _start_model.remove_particle(tempc.get_particle_index())
+                    model.remove_particle(beads.get_particle_index())
             else:
                 # if unstructured, create necklace
                 input_coord = coord_finder.find_nearest_coord(

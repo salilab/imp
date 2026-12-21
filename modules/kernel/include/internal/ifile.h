@@ -1,8 +1,8 @@
 /**
- *  \file internal/ifile.h
- *  \brief Control display of deprecation information.
+ *  \file IMP/internal/ifile.h
+ *  \brief Internal storage helpers for TextInput/TextOutput file handling.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

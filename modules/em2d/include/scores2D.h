@@ -1,7 +1,7 @@
 /*!
  *  \file IMP/em2d/scores2D.h
  *  \brief Scoring functions for 2D
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 
 #ifndef IMPEM2D_SCORES_2D_H
@@ -9,7 +9,7 @@
 
 #include <IMP/em2d/em2d_config.h>
 #include "IMP/em2d/Image.h"
-#include "IMP/em2d/opencv_interface.h"
+#include "IMP/em2d/Matrix.h"
 #include "IMP/em2d/RegistrationResult.h"
 #include "IMP/Object.h"
 #include <IMP/warning_macros.h>
@@ -22,7 +22,7 @@ IMPEM2D_BEGIN_NAMESPACE
 IMPEM2DEXPORT double get_rotation_error(const RegistrationResult &rr1,
                                         const RegistrationResult &rr2);
 
-//! Distance between the two in-plane translations
+//! Distance between the two in-plane translations.
 IMPEM2DEXPORT double get_shift_error(const RegistrationResult &rr1,
                                      const RegistrationResult &rr2);
 
@@ -34,9 +34,9 @@ IMPEM2DEXPORT double get_average_shift_error(
     const RegistrationResults &correct_RRs,
     const RegistrationResults &computed_RRs);
 
-//! Computes the cross-correlation coefficient between to matrices
-IMPEM2DEXPORT double get_cross_correlation_coefficient(const cv::Mat &m1,
-                                                       const cv::Mat &m2);
+//! Computes the cross-correlation coefficient between to matrices.
+IMPEM2DEXPORT double get_cross_correlation_coefficient(const DoubleMatrix &m1,
+                                                       const DoubleMatrix &m2);
 
 //! Get the global score given a set of individual registration results
 //! from images
@@ -51,12 +51,12 @@ g        depends on the function selected. Eg. EM2DScore.
 */
 IMPEM2DEXPORT double get_global_score(const RegistrationResults &RRs);
 
-//! Base class for all scoring functions related to em2d
+//! Base class for all scoring functions related to em2d.
 class IMPEM2DEXPORT ScoreFunction : public IMP::Object {
  public:
   ScoreFunction() : Object("ScoreFunction%1%") {}
 
-  //! Given an image and a projection, returns the appropriate score
+  //! Given an image and a projection, returns the appropriate score.
   double get_score(Image *image, Image *projection) const {
     // trying to use the non-virtual interface (Alexandrescu, 39)
     return get_private_score(image, projection);
@@ -78,7 +78,7 @@ class IMPEM2DEXPORT ScoreFunction : public IMP::Object {
 };
 IMP_OBJECTS(ScoreFunction, ScoreFunctions);
 
-//! Score based on Chi^2 = ((pixels_image - pixels_projection)/stddev_image)^2
+//! Score based on Chi^2 = ((pixels_image - pixels_projection)/stddev_image)^2.
 class IMPEM2DEXPORT ChiSquaredScore : public ScoreFunction {
  public:
   ChiSquaredScore() : ScoreFunction() {}
@@ -114,7 +114,7 @@ class IMPEM2DEXPORT MeanAbsoluteDifference : public ScoreFunction {
 };
 IMP_OBJECTS(MeanAbsoluteDifference, MeanAbsoluteDifferences);
 
-//! Comparison by value of the ccc
+//! Comparison by value of the ccc.
 template <class T>
 class HasHigherCCC {
  public:
@@ -124,7 +124,7 @@ class HasHigherCCC {
   void show(std::ostream &) const {}
 };
 
-//! Comparison of pairs by checking the second element
+//! Comparison of pairs by checking the second element.
 template <class T>
 class LessPairBySecond {
  public:
@@ -132,7 +132,7 @@ class LessPairBySecond {
   void show(std::ostream &) const {}
 };
 
-//! Compare two classes that return a score
+//! Compare two classes that return a score.
 template <class T>
 class HasLowerScore {
  public:

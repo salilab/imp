@@ -1,0 +1,75 @@
+name: Windows
+on: workflow_dispatch
+
+jobs:
+  test:
+    name: "Python ${{ matrix.python-version }} / ${{ matrix.os }} / ${{ matrix.show_build }}"
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+        - os: windows-latest
+          python-version: "3.13"
+          cxxflags: "/DBOOST_ALL_DYN_LINK /EHsc /D_HDF5USEDLL_ /DH5_BUILT_AS_DYNAMIC_LIB /DWIN32 /DGSL_DLL /bigobj /DBOOST_ZLIB_BINARY=kernel32"
+          # test_analysis_rmsd needs the PMI input files we can't check out
+          skiptests: "expensive|medium|IMP\\.modeller\\-|IMP\\.pmi\\-test_analysis_rmsd"
+          show_build: Release
+          cmake_build: Release
+          max_checks: USAGE
+          max_log: VERBOSE
+    defaults:
+      run:
+        shell: cmd /C CALL {0}
+    steps:
+      # Some PMI test input files contain ':' in their names, which is not
+      # a valid character in Windows filenames, so don't check them out.
+      # Git for Windows refuses to even add such paths to the index unless
+      # core.protectNTFS is off (system config is used because
+      # actions/checkout overrides HOME, hiding any global config).
+      # Also check out files unchanged (not with CRLF line endings) since
+      # tests compare against or parse input files byte-for-byte.
+      - name: Configure git for checkout
+        run: |
+          git config --system core.protectNTFS false
+          git config --system core.autocrlf false
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/modules/pmi/test/input/1mda/gmm/
+      - name: Set up conda environment
+        uses: conda-incubator/setup-miniconda@v4
+        with:
+          python-version: ${{ matrix.python-version }}
+          miniforge-version: latest
+          channels: conda-forge
+          conda-remove-defaults: true
+          activate-environment: imp
+      - name: Install dependencies (Windows)
+        run: >-
+          conda install -y libboost-devel swig hdf5 eigen cmake ninja
+          cgal-cpp cereal fftw libtiff libjpeg-turbo gsl libprotobuf
+          protobuf numpy biopython
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+      - name: Set up sccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          variant: sccache
+      - name: Set up git
+        run: python setup_git.py
+      - name: Build IMP
+        run: |
+          mkdir build
+          cd build
+          cmake .. -G Ninja -DCMAKE_BUILD_TYPE="${{ matrix.cmake_build }}" -DCMAKE_CXX_FLAGS="${{ matrix.cxxflags }}" -DCMAKE_PREFIX_PATH="%CONDA_PREFIX%\Library" -DCMAKE_IGNORE_PREFIX_PATH="C:/Strawberry/c;C:/Strawberry/perl" -DCGAL_DIR="%CONDA_PREFIX%\Library\lib\cmake\CGAL" -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache -DIMP_TIMEOUT_FACTOR=4 -DIMP_MAX_CHECKS="${{ matrix.max_checks }}" -DIMP_MAX_LOG="${{ matrix.max_log }}" || exit /b 1
+          findstr /B /C:"jpeg_LIBRARY:" /C:"LIBJPEG_INCLUDE_DIR:" /C:"CGAL_DIR:" CMakeCache.txt
+          ninja -k 0 -j 2
+      - name: Test IMP
+        if: matrix.cmake_build != 'Debug'
+        run: |
+          cd build
+          call setup_environment.bat
+          ctest --output-on-failure -L "\-tests?-" -E "${{ matrix.skiptests }}" -T Test || exit /b 1
+          ctest --output-on-failure -R medium_test_standards -E "IMP\.modeller\-" -T Test

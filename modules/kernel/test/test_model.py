@@ -399,6 +399,25 @@ class Tests(IMP.test.TestCase):
         self.assertAlmostEqual(m2.get_attribute(fk, p.get_index()), 5.4,
                                delta=0.1)
 
+    def test_serialize_float_attributes_sets(self):
+        """Check that multiple sets of float attributes are (de-)serialized"""
+        m = IMP.Model()
+        fk = IMP.FloatKey("hi")
+        p = IMP.Particle(m)
+        m.add_attribute(fk, p.get_index(), 5.4)
+        m.set_number_of_attribute_sets(fk, 2)
+        m.set_active_attribute_set(fk, 1)
+        m.add_attribute(fk, p.get_index(), 9.9)
+
+        dump = pickle.dumps(m)
+        m2 = pickle.loads(dump)
+        self.assertEqual(m2.get_number_of_attribute_sets(fk), 2)
+        self.assertAlmostEqual(m2.get_attribute(fk, p.get_index()), 9.9,
+                               delta=0.1)
+        m2.set_active_attribute_set(fk, 0)
+        self.assertAlmostEqual(m2.get_attribute(fk, p.get_index()), 5.4,
+                               delta=0.1)
+
     def test_serialize_sparse_float_attributes(self):
         """Check that Model sparse float attributes are (de-)serialized"""
         m = IMP.Model()
@@ -617,6 +636,82 @@ class Tests(IMP.test.TestCase):
         self.assertEqual(id(newm), id(m))
 
     @IMP.test.skipIf(jax is None, "No JAX support")
+    def test_get_jax_model(self):
+        """Test _get_jax_model"""
+        import IMP._jax_util
+        m = IMP.Model()
+        p1 = IMP.Particle(m)
+        d1 = IMP.core.XYZR.setup_particle(p1)
+        jm = IMP._jax_util._get_jax_model(m, ())
+        self.assertTrue(isinstance(jm, IMP.jax._JAXModel))
+        self.assertTrue('r' in jm)
+        self.assertFalse('not-attr' in jm)
+        self.assertEqual(jm.multi_attr_keys, frozenset())
+        jm['foo'] = 42
+        self.assertEqual(jm['foo'], 42)
+        self.assertEqual(len(jm.keys()), 3)
+        self.assertEqual(len(jm.values()), 3)
+        self.assertEqual(len(jm.items()), 3)
+
+        new_jm = jm.copy()
+        self.assertTrue(isinstance(new_jm, IMP.jax._JAXModel))
+        self.assertTrue('r' in new_jm)
+
+        jm = IMP._jax_util._get_jax_model(m, keys=(), attributes=False)
+        self.assertIsNone(jm['r'])
+        self.assertIsNone(jm['xyz'])
+        self.assertEqual(jm.multi_attr_keys, frozenset())
+
+    @IMP.test.skipIf(jax is None, "No JAX support")
+    def test_get_jax_model_multi_attr(self):
+        """Test _get_jax_model with multiple attrsets"""
+        import IMP._jax_util
+        m = IMP.Model()
+        p1 = IMP.Particle(m)
+        d1 = IMP.core.XYZR.setup_particle(p1)
+        # Second set
+        m.set_number_of_sphere_attribute_sets(2)
+        m.set_active_sphere_attribute_set(1)
+        d1 = IMP.core.XYZR.setup_particle(p1)
+
+        jm = IMP._jax_util._get_jax_model(m, ())
+        self.assertEqual(jm.multi_attr_keys, frozenset(('xyz', 'r')))
+
+    @IMP.test.skipIf(jax is None, "No JAX support")
+    def test_get_jax_model_external_multi_attr(self):
+        """Test _get_jax_model with multiple attrsets, external storage"""
+        import IMP._jax_util
+        m = IMP.Model()
+        p1 = IMP.Particle(m)
+        p2 = IMP.Particle(m)
+        d1 = IMP.core.XYZR.setup_particle(p1)
+        d2 = IMP.core.XYZR.setup_particle(p2)
+        m.set_sphere_attribute_sets_external(True)
+        # Multiple radii, single XYZ
+        m.set_number_of_xyz_attribute_sets(1)
+        m.set_number_of_radius_attribute_sets(4)
+        jm = IMP._jax_util._get_jax_model(m, ())
+        self.assertEqual(jm['xyz'].shape, (2, 3))
+        self.assertEqual(jm['r'].shape, (4, 2))
+        self.assertEqual(jm.multi_attr_keys, frozenset(('r',)))
+
+        # Multiple XYZ, single radius
+        m.set_number_of_xyz_attribute_sets(5)
+        m.set_number_of_radius_attribute_sets(1)
+        jm = IMP._jax_util._get_jax_model(m, ())
+        self.assertEqual(jm['xyz'].shape, (5, 2, 3))
+        self.assertEqual(jm['r'].shape, (2,))
+        self.assertEqual(jm.multi_attr_keys, frozenset(('xyz',)))
+
+        # Multiple XYZ, multiple radii
+        m.set_number_of_xyz_attribute_sets(5)
+        m.set_number_of_radius_attribute_sets(4)
+        jm = IMP._jax_util._get_jax_model(m, ())
+        self.assertEqual(jm['xyz'].shape, (5, 2, 3))
+        self.assertEqual(jm['r'].shape, (4, 2))
+        self.assertEqual(jm.multi_attr_keys, frozenset(('xyz', 'r')))
+
+    @IMP.test.skipIf(jax is None, "No JAX support")
     def test_get_jax_model_rigid_bodies(self):
         """Test _get_jax_model with rigid bodies"""
         import IMP._jax_util
@@ -686,11 +781,10 @@ class Tests(IMP.test.TestCase):
         self.assertEqual(len(rbs.bodies), 3)
         body2 = rbs.bodies[2]
         # rb3 should contain rb2
-        self.assertEqual(body2.body_member_rb_indexes, [1])
-        self.assertEqual(body2.body_member_nrb_indexes, [0])
+        self.assertEqual(body2.nested_bodies.rb_indexes, [1])
+        self.assertEqual(body2.nested_bodies.nrb_indexes, [0])
         self.assertEqual(rbs.lquaternion.shape, (1, 4))
         self.assertEqual(rbs.particle_from_nrb_index, [9])
-        self.assertEqual(rbs.nrb_index_from_particle, {9: 0})
 
         # Test that applying rigid body transformation to all members
         # (including rigid bodies) yields the correct global coordinates

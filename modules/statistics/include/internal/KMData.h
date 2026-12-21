@@ -1,5 +1,5 @@
 /**
- *  \file KMData.h   \brief Holds data points to cluster using k-means
+ *  \file KMData.h   \brief Holds data points to cluster using k-means.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -32,31 +32,31 @@ typedef enum {      // distributions
 
 typedef Floats KMPoint;
 typedef Vector<KMPoint *> KMPointArray;
-//! Holds the data points to cluster
+//! Holds the data points to cluster.
 /**
    \unstable{KMData}
  */
 class IMPSTATISTICSEXPORT KMData {
  public:
-  //! Constructor
+  //! Constructor.
   /**
 \param[in] d the dimension of the points
 \param[in] n the number of points
    */
   KMData(int d, int n);
-  //! Get the dimension of the points
+  //! Get the dimension of the points.
   int get_dim() const { return dim_; }
-  //! Get the number of points
+  //! Get the number of points.
   int get_number_of_points() const { return points_->size(); }
-  //! Get the points
+  //! Get the points.
   KMPointArray *get_points() const { return points_; }
   /*   //! Get the tree */
   /*   KMCentersTree* get_tree() const { */
   /*     return tree_; */
   /*   } */
-  //! Get a point
+  //! Get a point.
   KMPoint *operator[](int i) { return (*points_)[i]; }
-  //! Get a const point
+  //! Get a const point.
   const KMPoint *operator[](int i) const { return (*points_)[i]; }
   //  //! Build tree from points
   // void buildKcTree();
@@ -75,7 +75,7 @@ class IMPSTATISTICSEXPORT KMData {
   //! param[in] allow_duplicate can the centers be the same
   virtual void sample_centers(KMPointArray *sample, int k, double offset = 0.,
                               bool allow_duplicate = false);
-  //! Show the data points - TODO - add
+  //! Show the data points - TODO - add.
   void show() {}
   virtual ~KMData();
 
@@ -83,7 +83,7 @@ class IMPSTATISTICSEXPORT KMData {
   int dim_;               // the dimension of the data points
   KMPointArray *points_;  // the data points
 };
-//! Allocate a point array of n points
+//! Allocate a point array of n points.
 /**
 \param[in] n the number of points
 \param[in] dim the dimension of each point
@@ -106,7 +106,7 @@ inline void clear_points(KMPointArray *points) {
   }
   points->clear();
 }
-//! Deallocate a point array
+//! Deallocate a point array.
 inline void deallocate_points(KMPointArray *points) {
   if (points == nullptr) return;
   for (unsigned int i = 0; i < points->size(); i++) {
@@ -121,9 +121,9 @@ inline void copy_point(const KMPoint *p_from, KMPoint *p_to) {
   }
 }
 void copy_points(KMPointArray *from, KMPointArray *to);
-//! Print a point
+//! Print a point.
 void print_point(const KMPoint &p, std::ostream &out = std::cout);
-//! Print points
+//! Print points.
 void print_points(const std::string &title, const KMPointArray &pa,
                   std::ostream &out = std::cout);
 

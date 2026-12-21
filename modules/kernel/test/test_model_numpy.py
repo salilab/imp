@@ -273,7 +273,7 @@ class Tests(IMP.test.TestCase):
         m1, m2, p1, p2, p3 = self._get_numpy_vectornd(IMP.Vector3D, 3, k)
 
     def test_numpy_vector3d_deriv(self):
-        """Test numpy methods for Vector3DDerivKey"""
+        """Test NumPy methods for Vector3DDerivKey"""
         k = IMP.Vector3DDerivKey("test v3dderivkey")
         self._test_numpy_vector_nd_deriv(IMP.Vector3D, 3, k)
 
@@ -283,7 +283,7 @@ class Tests(IMP.test.TestCase):
         m1, m2, p1, p2, p3 = self._get_numpy_vectornd(IMP.Vector4D, 4, k)
 
     def test_numpy_vector4d_deriv(self):
-        """Test numpy methods for Vector4DDerivKey"""
+        """Test NumPy methods for Vector4DDerivKey"""
         k = IMP.Vector4DDerivKey("test v4dderivkey")
         self._test_numpy_vector_nd_deriv(IMP.Vector4D, 4, k)
 
@@ -337,6 +337,39 @@ class Tests(IMP.test.TestCase):
             self.assertIs(c.base, m2)
             self.assertEqual(len(c), 0) # no Vector3D for this model
         return m1, m2, p1, p2, p3
+
+    def test_numpy_particle_indexes(self):
+        """Test NumPy methods for ParticleIndexKey"""
+        m1 = IMP.Model("numpy particle_index")
+        p1 = IMP.Particle(m1)
+        p2 = IMP.Particle(m1)
+        p3 = IMP.Particle(m1)
+
+        m2 = IMP.Model("numpy no particle_index")
+        p12 = IMP.Particle(m2)
+
+        k = IMP.ParticleIndexKey("myf")
+        p1.add_attribute(k, p1)
+        p2.add_attribute(k, p2)
+
+        if IMP.IMP_KERNEL_HAS_NUMPY:
+            n = m1.get_numpy(k)
+            self.assertIs(n.base, m1)
+            self.assertEqual(len(n), 2) # no ParticleIndex attribute for p3
+            self.assertEqual(n[0], p1.get_index())
+            self.assertEqual(n[1], p2.get_index())
+            n[0] = p2.get_index()
+            n[1] = p1.get_index()
+            self.assertEqual(p1.get_value(k), p2)
+            self.assertEqual(p2.get_value(k), p1)
+
+            # Read-only array should raise ValueError on assignment
+            n = m1.get_numpy(k, read_only=True)
+            self.assertRaises(ValueError, n.__setitem__, 0, p1.get_index())
+
+            n = m2.get_numpy(k)
+            self.assertIs(n.base, m2)
+            self.assertEqual(len(n), 0) # no ParticleIndex key for this model
 
 
 if __name__ == '__main__':

@@ -1,8 +1,8 @@
 /**
  * \file internal/sinc_function.h
- * \brief caching of sinc values
+ * \brief caching of sinc values.
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

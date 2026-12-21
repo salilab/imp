@@ -7,7 +7,7 @@
  * "License"); you may not use this file except in compliance
  * with the License.  You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -19,9 +19,8 @@
 #ifndef avro_Layout_hh__
 #define avro_Layout_hh__
 
-#include <boost/noncopyable.hpp>
 #include "Config.hh"
-#include "Boost.hh"
+#include <boost/noncopyable.hpp>
 
 /// \file Layout.hh
 ///
@@ -29,38 +28,41 @@
 namespace internal_avro {
 
 class AVRO_DECL Layout : private boost::noncopyable {
+protected:
+    explicit Layout(size_t offset = 0) : offset_(offset) {}
 
- protected:
-  Layout(size_t offset = 0) : offset_(offset) {}
+public:
+    size_t offset() const {
+        return offset_;
+    }
+    virtual ~Layout() = default;
 
- public:
-  size_t offset() const { return offset_; }
-
-  virtual ~Layout() {}
-
- private:
-  const size_t offset_;
+private:
+    const size_t offset_;
 };
 
 class AVRO_DECL PrimitiveLayout : public Layout {
-
- public:
-  PrimitiveLayout(size_t offset = 0) : Layout(offset) {}
+public:
+    explicit PrimitiveLayout(size_t offset = 0) : Layout(offset) {}
 };
 
 class AVRO_DECL CompoundLayout : public Layout {
 
- public:
-  CompoundLayout(size_t offset = 0) : Layout(offset) {}
+public:
+    explicit CompoundLayout(size_t offset = 0) : Layout(offset) {}
 
-  void add(Layout *layout) { layouts_.push_back(layout); }
+    void add(std::unique_ptr<Layout> &layout) {
+        layouts_.push_back(std::move(layout));
+    }
 
-  const Layout &at(size_t idx) const { return layouts_.at(idx); }
+    const Layout &at(size_t idx) const {
+        return *layouts_.at(idx);
+    }
 
- private:
-  boost::ptr_vector<Layout> layouts_;
+private:
+    std::vector<std::unique_ptr<Layout>> layouts_;
 };
 
-}  // namespace internal_avro
+} // namespace internal_avro
 
 #endif

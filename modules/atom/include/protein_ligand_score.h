@@ -1,8 +1,8 @@
 /**
  *  \file IMP/atom/protein_ligand_score.h
- *  \brief Functions to score protein-ligand interactions
+ *  \brief Functions to score protein-ligand interactions.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

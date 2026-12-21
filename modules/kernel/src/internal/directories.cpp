@@ -3,7 +3,7 @@
  *  \brief Get directories used by IMP.
  *  \note @AUTOGEN@
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -53,7 +53,7 @@ std::string get_imp_version() {
 
 /** Get the directory where IMP is installed, by reading the
     Windows registry key (set by the IMP binary installer).
-    \return true iff the registry key was found.
+    \return true iff the registry key was found
  */
 bool get_install_location(std::string &dir) {
   // Only probe the registry once, then cache the value

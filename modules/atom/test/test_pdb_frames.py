@@ -6,7 +6,7 @@ import IMP.atom
 class Tests(IMP.test.TestCase):
 
     def test_read_one_model(self):
-        """Reading of successive models from a pdb"""
+        """Reading of successive models from a PDB"""
         m = IMP.Model()
         with self.open_input_file("multimodel.pdb") as pdb:
             h = IMP.atom.read_pdb(pdb, m)
@@ -15,6 +15,7 @@ class Tests(IMP.test.TestCase):
             IMP.atom.read_pdb(pdb, 3, h)
             self.assertAlmostEqual(atom0.get_x(), 10, delta=1)
             self.assertRaises(ValueError, IMP.atom.read_pdb, pdb, 21, h)
+
 
 if __name__ == '__main__':
     IMP.test.main()

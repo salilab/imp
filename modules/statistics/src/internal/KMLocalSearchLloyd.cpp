@@ -1,8 +1,8 @@
 /**
  *  \file KMLocalSearchLloyd.cpp
- *  \brief Lloyd's algorithm with random restarts
+ *  \brief Lloyd's algorithm with random restarts.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <IMP/statistics/internal/KMLocalSearchLloyd.h>

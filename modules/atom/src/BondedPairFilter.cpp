@@ -1,8 +1,8 @@
 /**
- *  \file BondPairFilter.cpp
- *  \brief A fake container that returns true if a pair of particles are bonded
+ *  \file BondedPairFilter.cpp
+ *  \brief A fake container that returns true if a pair of particles are bonded.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

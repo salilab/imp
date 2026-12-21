@@ -2,7 +2,7 @@
  * \file IMP/rotamer/RotamerCalculator.h
  * \brief Object performing rotations by Chi angles.
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -19,13 +19,13 @@
 
 IMPROTAMER_BEGIN_NAMESPACE
 
-//! A class storing the rotated coordinates of the atoms in the residue
+//! A class storing the rotated coordinates of the atoms in the residue.
 class IMPROTAMEREXPORT ResidueRotamer {
  public:
   ResidueRotamer(const IMP::atom::ResidueType &rt = IMP::atom::UNK)
       : size_(0), residue_type_(rt) {}
 
-  //! get coordinates of the specified atom
+  //! get coordinates of the specified atom.
   /** \param[in] index the version of the coordinates (index 0 gives the
        original coordinates, index 1 the most probable coordinates, index 2
        the second most probable coordinates, etc)
@@ -34,20 +34,20 @@ class IMPROTAMEREXPORT ResidueRotamer {
   const IMP::algebra::Vector3D &get_coordinates(
       unsigned index, const IMP::atom::AtomType &at) const;
 
-  //! get number of coordinate sets for a given atom
+  //! get number of coordinate sets for a given atom.
   /** \param[in] at the requested atom
   */
   unsigned get_number_of_cases(const IMP::atom::AtomType &at) const;
 
-  //! check if a given atom is present in the data structure
+  //! check if a given atom is present in the data structure.
   /** \param[in] at the requested atom
   */
   bool get_atom_exists(const IMP::atom::AtomType &at) const;
 
-  //! get number of rotamers
+  //! get number of rotamers.
   unsigned get_size() const { return size_; }
 
-  //! get probability associated with the given rotamer
+  //! get probability associated with the given rotamer.
   /** \param[in] index the version of the coordinates (index 1 gives
       the coordinates of the first rotamer, etc)
   */
@@ -91,15 +91,15 @@ class IMPROTAMEREXPORT ResidueRotamer {
 
 IMP_VALUES(ResidueRotamer, ResidueRotamers);
 
-//! A class performing the rotations of atoms in the residues
+//! A class performing the rotations of atoms in the residues.
 class IMPROTAMEREXPORT RotamerCalculator : public IMP::Object {
  public:
-  //! constructor
+  //! constructor.
   /** \param[in] rl an instance of RotamerLibrary
   */
   RotamerCalculator(const RotamerLibrary *rl);
 
-  //! get the coordinates of the residue atoms
+  //! get the coordinates of the residue atoms.
   /** this function performs the rotations of the atoms in the given residue
       with the cumulative probability thr
       \param[in] rd the residue to be rotated
@@ -109,7 +109,7 @@ class IMPROTAMEREXPORT RotamerCalculator : public IMP::Object {
 
   IMP_OBJECT_METHODS(RotamerCalculator);
 
-  //! set coordinates of side chains of the given protein
+  //! set coordinates of side chains of the given protein.
   /** \param[in] protein the protein to set coordinates based on most likely
       rotamers
       \param[in] score scoring function to use

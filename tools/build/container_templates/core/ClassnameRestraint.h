@@ -2,7 +2,7 @@
  *  \file IMP/core/ClassnameRestraint.h
  *  \brief Apply a ClassnameScore to a Classname.
  *
- *  Copyright 2007-2025 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -36,7 +36,7 @@ class ClassnameRestraint :
 
   template<class Archive> void serialize(Archive &ar) {
     ar(cereal::base_class<
-                    IMP::internal::TupleRestraint<ClassnameScore> >(this));
+                    IMP::internal::TupleRestraint<ClassnameScore>>(this));
   }
   IMP_OBJECT_SERIALIZE_DECL(ClassnameRestraint);
  public:
@@ -50,11 +50,11 @@ class ClassnameRestraint :
   }
   ClassnameRestraint() {}
 
-  //! Get the ClassnameScore object used in this restraint
+  //! Get the ClassnameScore object used in this restraint.
   ClassnameScore *get_score_object() const { return P::get_score(); }
 
 #if defined(SWIG) || defined(IMP_DOXYGEN)
-  //! Get the index(es) used in this restraint
+  //! Get the index(es) used in this restraint.
   typename ClassnameScore::IndexArgument get_index() const;
 
  protected:

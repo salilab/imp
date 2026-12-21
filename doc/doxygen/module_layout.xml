@@ -6,7 +6,7 @@
     <tab type="user" visible="yes" title="All IMP Modules" url="../allmod.html"/>
     <tab type="mainpage" visible="yes" title="Module Mainpage"/>
     <tab type="pages" visible="yes" title="" intro=""/>
-    <tab type="modules" visible="yes" title="" intro=""/>
+    <tab type="topics" visible="yes" title="" intro=""/>
     <tab type="namespaces" visible="yes" title="">
       <tab type="namespacelist" visible="yes" title="" intro=""/>
       <tab type="namespacemembers" visible="yes" title="" intro=""/>

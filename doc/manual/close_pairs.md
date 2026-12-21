@@ -19,6 +19,6 @@ They all use slightly different code paths but have an overall similar structure
 - An update procedure for adding new close pairs when particles have moved more than the slack.
 
 The update procedure uses one or more of:
-- an IMP::core::ClosePairFinder
+- an IMP::core::ClosePairsFinder
 - the template-based grid close pairs support in IMP::core::internal
 - sphere trees attached to rigid bodies (since there are multiple lists of particles that can be used with each rigid body)

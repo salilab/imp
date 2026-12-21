@@ -1,9 +1,9 @@
 /**
  * \file IMP/saxs/nnls.h
- * \brief
+ * \brief Non-negative least squares fitting.
  *
  * \authors Dina Schneidman
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -15,7 +15,7 @@
 
 IMPSAXS_BEGIN_NAMESPACE
 
-//! non-negative least square fitting for profile weight solving problem
+//! non-negative least square fitting for profile weight solving problem.
 inline Eigen::VectorXd NNLS(const Eigen::MatrixXd& A,
                             const Eigen::VectorXd& b) {
 

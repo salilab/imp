@@ -1,8 +1,8 @@
 /**
- *  \file FormFactorTable.h   \brief A class for computation of
- * atomic and residue level form factors for SAXS calculations
+ *  \file FormFactorTable.cpp   \brief A class for computation of
+ * atomic and residue level form factors for SAXS calculations.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -139,11 +139,11 @@ FormFactorTable::FormFactorTable(const std::string& table_name, double min_q,
         algebra::get_rounded((max_q_ - min_q_) / delta_q_) + 1;
     Vector<double> form_factor_template(number_of_q_entries, 0.0);
     form_factors_ =
-        Vector<Vector<double> >(HEAVY_ATOM_SIZE, form_factor_template);
+        Vector<Vector<double>>(HEAVY_ATOM_SIZE, form_factor_template);
     vacuum_form_factors_ =
-        Vector<Vector<double> >(HEAVY_ATOM_SIZE, form_factor_template);
+        Vector<Vector<double>>(HEAVY_ATOM_SIZE, form_factor_template);
     dummy_form_factors_ =
-        Vector<Vector<double> >(HEAVY_ATOM_SIZE, form_factor_template);
+        Vector<Vector<double>>(HEAVY_ATOM_SIZE, form_factor_template);
 
     // compute all the form factors
     compute_form_factors_all_atoms();
@@ -542,7 +542,7 @@ FormFactorTable::FormFactorAtomType FormFactorTable::get_nitrogen_atom_type(
     if (residue_type == atom::PRO) { return N; }
     return NH;
   }
-  //// ND
+  //// ND.
   // if(atom_type == atom::AT_ND) return N;
   // ND1
   if (atom_type == atom::AT_ND1) {

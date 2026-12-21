@@ -2,7 +2,7 @@
  *  \file IMP/atom/Diffusion.h
  *  \brief A decorator for a diffusing particle.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -67,14 +67,14 @@ class IMPATOMEXPORT Diffusion : public IMP::core::XYZ {
 
  public:
   IMP_DECORATOR_METHODS(Diffusion, IMP::core::XYZ);
-  //! Setup the particle with the specified diffusion coefficient
+  //! Setup the particle with the specified diffusion coefficient.
   /**
      If the particle does not have coordinates, it is decorated as XYZ
      and its coordinates are set to [0,0,0], otherwise the coordinates
      remain the same.
    */
   IMP_DECORATOR_SETUP_1(Diffusion, Float, D);
-  //! Setup the particle with the specified coordinates and diffusion coefficient
+  //! Setup the particle with specified coordinates and diffusion coefficient.
   IMP_DECORATOR_SETUP_2(Diffusion, algebra::Vector3D, v, Float, D);
   //! Setup the particle with a diffusion coefficient automatically
   //! inferred from its radius using the Stokes-Einstein equation.
@@ -93,22 +93,22 @@ class IMPATOMEXPORT Diffusion : public IMP::core::XYZ {
   */
   IMP_DECORATOR_SETUP_0(Diffusion);
 
-  //! Return true if the particle is an instance of Diffusion
+  //! Return true if the particle is an instance of Diffusion.
   static bool get_is_setup(Model *m, ParticleIndex p) {
     return m->get_has_attribute(get_diffusion_coefficient_key(), p) &&
       XYZ::get_is_setup(m, p);
   }
-  //! set diffusion coefficient in \f$A^2/fs\f$
+  //! set diffusion coefficient in \f$A^2/fs\f$.
   void set_diffusion_coefficient(double d) {
     get_particle()->set_value(get_diffusion_coefficient_key(), d);
   
   } 
-  //! get diffusion coefficient in \f$A^2/fs\f$
+  //! get diffusion coefficient in \f$A^2/fs\f$.
   double get_diffusion_coefficient() const {
     return get_model()->get_attribute(get_diffusion_coefficient_key(),
                                       get_particle_index());
   }
-  //! Get the D key
+  //! Get the D key.
   static FloatKey get_diffusion_coefficient_key();
 };
 
@@ -156,7 +156,7 @@ class IMPATOMEXPORT RigidBodyDiffusion : public Diffusion {
   */
   IMP_DECORATOR_SETUP_0(RigidBodyDiffusion);
 
-  //! returns the rotational diffusion coefficient in \f$radians^2/fs\f$
+  //! returns the rotational diffusion coefficient in \f$radians^2/fs\f$.
   double get_rotational_diffusion_coefficient() const {
     return get_model()->get_attribute
       (get_rotational_diffusion_coefficient_key(),
@@ -164,19 +164,19 @@ class IMPATOMEXPORT RigidBodyDiffusion : public Diffusion {
   }
 
 
-  //! sets the rotational diffusion coefficient in \f$radians^2/fs\f$
+  //! sets the rotational diffusion coefficient in \f$radians^2/fs\f$.
   void set_rotational_diffusion_coefficient(double d) const {
     return get_particle()->set_value(get_rotational_diffusion_coefficient_key(),
                                      d);
   }
 
-  //! Return true if the particle is an instance of an RigidBodyDiffusion
+  //! Return true if the particle is an instance of an RigidBodyDiffusion.
   static bool get_is_setup(Model *m, ParticleIndex p) {
     return m->get_has_attribute(get_rotational_diffusion_coefficient_key(), p) &&
       Diffusion::get_is_setup(m, p);
   }
 
-  //! Get the D key
+  //! Get the D key.
   static FloatKey get_rotational_diffusion_coefficient_key();
 };
 

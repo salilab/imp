@@ -6,7 +6,7 @@
  *  Use to model data from mutagenesis experiments that disrupt
  *  protein-protein interactions.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -43,10 +43,10 @@ public:
   void add_contribution_particles(const ParticleIndexes ppis1,
                                   const ParticleIndexes ppis2);
 
-  //! Evaluate the restraint just for a subset of contribution indexes
+  //! Evaluate the restraint just for a subset of contribution indexes.
   double evaluate_for_contributions(Ints c) const;
 
-  //! Get number of contributions added to the restraint
+  //! Get number of contributions added to the restraint.
   unsigned get_number_of_contributions() const { return ppis_.size(); }
 
   void set_sigma(double sigma) { sigma_=sigma; }

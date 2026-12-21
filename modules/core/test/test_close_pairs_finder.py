@@ -65,6 +65,25 @@ class Tests(IMP.test.TestCase):
             cps = [tuple(p) for p in cps]
         self.assertEqual(cps, [(p2.get_index(), p1.get_index())])
 
+    def test_filter_possible_pairs(self):
+        """Test filter_possible_pairs"""
+        m, p1, p2, p3 = _make_system()
+        p4 = IMP.Particle(m)
+        IMP.core.XYZR.setup_particle(
+            m, p4, IMP.algebra.Sphere3D(IMP.algebra.Vector3D(9., 0., 0.), 1.))
+        IMP.core.RigidBody.setup_particle(IMP.Particle(m), [p1, p2])
+        IMP.core.RigidBody.setup_particle(IMP.Particle(m), [p3])
+        pairs = [(a.get_index(), b.get_index())
+                 for a, b in ((p1, p2), (p2, p1), (p1, p3), (p2, p4),
+                              (p3, p4))]
+        # Default implementation passes all pairs through
+        cpf = IMP.core.GridClosePairsFinder()
+        self.assertEqual(len(cpf.filter_possible_pairs(m, pairs)), 5)
+        # Pairs within the same rigid body are removed
+        cpf = IMP.core.RigidClosePairsFinder()
+        filt = [tuple(p) for p in cpf.filter_possible_pairs(m, pairs)]
+        self.assertEqual(filt, pairs[2:])
+
 
 if __name__ == '__main__':
     IMP.test.main()

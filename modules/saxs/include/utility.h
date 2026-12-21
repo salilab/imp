@@ -1,7 +1,7 @@
 /**
  *  \file IMP/saxs/utility.h
  *  \brief Functions to deal with very common saxs operations
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 
 #ifndef IMPSAXS_UTILITY_H
@@ -36,7 +36,7 @@ inline void get_form_factors(const Particles& particles,
   }
 }
 
-//! compute max distance
+//! compute max distance.
 inline double compute_max_distance(const Particles& particles) {
   double max_dist2 = 0;
   std::vector<algebra::Vector3D> coordinates(particles.size());
@@ -70,7 +70,7 @@ inline double compute_max_distance(const Particles& particles1,
   return std::sqrt(max_dist2);
 }
 
-//! compute radius_of_gyration
+//! compute radius_of_gyration.
 inline double radius_of_gyration(const Particles& particles) {
   algebra::Vector3D centroid(0.0, 0.0, 0.0);
   std::vector<algebra::Vector3D> coordinates(particles.size());
@@ -87,7 +87,7 @@ inline double radius_of_gyration(const Particles& particles) {
   return std::sqrt(rg);
 }
 
-//! profile calculation for particles and a given set of options
+//! profile calculation for particles and a given set of options.
 IMPSAXSEXPORT
 Profile* compute_profile(Particles particles,
                          double min_q = 0.0, double max_q = 0.5,
@@ -101,7 +101,7 @@ Profile* compute_profile(Particles particles,
                          bool vacuum = false,
                          std::string beam_profile_file = "");
 
-//! Read PDB (or mmCIF) files
+//! Read PDB (or mmCIF) files.
 IMPSAXSEXPORT
 void read_pdb(Model *m, const std::string file,
               std::vector<std::string>& pdb_file_names,
@@ -111,7 +111,7 @@ void read_pdb(Model *m, const std::string file,
               int multi_model_pdb = 2,
               bool explicit_water = false);
 
-//! Parse PDB and profile files
+//! Parse PDB and profile files.
 IMPSAXSEXPORT
 void read_files(Model *m, const std::vector<std::string>& files,
                 std::vector<std::string>& pdb_file_names,

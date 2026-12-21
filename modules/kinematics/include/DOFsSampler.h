@@ -1,7 +1,8 @@
 /**
- * \file IMP/kinematics/DOFsSampler.h \brief
+ * \file IMP/kinematics/DOFsSampler.h
+ * \brief Base class for sampling combinations of degrees of freedom.
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -13,12 +14,12 @@
 
 IMPKINEMATICS_BEGIN_NAMESPACE
 
-//! Base class for sampling certain combinations of degrees of freedom
+//! Base class for sampling certain combinations of degrees of freedom.
 class DOFsSampler : public IMP::Object {
   IMP_OBJECT_METHODS(DOFsSampler);
 
  public:
-  //! Constructs the dofs sampler over specified dofs
+  //! Constructs the dofs sampler over specified dofs.
   DOFsSampler(DOFs dofs)
       : IMP::Object("IMP_KINEMATICS_DOFSSAMPLER"),
         dofs_(dofs),
@@ -52,10 +53,10 @@ class DOFsSampler : public IMP::Object {
    */
   void sample_and_apply() { apply(get_sample()); }
 
-  //! Returns the dofs over which this sampler works
+  //! Returns the dofs over which this sampler works.
   DOFs const& get_dofs() const { return dofs_; }
 
-  //! Returns the i'th dof over which this sampler works
+  //! Returns the i'th dof over which this sampler works.
   DOF const* get_dof(unsigned int i) const {
     IMP_USAGE_CHECK(i < dofs_.size(),
                     "Accessing out-of-range dof in DOFsSampler");
@@ -68,7 +69,7 @@ class DOFsSampler : public IMP::Object {
   virtual DOFValues do_get_sample() const = 0;
 
  private:
-  //! DOFs over which to sample
+  //! DOFs over which to sample.
   DOFs dofs_;
 
   //! It is assumed that get_sample() implementations set this to its return

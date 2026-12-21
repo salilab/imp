@@ -195,11 +195,9 @@ class Tests(IMP.test.TestCase):
         rbp0.set_name("rb0")
         rbp1 = IMP.Particle(m)
         rbp1.set_name("rb1")
-        try:
+        if IMP.get_check_level() >= IMP.USAGE_AND_INTERNAL:
             before = IMP.Object.get_number_of_live_objects()
-            names_before = IMP.Object.get_live_object_names()
-        except:
-            pass
+            names_before = IMP.get_live_object_names()
         rb0 = IMP.core.RigidBody.setup_particle(rbp0, ps)
         rb1 = IMP.core.RigidBody.setup_particle(rbp1, [rb0])
         IMP.core.RigidBody.teardown_particle(rb1)
@@ -219,17 +217,15 @@ class Tests(IMP.test.TestCase):
         IMP.core.RigidBody.teardown_particle(rb1)
         failure = False
         # check cleanup
-        try:
+        if IMP.get_check_level() >= IMP.USAGE_AND_INTERNAL:
             after = IMP.Object.get_number_of_live_objects()
-            names_after = IMP.Object.get_live_object_names()
+            names_after = IMP.get_live_object_names()
             for n in names_after:
                 if n not in names_before:
                     print("found new object", n)
             print(before, after, names_before, names_after)
             if before != after or len(names_before) != len(names_after):
                 failure = True
-        except:
-            pass
         self.assertTrue(not failure)
 
     def test_update_rigid_body_members(self):
@@ -343,14 +339,25 @@ class Tests(IMP.test.TestCase):
         h = IMP.core.Hierarchy(p)
         children = h.get_children()
         cs0_index = int(children[0].get_particle_index())
-        cs = IMP.core.XYZs(children)
+        cs = IMP.core.XYZs(children[:4])
         rbd = IMP.core.RigidBody.setup_particle(p, cs)
 
-        # _RigidBodyPositionConstraint should have been created automatically;
-        # find it by name
-        ss, = [s.get_derived_object() for s in m.get_ordered_score_states()
-               if s.get_name().endswith('rigid body positions')]
-        ji = ss._get_jax()
+        cs = IMP.core.XYZs(children[4:7])
+        p = IMP.Particle(m)
+        rbd = IMP.core.RigidBody.setup_particle(p, cs)
+
+        cs = IMP.core.XYZs(children[7:])
+        p = IMP.Particle(m)
+        nested_rbd = IMP.core.RigidBody.setup_particle(p, cs)
+        rbd.add_member(nested_rbd)
+
+        # _RigidBodyPositionConstraint should have been created automatically
+        # (one per rigid body); find them by name and particle index
+        ss = [s.get_derived_object() for s in m.get_ordered_score_states()
+              if s.get_name().endswith('rigid body positions')]
+        self.assertEqual(len(ss), 3)
+        ss = sorted(ss, key=lambda s: s.get_index())
+        ji = ss[0]._get_jax()
         jm = ji.get_jax_model()
         apply_func = jax.jit(ji.apply_func)
 
@@ -361,7 +368,17 @@ class Tests(IMP.test.TestCase):
         jm = apply_func(jm)
         newxyz = jm['xyz'][cs0_index]
 
-        np.testing.assert_allclose(oldxyz, newxyz, rtol=1e-5)
+        # Coordinates are O(1) but may be close to zero, so also use an
+        # absolute tolerance based on the precision JAX is using
+        # (float32 or float64)
+        np.testing.assert_allclose(oldxyz, newxyz, rtol=1e-5,
+                                   atol=32 * np.finfo(newxyz.dtype).eps)
+
+        # Test update of body that contains a nested rigid body
+        ji = ss[1]._get_jax()
+        jm = ji.get_jax_model()
+        apply_func = jax.jit(ji.apply_func)
+        jm = apply_func(jm)
 
 
 if __name__ == '__main__':

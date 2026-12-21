@@ -6,8 +6,8 @@
     <tab type="user" visible="yes" title="Reference Guide" url="../ref/"/>
     <tab type="user" visible="yes" title="Tutorial Index" url="https://integrativemodeling.org/tutorials/"/>
     <tab type="pages" visible="no" title="" intro=""/>
-    <tab type="modules" visible="yes" title="" intro=""/>
-    <tab type="namespaces" visible="yes" title="">
+    <tab type="topics" visible="yes" title="" intro=""/>
+    <tab type="namespaces" visible="no" title="">
       <tab type="namespacelist" visible="yes" title="" intro=""/>
       <tab type="namespacemembers" visible="yes" title="" intro=""/>
     </tab>

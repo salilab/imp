@@ -5,7 +5,7 @@ import IMP.test
 class Tests(IMP.test.TestCase):
 
     def test_log_targets(self):
-        """Test python flags"""
+        """Test Python flags"""
         IMP.add_string_flag(
             "mystringflag",
             "mydefault",
@@ -31,6 +31,7 @@ class Tests(IMP.test.TestCase):
         self.assertEqual(IMP.get_bool_flag("myboolflag"), True)
         self.assertEqual(extra[0], "zero")
         self.assertEqual(extra[1], "one")
+
 
 if __name__ == '__main__':
     IMP.test.main()

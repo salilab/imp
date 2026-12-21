@@ -1,8 +1,8 @@
 /**
  * \file IMP/saxs/DerivativeCalculator.h
- * \brief A class for computing SAXS derivatives
+ * \brief A class for computing SAXS derivatives.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -23,7 +23,7 @@ class IMPSAXSEXPORT DerivativeCalculator : public Object {
  public:
   DerivativeCalculator(const Profile* exp_profile);
 
-  //! compute derivatives for particles1 with respect to particles2
+  //! compute derivatives for particles1 with respect to particles2.
   /**
      This method is needed for rigid bodies when particles1 and particles2
      are particles of two rigid bodies. In this case the particles of the
@@ -40,7 +40,7 @@ class IMPSAXSEXPORT DerivativeCalculator : public Object {
       Vector<algebra::Vector3D>& derivatives,
       const Vector<double>& effect_size) const;
 
-  //! compute derivatives for particles
+  //! compute derivatives for particles.
   /**
      \param[in] model_profile The current profile of particles
      \param[in] particles Derivative will be computed for each particle
@@ -66,7 +66,7 @@ class IMPSAXSEXPORT DerivativeCalculator : public Object {
   DeltaDistributionFunction precompute_derivative_helpers(
       const Profile* resampled_model_profile,
       const Particles& particles1, const Particles& particles2,
-      Vector<Vector<double> >& sinc_cos_values) const;
+      Vector<Vector<double>>& sinc_cos_values) const;
 
   /* compute dI(q)/dx_k for given q and k
   * dI(q)/dx_k = - 2 E^2(q) \sum_l (x_k-x_l)/d_{kl}^2 f_l f_k (sinc(q*d_{kl}) -
@@ -74,7 +74,7 @@ class IMPSAXSEXPORT DerivativeCalculator : public Object {
   */
   void compute_intensity_derivatives(
       const DeltaDistributionFunction& delta_dist,
-      const Vector<Vector<double> >& sinc_cos_values, unsigned int iq,
+      const Vector<Vector<double>>& sinc_cos_values, unsigned int iq,
       algebra::Vector3D& dIdx) const;
 
  protected:
@@ -83,7 +83,7 @@ class IMPSAXSEXPORT DerivativeCalculator : public Object {
  private:
   void compute_sinc_cos(double pr_resolution, double max_distance,
                         const Profile* model_profile,
-                        Vector<Vector<double> >& output_values) const;
+                        Vector<Vector<double>>& output_values) const;
 };
 
 IMPSAXS_END_NAMESPACE

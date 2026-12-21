@@ -1,8 +1,8 @@
 /**
  *  \file IMP/atom/hierarchy_tools.h
- *  \brief A set of useful functionality on IMP::atom::Hierarchy decorators
+ *  \brief A set of useful functionality on IMP::atom::Hierarchy decorators.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPATOM_HIERARCHY_TOOLS_H
@@ -21,7 +21,7 @@
 
 IMPATOM_BEGIN_NAMESPACE
 
-//! Create a coarse grained molecule
+//! Create a coarse grained molecule.
 /** The coarse grained model is created with a number of spheres
     based on the resolution and the volume. If the volume is not provided
     it is estimated based on the number of residues. The protein is
@@ -74,17 +74,24 @@ IMPATOMEXPORT Hierarchy create_protein(Model *m, std::string name,
 
     If keep_detailed is true, then the original high resolution structure
     particles are added as children of the simplified structure.
+
+    A Model can be specified to create the simplified hierarchy in (if not
+    specified, it will be created in the same Model as the original Hierarchy).
+    A different Model cannot be specified if keep_detailed is true.
+
     @{
 */
 /** Simplify every num_res into one particle.*/
 IMPATOMEXPORT Hierarchy
     create_simplified_along_backbone(Hierarchy input, int num_res,
-                                     bool keep_detailed = false);
+                                     bool keep_detailed=false,
+                                     Model *m=nullptr);
 /** Simplify by breaking at the boundaries provided.*/
 IMPATOMEXPORT Hierarchy
     create_simplified_along_backbone(Chain input,
                                      const IntRanges &residue_segments,
-                                     bool keep_detailed = false);
+                                     bool keep_detailed=false,
+                                     Model *m=nullptr);
 /** @} */
 
 /** Create a new hierarchy that approximates the volume occupied by the old one.
@@ -180,7 +187,7 @@ IMPATOMEXPORT HierarchyTree get_hierarchy_tree(Hierarchy h);
 class HierarchyGeometry : public display::SingletonGeometry {
   double res_;
   mutable boost::unordered_map<Particle *,
-                               Pointer<display::Geometry> > components_;
+                               Pointer<display::Geometry>> components_;
 
  public:
   HierarchyGeometry(core::Hierarchy d, double resolution = 0)
@@ -205,7 +212,7 @@ class HierarchyGeometry : public display::SingletonGeometry {
 class HierarchiesGeometry : public display::SingletonsGeometry {
   double res_;
   mutable boost::unordered_map<ParticleIndex,
-                               Pointer<display::Geometry> > components_;
+                               Pointer<display::Geometry>> components_;
 
  public:
   HierarchiesGeometry(SingletonContainer *sc, double resolution = -1)

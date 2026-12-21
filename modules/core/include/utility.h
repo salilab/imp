@@ -2,7 +2,7 @@
  *  \file IMP/core/utility.h    \brief Various important functionality
  *                                       for implementing decorators.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -18,12 +18,12 @@
 #include <IMP/Particle.h>
 
 IMPCORE_BEGIN_NAMESPACE
-//! Get the centroid
+//! Get the centroid.
 /** Compute the centroid (mean) of a set of particles.
  */
 IMPCOREEXPORT algebra::Vector3D get_centroid(const XYZs &ps);
 
-//! Get the bounding box
+//! Get the bounding box.
 /** Compute the bounding box of a set of particles
  */
 IMPCOREEXPORT algebra::BoundingBoxD<3> get_bounding_box(const XYZRs &ps);

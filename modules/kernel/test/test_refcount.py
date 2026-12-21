@@ -8,7 +8,7 @@ class Tests(IMP.test.TestCase):
     """Test refcounting of particles"""
 
     def test_simple(self):
-        """Check that ref counting of particles works within python"""
+        """Check that ref counting of particles works within Python"""
         refcnt = IMP.test.RefCountChecker(self)
         m = IMP.Model("ref counting particles")
         refcnt.assert_number(1)

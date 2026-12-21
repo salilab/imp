@@ -1,8 +1,8 @@
 /**
  *  \file IMP/statistics/Embedding.h
- *  \brief Cluster sets of points.
+ *  \brief Store data to be clustered for embedding based algorithms.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -25,7 +25,7 @@ IMPSTATISTICS_BEGIN_NAMESPACE
 class IMPSTATISTICSEXPORT Embedding : public IMP::Object {
  protected:
   Embedding(std::string name);
-  //! By default return 1.0
+  //! By default return 1.0.
   virtual double do_get_weight(unsigned int i) const {
     IMP_UNUSED(i);
     return 1.0;

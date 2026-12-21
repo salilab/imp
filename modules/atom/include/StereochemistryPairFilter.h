@@ -17,7 +17,7 @@
 IMPATOM_BEGIN_NAMESPACE
 
 //! A filter that excludes bonds, angles and dihedrals.
-/** This is to be used with a core::ClosePairsScoreState to exclude all
+/** This is to be used with a container::ClosePairContainer to exclude all
     stereochemical interactions between the particles of an atomic system.
     Call set_bonds() to exclude bonds (1-2 particle interactions), set_angles()
     to exclude angles (1-3 interactions) and set_dihedrals() to exclude

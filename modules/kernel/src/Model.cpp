@@ -2,7 +2,7 @@
  *  \file Model.cpp \brief Storage of a model, its restraints,
  *                         constraints and particles.
  *
- *  Copyright 2007-2025 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -12,7 +12,7 @@
 
 IMPKERNEL_BEGIN_NAMESPACE
 
-//! Constructor
+//! Constructor.
 Model::Model(std::string name)
           : Object(name), moved_particles_restraint_cache_(this),
             moved_particles_particle_cache_(this) {
@@ -25,6 +25,7 @@ Model::Model(std::string name)
   saved_dependencies_age_ = 0;
   dependencies_saved_ = false;
   moved_particles_cache_age_ = 0;
+  ordered_score_states_cache_age_ = 0;
   unique_id_ = model_map_.add_new_model(this);
 #if IMP_HAS_CHECKS >= IMP_INTERNAL
   internal::FloatAttributeTable::set_masks(
@@ -204,7 +205,7 @@ ParticleIndex Model::add_particle(std::string name) {
   return p->get_index();
 }
 
-//! Get the name of a particle
+//! Get the name of a particle.
 std::string Model::get_particle_name(ParticleIndex pi) {
   return get_particle(pi)->get_name();
 }

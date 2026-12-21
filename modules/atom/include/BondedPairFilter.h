@@ -1,8 +1,8 @@
 /**
  *  \file IMP/atom/BondedPairFilter.h
- *  \brief A fake container for bonds
+ *  \brief A filter that excludes bonded pairs of particles.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPATOM_BONDED_PAIR_FILTER_H
@@ -15,14 +15,14 @@
 IMPATOM_BEGIN_NAMESPACE
 
 //! A filter for bonds.
-/** This is to be used with a core::ClosePairsScoreState to exclude all
+/** This is to be used with a container::ClosePairContainer to exclude all
     bonded pairs.
     \ingroup bond
     \see Bonded
  */
 class IMPATOMEXPORT BondedPairFilter : public PairPredicate {
  public:
-  //! no arguments
+  //! no arguments.
   BondedPairFilter();
 
   virtual int get_value_index(Model *m,

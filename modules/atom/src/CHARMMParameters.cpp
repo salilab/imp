@@ -1,8 +1,8 @@
 /**
- * \file CHARMMParameters \brief access to CHARMMParameters
- *  force field parameters
+ * \file CHARMMParameters.cpp \brief access to CHARMMParameters
+ *  force field parameters.
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <IMP/atom/CHARMMParameters.h>
@@ -16,11 +16,20 @@
 #include <boost/assign.hpp>
 #include <boost/version.hpp>
 #include <boost/unordered_map.hpp>
+#include <istream>
 #include <map>
 
 IMPATOM_BEGIN_NAMESPACE
 
 namespace {
+// Report any error reading from the stream. Running out of input sets both
+// eofbit and failbit, but is not an error.
+void check_stream_read(const std::istream &in, const TextInput &input_file) {
+  if (in.bad() || (in.fail() && !in.eof())) {
+    IMP_THROW("Error reading from " << input_file.get_name(), IOException);
+  }
+}
+
 CHARMMResidueTopologyBase *get_residue(
     Pointer<CHARMMIdealResidueTopology> &residue,
     Pointer<CHARMMPatch> &patch) {
@@ -153,17 +162,33 @@ bool excess_patch_removal(const std::string &atom_name,
   return false;
 }
 
+// Split a topology file line into fields, ignoring any trailing comment
+Strings split_line(const std::string &line) {
+  std::string no_comment = line.substr(0, line.find('!'));
+  boost::trim(no_comment);
+  Strings split_results;
+  boost::split(split_results, no_comment, boost::is_any_of(" \t"),
+               boost::token_compress_on);
+  return split_results;
+}
+
+// Check that a line contains a keyword followed by groups of num fields
+void check_field_groups(const Strings &fields, unsigned int num,
+                        const std::string &line) {
+  if ((fields.size() - 1) % num != 0) {
+    IMP_THROW("Expected fields in groups of " << num << " in line: " << line,
+              ValueException);
+  }
+}
+
 void parse_dele_line(std::string line, CHARMMPatch *patch,
                      bool translate_names_to_pdb) {
-  Vector<std::string> split_results;
-  boost::split(split_results, line, boost::is_any_of(" \t"),
-               boost::token_compress_on);
+  Strings split_results = split_line(line);
   if (split_results.size() < 3) return;
 
   // Only DELE ATOM supported for now
   if (split_results[1] == "ATOM") {
     for (unsigned int i = 2; i < split_results.size(); ++i) {
-      if (split_results[i][0] == '!') break;  // comments start
       std::string atom_name =
           get_atom_name(split_results[i], patch, translate_names_to_pdb);
       if (!excess_patch_removal(atom_name, patch, translate_names_to_pdb)) {
@@ -175,12 +200,10 @@ void parse_dele_line(std::string line, CHARMMPatch *patch,
 
 void parse_angle_line(std::string line, CHARMMResidueTopologyBase *residue,
                       bool translate_names_to_pdb) {
-  Vector<std::string> split_results;
-  boost::split(split_results, line, boost::is_any_of(" \t"),
-               boost::token_compress_on);
+  Strings split_results = split_line(line);
+  check_field_groups(split_results, 3, line);
 
   for (unsigned int i = 1; i < split_results.size(); i += 3) {
-    if (split_results[i][0] == '!') return;  // comments start
     residue->add_angle(get_atom_names(split_results.begin() + i,
                                       split_results.begin() + i + 3, residue,
                                       translate_names_to_pdb));
@@ -189,12 +212,10 @@ void parse_angle_line(std::string line, CHARMMResidueTopologyBase *residue,
 
 void parse_dihedral_line(std::string line, CHARMMResidueTopologyBase *residue,
                          bool translate_names_to_pdb) {
-  Vector<std::string> split_results;
-  boost::split(split_results, line, boost::is_any_of(" \t"),
-               boost::token_compress_on);
+  Strings split_results = split_line(line);
+  check_field_groups(split_results, 4, line);
 
   for (unsigned int i = 1; i < split_results.size(); i += 4) {
-    if (split_results[i][0] == '!') return;  // comments start
     residue->add_dihedral(get_atom_names(split_results.begin() + i,
                                          split_results.begin() + i + 4, residue,
                                          translate_names_to_pdb));
@@ -203,12 +224,10 @@ void parse_dihedral_line(std::string line, CHARMMResidueTopologyBase *residue,
 
 void parse_improper_line(std::string line, CHARMMResidueTopologyBase *residue,
                          bool translate_names_to_pdb) {
-  Vector<std::string> split_results;
-  boost::split(split_results, line, boost::is_any_of(" \t"),
-               boost::token_compress_on);
+  Strings split_results = split_line(line);
+  check_field_groups(split_results, 4, line);
 
   for (unsigned int i = 1; i < split_results.size(); i += 4) {
-    if (split_results[i][0] == '!') return;  // comments start
     residue->add_improper(get_atom_names(split_results.begin() + i,
                                          split_results.begin() + i + 4, residue,
                                          translate_names_to_pdb));
@@ -266,11 +285,9 @@ void parse_patch_line(std::string line, std::string &first, std::string &last,
   const std::string FIRST = "FIRS";
   const std::string LAST = "LAST";
 
-  Vector<std::string> split_results;
-  boost::split(split_results, line, boost::is_any_of(" \t"),
-               boost::token_compress_on);
+  Strings split_results = split_line(line);
+  check_field_groups(split_results, 2, line);
   for (unsigned int i = 1; i < split_results.size(); i += 2) {
-    if (split_results[i][0] == '!') return;  // comments start
     if (split_results[i].substr(0, FIRST.length()) == FIRST) {
       first = split_results[i + 1];
       if (first == "NONE") {
@@ -289,7 +306,7 @@ void parse_patch_line(std::string line, std::string &first, std::string &last,
   }
 }
 
-typedef std::map<Particle *, Vector<IMP::atom::Bond> > BondMap;
+typedef std::map<Particle *, Vector<IMP::atom::Bond>> BondMap;
 
 // Build a simple mapping from Particles to bonds that connect them.
 // Note
@@ -344,14 +361,15 @@ void CHARMMParameters::read_topology_file(TextInput input_file,
   const String IMPROPER_LINE = "IMPR";
   const String IMPROPER_LINE2 = "IMPH";
   const String IC_LINE = "IC";
+  const String IC_LINE2 = "BILD";
   std::string first_patch = "", last_patch = "";
   Pointer<CHARMMIdealResidueTopology> residue;
   Pointer<CHARMMPatch> patch;
 
   ResidueType curr_res_type;
-  while (!input_file.get_stream().eof()) {
-    String line;
-    getline(input_file.get_stream(), line);
+  std::istream &in = input_file.get_stream();
+  String line;
+  while (std::getline(in, line)) {
     boost::trim(line);  // remove all spaces
                         // skip comments or empty lines
     if (line[0] == '!' || line[0] == '*' || line.length() == 0) continue;
@@ -437,12 +455,14 @@ void CHARMMParameters::read_topology_file(TextInput input_file,
       parse_improper_line(line, get_residue(residue, patch),
                           translate_names_to_pdb);
       // read internal coordinate line
-    } else if (line.substr(0, IC_LINE.length()) == IC_LINE &&
+    } else if ((line.substr(0, IC_LINE.length()) == IC_LINE ||
+                line.substr(0, IC_LINE2.length()) == IC_LINE2) &&
                (residue || patch)) {
       parse_internal_coordinate_line(line, get_residue(residue, patch),
                                      translate_names_to_pdb);
     }
   }
+  check_stream_read(in, input_file);
   if (residue) {
     add_residue_topology(residue);
   } else if (patch) {
@@ -483,6 +503,15 @@ void CHARMMParameters::parse_atom_line(const String &line,
   atom.set_charge(atof(split_results[3].c_str()));
   residue->add_atom(atom);
 
+  // Patches do not belong to any single residue type, so AtomTypes for
+  // their atoms are only created when the patch is applied
+  if (CHARMMPatch *patch = dynamic_cast<CHARMMPatch *>(residue)) {
+    patch->set_atom_element(
+        atom.get_name(),
+        get_element_for_type(split_results[2], atom_type_to_element_));
+    return;
+  }
+
   AtomType imp_atom_type;
   std::string imp_atom_name = atom.get_name();
   // really need Residue.get_is_protein() and friends here
@@ -510,14 +539,14 @@ void CHARMMParameters::parse_bond_line(const String &line,
                                        ResidueType curr_res_type,
                                        CHARMMResidueTopologyBase *residue,
                                        bool translate_names_to_pdb) {
-  Strings split_results;
-  boost::split(split_results, line, boost::is_any_of(" \t"),
-               boost::token_compress_on);
-  if (split_results.size() < 3) return;  // BOND line has at least 3 fields
+  Strings split_results = split_line(line);
+  check_field_groups(split_results, 2, line);
 
+  // Patches do not belong to any single residue type, so their bonds should
+  // only be added to the patch itself
+  bool is_patch = dynamic_cast<CHARMMPatch *>(residue) != nullptr;
   Vector<Bond> bonds;
   for (unsigned int i = 1; i < split_results.size(); i += 2) {
-    if (split_results[i][0] == '!') return;  // comments start
     Strings atom_names =
         get_atom_names(split_results.begin() + i, split_results.begin() + i + 2,
                        residue, translate_names_to_pdb);
@@ -525,6 +554,7 @@ void CHARMMParameters::parse_bond_line(const String &line,
       continue;
     }
     residue->add_bond(atom_names);
+    if (is_patch) continue;
     // + connects to the next residue
     if (atom_names[0][0] == '+' || atom_names[1][0] == '+') continue;
     // skip 2-residue patch bonds
@@ -541,6 +571,8 @@ void CHARMMParameters::parse_bond_line(const String &line,
       bonds.push_back(bond);
     }
   }
+
+  if (is_patch) return;
 
   if (residue_bonds_.find(curr_res_type) == residue_bonds_.end()) {
     residue_bonds_[curr_res_type] = bonds;
@@ -626,10 +658,9 @@ void CHARMMParameters::read_parameter_file(TextInput input_file) {
     NONBONDED
   } section = NONE;
 
-  while (!input_file.get_stream().eof()) {
-    String line;
-    getline(input_file.get_stream(), line);
-
+  std::istream &in = input_file.get_stream();
+  String line;
+  while (std::getline(in, line)) {
     boost::trim(line);  // remove all spaces
                         // skip comments or empty lines
     if (line[0] == '!' || line[0] == '*' || line.length() == 0) continue;
@@ -637,8 +668,7 @@ void CHARMMParameters::read_parameter_file(TextInput input_file) {
     if (line.substr(0, NONBONDED_LINE.length()) == NONBONDED_LINE ||
         line.substr(0, NONBONDED_LINE2.length()) == NONBONDED_LINE2) {
       section = NONBONDED;
-      getline(input_file.get_stream(), line);  // remove second line of
-                                               // NONBONDED
+      std::getline(in, line);  // remove second line of NONBONDED
     } else if (line.substr(0, BONDS_LINE.length()) == BONDS_LINE) {
       section = BONDS;
     } else if (line.substr(0, ANGLES_LINE.length()) == ANGLES_LINE ||
@@ -676,6 +706,7 @@ void CHARMMParameters::read_parameter_file(TextInput input_file) {
       }
     }
   }
+  check_stream_read(in, input_file);
   if (force_field_2_vdW_.size() == 0) {
     IMP_FAILURE("NONBONDED params not found in CHARMM parameter file");
   }
@@ -754,7 +785,7 @@ CHARMMTopology *CHARMMParameters::create_topology(Hierarchy hierarchy) const {
 }
 
 Vector<std::pair<internal::CHARMMDihedralNames,
-                       CHARMMDihedralParameters> >::const_iterator
+                       CHARMMDihedralParameters>>::const_iterator
 CHARMMParameters::find_dihedral(DihedralParameters::const_iterator begin,
                                 DihedralParameters::const_iterator end,
                                 const internal::CHARMMDihedralNames &dihedral,
@@ -771,6 +802,59 @@ CHARMMParameters::find_dihedral(DihedralParameters::const_iterator begin,
     }
   }
   return best;
+}
+
+CHARMMDihedralParametersList CHARMMParameters::find_dihedral_parameters(
+    const internal::CHARMMDihedralNames &types) const {
+  CHARMMDihedralParametersList param;
+  // Look for matches without wildcards
+  DihedralParameters::const_iterator match = find_dihedral(
+      dihedral_parameters_.begin(), dihedral_parameters_.end(), types, false);
+  if (match != dihedral_parameters_.end()) {
+    param.push_back(match->second);
+    while ((match = find_dihedral(match + 1, dihedral_parameters_.end(),
+                                  match->first, false)) !=
+           dihedral_parameters_.end()) {
+      param.push_back(match->second);
+    }
+  } else {
+    // If no matches, try again with wildcards
+    match = find_dihedral(dihedral_parameters_.begin(),
+                          dihedral_parameters_.end(), types, true);
+    if (match != dihedral_parameters_.end()) {
+      param.push_back(match->second);
+      while ((match = find_dihedral(match + 1, dihedral_parameters_.end(),
+                                    match->first, true)) !=
+             dihedral_parameters_.end()) {
+        param.push_back(match->second);
+      }
+    }
+  }
+  return param;
+}
+
+CHARMMDihedralParametersList CHARMMParameters::get_dihedral_parameters(
+    std::string type1, std::string type2, std::string type3,
+    std::string type4) const {
+  std::array<std::string, 4> key = {{type1, type2, type3, type4}};
+  std::array<std::string, 4> reverse_key = {{type4, type3, type2, type1}};
+  if (reverse_key < key) {
+    key = reverse_key;
+  }
+  auto it = dihedral_parameters_cache_.find(key);
+  if (it == dihedral_parameters_cache_.end()) {
+    it = dihedral_parameters_cache_
+             .insert(std::make_pair(
+                 key, find_dihedral_parameters(internal::CHARMMDihedralNames(
+                          type1, type2, type3, type4))))
+             .first;
+  }
+  if (it->second.size() == 0) {
+    IMP_THROW("No CHARMM parameters found for dihedral "
+                  << type1 << "-" << type2 << "-" << type3 << "-" << type4,
+              IndexException);
+  }
+  return it->second;
 }
 
 Particles CHARMMParameters::create_angles(Particles bonds) const {

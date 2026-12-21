@@ -2,7 +2,7 @@
  *  \file IMP/ClassnameContainer.h
  *  \brief A container for Classnames.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKERNEL_CLASSNAME_CONTAINER_H
@@ -29,7 +29,7 @@ IMPKERNEL_BEGIN_NAMESPACE
 class ClassnameModifier;
 class ClassnameScore;
 
-//! A shared container for Classnames
+//! A shared container for Classnames.
 /** Stores a shared collection of Classnames.
  */
 class IMPKERNELEXPORT ClassnameContainer : public Container {
@@ -41,18 +41,18 @@ class IMPKERNELEXPORT ClassnameContainer : public Container {
   typedef ClassnameModifier Modifier;
   typedef PASSINDEXTYPE PassContainedIndexType;
 
-  //! Just use apply() in the base class
+  //! Just use apply() in the base class.
   void apply_generic(const ClassnameModifier *m) const;
 
-  //! Just use apply_moved() in the base class
+  //! Just use apply_moved() in the base class.
   void apply_generic_moved(const ClassnameModifier *m,
                            const ParticleIndexes &moved_pis,
                            const ParticleIndexes &reset_pis) const;
 
-  //! Apply a ClassnameModifier to the contents
+  //! Apply a ClassnameModifier to the contents.
   void apply(const ClassnameModifier *sm) const;
 
-  //! Apply a ClassnameModifier to the contents
+  //! Apply a ClassnameModifier to the contents.
   void apply_moved(const ClassnameModifier *sm,
                    const ParticleIndexes &moved_pis,
                    const ParticleIndexes &reset_pis) const;

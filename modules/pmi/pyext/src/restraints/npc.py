@@ -24,7 +24,7 @@ class XYRadialPositionRestraint(IMP.pmi.restraints.RestraintBase):
     def __init__(self, hier, protein, lower_bound=0.0, upper_bound=0.0,
                  consider_radius=False, sigma=1.0, term='C', label=None,
                  weight=1.0):
-        """Constructor
+        """Constructor.
         """
 
         super().__init__(hier.get_model(), label=label, weight=weight)
@@ -61,7 +61,7 @@ class XYRadialPositionLowerRestraint(IMP.pmi.restraints.RestraintBase):
 
     def __init__(self, hier, protein, lower_bound=0.0,
                  consider_radius=False, sigma=1.0, label=None, weight=1.0):
-        """Constructor
+        """Constructor.
         """
 
         super().__init__(hier.get_model(), label=label, weight=weight)
@@ -84,7 +84,7 @@ class XYRadialPositionUpperRestraint(IMP.pmi.restraints.RestraintBase):
 
     def __init__(self, hier, protein, upper_bound=0.0,
                  consider_radius=False, sigma=1.0, label=None, weight=1.0):
-        """Constructor
+        """Constructor.
         """
 
         super().__init__(hier.get_model(), label=label, weight=weight)
@@ -107,7 +107,7 @@ class ZAxialPositionRestraint(IMP.pmi.restraints.RestraintBase):
     def __init__(self, hier, protein, lower_bound=0.0,
                  upper_bound=0.0, consider_radius=False, sigma=1.0, term='C',
                  label=None, weight=1.0):
-        """Constructor
+        """Constructor.
         """
 
         super().__init__(hier.get_model(), label=label, weight=weight)
@@ -144,7 +144,7 @@ class ZAxialPositionLowerRestraint(IMP.pmi.restraints.RestraintBase):
 
     def __init__(self, hier, protein, lower_bound=0.0,
                  consider_radius=False, sigma=1.0, label=None, weight=1.0):
-        """Constructor
+        """Constructor.
         """
 
         super().__init__(hier.get_model(), label=label, weight=weight)
@@ -167,7 +167,7 @@ class ZAxialPositionUpperRestraint(IMP.pmi.restraints.RestraintBase):
 
     def __init__(self, hier, protein, upper_bound=0.0,
                  consider_radius=False, sigma=1.0, label=None, weight=1.0):
-        """Constructor
+        """Constructor.
         """
 
         super().__init__(hier.get_model(), label=label, weight=weight)
@@ -191,7 +191,7 @@ class YAxialPositionRestraint(IMP.pmi.restraints.RestraintBase):
     def __init__(self, hier, protein, lower_bound=0.0,
                  upper_bound=0.0, consider_radius=False, sigma=1.0, term='C',
                  label=None, weight=1.0):
-        """Constructor
+        """Constructor.
         """
 
         super().__init__(hier.get_model(), label=label, weight=weight)
@@ -228,7 +228,7 @@ class YAxialPositionLowerRestraint(IMP.pmi.restraints.RestraintBase):
 
     def __init__(self, hier, protein, lower_bound=0.0,
                  consider_radius=False, sigma=1.0, label=None, weight=1.0):
-        """Constructor
+        """Constructor.
         """
 
         super().__init__(hier.get_model(), label=label, weight=weight)
@@ -251,7 +251,7 @@ class YAxialPositionUpperRestraint(IMP.pmi.restraints.RestraintBase):
 
     def __init__(self, hier, protein, upper_bound=0.0,
                  consider_radius=False, sigma=1.0, label=None, weight=1.0):
-        """Constructor
+        """Constructor.
         """
 
         super().__init__(hier.get_model(), label=label, weight=weight)
@@ -275,7 +275,7 @@ class MembraneSurfaceLocationRestraint(IMP.pmi.restraints.RestraintBase):
     def __init__(self, hier, protein,
                  tor_R=540.0, tor_r=127.5, tor_th=45.0, sigma=0.2,
                  resolution=1, label=None, weight=1.0):
-        """Constructor
+        """Constructor.
         """
 
         super().__init__(hier.get_model(), label=label, weight=weight)
@@ -310,7 +310,7 @@ class MembraneSurfaceLocationConditionalRestraint(
     def __init__(self, hier, protein1, protein2,
                  tor_R=540.0, tor_r=127.5, tor_th=45.0, sigma=0.2,
                  resolution=1, label=None, weight=1.0):
-        """Constructor
+        """Constructor.
         """
 
         super().__init__(hier.get_model(), label=label, weight=weight)
@@ -346,7 +346,7 @@ class MembraneExclusionRestraint(IMP.pmi.restraints.RestraintBase):
     def __init__(self, hier, protein=None,
                  tor_R=540.0, tor_r=127.5, tor_th=45.0, sigma=0.2,
                  resolution=1, label=None, weight=1.0):
-        """Constructor
+        """Constructor.
         """
 
         super().__init__(hier.get_model(), label=label, weight=weight)

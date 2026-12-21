@@ -2,7 +2,7 @@
  *  \file RadiusOfGyrationRestraint.h
  *  \brief Calculate score based on fit to SAXS profile.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -28,9 +28,9 @@ ModelObjectsTemp RadiusOfGyrationRestraint::do_get_inputs() const {
 
 //! Calculate the score and the derivatives for particles of the restraint.
 /** \param[in] acc If true (not nullptr), partial first derivatives should be
-    calculated.
+    calculated
     \return score associated with this restraint for the given state of
-            the model.
+            the model
 */
 double RadiusOfGyrationRestraint::unprotected_evaluate(
                                              DerivativeAccumulator* acc) const {

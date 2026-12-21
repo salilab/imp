@@ -1,6 +1,6 @@
 /**
  *  \file rigid_body_constraints.cpp
- *  \brief Constraints to keep rigid bodies rigid
+ *  \brief Constraints to keep rigid bodies rigid.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

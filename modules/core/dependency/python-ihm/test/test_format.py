@@ -215,8 +215,14 @@ x
         # data_ should be quoted to distinguish from data blocks
         self.assertEqual(w._repr('data_foo'), "'data_foo'")
         self.assertEqual(w._repr('data_'), "'data_'")
-        # [ is a reserved character and cannot start a nonquoted string
+        # [ and ] are reserved characters and cannot start a nonquoted string
         self.assertEqual(w._repr('[foo'), "'[foo'")
+        self.assertEqual(w._repr('[foo]'), "'[foo]'")
+        self.assertEqual(w._repr('['), "'['")
+        self.assertEqual(w._repr(']foo'), "']foo'")
+        self.assertEqual(w._repr(']'), "']'")
+        # [ and ] are OK elsewhere in a nonquoted string
+        self.assertEqual(w._repr('foo[1]'), "foo[1]")
         # _ indicates an identifier and cannot start a nonquoted string
         self.assertEqual(w._repr('_foo'), "'_foo'")
         # Empty string must be quoted
@@ -503,6 +509,55 @@ save_
                            {'_foo': h})
             self.assertEqual(h.data, [{'bar': '1', 'baz': '2'}])
 
+    def test_loop_row_layout(self):
+        """Check loop rows split over lines, or sharing a line"""
+        class SlowStringIO(StringIO):
+            # Return a single character per read, so that the line
+            # buffer is moved as each new line is read
+            def read(self, size=-1):
+                return super().read(1)
+
+        cif = ("loop_\n_foo.bar\n_foo.baz\n_foo.var1\n"
+               "1 one x1\n"
+               "2 two\nx2\n"
+               "3\n;multi\nline\n;\nx3\n"
+               "4 four x4 5 five x5\n"
+               "6 'quoted value' \"q6\"\n"
+               "loop_\n_bar.var2\n"
+               "solo1\nsolo2\n;solo\n3\n;\n")
+        for fh in (StringIO(cif), SlowStringIO(cif)):
+            h1 = GenericHandler()
+            h2 = GenericHandler()
+            r = ihm.format.CifReader(fh, {'_foo': h1, '_bar': h2})
+            r.read_file()
+            self.assertEqual(h1.data, [
+                {'bar': '1', 'baz': 'one', 'var1': 'x1'},
+                {'bar': '2', 'baz': 'two', 'var1': 'x2'},
+                {'bar': '3', 'baz': 'multi\nline', 'var1': 'x3'},
+                {'bar': '4', 'baz': 'four', 'var1': 'x4'},
+                {'bar': '5', 'baz': 'five', 'var1': 'x5'},
+                {'bar': '6', 'baz': 'quoted value', 'var1': 'q6'}])
+            self.assertEqual(h2.data, [{'var2': 'solo1'}, {'var2': 'solo2'},
+                                       {'var2': 'solo\n3'}])
+
+    def test_loop_repeated_values(self):
+        """Check handling of values repeated in successive loop rows"""
+        cif = ("loop_\n_foo.bar\n_foo.baz\n"
+               "abc xyz\nabc xyz\nabcd uvw\nabc ?\n'' .\nabc xyz\n")
+        for real_file in (True, False):
+            h = GenericHandler()
+            self._read_cif(cif, real_file, {'_foo': h})
+            self.assertEqual(h.data, [
+                {'bar': 'abc', 'baz': 'xyz'}, {'bar': 'abc', 'baz': 'xyz'},
+                {'bar': 'abcd', 'baz': 'uvw'},
+                {'bar': 'abc', 'baz': ihm.unknown}, {'bar': ''},
+                {'bar': 'abc', 'baz': 'xyz'}])
+            if _format is not None:
+                # The C parser should reuse the same object for a
+                # repeated value
+                self.assertIs(h.data[0]['bar'], h.data[1]['bar'])
+                self.assertIs(h.data[0]['baz'], h.data[1]['baz'])
+
     def test_keyword_free(self):
         """Make sure keyword data is cleaned up"""
         for real_file in (True, False):
@@ -656,6 +711,63 @@ oneval
             h = GenericHandler()
             self.assertRaises(ValueError, self._read_cif, "_foo.floatkey1 str",
                               real_file, {'_foo': h})
+
+    def test_number_formats(self):
+        """Check that numbers in a variety of formats are parsed exactly"""
+        floats = ['0', '-0', '-0.0', '+1.5', '1.', '.5', '-.5', '007.50',
+                  '0.1', '0.3', '2.675', '393.230', '-1016.300',
+                  '999999999999999', '9999999999999999', '0.999999999999999',
+                  '0.9999999999999999', '.000000000000001',
+                  '0.30000000000000004', '1.5e3', '1E-2', '-2.5e+2']
+        ints = ['0', '-0', '+5', '-5', '007', '999999999', '-999999999',
+                '1234567890', '2147483647', '-2147483647',
+                # Beyond the range of a 32-bit int
+                '2147483648', '-2147483649', '4294967295', '4294967296',
+                '999999999999999999', '-999999999999999999',
+                '1000000000000000000', '9223372036854775807',
+                '-9223372036854775808', '+9223372036854775807',
+                '0009223372036854775807']
+        for real_file in (True, False):
+            for val in floats:
+                h = GenericHandler()
+                self._read_cif("_foo.floatkey1 %s" % val, real_file,
+                               {'_foo': h})
+                # Compare reprs so that exact value and sign of zero are
+                # checked
+                self.assertEqual(repr(h.data[0]['floatkey1']),
+                                 repr(float(val)))
+            for val in ints:
+                h = GenericHandler()
+                self._read_cif("_foo.intkey1 %s" % val, real_file, {'_foo': h})
+                self.assertEqual(h.data[0]['intkey1'], int(val))
+            for val in ('-', '+', '1.2.3', '--1', '1-', '12a', '1,5'):
+                h = GenericHandler()
+                self.assertRaises(ValueError, self._read_cif,
+                                  "_foo.floatkey1 %s" % val, real_file,
+                                  {'_foo': h})
+                self.assertRaises(ValueError, self._read_cif,
+                                  "_foo.intkey1 %s" % val, real_file,
+                                  {'_foo': h})
+
+    @unittest.skipIf(_format is None, "No C tokenizer")
+    def test_int_out_of_range(self):
+        """Check that integers that don't fit in 64 bits are rejected"""
+        for real_file in (True, False):
+            for val in ('9223372036854775808', '-9223372036854775809',
+                        '18446744073709551616',
+                        '99999999999999999999999999999'):
+                h = GenericHandler()
+                with self.assertRaises(ValueError) as cm:
+                    self._read_cif("_foo.intkey1 %s" % val, real_file,
+                                   {'_foo': h})
+                self.assertIn("Integer '%s' is out of range in file, line 1"
+                              % val, str(cm.exception))
+                # Not a problem if the value is read as a string or float
+                h = GenericHandler()
+                self._read_cif("_foo.var1 %s\n_foo.floatkey1 %s"
+                               % (val, val), real_file, {'_foo': h})
+                self.assertEqual(h.data[0]['var1'], val)
+                self.assertEqual(h.data[0]['floatkey1'], float(val))
 
     def test_float_keys_loop(self):
         """Check handling of float keywords in loop construct"""
@@ -1114,27 +1226,39 @@ x . 'single' "double"
         cif = """
 data_foo_bar
 #
-_cat1.foo ?
+_cat1.foo ?  
 #
 loop_
 _foo.bar
 _foo.baz
 a b c d
 x y
-"""
+_cat2.bar ?
+"""  # noqa: W291
         r = ihm.format.CifTokenReader(StringIO(cif))
         tokens = list(r.read_file())
         self.assertIsInstance(tokens[5], ihm.format._CategoryTokenGroup)
+        # cat1.foo has trailing whitespace
+        self.assertEqual(tokens[5].whitespace.as_mmcif(), "  ")
         self.assertIsInstance(tokens[8], ihm.format._LoopHeaderTokenGroup)
         self.assertIsInstance(tokens[9], ihm.format._LoopRowTokenGroup)
         self.assertIsInstance(tokens[10], ihm.format._LoopRowTokenGroup)
         self.assertIsInstance(tokens[11], ihm.format._LoopRowTokenGroup)
+        self.assertIsInstance(tokens[13], ihm.format._CategoryTokenGroup)
+        # cat2.bar has no trailing whitespace
+        self.assertIsNone(tokens[13].whitespace)
         new_cif = "".join(x.as_mmcif() for x in tokens)
         self.assertEqual(new_cif, cif)
 
     def test_cif_token_reader_missing_value(self):
         """Key without a value should be an error"""
         cif = "_exptl.method\n"
+        r = ihm.format.CifTokenReader(StringIO(cif))
+        self.assertRaises(ihm.format.CifParserError, list, r.read_file())
+
+    def test_cif_token_reader_category_no_eol(self):
+        """Category must end in end-of-line"""
+        cif = '_foo.bar foo bar baz\n'
         r = ihm.format.CifTokenReader(StringIO(cif))
         self.assertRaises(ihm.format.CifParserError, list, r.read_file())
 
@@ -1263,14 +1387,29 @@ loop_
 _cat5.bar
 _cat5.baz
 a b
+#
+_cat6.a 1
+#
+loop_
+_cat7.bar
+_cat7.baz
+a b
+#
 """
         d = ihm.dumper._CommentDumper()
+        colld = ihm.dumper._CollectionDumper()
         s = ihm.System()
         s.comments.extend(['comment1', 'comment2'])
+        c = ihm.Collection('foo', name='bar', details='more text')
+        s.collections.append(c)
         r = ihm.format.CifTokenReader(StringIO(cif))
         filters = [ihm.format.ReplaceCategoryFilter("cat1"),
                    ihm.format.ReplaceCategoryFilter("_cat2", raw_cif='FOO'),
                    ihm.format.ReplaceCategoryFilter("cat3", dumper=d,
+                                                    system=s),
+                   ihm.format.ReplaceCategoryFilter("cat6", dumper=colld,
+                                                    system=s),
+                   ihm.format.ReplaceCategoryFilter("cat7", dumper=colld,
                                                     system=s)]
         tokens = list(r.read_file(filters))
         new_cif = "".join(x.as_mmcif() for x in tokens)
@@ -1289,6 +1428,32 @@ loop_
 _cat5.bar
 _cat5.baz
 a b
+#
+loop_
+_ihm_entry_collection.id
+_ihm_entry_collection.name
+_ihm_entry_collection.details
+foo bar 'more text'
+#
+#
+loop_
+_ihm_entry_collection_mapping.collection_id
+_ihm_entry_collection_mapping.entry_id
+foo model
+#
+loop_
+_ihm_entry_collection.id
+_ihm_entry_collection.name
+_ihm_entry_collection.details
+foo bar 'more text'
+#
+#
+loop_
+_ihm_entry_collection_mapping.collection_id
+_ihm_entry_collection_mapping.entry_id
+foo model
+
+#
 """)
 
     def test_category_token_group(self):
@@ -1297,12 +1462,15 @@ a b
         space = ihm.format._WhitespaceToken("   ")
         val = ihm.format._TextValueToken("baz", quote=None)
         tg = ihm.format._CategoryTokenGroup(
-            var, ihm.format._SpacedToken([space], val))
+            var, ihm.format._SpacedToken([space], val), None)
         self.assertEqual(str(tg), "<_CategoryTokenGroup(_foo.bar, baz)>")
         self.assertEqual(tg.as_mmcif(), '_foo.bar   baz\n')
         self.assertEqual(tg.category, "_foo")
         self.assertEqual(tg.keyword, "bar")
         self.assertEqual(tg.value, "baz")
+        tg = ihm.format._CategoryTokenGroup(
+            var, ihm.format._SpacedToken([space], val), space)
+        self.assertEqual(tg.as_mmcif(), '_foo.bar   baz   \n')
         tg.value = None
         self.assertIsNone(tg.value)
 
@@ -1365,7 +1533,7 @@ x y
         space = ihm.format._WhitespaceToken("   ")
         val = ihm.format._TextValueToken("baz", quote=None)
         tg = ihm.format._CategoryTokenGroup(
-            var, ihm.format._SpacedToken([space], val))
+            var, ihm.format._SpacedToken([space], val), None)
         # Value does not match
         f = ihm.format.ChangeValueFilter("_foo.bar", old='old', new='new')
         new_tg = f.filter_category(tg)

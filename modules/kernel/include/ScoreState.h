@@ -1,7 +1,7 @@
 /**
  *  \file IMP/ScoreState.h   \brief Shared score state.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -67,7 +67,12 @@ class IMPKERNELEXPORT ScoreState : public ModelObject {
   }
 
  protected:
-  //! Set whether we can skip during model evaluation if appropriate
+  // true iff this ScoreState explicitly has a null JAX implementation
+  // (usually because it makes no sense for JAX). This flag is always set
+  // in the constructor (and nowhere else) so is not serialized.
+  bool is_ignored_by_jax_;
+
+  //! Set whether we can skip during model evaluation if appropriate.
   /** This should be set only once before the state is used (ideally in the
       constructor), and can be used for ScoreStates that can safely be
       skipped if their inputs or outputs didn't move. For example, a state
@@ -78,14 +83,14 @@ class IMPKERNELEXPORT ScoreState : public ModelObject {
 
  public:
   ScoreState(Model *m, std::string name);
-  ScoreState() {}
+  ScoreState() : is_ignored_by_jax_(false) {}
   //! Force update of the structure.
   void before_evaluate();
 
-  //! Do post evaluation work if needed
+  //! Do post evaluation work if needed.
   void after_evaluate(DerivativeAccumulator *accpt);
 
-  //! Get whether this state can be skipped if its inputs/outputs didn't move
+  //! Get whether this state can be skipped if its inputs/outputs didn't move.
   /** During Monte Carlo and other types of sampling that only move parts
       of the system, ScoreStates where this returns true may be skipped at
       model evaluation time if none of the inputs or outputs moved since
@@ -97,6 +102,7 @@ class IMPKERNELEXPORT ScoreState : public ModelObject {
   bool get_has_update_order() const { return update_order_ != -1; }
   unsigned int get_update_order() const { return update_order_; }
   virtual void handle_set_has_required_score_states(bool tf) override;
+  bool get_is_ignored_by_jax() const { return is_ignored_by_jax_; }
 
 #endif
 
@@ -110,7 +116,7 @@ class IMPKERNELEXPORT ScoreState : public ModelObject {
   //! Do any necessary updates after the model score is calculated.
   /** \param[in] accpt The object used to scale derivatives in the score
                        calculation, or nullptr if derivatives were not
-                       requested.
+                       requested
    */
   virtual void do_after_evaluate(DerivativeAccumulator *accpt) = 0;
 

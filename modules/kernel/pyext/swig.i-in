@@ -66,7 +66,11 @@ IMP_NOT_SERIALIZABLE(IMP::InputAdaptor);
           # so just return the base class
           return self
       elif modname == 'IMP' and type_name == 'GenericRestraintsScoringFunction':
-          type_name = '_RestraintsScoringFunction'
+          # Just use the base class for the common single-restraint case
+          if self.get_single_restraint():
+              return self
+          else:
+              type_name = '_RestraintsScoringFunction'
       modobj = sys.modules[modname]
       clsobj = getattr(modobj, type_name)
       return clsobj.get_from(self)
@@ -359,7 +363,7 @@ IMP_SWIG_BASE_OBJECT(IMP,TripletScore, TripletScores);
 IMP_SWIG_BASE_OBJECT(IMP,UnaryFunction, UnaryFunctions);
 IMP_SWIG_OBJECT(IMP, RestraintInfo, RestraintInfos);
 IMP_SWIG_OBJECT(IMP,ConfigurationSet, ConfigurationSets);
-IMP_SWIG_OBJECT(IMP,Configuration, Configurations);
+IMP_SWIG_OBJECT_SERIALIZE(IMP,Configuration, Configurations);
 IMP_SWIG_OBJECT_SERIALIZE(IMP,Model, Models);
 IMP_SWIG_OBJECT_SERIALIZE(IMP,Particle, Particles);
 
@@ -550,22 +554,18 @@ namespace IMP {
 %include "IMP/ConfigurationSet.h"
 %include "IMP/Configuration.h"
 %include "IMP/Sampler.h"
-%include "IMP/PairDerivativeModifier.h"
 %include "IMP/PairModifier.h"
 %include "IMP/PairScore.h"
 %include "IMP/PairPredicate.h"
 %include "IMP/PairContainer.h"
-%include "IMP/QuadDerivativeModifier.h"
 %include "IMP/QuadModifier.h"
 %include "IMP/QuadScore.h"
 %include "IMP/QuadPredicate.h"
 %include "IMP/QuadContainer.h"
-%include "IMP/SingletonDerivativeModifier.h"
 %include "IMP/SingletonModifier.h"
 %include "IMP/SingletonScore.h"
 %include "IMP/SingletonPredicate.h"
 %include "IMP/SingletonContainer.h"
-%include "IMP/TripletDerivativeModifier.h"
 %include "IMP/TripletModifier.h"
 %include "IMP/TripletScore.h"
 %include "IMP/TripletPredicate.h"

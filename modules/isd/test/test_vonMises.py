@@ -1,5 +1,5 @@
 # general imports
-from numpy import *
+from math import pi, exp, cos, log, sin
 from random import uniform
 
 # imp general
@@ -83,6 +83,7 @@ class Tests(IMP.test.TestCase):
                                    exp(randno[2] * cos(randno[0] - randno[1])) / (
                                        2 * pi * i0(randno[2])),
                                    delta=0.001)
+
 
 if __name__ == '__main__':
     IMP.test.main()

@@ -1,7 +1,7 @@
 /**
  *  \file IMP/core/TruncatedHarmonic.h    \brief Truncated harmonic.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_TRUNCATED_HARMONIC_H
@@ -22,11 +22,12 @@ enum BoundDirection {
 };
 
 //! A function that is harmonic over an bounded interval.
-/** This is a harmonic function of the form 
-    $f(x) = 0.5 \cdot k \cdot (x-center)^2$ within a bounded interval
-    around a center value, in the bounded interval where $\|x-center\|<threshold$,
+/** This is a harmonic function of the form
+    \f$f(x) = 0.5 \cdot k \cdot (x-\mathrm{center})^2\f$ within a bounded
+    interval around a center value, in the bounded interval where
+    \f$|x-\mathrm{center}| < \mathrm{threshold}\f$,
     i.e. up to a threshold offset from the center. Beyond the threshold offset,
-    the function asymptotically converges to the limit value. 
+    the function asymptotically converges to the limit value.
 
     \param[in] DIRECTION This template parameter determines whether the function 
     is non-zero only for input values that are greater than the center (UPPER), 
@@ -56,11 +57,11 @@ enum BoundDirection {
 template <int DIRECTION>
 class TruncatedHarmonic : public UnaryFunction {
  public:
-  /** \param[in] center The center point for the truncated harmonic.
-   \param[in] k The spring constant for the truncated harmonic.
-   \param[in] threshold How far the harmonic term extends from the center.
+  /** \param[in] center The center point for the truncated harmonic
+   \param[in] k The spring constant for the truncated harmonic
+   \param[in] threshold How far the harmonic term extends from the center
    \param[in] limit The value to which the function converges above the
-   threshold.
+   threshold
 
    \note I don't like having 4 floats on the initializer list, but
    don't really see an alternative. There are a few sanity checks, so

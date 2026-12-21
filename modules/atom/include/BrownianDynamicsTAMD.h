@@ -71,7 +71,7 @@ class SimulationParameters;
   */
 class IMPATOMEXPORT BrownianDynamicsTAMD : public BrownianDynamics {
  public:
-  //! Create the optimizer
+  //! Create the optimizer.
   /** If sc is not null, that container will be used to find particles
       to move, otherwise the model will be searched.
       @param m model associated with bd
@@ -89,7 +89,7 @@ class IMPATOMEXPORT BrownianDynamicsTAMD : public BrownianDynamics {
                        double wave_factor = 1.0);
 
  protected:
-  //! advances a chunk of ps from index begin to end
+  //! advances a chunk of ps from index begin to end.
   /** @param dtfs time step in femtoseconds
       @param ikt inverse kT for current chunk step
       @param ps particle indexes to advance

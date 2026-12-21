@@ -1,8 +1,8 @@
 /**
  *  \file atom/StructureSource.cpp
- *  \brief Add a Source Structure ID and Source Chain ID
+ *  \brief Add a Source Structure ID and Source Chain ID.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

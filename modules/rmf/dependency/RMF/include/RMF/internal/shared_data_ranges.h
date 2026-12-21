@@ -1,6 +1,6 @@
 /**
- *  \file RMF/internal/SharedData.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file RMF/internal/shared_data_ranges.h
+ *  \brief Ranges to iterate over the nodes and frames of a SharedData object.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

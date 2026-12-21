@@ -1,7 +1,7 @@
 /**
  *  \file IMP/OptimizerState.h   \brief Shared optimizer state.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -72,7 +72,7 @@ class IMPKERNELEXPORT OptimizerState : public ModelObject {
   OptimizerState(Model* m, std::string name);
   OptimizerState();
 
-  //! Called when the Optimizer accepts a new conformation
+  //! Called when the Optimizer accepts a new conformation.
   /**
       This method is called by owning optimizers every time they commit.
       However, if set_period(p) was invoked, it calls do_update() only
@@ -118,10 +118,10 @@ class IMPKERNELEXPORT OptimizerState : public ModelObject {
   //! Force the state to perform its action now, ignoring the periodicity.
   void update_always();
 
-  //! Return the number of times do_update() has been called
+  //! Return the number of times do_update() has been called.
   unsigned int get_number_of_updates() const { return update_number_; }
 
-  //! Set the counter of number of times do_update() has been called
+  //! Set the counter of number of times do_update() has been called.
   void set_number_of_updates(unsigned int n) { update_number_ = n; }
 
   IMP_REF_COUNTED_DESTRUCTOR(OptimizerState);

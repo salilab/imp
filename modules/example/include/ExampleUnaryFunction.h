@@ -19,7 +19,7 @@
 
 IMPEXAMPLE_BEGIN_NAMESPACE
 
-//! A simple unary function
+//! A simple unary function.
 /** This one happens to be a harmonic.
     The source code is as follows:
     \include ExampleUnaryFunction.h

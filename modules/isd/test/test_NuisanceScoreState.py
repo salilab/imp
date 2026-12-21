@@ -3,6 +3,11 @@ import IMP
 import IMP.core
 from IMP.isd import Nuisance, Scale, Switching
 import IMP.test
+try:
+    import jax
+    import IMP._jax_util
+except ImportError:
+    jax = None
 
 
 class XTransRestraint(IMP.Restraint):
@@ -40,19 +45,31 @@ class TestNuisanceScoreState(IMP.test.TestCase):
         p = IMP.Particle(self.m)
         n = Nuisance.setup_particle(p, 1.0)
         self.assertFalse(n.get_has_upper())
+        self.assertEqual(len(self.m.get_ordered_score_states()), 0)
         n.set_upper(0.5)
+        # Setting upper should create a NuisanceScoreState acting on p
+        self.assertEqual(len(self.m.get_ordered_score_states()), 1)
+        nss, = self.m.get_ordered_score_states()
+        nss = nss.get_derived_object()
+        self.assertEqual(nss.get_index(), p.get_index())
+        del nss
         self.assertTrue(n.get_has_upper())
         n.remove_upper()
         self.assertFalse(n.get_has_upper())
+        self.assertEqual(len(self.m.get_ordered_score_states()), 0)
 
     def test_nuisance_get_has_lower(self):
         p = IMP.Particle(self.m)
         n = Nuisance.setup_particle(p, 1.0)
         self.assertFalse(n.get_has_lower())
+        self.assertEqual(len(self.m.get_ordered_score_states()), 0)
         n.set_lower(0.5)
+        # Setting lower should create a NuisanceScoreState
+        self.assertEqual(len(self.m.get_ordered_score_states()), 1)
         self.assertTrue(n.get_has_lower())
         n.remove_lower()
         self.assertFalse(n.get_has_lower())
+        self.assertEqual(len(self.m.get_ordered_score_states()), 0)
 
     def test_nuisance_up(self):
         n = IMP.Particle(self.m)
@@ -123,8 +140,8 @@ class TestNuisanceScoreState(IMP.test.TestCase):
         nuis.set_lower(lower)
         nuis.set_upper(upper)
         nuis.set_upper(80.0)
-        nmv = IMP.core.NormalMover([nuis],
-                                   IMP.FloatKeys([IMP.FloatKey("nuisance")]), 10.0)
+        nmv = IMP.core.NormalMover(
+            [nuis], IMP.FloatKeys([IMP.FloatKey("nuisance")]), 10.0)
         mc = IMP.core.MonteCarlo(self.m)
         mc.set_scoring_function([self.rs])
         mc.set_return_best(False)
@@ -146,8 +163,8 @@ class TestNuisanceScoreState(IMP.test.TestCase):
         nuis.set_upper(upper)
         nuis.set_upper(80.0)
         nuis.set_nuisance_is_optimized(True)
-        nmv = IMP.core.NormalMover([nuis],
-                                   IMP.FloatKeys([IMP.FloatKey("nuisance")]), 10.0)
+        nmv = IMP.core.NormalMover(
+            [nuis], IMP.FloatKeys([IMP.FloatKey("nuisance")]), 10.0)
         mc = IMP.core.MonteCarlo(self.m)
         mc.set_return_best(False)
         mc.set_kt(1.0)
@@ -180,6 +197,87 @@ class TestNuisanceScoreState(IMP.test.TestCase):
         # Updating the new model should enforce the upper bound there:
         newm.update()
         self.assertAlmostEqual(newnuis.get_nuisance(), 1., delta=1e-5)
+
+    def setup_jax_score_states(self, all_lows, all_highs, vals, all_n):
+        for lows in all_lows:
+            for highs in all_highs:
+                for val in vals:
+                    n = Nuisance.setup_particle(IMP.Particle(self.m), val)
+                    for low in lows:
+                        n.set_lower(low)
+                    for high in highs:
+                        n.set_upper(high)
+                    all_n.append(n)
+
+        keys = set()
+        apply_funcs = []
+        for ss in self.m.get_ordered_score_states():
+            ji = ss.get_derived_object()._get_jax()
+            keys.update(ji._keys)
+            apply_funcs.append(ji.apply_func)
+
+        jm = IMP._jax_util._get_jax_model(self.m, keys)
+
+        # Apply constraints with JAX
+        def apply_all_constraints(jm):
+            for f in apply_funcs:
+                jm = f(jm)
+            return jm
+
+        apply_func = jax.jit(apply_all_constraints)
+        return jm, apply_func
+
+    @IMP.test.skipIf(jax is None, "No JAX support")
+    def test_jax_score_state_dense(self):
+        """Test JAX implementation of NuisanceScoreState (dense)"""
+        import numpy as np
+        # Nuisance particles used as bounds for other particles.
+        # Since the ScoreState relies on particle indexes which are not known
+        # until run time, it forces use of the entire (dense) nuisance array
+        lbound_p = Nuisance.setup_particle(IMP.Particle(self.m), 4.0)
+        hbound_p = Nuisance.setup_particle(IMP.Particle(self.m), 11.0)
+        all_n = [lbound_p, hbound_p]
+
+        jm, apply_func = self.setup_jax_score_states(
+            all_lows=([], [3.0], [lbound_p], [3.0, lbound_p], [lbound_p, 3.0]),
+            all_highs=([], [10.0], [hbound_p], [10.0, hbound_p],
+                       [hbound_p, 10.0]),
+            vals=(1.0, 5.0, 20.0),
+            all_n=all_n)
+
+        # Compare JAX starting nuisance values with IMP
+        imp_nuisances = [n.get_nuisance() for n in all_n]
+        self.assertTrue(np.allclose(jm['nuisance'], imp_nuisances))
+
+        # Apply constraints both with JAX and IMP
+        jm = apply_func(jm)
+        self.rs.evaluate(False)
+
+        # Compare JAX final nuisance values with IMP
+        imp_nuisances = [n.get_nuisance() for n in all_n]
+        self.assertTrue(np.allclose(jm['nuisance'], imp_nuisances))
+
+    @IMP.test.skipIf(jax is None, "No JAX support")
+    def test_jax_score_state_sparse(self):
+        """Test JAX implementation of NuisanceScoreState (sparse)"""
+        import numpy as np
+        all_n = []
+
+        jm, apply_func = self.setup_jax_score_states(
+            all_lows=([], [3.0]), all_highs=([], [10.0]),
+            vals=(1.0, 5.0, 20.0), all_n=all_n)
+
+        # Compare JAX starting nuisance values with IMP
+        imp_nuisances = [n.get_nuisance() for n in all_n]
+        self.assertTrue(np.allclose(jm['nuisance'].data[:-1], imp_nuisances))
+
+        # Apply constraints both with JAX and IMP
+        jm = apply_func(jm)
+        self.rs.evaluate(False)
+
+        # Compare JAX final nuisance values with IMP
+        imp_nuisances = [n.get_nuisance() for n in all_n]
+        self.assertTrue(np.allclose(jm['nuisance'].data[:-1], imp_nuisances))
 
 
 if __name__ == '__main__':

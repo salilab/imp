@@ -2,7 +2,7 @@
  *  \file IMP/em/CoarseCC.h
  *  \brief Perform coarse fitting between two density objects.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -30,12 +30,12 @@ IMPEM_BEGIN_NAMESPACE
     \param[in] data DensityMap class containing the EM map. note:
            correct RMSD and mean MUST be in the header!
     \param[in] model_map SampledDensityMap class prepared to contain the
-           simulated EM map for the model.
+           simulated EM map for the model
     \param[in] scalefactor scale factor to apply to the value of the cross
            correlation term
     \param[in] recalc_rms determines whether the RMS of both maps
                should be recalculated prior to the correlation calculation.
-               False is faster, but potentially inaccurate
+               False is faster, but potentially inaccurate.
     \param[in] resample if true, the model density map is resampled
     \param[in] norm_factors if set these precalculated terms are used
                           for normalization
@@ -50,7 +50,7 @@ double get_coarse_cc_score(DensityMap *data, SampledDensityMap *model_map,
 
 #if !defined(IMP_DOXYGEN) && !defined(SWIG)
 //! Computes the derivatives of the cross correlation term at each voxel.
-/** \param[in] em_map the target density map.
+/** \param[in] em_map the target density map
     \param[in] model_map the density map of the model
     \param[in] model_ps the particles sampled in model_map
     \param[in] mass_key the key of the mass attribute of the particles
@@ -70,7 +70,7 @@ algebra::Vector3Ds get_coarse_cc_derivatives(const DensityMap *em_map,
                                              const algebra::Vector3Ds &dv);
 #endif
 
-//! Calculates the cross correlation coefficient between two maps
+//! Calculates the cross correlation coefficient between two maps.
 /** Cross correlation coefficient between the em density and the density of a
     model. The function applied is:
     \f$\frac{\sum_{i=1}^{N}{{td}_i}{{md}_i}-{N}
@@ -105,7 +105,7 @@ double get_coarse_cc_coefficient(const DensityMap *grid1,
                                  bool allow_padding = false,
                                  FloatPair norm_factors = FloatPair(0., 0.));
 
-//! Local cross correlation function
+//! Local cross correlation function.
 IMPEMEXPORT
 double get_coarse_cc_local_coefficient(const DensityMap *em_map,
                                        DensityMap *model_map,

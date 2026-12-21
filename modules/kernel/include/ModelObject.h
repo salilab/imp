@@ -2,7 +2,7 @@
  *  \file IMP/ModelObject.h
  *  \brief Base class for objects in a Model that depend on other objects.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKERNEL_MODEL_OBJECT_H
@@ -72,7 +72,7 @@ class IMPKERNELEXPORT ModelObject : public Object {
       disjoint other sets in the list. */
   ModelObjectsTemps get_interactions() const;
 
-  //! Return whether this object has dependencies computed
+  //! Return whether this object has dependencies computed.
   bool get_has_dependencies() const;
 
   //! Either invalidate the dependencies or ensure they are correct.

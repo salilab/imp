@@ -31,7 +31,7 @@ def find_all_paths(graph, start, end, path=[]):
            in get_graph_as_dict()
     @param start: graphNode, candidate for starting the graph
     @param end: graphNode, candidate to end the graph
-    @param path: list of graphNodes on the path, which is defined recursively.
+    @param path: list of graphNodes on the path, which is defined recursively
     @return paths: list of all paths that exist between the starting node
             and ending node
     """
@@ -73,7 +73,7 @@ def score_graph(nodes, keys):
     @return path_scores: list of tuples, where the first object is the path
             (list of graphNode objects for each state along the trajectory),
             and the second object is the score of the path, which can be used
-            to calculate the probability.
+            to calculate the probability
     """
     # nodes - graphNode object, which has been initialized with all
     # weights and edges

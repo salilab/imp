@@ -1,7 +1,7 @@
 /**
  *  \file IMP/VersionInfo.h   \brief Version and authorship of IMP objects.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -20,7 +20,7 @@
 
 IMPKERNEL_BEGIN_NAMESPACE
 
-//! Version and module information for Objects
+//! Version and module information for Objects.
 /** All IMP::Object -derived objects have a method
     IMP::Object::get_version_info() returning such an object. The
     version info allows one to determine the module and version of

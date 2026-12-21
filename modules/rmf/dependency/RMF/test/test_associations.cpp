@@ -1,6 +1,6 @@
 /**
  *  \file test_associations.cpp
- *  \brief A nullptr-initialized pointer to an \imp Object.
+ *  \brief Test associating user data with nodes.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

@@ -1,5 +1,5 @@
 # general imports
-from math import *
+from math import pi, exp, log, cos, sqrt, acos, sin
 import math
 from random import gauss, uniform, randint
 
@@ -248,6 +248,7 @@ class Tests(IMP.test.TestCase):
         expkappa = 5.3046890629577175140
         self.assertAlmostEqual(kappa, expkappa, delta=1e-6)
         self.assertAlmostEqual(E, expE, delta=1e-6)
+
 
 if __name__ == '__main__':
     IMP.test.main()

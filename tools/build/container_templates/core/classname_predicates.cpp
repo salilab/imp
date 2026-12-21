@@ -1,7 +1,7 @@
 /**
- *  \file ClassnamePredicate.cpp  \brief Define ClassnamePredicate
+ *  \file ClassnamePredicate.cpp  \brief Define ClassnamePredicate.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <IMP/core/HELPERNAME_predicates.h>

@@ -9,16 +9,16 @@ from collections import defaultdict
 
 
 class TopologyPlot:
-    """A class to read RMF files and make a network contact map"""
+    """A class to read RMF files and make a network contact map."""
     def __init__(self, model, selections, cutoff, frequency_cutoff,
                  colors=None, fixed=None, pos=None, proteomic_edges=None,
                  quantitative_proteomic_data=None):
-        """Set up a new graphXL object
+        """Set up a new graphXL object.
         @param model          The IMP model
         @param selections     A dictionary containing component names.
-                              Keys are labels
+                              Keys are labels;
                               values are either moleculename or
-                              start,stop,moleculename
+                              start,stop,moleculename.
         @param cutoff        The distance cutoff
         @param frequency_cutoff The frequency cutoff
         @param colors        A dictionary of colors (HEX code,values)
@@ -53,7 +53,7 @@ class TopologyPlot:
         self.num_rmf = 0
 
     def add_rmf(self, rmf_fn, nframe):
-        """Add selections from an RMF file"""
+        """Add selections from an RMF file."""
         print('reading from RMF file', rmf_fn)
         rh = RMF.open_rmf_file_read_only(rmf_fn)
         prots = IMP.rmf.create_hierarchies(rh, self.model)
@@ -101,7 +101,7 @@ class TopologyPlot:
 
     def make_plot(self, groups, out_fn, quantitative_proteomic_data=False):
         '''
-        plot the interaction matrix
+        Plot the interaction matrix.
         @param groups is the list of groups of domains, eg,
                       [["protA_1-10","prot1A_11-100"],["protB"]....]
                       it will plot a space between different groups
@@ -203,7 +203,7 @@ class TopologyPlot:
 
 def draw_component_composition(DegreesOfFreedom, max=1000,
                                draw_pdb_names=False, show=True):
-    """A function to plot the representation on the sequence
+    """A function to plot the representation on the sequence.
     @param DegreesOfFreedom input a IMP.pmi.dof.DegreesOfFreedom instance"""
     import matplotlib as mpl
     mpl.use('Agg')

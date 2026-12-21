@@ -1,6 +1,6 @@
 /**
  *  \file RMF/HDF5/ConstAttributes.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \brief Read the attributes of an HDF5 object.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

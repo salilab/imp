@@ -1,8 +1,8 @@
 /**
  *  \file IMP/isd/univariate_functions.h
- *  \brief Classes for general functions
+ *  \brief Classes for general functions.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPISD_UNIVARIATE_FUNCTIONS_H
@@ -20,36 +20,36 @@
 
 IMPISD_BEGIN_NAMESPACE
 
-//! Base class for functions of one variable
+//! Base class for functions of one variable.
 class IMPISDEXPORT UnivariateFunction : public Object {
  public:
   UnivariateFunction(std::string str) : Object(str) {}
 
-  //! evaluate the function at a certain point
+  //! evaluate the function at a certain point.
   virtual Floats operator()(const Floats& x) const = 0;
 
-  //! evaluate the function at a list of points
+  //! evaluate the function at a list of points.
   virtual Eigen::VectorXd operator()(const IMP::FloatsList& xlist)
       const = 0;
 
-  //! used for testing only
+  //! used for testing only.
   virtual FloatsList operator()(const IMP::FloatsList& xlist,
                                 bool stupid) const = 0;
 
   //! return true if internal parameters have changed.
   virtual bool has_changed() const = 0;
 
-  //! update internal parameters
+  //! update internal parameters.
   virtual void update() = 0;
 
-  //! update derivatives of particles
+  //! update derivatives of particles.
   /* add to each particle the derivative of the function
    * times the weight of the DA.
    */
   virtual void add_to_derivatives(const Floats& x,
                                   DerivativeAccumulator& accum) const = 0;
 
-  //! update derivatives of particles
+  //! update derivatives of particles.
   /* add to the given particle the specified derivative
    * guarantees that the particle_no (starting at 0) matches with
    * the columns of get_derivative_matrix.
@@ -58,7 +58,7 @@ class IMPISDEXPORT UnivariateFunction : public Object {
                                           DerivativeAccumulator& accum)
       const = 0;
 
-  //! return derivative vector
+  //! return derivative vector.
   /* This function returns a column from the matrix m:
    * m_ij = d(func(xlist[i]))/dparticle_j
    * The matrix has N rows and M columns
@@ -68,43 +68,43 @@ class IMPISDEXPORT UnivariateFunction : public Object {
   virtual Eigen::VectorXd get_derivative_vector(
       unsigned particle_no, const FloatsList& xlist) const = 0;
 
-  //! for testing purposes
+  //! for testing purposes.
   virtual FloatsList get_derivative_matrix(const FloatsList& xlist,
                                            bool stupid) const = 0;
 
-  //! return second derivative vector
+  //! return second derivative vector.
   virtual Eigen::VectorXd get_second_derivative_vector(
       unsigned particle_a, unsigned particle_b,
       const FloatsList& xlist) const = 0;
 
-  //! for testing purposes
+  //! for testing purposes.
   virtual FloatsList get_second_derivative_vector(unsigned particle_a,
                                                   unsigned particle_b,
                                                   const FloatsList& xlist,
                                                   bool stupid) const = 0;
 
-  //! returns the number of input dimensions
+  //! returns the number of input dimensions.
   virtual unsigned get_ndims_x() const = 0;
 
-  //! returns the number of output dimensions
+  //! returns the number of output dimensions.
   virtual unsigned get_ndims_y() const = 0;
 
-  //! returns the number of particles that this function uses
+  //! returns the number of particles that this function uses.
   virtual unsigned get_number_of_particles() const = 0;
 
-  //! returns true if the particle whose index is provided is optimized
+  //! returns true if the particle whose index is provided is optimized.
   virtual bool get_particle_is_optimized(unsigned particle_no) const = 0;
 
-  //! returns the number of particles that are optimized
+  //! returns the number of particles that are optimized.
   virtual unsigned get_number_of_optimized_particles() const = 0;
 
-  //! particle manipulation
+  //! particle manipulation.
   virtual ModelObjectsTemp get_inputs() const = 0;
 
   IMP_REF_COUNTED_DESTRUCTOR(UnivariateFunction);
 };
 //
-//! Linear one-dimensional function
+//! Linear one-dimensional function.
 /* f(x) = a*x + b, where a,b are ISD nuisances, and f(x) and x are doubles.
  */
 class IMPISDEXPORT Linear1DFunction : public UnivariateFunction {
@@ -275,7 +275,7 @@ class IMPISDEXPORT Linear1DFunction : public UnivariateFunction {
   double a_val_, b_val_;
 };
 
-//! 1D mean function for SAS data
+//! 1D mean function for SAS data.
 /*  Generalized Guinier-Porod model (Hammouda, J. Appl. Cryst., 2010, eq 3 & 4
  *  to which a constant offset is added)
  *  I(q) = A + G/q^s exp(-(q.Rg)^2/(3-s)) for q <= q1

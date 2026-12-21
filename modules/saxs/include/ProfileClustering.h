@@ -1,9 +1,9 @@
 /**
  * \file IMP/saxs/ProfileClustering.h
- * \brief A class for profile clustering
+ * \brief A class for profile clustering.
  *
  * \authors Dina Schneidman
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

@@ -1,6 +1,6 @@
 /**
  *  \file IMP/core/RestraintsScoringFunction.h
- *  \brief A scoring function on a list of restraints
+ *  \brief A scoring function on a list of restraints.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -55,6 +55,8 @@ class RestraintsScoringFunction :
 
   virtual Restraints create_restraints() const override;
   virtual ModelObjectsTemp do_get_inputs() const override;
+
+  void clear_moved_cache() override;
 
   // Expose methods to access the list of restraints from Python
   Restraints get_restraints() const;

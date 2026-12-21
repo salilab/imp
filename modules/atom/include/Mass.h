@@ -1,8 +1,8 @@
 /**
  *  \file IMP/atom/Mass.h
- *  \brief A decorator for particles with mass
+ *  \brief A decorator for particles with mass.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPATOM_MASS_H
@@ -17,7 +17,7 @@
 
 IMPATOM_BEGIN_NAMESPACE
 
-//! Add mass to a particle
+//! Add mass to a particle.
 /** The mass of the particle is assumed to be in Daltons.
  */
 class IMPATOMEXPORT Mass : public Decorator {

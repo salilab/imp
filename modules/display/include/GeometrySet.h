@@ -2,7 +2,7 @@
  *  \file IMP/display/GeometrySet.h
  *  \brief Implement geometry for the basic shapes from IMP.algebra.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPDISPLAY_GEOMETRY_SET_H
@@ -14,7 +14,7 @@
 
 IMPDISPLAY_BEGIN_NAMESPACE
 
-/** \brief Group of set of geometric elements
+/** \brief Group of set of geometric elements.
  */
 class IMPDISPLAYEXPORT GeometrySet : public Geometry {
   Geometries v_;

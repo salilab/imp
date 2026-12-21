@@ -1,8 +1,8 @@
 /**
  *  \file IMP/multifit/ComplementarityRestraint.h
- *  \brief Calculate weighted excluded volume between rigid bodies
+ *  \brief Compute the complementarity between two molecules.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -87,7 +87,7 @@ class IMPMULTIFITEXPORT ComplementarityRestraint : public Restraint {
                                       double max) const override;
 #endif
  private:
-  typedef std::pair<algebra::Transformation3D, algebra::DenseGrid3D<float> >
+  typedef std::pair<algebra::Transformation3D, algebra::DenseGrid3D<float>>
       GridPair;
   typedef core::DataObject<GridPair> GridObject;
   GridObject *get_grid_object(core::RigidBody rb,

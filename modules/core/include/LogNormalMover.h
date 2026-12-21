@@ -2,7 +2,7 @@
  *  \file IMP/core/LogNormalMover.h
  *  \brief A modifier that perturbs a point with a log-normal distribution.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -46,12 +46,12 @@ class IMPCOREEXPORT LogNormalMover : public MonteCarloMover {
   public:
     LogNormalMover(Model *m, ParticleIndex pi, const FloatKeys &vars,
                    double stddev);
-    //! Move the x,y,z coordinates
+    //! Move the x,y,z coordinates.
     LogNormalMover(Model *m, ParticleIndex pi, double stddev);
 #ifndef IMP_DOXYGEN
-    /**  \param[in] sc The set of particles to perturb.
+    /**  \param[in] sc The set of particles to perturb
          \param[in] vars The variables to use (normally the keys for x,y,z)
-         \param[in] sigma The standard deviation to use.
+         \param[in] sigma The standard deviation to use
      */
     LogNormalMover(const ParticlesTemp &sc, const FloatKeys &vars,
                    Float sigma);
@@ -66,6 +66,8 @@ class IMPCOREEXPORT LogNormalMover : public MonteCarloMover {
     }
 
     Float get_sigma() const { return stddev_; }
+    ParticleIndexes get_indexes() const { return pis_; }
+    FloatKeys get_keys() const { return keys_; }
 
   protected:
     virtual ModelObjectsTemp do_get_inputs() const override;

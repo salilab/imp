@@ -1,7 +1,8 @@
 /**
- *  \file static.cpp   \brief all static data for module.
+ *  \file internal/log_stream.cpp
+ *  \brief Stream used for logging, with indentation support.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

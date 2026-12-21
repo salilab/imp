@@ -2,7 +2,7 @@
  *  \file internal/IDGenerator.h
  *  \brief Generation of simple unique IDs.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKERNEL_INTERNAL_ID_GENERATOR_H
@@ -15,7 +15,7 @@
 
 IMPKERNEL_BEGIN_INTERNAL_NAMESPACE
 
-//! Generator of simple IDs
+//! Generator of simple IDs.
 /** These IDs are intended to be used to uniquely identify IMP Objects
     such as Model, to prevent users accidentally confusing multiple objects
     with the same name. These are generated with a simple random number
@@ -27,7 +27,7 @@ class IDGenerator {
   std::mt19937 rng_;
 public:
 
-  //! Constructor
+  //! Constructor.
   IDGenerator() {
     // Use system time to seed (don't use the regular IMP RNG as that may have
     // been seeded by the user)
@@ -35,7 +35,7 @@ public:
     rng_.seed(seed);
   }
 
-  //! Generate and return a new ID
+  //! Generate and return a new ID.
   uint32_t operator()() {
     // mt19937 returns a uint_fast32_t, which might be a larger type,
     // but we want exactly 32 bits

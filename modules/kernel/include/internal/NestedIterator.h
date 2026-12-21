@@ -1,7 +1,8 @@
 /**
- *  \file NestedIterator.h   \brief A class to represent a voxel grid.
+ *  \file IMP/internal/NestedIterator.h
+ *  \brief An iterator over the elements of a nested range of ranges.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

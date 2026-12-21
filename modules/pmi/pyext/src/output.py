@@ -61,7 +61,7 @@ def _flatten(seq):
 
 
 def _disambiguate_chain(chid, seen_chains):
-    """Make sure that the chain ID is unique; warn and correct if it isn't"""
+    """Make sure that the chain ID is unique; warn and correct if it isn't."""
     # Handle null chain IDs
     if chid == '\0':
         chid = ' '
@@ -197,7 +197,7 @@ def _write_mmcif_internal(flpdb, particle_infos_for_pdb, geometric_center,
 
 
 class Output:
-    """Class for easy writing of PDBs, RMFs, and stat files
+    """Class for easy writing of PDBs, RMFs, and stat files.
 
     @note Model should be updated prior to writing outputs.
     """
@@ -224,7 +224,7 @@ class Output:
         self.atomistic = atomistic
 
     def get_pdb_names(self):
-        """Get a list of all PDB files being output by this instance"""
+        """Get a list of all PDB files being output by this instance."""
         return list(self.dictionary_pdbs.keys())
 
     def get_rmf_names(self):
@@ -467,15 +467,15 @@ class Output:
         """Prepare for writing best-scoring PDBs (or mmCIFs) for a
            sampling run.
 
-           @param prefix Initial part of each PDB filename (e.g. 'model').
-           @param prot The top-level Hierarchy to output.
-           @param nbestscoring The number of best-scoring files to output.
+           @param prefix Initial part of each PDB filename (e.g. 'model')
+           @param prot The top-level Hierarchy to output
+           @param nbestscoring The number of best-scoring files to output
            @param replica_exchange Whether to combine best scores from a
-                  replica exchange run.
+                  replica exchange run
            @param mmcif If True, output models in mmCIF format. If False
                   (the default) output in legacy PDB format.
            @param best_score_file The filename to use for replica
-                  exchange scores.
+                  exchange scores
         """
 
         self._pdb_best_scoring_mmcif = mmcif
@@ -492,9 +492,7 @@ class Output:
             # through a common file to know what are the best scores
             self.best_score_file_name = best_score_file
             self.best_score_list = []
-            with open(self.best_score_file_name, "w") as best_score_file:
-                best_score_file.write(
-                    "self.best_score_list=" + str(self.best_score_list) + "\n")
+            self._write_best_scores()
 
         self.nbestscoring = nbestscoring
         for i in range(self.nbestscoring):
@@ -515,9 +513,7 @@ class Output:
         # update the score list
         if self.replica_exchange:
             # read the self.best_score_list from the file
-            with open(self.best_score_file_name) as fh:
-                self.best_score_list = ast.literal_eval(
-                    fh.read().split('=')[1])
+            self._read_best_scores()
 
         if len(self.best_score_list) < self.nbestscoring:
             self.best_score_list.append(score)
@@ -554,14 +550,25 @@ class Output:
 
         if self.replica_exchange:
             # write the self.best_score_list to the file
-            with open(self.best_score_file_name, "w") as best_score_file:
-                best_score_file.write(
-                    "self.best_score_list=" + str(self.best_score_list) + '\n')
+            self._write_best_scores()
+
+    def _write_best_scores(self):
+        """Write the list of best scores to the replica exchange file,
+           one per line. repr() round-trips floats exactly, and also handles
+           non-finite scores (as 'inf' or 'nan')."""
+        with open(self.best_score_file_name, "w") as fh:
+            for score in self.best_score_list:
+                fh.write(repr(float(score)) + "\n")
+
+    def _read_best_scores(self):
+        """Read the list of best scores written by _write_best_scores()"""
+        with open(self.best_score_file_name) as fh:
+            self.best_score_list = [float(x) for x in fh.read().split()]
 
     def init_rmf(self, name, hierarchies, rs=None, geometries=None,
                  listofobjects=None):
         """
-        Initialize an RMF file
+        Initialize an RMF file.
 
         @param name          the name of the RMF file
         @param hierarchies   the hierarchies to be included (it is a list)
@@ -681,51 +688,8 @@ class Output:
         for rmfinfo in self.dictionary_rmfs.keys():
             self.write_rmf(rmfinfo[0])
 
-    @IMP.deprecated_method("2.25", "Use init_stat2() instead")
-    def init_stat(self, name, listofobjects):
-        if self.ascii:
-            flstat = open(name, 'w')
-            flstat.close()
-        else:
-            flstat = open(name, 'wb')
-            flstat.close()
-
-        # check that all objects in listofobjects have a get_output method
-        for o in listofobjects:
-            if not hasattr(o, "get_output"):
-                raise ValueError(
-                    "Output: object %s doesn't have get_output() method"
-                    % str(o))
-        self.dictionary_stats[name] = listofobjects
-
     def set_output_entry(self, key, value):
         self.initoutput.update({key: value})
-
-    @IMP.deprecated_method("2.25", "Use write_stat2() instead")
-    def write_stat(self, name, appendmode=True):
-        output = self.initoutput
-        for obj in self.dictionary_stats[name]:
-            d = obj.get_output()
-            # remove all entries that begin with _ (private entries)
-            dfiltered = dict((k, v) for k, v in d.items() if k[0] != "_")
-            output.update(dfiltered)
-
-        if appendmode:
-            writeflag = 'a'
-        else:
-            writeflag = 'w'
-
-        if self.ascii:
-            with open(name, writeflag) as flstat:
-                flstat.write("%s \n" % output)
-        else:
-            with open(name, writeflag + 'b') as flstat:
-                pickle.dump(output, flstat, 2)
-
-    @IMP.deprecated_method("2.25", "Use write_stats2() instead")
-    def write_stats(self):
-        for stat in self.dictionary_stats.keys():
-            self.write_stat(stat)
 
     def get_stat(self, name):
         output = {}
@@ -840,12 +804,12 @@ class Output:
         return versions
 
     def init_stat2(self, name, listofobjects, extralabels=None,
-                   listofsummedobjects=None, jax_model=None):
+                   listofsummedobjects=None, jax_data=None, append=False):
         """Write the header for a stat file in v2 format.
            Lines can then be written to the stat file by calling write_stat2()
            with the same file name.
 
-           @param name The file name to write to.
+           @param name The file name to write to
            @param listofobjects PMI objects that will be reported in the file.
                   Each object must implement the get_output() method.
                   This can either return a dict containing data from the
@@ -862,7 +826,6 @@ class Output:
             listofsummedobjects = []
         if extralabels is None:
             extralabels = []
-        flstat = open(name, 'w')
         output = {}
         stat2_keywords = {"STAT2HEADER": "STAT2HEADER"}
         stat2_keywords.update(
@@ -885,7 +848,7 @@ class Output:
                 d = obj.get_output()
                 if callable(d):
                     callable_objects.append(d)
-                    d = d(jax_model)
+                    d = d(jax_data)
                 else:
                     dict_objects.append(obj)
                 # remove all entries that begin with _ (private entries)
@@ -915,19 +878,66 @@ class Output:
             stat2_keywords.update({n: k})
             stat2_inverse.update({k: n})
 
-        flstat.write("%s \n" % stat2_keywords)
-        flstat.close()
+        if append:
+            self._check_append_header(name, stat2_keywords)
+        else:
+            with open(name, 'w') as flstat:
+                flstat.write("%s \n" % stat2_keywords)
+
         self.dictionary_stats2[name] = (
             dict_objects, callable_objects,
             stat2_inverse,
             listofsummedobjects,
             extralabels)
 
-    def write_stat2(self, name, appendmode=True, jax_model=None):
+    def _check_append_header(self, name, stat2_keywords):
+        """Verify that existing file header matches our data structure."""
+        with open(name) as flstat:
+            header = flstat.readline()
+        d = ast.literal_eval(header)
+        if not isinstance(d, dict) or 'STAT2HEADER' not in d:
+            raise ValueError(
+                f"stat file {name} first line is not a valid header")
+        d = {k: v for (k, v) in d.items() if isinstance(k, int)}
+        newd = {k: v for (k, v) in stat2_keywords.items()
+                if isinstance(k, int)}
+        if d != newd:
+            raise ValueError(
+                f"stat file {name} header does not match append data")
+
+    def _count_stat2_nframe(self, name, nframe_key, nframe):
+        """Count the number of stat file lines up to the given frame."""
+        with open(name, "r") as flstat:
+            header = flstat.readline()
+            d = ast.literal_eval(header)
+            keymap = {v: k for (k, v) in d.items() if isinstance(k, int)}
+            nframe_key = keymap[nframe_key]
+            nline = 0
+            while True:
+                line = flstat.readline()
+                nline += 1
+                if not line:
+                    return None
+                nframe_file = int(ast.literal_eval(line)[nframe_key])
+                if nframe_file >= nframe:
+                    return nline - 1
+
+    def _truncate_stat2_nline(self, name, nline):
+        """Truncate the given stat file to have exactly `nline` non-header
+           lines."""
+        # Open in binary mode because we only care about line endings, not
+        # encoding; this might be a little faster
+        with open(name, "rb+") as flstat:
+            _ = flstat.readline()
+            for _ in range(nline):
+                _ = flstat.readline()
+            flstat.truncate(flstat.tell())
+
+    def write_stat2(self, name, appendmode=True, jax_data=None):
         """Write a single line to a stat file previously created
            with init_stat2().
 
-           @param name The file name to write to.
+           @param name The file name to write to
         """
         output = {}
         (dict_objects, callable_objects, stat2_inverse, listofsummedobjects,
@@ -937,7 +947,7 @@ class Output:
             for obj in dict_objects:
                 yield obj.get_output()
             for obj in callable_objects:
-                yield obj(jax_model)
+                yield obj(jax_data)
 
         # writing objects
         for od in all_output():
@@ -980,7 +990,7 @@ class OutputStatistics:
 
 
 class ProcessOutput:
-    """A class for reading stat files (either rmf or ascii v1 and v2)"""
+    """A class for reading stat files (either rmf or ascii v1 and v2)."""
     def __init__(self, filename):
         self.filename = filename
         self.isstat1 = False
@@ -1178,7 +1188,7 @@ class ProcessOutput:
 
 
 class RMFHierarchyHandler(IMP.atom.Hierarchy):
-    """ class to allow more advanced handling of RMF files.
+    """ Class to allow more advanced handling of RMF files.
     It is both a container and a IMP.atom.Hierarchy.
      - it is iterable (while loading the corresponding frame)
      - Item brackets [] load the corresponding frame
@@ -1205,7 +1215,7 @@ class RMFHierarchyHandler(IMP.atom.Hierarchy):
 
     def link_to_rmf(self, rmf_file_name):
         """
-        Link to another RMF file
+        Link to another RMF file.
         """
         self.rh_ref = RMF.open_rmf_file_read_only(rmf_file_name)
         IMP.rmf.link_hierarchies(self.rh_ref, [self])
@@ -1302,7 +1312,7 @@ class CacheHierarchyCoordinates:
 
 
 class StatHierarchyHandler(RMFHierarchyHandler):
-    """ class to link stat files to several rmf files """
+    """ Class to link stat files to several rmf files. """
     def __init__(self, model=None, stat_file=None,
                  number_best_scoring_models=None, score_key=None,
                  StatHierarchyHandler=None, cache=None):
@@ -1315,7 +1325,7 @@ class StatHierarchyHandler(RMFHierarchyHandler):
                stat file name as key and a list of frames as values
         @param number_best_scoring_models:
         @param StatHierarchyHandler: copy constructor input object
-        @param cache: cache coordinates and rigid body transformations.
+        @param cache: cache coordinates and rigid body transformations
         """
 
         if StatHierarchyHandler is not None:
@@ -1533,7 +1543,7 @@ class StatHierarchyHandler(RMFHierarchyHandler):
 
 class DataEntry:
     '''
-    A class to store data associated to a model
+    A class to store data associated to a model.
     '''
     def __init__(self, stat_file=None, rmf_name=None, rmf_index=None,
                  score=None, features=None):
@@ -1555,7 +1565,7 @@ class DataEntry:
 
 class Cluster:
     '''
-    A container for models organized into clusters
+    A container for models organized into clusters.
     '''
     def __init__(self, cid=None):
         self.cluster_id = cid
@@ -1810,7 +1820,7 @@ def plot_field_histogram(name, values_lists, valuename=None, bins=40,
     @param values_lists the list of list of values eg: [[...],[...],[...]]
     @param valuename the y-label
     @param bins the number of bins
-    @param colors If None, will use rainbow. Else will use specific list
+    @param colors If None, will use rainbow. Else will use specific list.
     @param format output format
     @param reference_xline plot a reference line parallel to the y-axis
     @param yplotrange the range for the y-axis

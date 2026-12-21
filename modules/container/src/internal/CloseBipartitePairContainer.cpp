@@ -1,8 +1,8 @@
 /**
  *  \file CloseBipartitePairContainer.cpp
- *  \brief internal implementation of close pair container
+ *  \brief internal implementation of close pair container.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -226,6 +226,13 @@ ParticleIndexPairs CloseBipartitePairContainer::get_range_indexes() const {
       ret.push_back(ParticleIndexPair(pis[i], pjs[j]));
     }
   }
+  return ret;
+}
+
+ParticleIndexPairs
+CloseBipartitePairContainer::get_filtered_range_indexes() const {
+  ParticleIndexPairs ret = get_range_indexes();
+  core::internal::filter_close_pairs(this, ret);
   return ret;
 }
 

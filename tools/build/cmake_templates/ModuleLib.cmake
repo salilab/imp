@@ -27,16 +27,15 @@ set_source_files_properties(${CMAKE_BINARY_DIR}/src/%(name)s_config.cpp
 
 if((DEFINED IMP_%(name)s_IS_CUDA OR DEFINED IMP_IS_CUDA)
    AND NOT "${cudafiles}" STREQUAL "")
-  #  FILE(GLOB IMP_%(name)s_CUDA_SOURCES "${CMAKE_SOURCE_DIR}/modules/%(name)s/src/*.cu")
   message(STATUS "Setting up cuda: " "${cudafiles}")
-  set(sources ${cppfiles} ${cudafiles} )
-  CUDA_ADD_LIBRARY(IMP.%(name)s-lib ${gensources} ${genheaders}
-    ${headers} ${sources} ${cudasources}
-    ${CMAKE_BINARY_DIR}/src/%(name)s_config.cpp
-    ${IMP_%(name)s_LIBRARY_EXTRA_SOURCES}
-    ${IMP_LIB_TYPE}
-    )
-  target_link_libraries(IMP.%(name)s-lib ${CUDA_LIBRARIES} ${CUDA_curand_LIBRARY} ${CUDA_cufft_LIBRARY})
+  set(sources ${cppfiles} ${cudafiles})
+  add_library(IMP.%(name)s-lib ${IMP_LIB_TYPE} ${gensources} ${genheaders}
+              ${headers} ${sources}
+              ${CMAKE_BINARY_DIR}/src/%(name)s_config.cpp
+              ${IMP_%(name)s_LIBRARY_EXTRA_SOURCES}
+              )
+  target_link_libraries(IMP.%(name)s-lib CUDA::cudart CUDA::curand
+                        CUDA::cufft)
 elseif(DEFINED IMP_IS_PER_CPP OR DEFINED IMP_%(name)s_IS_PER_CPP)
   set(sources ${cppfiles})
   add_library(IMP.%(name)s-lib  ${IMP_LIB_TYPE} ${gensources} ${genheaders}
@@ -77,7 +76,8 @@ set_property(TARGET "IMP.%(name)s-lib" PROPERTY FOLDER "IMP.%(name)s")
 INSTALL(TARGETS IMP.%(name)s-lib DESTINATION ${CMAKE_INSTALL_LIBDIR})
 
 if (%(python_only)d EQUAL 0)
-  add_dependencies(IMP.%(name)s-lib IMP.%(name)s-version)
+  add_dependencies(IMP.%(name)s-lib IMP.%(name)s-version
+                   IMP.%(name)s-all-header)
 endif()
 
 if(DEFINED IMP_%(name)s_LIBRARY_EXTRA_DEPENDENCIES)

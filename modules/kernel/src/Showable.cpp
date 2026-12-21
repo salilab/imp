@@ -1,8 +1,8 @@
 /**
- *  \file file.cpp
- *  \brief Get directories used by IMP.
+ *  \file Showable.cpp
+ *  \brief Helper class to aid in output of IMP classes to streams.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

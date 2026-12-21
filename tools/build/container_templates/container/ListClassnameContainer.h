@@ -2,7 +2,7 @@
  *  \file IMP/container/ListClassnameContainer.h
  *  \brief Store a list of PLURALINDEXTYPE.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCONTAINER_LIST_CLASSNAME_CONTAINER_H
@@ -19,7 +19,7 @@
 
 IMPCONTAINER_BEGIN_NAMESPACE
 
-//! Store a list of PLURALINDEXTYPE
+//! Store a list of PLURALINDEXTYPE.
 /** \note The order may change when particles are inserted
     as the list is maintained in sorted order.
 

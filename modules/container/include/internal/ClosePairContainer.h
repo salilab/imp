@@ -1,8 +1,8 @@
 /**
  *  \file container/internal/ClosePairContainer.h
- *  \brief Internal class of close pair container
+ *  \brief Internal class of close pair container.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCONTAINER_INTERNAL_CONTAINER_CLOSE_PAIR_CONTAINER_H
@@ -40,7 +40,7 @@ class IMPCONTAINEREXPORT ClosePairContainer
 
   template<class Archive> void serialize(Archive &ar) {
     ar(cereal::base_class<
-                IMP::internal::ListLikeContainer<PairContainer> >(this),
+                IMP::internal::ListLikeContainer<PairContainer>>(this),
        c_, cpf_, moved_count_, first_call_, distance_, slack_, updates_,
        rebuilds_, partial_rebuilds_, mutable_access_pair_filters());
     if (std::is_base_of<cereal::detail::InputArchiveBase, Archive>::value) {
@@ -63,6 +63,7 @@ class IMPCONTAINEREXPORT ClosePairContainer
   ModelObjectsTemp get_score_state_inputs() const;
   virtual ParticleIndexes get_all_possible_indexes() const override;
   virtual ParticleIndexPairs get_range_indexes() const override;
+  ParticleIndexPairs get_filtered_range_indexes() const;
   virtual ModelObjectsTemp do_get_inputs() const override;
   void do_score_state_before_evaluate();
   void do_score_state_after_evaluate() {}

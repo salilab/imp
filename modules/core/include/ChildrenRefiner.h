@@ -2,7 +2,7 @@
  *  \file IMP/core/ChildrenRefiner.h
  *  \brief Return the hierarchy children of a particle.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_CHILDREN_REFINER_H
@@ -29,7 +29,7 @@ class IMPCOREEXPORT ChildrenRefiner : public Refiner {
   HierarchyTraits traits_;
 
  public:
-  //! Create a refiner for a particular type of hierarchy
+  //! Create a refiner for a particular type of hierarchy.
   ChildrenRefiner(HierarchyTraits tr);
 
   virtual bool get_can_refine(Particle *) const override;

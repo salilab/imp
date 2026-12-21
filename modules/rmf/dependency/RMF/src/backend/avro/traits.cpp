@@ -1,5 +1,8 @@
 #include "traits.h"
 #include "raw_frame.h"
+#include "avrocpp/api/NodeImpl.hh"
+#include <set>
+#include <utility>
 
 RMF_ENABLE_WARNINGS
 
@@ -455,44 +458,105 @@ struct codec_traits<BackwardsFrame> {
 namespace RMF {
 namespace avro2 {
 
-void flush_buffer(std::shared_ptr<internal_avro::DataFileWriterBase> writer,
-                  std::shared_ptr<internal_avro::OutputStream> stream,
-                  BufferHandle buffer) {
-  RMF_INFO("Flushing to buffer");
-  // avoid rewriting later
-  writer->flush();
-  buffer.access_buffer().clear();
-  std::shared_ptr<internal_avro::InputStream> input_stream =
-      internal_avro::memoryInputStream(*stream);
-  const uint8_t* data;
-  size_t len;
-  while (input_stream->next(&data, &len)) {
-    buffer.access_buffer().insert(buffer.access_buffer().end(), data,
-                                  data + len);
+namespace {
+typedef std::pair<internal_avro::NodePtr, internal_avro::NodePtr> NodePair;
+
+internal_avro::NodePtr resolve(const internal_avro::NodePtr &n) {
+  if (n->type() == internal_avro::AVRO_SYMBOLIC) {
+    return static_cast<const internal_avro::NodeSymbolic &>(*n).getNode();
+  } else {
+    return n;
   }
 }
 
-BufferConstHandle try_convert(BufferConstHandle buffer, std::string message) {
-  std::shared_ptr<internal_avro::InputStream> stream =
-      internal_avro::memoryInputStream(buffer.get_uint8_t().first,
-                                       buffer.get_uint8_t().second);
+// Find the branch of a reader union that a writer node would resolve to
+internal_avro::NodePtr find_union_branch(const internal_avro::NodePtr &writer,
+                                         const internal_avro::NodePtr &reader) {
+  for (size_t i = 0; i < reader->leaves(); ++i) {
+    internal_avro::NodePtr r = resolve(reader->leafAt(i));
+    if (r->type() == writer->type() &&
+        (!r->hasName() || r->name() == writer->name())) {
+      return r;
+    }
+  }
+  return internal_avro::NodePtr();
+}
 
+void check_nodes(const internal_avro::NodePtr &w,
+                 const internal_avro::NodePtr &r, std::set<NodePair> &seen) {
+  internal_avro::NodePtr writer = resolve(w), reader = resolve(r);
+  if (!seen.insert(NodePair(writer, reader)).second) return;
+  if (writer->type() == internal_avro::AVRO_UNION) {
+    for (size_t i = 0; i < writer->leaves(); ++i) {
+      check_nodes(writer->leafAt(i), reader, seen);
+    }
+  } else if (reader->type() == internal_avro::AVRO_UNION) {
+    internal_avro::NodePtr branch = find_union_branch(writer, reader);
+    if (branch) check_nodes(writer, branch, seen);
+  } else if (writer->type() == reader->type()) {
+    switch (writer->type()) {
+      case internal_avro::AVRO_RECORD:
+        for (size_t i = 0; i < reader->leaves(); ++i) {
+          size_t wi;
+          if (!writer->nameIndex(reader->nameAt(i), wi)) {
+            RMF_THROW(Message("Field " + reader->nameAt(i) + " of record " +
+                              reader->name().fullname() +
+                              " is missing from the data"),
+                      IOException);
+          }
+          check_nodes(writer->leafAt(wi), reader->leafAt(i), seen);
+        }
+        break;
+      case internal_avro::AVRO_ARRAY:
+        check_nodes(writer->leafAt(0), reader->leafAt(0), seen);
+        break;
+      case internal_avro::AVRO_MAP:
+        check_nodes(writer->leafAt(1), reader->leafAt(1), seen);
+        break;
+      default:
+        break;
+    }
+  }
+}
+}  // namespace
+
+void check_schema_compatible(const internal_avro::ValidSchema &writer,
+                             const internal_avro::ValidSchema &reader) {
+  std::set<NodePair> seen;
+  check_nodes(writer.root(), reader.root(), seen);
+}
+
+void flush_buffer(internal_avro::DataFileWriterBase &writer,
+                  const internal_avro::OutputStream &stream,
+                  BufferHandle buffer) {
+  RMF_INFO("Flushing to buffer");
+  // avoid rewriting later
+  writer.flush();
+  std::shared_ptr<std::vector<uint8_t> > data = internal_avro::snapshot(stream);
+  buffer.access_buffer().assign(data->begin(), data->end());
+}
+
+BufferConstHandle try_convert(BufferConstHandle buffer, std::string message) {
   std::shared_ptr<internal_avro::DataFileReader<BackwardsFrame> > reader;
   try {
-    reader = std::make_shared<internal_avro::DataFileReader<BackwardsFrame> >(
-        stream, valid_backwards_schema);
+    reader = make_checked_reader<BackwardsFrame>(
+        std::unique_ptr<internal_avro::DataFileReaderBase>(
+            new internal_avro::DataFileReaderBase(
+                get_buffer_input_stream(buffer))),
+        valid_backwards_schema);
   }
   catch (const std::exception &e) {
     RMF_THROW(Message(message + " and " + e.what()), IOException);
   }
 
-  std::shared_ptr<internal_avro::OutputStream> out_stream =
+  std::unique_ptr<internal_avro::OutputStream> out_stream =
       internal_avro::memoryOutputStream();
-  std::shared_ptr<internal_avro::DataFileWriterBase> writer =
-      std::make_shared<internal_avro::DataFileWriterBase>(
-          out_stream, internal_avro::compileJsonSchemaFromString(
-                          RMF::data_avro::frame_json),
-          16 * 1024, internal_avro::DEFLATE_CODEC);
+  // Owned by writer
+  const internal_avro::OutputStream *out_stream_ptr = out_stream.get();
+  internal_avro::DataFileWriterBase writer(
+      std::move(out_stream),
+      internal_avro::compileJsonSchemaFromString(RMF::data_avro::frame_json),
+      16 * 1024, internal_avro::DEFLATE_CODEC);
 
   BackwardsFrame bf;
   while (reader->read(bf)) {
@@ -514,12 +578,12 @@ BufferConstHandle try_convert(BufferConstHandle buffer, std::string message) {
     out.data.vector3_data = bf.data.vector3_data;
     out.data.vector4_data = bf.data.vector4_data;
     out.data.vector3s_data = bf.data.vector3s_data;
-    writer->syncIfNeeded();
-    internal_avro::encode(writer->encoder(), out);
-    writer->incr();
+    writer.syncIfNeeded();
+    internal_avro::encode(writer.encoder(), out);
+    writer.incr();
   }
   BufferHandle ret;
-  flush_buffer(writer, out_stream, ret);
+  flush_buffer(writer, *out_stream_ptr, ret);
   return ret;
 }
 }

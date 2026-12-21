@@ -2,7 +2,7 @@
  *  \file internal/mmcif.h
  *  \brief Utility functions for handling mmCIF files.
  *
- *  Copyright 2007-2024 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -15,7 +15,7 @@
 
 IMPATOM_BEGIN_INTERNAL_NAMESPACE
 
-//! Write the atom_site table to an mmCIF file
+//! Write the atom_site table to an mmCIF file.
 class IMPATOMEXPORT AtomSiteDumper {
   std::ofstream &out_file_;
   bool header_written_;
@@ -25,7 +25,7 @@ class IMPATOMEXPORT AtomSiteDumper {
 public:
   AtomSiteDumper(std::ofstream &out_file);
 
-  //! Write a single row in the atom_site loop
+  //! Write a single row in the atom_site loop.
   void write(const algebra::Vector3D &v, const Atom &a, int model_num);
 };
 

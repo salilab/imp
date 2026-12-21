@@ -2,7 +2,7 @@
  *  \file IMP/isd/TALOSRestraint.h
  *  \brief TALOS dihedral restraint between four particles.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -33,21 +33,21 @@ class IMPISDEXPORT TALOSRestraint : public Restraint {
  public:
   //! Create restraint from a list of particles and the data.
   /** \param[in] m the Model
-      \param[in] p list of 4 particles that make the dihedral angle.
-      \param[in] data list of observations for that angle.
-      \param[in] kappa Pointer to the \f$\kappa\f$ concentration particle.
+      \param[in] p list of 4 particles that make the dihedral angle
+      \param[in] data list of observations for that angle
+      \param[in] kappa Pointer to the \f$\kappa\f$ concentration particle
    */
   TALOSRestraint(Model *m, Particles p, Floats data,
                  Particle *kappa);
 
   //! Create restraint from 4 particles and the data.
   /** \param[in] m the Model
-      \param[in] p1 Pointer to first particle in dihedral restraint.
-      \param[in] p2 Pointer to second particle in dihedral restraint.
-      \param[in] p3 Pointer to third particle in dihedral restraint.
-      \param[in] p4 Pointer to fourth particle in dihedral restraint.
-      \param[in] data list of observations for that angle.
-      \param[in] kappa Pointer to the \f$\kappa\f$ concentration particle.
+      \param[in] p1 Pointer to first particle in dihedral restraint
+      \param[in] p2 Pointer to second particle in dihedral restraint
+      \param[in] p3 Pointer to third particle in dihedral restraint
+      \param[in] p4 Pointer to fourth particle in dihedral restraint
+      \param[in] data list of observations for that angle
+      \param[in] kappa Pointer to the \f$\kappa\f$ concentration particle
    */
   TALOSRestraint(Model *m, Particle *p1, Particle *p2,
                  Particle *p3, Particle *p4, Floats data,
@@ -55,31 +55,31 @@ class IMPISDEXPORT TALOSRestraint : public Restraint {
 
   //! Create restraint from a list of particles and the sufficient statistics.
   /** \param[in] m the Model
-      \param[in] p list of 4 particles that make the dihedral angle.
+      \param[in] p list of 4 particles that make the dihedral angle
       \param[in] N Number of observations
       \param[in] R0 component on the x axis
-      \param[in] chiexp average observed angle.
-      \param[in] kappa Pointer to the \f$\kappa\f$ concentration particle.
+      \param[in] chiexp average observed angle
+      \param[in] kappa Pointer to the \f$\kappa\f$ concentration particle
    */
   TALOSRestraint(Model *m, Particles p, unsigned N, double R0,
                  double chiexp, Particle *kappa);
 
   //! Create restraint from 4 particles and the sufficient statistics.
   /** \param[in] m the Model
-      \param[in] p1 Pointer to first particle in dihedral restraint.
-      \param[in] p2 Pointer to second particle in dihedral restraint.
-      \param[in] p3 Pointer to third particle in dihedral restraint.
-      \param[in] p4 Pointer to fourth particle in dihedral restraint.
+      \param[in] p1 Pointer to first particle in dihedral restraint
+      \param[in] p2 Pointer to second particle in dihedral restraint
+      \param[in] p3 Pointer to third particle in dihedral restraint
+      \param[in] p4 Pointer to fourth particle in dihedral restraint
       \param[in] N Number of observations
       \param[in] R0 component on the x axis
-      \param[in] chiexp average observed angle.
-      \param[in] kappa Pointer to the \f$\kappa\f$ concentration particle.
+      \param[in] chiexp average observed angle
+      \param[in] kappa Pointer to the \f$\kappa\f$ concentration particle
    */
   TALOSRestraint(Model *m, Particle *p1, Particle *p2,
                  Particle *p3, Particle *p4, unsigned N,
                  double R0, double chiexp, Particle *kappa);
 
-  //! Call for probability
+  //! Call for probability.
   double get_probability() const { return exp(-unprotected_evaluate(nullptr)); }
 
   double get_R0() const { return mises_->get_R0(); }

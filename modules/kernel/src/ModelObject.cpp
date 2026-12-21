@@ -1,7 +1,8 @@
 /**
- *  \file ModelObject.cpp  \brief Single variable function.
+ *  \file ModelObject.cpp
+ *  \brief Base class for objects in a Model that depend on other objects.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <IMP/ModelObject.h>
@@ -78,8 +79,8 @@ const ScoreStatesTemp &ModelObject::get_required_score_states() const {
 }
 
 void ModelObject::validate_inputs() const {
-  if (!get_has_dependencies()) return;
   IMP_IF_CHECK(USAGE_AND_INTERNAL) {
+    if (!get_has_dependencies()) return;
     ModelObjectsTemp ret = do_get_inputs();
     std::sort(ret.begin(), ret.end());
     ret.erase(std::unique(ret.begin(), ret.end()), ret.end());
@@ -101,8 +102,8 @@ void ModelObject::validate_inputs() const {
 }
 
 void ModelObject::validate_outputs() const {
-  if (!get_has_dependencies()) return;
   IMP_IF_CHECK(USAGE_AND_INTERNAL) {
+    if (!get_has_dependencies()) return;
     IMP_CHECK_OBJECT(this);
     ModelObjectsTemp ret = do_get_outputs();
     std::sort(ret.begin(), ret.end());
@@ -149,7 +150,7 @@ void ModelObject::set_model(Model *m) {
   model_ = m;
 }
 
-///////////////////////////////////////// DEPRECATED
+///////////////////////////////////////// DEPRECATED.
 
 ParticlesTemp get_input_particles(const ModelObjectsTemp &mo) {
   ParticlesTemp ret;

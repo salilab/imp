@@ -2,7 +2,7 @@
  *  \file IMP/gsl/Simplex.h
  *  \brief The simplex algorithm from GSL.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPGSL_SIMPLEX_H
@@ -14,7 +14,7 @@
 
 IMPGSL_BEGIN_NAMESPACE
 
-//! A simplex optimizer taken from GSL
+//! A simplex optimizer taken from GSL.
 /** Simplex works by modifying a simplex in the space of the optimized
     attributes.  The algorithm may not behave well when using score
     states, such as those involved in rigid bodies, which

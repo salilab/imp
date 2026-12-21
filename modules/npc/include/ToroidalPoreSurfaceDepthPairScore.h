@@ -1,9 +1,9 @@
 /**
  *  \file IMP/npc/ToroidalPoreSurfaceDepthPairScore.h
- *  \brief a go-like score for a slab with a toroidal pore
+ *  \brief Repulsion between a particle and a toroidal membrane.
  *
 
- *  Copyright 2007-2018 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -21,7 +21,7 @@
 
 IMPNPC_BEGIN_NAMESPACE
 
-//! apply repulsive force to the distance between a particle and the normal to toroidal membrane
+//! apply repulsive force to the distance between a particle and the normal to toroidal membrane.
 /** The source code is as follows:
  * \include ToroidalPoreSurfaceDepthPairScore.h
  * \include ToroidalPoreSurfaceDepthPairScore.cpp

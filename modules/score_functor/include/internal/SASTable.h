@@ -1,9 +1,9 @@
 /**
  * \file SASTable.h
- * \brief Storage of Solvent Accessibility Statistical potential
+ * \brief Storage of Solvent Accessibility Statistical potential.
  *
  * \authors Dina Schneidman
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

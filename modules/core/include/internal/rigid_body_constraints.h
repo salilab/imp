@@ -1,6 +1,6 @@
 /**
  *  \file rigid_body_constraints.h
- *  \brief Constraints to keep rigid bodies rigid
+ *  \brief Constraints to keep rigid bodies rigid.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
@@ -39,7 +39,7 @@ class NullSDM : public SingletonModifier {
 
 inline void NullSDM::apply_index(Model *, ParticleIndex) const {}
 
-/** \brief Update global coordinates of all members of a given rigid body
+/** \brief Update global coordinates of all members of a given rigid body.
 
     It is rarely necessary to use this modifier explicitly; one is
     automatically added for every rigid body that is created.
@@ -58,7 +58,7 @@ class IMPCOREEXPORT _UpdateRigidBodyMembers : public SingletonModifier {
   IMP_OBJECT_METHODS(_UpdateRigidBodyMembers);
 };
 
-//! Accumulate the derivatives from the refined particles in the rigid body
+//! Accumulate the derivatives from the refined particles in the rigid body.
 /** It is rarely necessary to use this modifier explicitly; one is
     automatically added for every rigid body that is created.
     It is applied after evaluate to map derivatives from the body's rigid
@@ -106,7 +106,7 @@ class IMPCOREEXPORT _RigidBodyNormalizeConstraint
 #else
           : public IMP::internal::ContainerConstraint<
                _NormalizeRotation, NullSDM,
-               IMP::internal::StaticListContainer<SingletonContainer> >
+               IMP::internal::StaticListContainer<SingletonContainer>>
 #endif
 {
   friend class cereal::access;
@@ -114,7 +114,7 @@ class IMPCOREEXPORT _RigidBodyNormalizeConstraint
     ar(cereal::base_class<
           IMP::internal::ContainerConstraint<
             _NormalizeRotation, NullSDM,
-            IMP::internal::StaticListContainer<SingletonContainer> > >(this));
+            IMP::internal::StaticListContainer<SingletonContainer>>>(this));
   }
   IMP_OBJECT_SERIALIZE_DECL(_RigidBodyNormalizeConstraint);
 public:
@@ -124,7 +124,7 @@ public:
        IMP::internal::StaticListContainer<SingletonContainer> *c,
        std::string name, bool can_skip=false)
  : IMP::internal::ContainerConstraint<_NormalizeRotation, NullSDM,
-            IMP::internal::StaticListContainer<SingletonContainer> >(
+            IMP::internal::StaticListContainer<SingletonContainer>>(
                             before, after, c, name, can_skip) {}
 #endif
 
@@ -139,7 +139,9 @@ public:
   IMP_OBJECT_METHODS(_RigidBodyNormalizeConstraint);
 };
 
-/* Make a simple subclass rather than using
+/** Set global coordinates from internal coordinates of a single rigid body.
+
+   We make a simple subclass rather than using
    IMP::internal::create_tuple_constraint(), so that we can serialize it */
 class IMPCOREEXPORT _RigidBodyPositionConstraint
 #ifdef SWIG
@@ -153,7 +155,7 @@ class IMPCOREEXPORT _RigidBodyPositionConstraint
   template<class Archive> void serialize(Archive &ar) {
     ar(cereal::base_class<
                     IMP::internal::TupleConstraint<_UpdateRigidBodyMembers,
-                                      _AccumulateRigidBodyDerivatives> >(this));
+                                      _AccumulateRigidBodyDerivatives>>(this));
   }
   IMP_OBJECT_SERIALIZE_DECL(_RigidBodyPositionConstraint);
 

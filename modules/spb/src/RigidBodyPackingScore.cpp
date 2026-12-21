@@ -1,8 +1,8 @@
 /**
  *  \file RigidBodyPackingScore.cpp
- *  \brief A Score on the crossing angle between two rigid bodies
+ *  \brief A Score on the crossing angle between two rigid bodies.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <IMP/algebra/ReferenceFrame3D.h>

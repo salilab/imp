@@ -1,8 +1,8 @@
 /**
  *  \file IMP/spb/pt_stuff.h
- *  \brief Useful stuff for parallel tempering
+ *  \brief Useful stuff for parallel tempering.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

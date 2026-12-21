@@ -2,8 +2,7 @@
 
 """
 Set up the things so doyxgen can be run:
-- wrap the README.mds into .dox files
-- generate the doxyfiles
+- make output directories
 
 No repository directories are changed.
 """
@@ -13,20 +12,15 @@ import os.path
 import tools
 from argparse import ArgumentParser
 
-# link all the dox files and other documentation related files from the
-# source tree into the build tree
 
-
-def link_dox(source):
+def make_doc_dirs():
     for subdir in ("ref", "manual"):
         target = os.path.join("doxygen", subdir)
         tools.mkdir(target)
-    tools.link_dir(os.path.join(source, "doc", "ref"),
-                   os.path.join("doc", "ref"),
-                   match=["*.png", "*.pdf", "*.gif"], clean=False)
-    tools.link_dir(os.path.join(source, "doc", "manual", "images"),
-                   os.path.join("doc", "manual"),
-                   match=["*.png", "*.pdf", "*.gif"], clean=False)
+        # Make output directory, and remove any links to images made by older
+        # versions of this script (doxygen now copies images here itself, and
+        # won't overwrite a link)
+        tools.mkdir(os.path.join("doc", subdir))
 
 
 parser = ArgumentParser()
@@ -35,9 +29,9 @@ parser.add_argument("-s", "--source", dest="source",
 
 
 def main():
-    args = parser.parse_args()
+    parser.parse_args()
 
-    link_dox(args.source)
+    make_doc_dirs()
 
 
 if __name__ == '__main__':

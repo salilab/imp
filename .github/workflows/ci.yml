@@ -6,6 +6,7 @@ jobs:
     name: "Python ${{ matrix.python-version }} / ${{ matrix.os }} / ${{ matrix.show_build }}"
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         include:
         - os: ubuntu-24.04
@@ -14,10 +15,13 @@ jobs:
           linkflags: "--coverage"
           cgaldir: "/usr/lib/x86_64-linux-gnu/cmake/CGAL/"
           skiptests: "expensive|medium|IMP\\.modeller\\-"
-          # Newer versions of jax need numpy 2 (Ubuntu 24.04 has numpy 1)
-          pip_extra_packages: jax==0.7.1
+          # Keep Ubuntu's numpy (numpy 1)
+          # tensorflow 2.22 crashes with numpy 1, despite claiming to support it
+          pip_extra_packages: jax==0.7.1 "tensorflow<2.22" tensorflow-probability[tf] scikit-learn "numpy<2"
+          qtver: 5
           show_build: Release
           cmake_build: Release
+          ccache_size: 500M
           max_checks: USAGE
           max_log: VERBOSE
         - os: ubuntu-24.04
@@ -26,39 +30,44 @@ jobs:
           linkflags: "--coverage"
           cgaldir: "/usr/lib/x86_64-linux-gnu/cmake/CGAL/"
           skiptests: "expensive|medium|IMP\\.modeller\\-"
+          qtver: 5
           show_build: Debug
           cmake_build: Debug
+          ccache_size: 2G
           max_checks: INTERNAL
           max_log: VERBOSE
-        - os: ubuntu-24.04
-          python-version: "3.12"
+        - os: ubuntu-26.04
+          python-version: "3.14"
           cxxflags: "--coverage"
           linkflags: "--coverage"
           cgaldir: "/usr/lib/x86_64-linux-gnu/cmake/CGAL/"
           skiptests: "expensive|medium|IMP\\.modeller\\-"
+          qtver: 6
           show_build: Fast
           cmake_build: Release
+          ccache_size: 500M
           max_checks: NONE
           max_log: NONE
         - os: macos-latest
-          python-version: "3.14"
+          python-version: "3.15"
           cxxflags: "-std=c++17 --coverage"
           linkflags: "--coverage"
           cgaldir: "/opt/homebrew/lib/cmake/CGAL/"
           skiptests: "expensive|medium|IMP\\.modeller\\-|IMP\\.parallel\\-test_tasks|IMP\\.parallel\\-test_startup"
           show_build: Release
           cmake_build: Release
+          ccache_size: 500M
           max_checks: USAGE
           max_log: VERBOSE
     steps:
       - uses: actions/checkout@v7
       - name: Install dependencies (Linux)
-        if: matrix.os == 'ubuntu-22.04' || matrix.os == 'ubuntu-24.04'
+        if: matrix.os == 'ubuntu-26.04' || matrix.os == 'ubuntu-24.04'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -qq libboost-all-dev swig libhdf5-dev libeigen3-dev \
-            cmake libcgal-dev libcgal-qt5-dev libcereal-dev \
-            libfftw3-dev libopencv-dev libgsl-dev libann-dev \
+            cmake libcgal-dev libcgal-qt${{ matrix.qtver }}-dev libcereal-dev \
+            libfftw3-dev libtiff-dev libjpeg-dev libgsl-dev libann-dev \
             libprotobuf-dev protobuf-compiler \
             libopenmpi-dev python3-dev python3-numpy python3-protobuf \
             python3-nose python3-pip python3-biopython
@@ -71,12 +80,14 @@ jobs:
       - name: Install dependencies (Mac)
         if: matrix.os == 'macos-latest'
         run: |
-          brew install swig boost cereal cgal opencv gsl fftw eigen hdf5 protobuf
+          brew install swig boost cereal cgal libtiff jpeg-turbo gsl fftw eigen hdf5 protobuf
           pip install codecov numpy
       - name: Set up ccache
         uses: hendrikmuhs/ccache-action@v1.2
         with:
           create-symlink: true
+          key: ${{ matrix.os }}-${{ matrix.show_build }}
+          max-size: ${{ matrix.ccache_size }}
       - name: Set up git
         run: ./setup_git.py
       - name: Build IMP

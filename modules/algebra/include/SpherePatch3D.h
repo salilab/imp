@@ -19,13 +19,13 @@ IMPALGEBRA_BEGIN_NAMESPACE
 class IMPALGEBRAEXPORT SpherePatch3D : public GeometricPrimitiveD<3> {
  public:
   SpherePatch3D() {}
-  //! Constructor
+  //! Constructor.
   /**
       \param[in] sph            the sphere to cut a patch from
       \param[in] crossing_plane the plane that crosses the sphere
   */
   SpherePatch3D(const Sphere3D &sph, const Plane3D &crossing_plane);
-  //! Return true if the point is contained in the patch
+  //! Return true if the point is contained in the patch.
   /** Note that the point must be on the sphere (this is not necessarily
       checked).
    */
@@ -36,7 +36,7 @@ class IMPALGEBRAEXPORT SpherePatch3D : public GeometricPrimitiveD<3> {
     sph_.show(out);
     crossing_plane_.show(out);
   });
-  //! Get a point which is on the boundary of the patch
+  //! Get a point which is on the boundary of the patch.
   Vector3D get_boundary_point() const;
 
  private:

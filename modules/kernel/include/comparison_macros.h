@@ -1,8 +1,8 @@
 /**
  *  \file IMP/comparison_macros.h
- *  \brief Helper macros for implementing comparisons of \imp objects
+ *  \brief Helper macros for implementing comparisons of \imp objects.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -20,26 +20,26 @@
     @{
 */
 
-//! Implement comparison in a class using a compare function
+//! Implement comparison in a class using a compare function.
 /** The compare function should take a const Name & and return -1, 0, 1 as
     appropriate.
 */
 #define IMP_COMPARISONS(Name)
 
-//! Implement comparison in a class using field as the variable to compare
+//! Implement comparison in a class using field as the variable to compare.
 /** \param[in] Name the name of the class
     \param[in] field the first field to compare on
  */
 #define IMP_COMPARISONS_1(Name, field)
 
-//! Implement comparison in a class using field as the variable to compare
+//! Implement comparison in a class using field as the variable to compare.
 /** \param[in] Name the name of the class
     \param[in] f0 the first field to compare on
     \param[in] f1 the second field to compare on
  */
 #define IMP_COMPARISONS_2(Name, f0, f1)
 
-//! Implement comparison in a class using field as the variable to compare
+//! Implement comparison in a class using field as the variable to compare.
 /** \param[in] Name the name of the class
     \param[in] f0 the first field to compare on
     \param[in] f1 the second field to compare on
@@ -49,7 +49,6 @@
 /** @} */
 #elif defined(SWIG)
 #define IMP_SWIG_COMPARISONS(Name)  \
-  int __cmp__(const Name& o) const; \
   bool __eq__(const Name& o) const; \
   bool __ne__(const Name& o) const; \
   bool __lt__(const Name& o) const; \
@@ -75,7 +74,6 @@
   bool __gt__(const Name& o) const { return operator>(o); }         \
   bool __ge__(const Name& o) const { return operator>=(o); }        \
   bool __le__(const Name& o) const { return operator<=(o); }        \
-  int __cmp__(const Name& o) const { return compare(o); }           \
   IMP_HELPER_MACRO_POP_WARNINGS IMP_REQUIRE_SEMICOLON_CLASS(comparisons)
 
 #define IMP_COMPARISONS(Name)                                              \

@@ -1,7 +1,6 @@
 # general imports
-from numpy import *
-from random import *
-
+from numpy import linalg, array, linspace
+from random import uniform, randint
 
 # imp general
 import IMP
@@ -9,7 +8,8 @@ import IMP.gsl
 import IMP.core
 
 # our project
-from IMP.isd import *
+from IMP.isd import Covariance1DFunction, Scale, Switching
+from IMP.isd import GeneralizedGuinierPorodFunction
 
 # unit testing framework
 import IMP.test
@@ -602,6 +602,7 @@ class Tests(IMP.test.TestCase):
         cg.set_scoring_function(self.sf)
         cg.optimize(100)
         self.assertAlmostEqual(self.A.get_nuisance(), target, delta=1e-1)
+
 
 if __name__ == '__main__':
     IMP.test.main()

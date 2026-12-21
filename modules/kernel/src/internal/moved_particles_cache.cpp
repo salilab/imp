@@ -1,9 +1,9 @@
 /**
  *  \file internal/moved_particles_cache.cpp
- *  \brief Cache ModelObjects that change when a Particle moves
+ *  \brief Cache ModelObjects that change when a Particle moves.
 
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <IMP/internal/moved_particles_cache.h>
@@ -12,7 +12,7 @@
 
 IMPKERNEL_BEGIN_INTERNAL_NAMESPACE
 
-//! Cache Restraints that change when a Particle moves
+//! Cache Restraints that change when a Particle moves.
 const std::set<Restraint *> &
 MovedParticlesRestraintCache::get_dependent_restraints(ParticleIndex pi) {
   CacheMap::const_iterator it = cache_.find(pi);

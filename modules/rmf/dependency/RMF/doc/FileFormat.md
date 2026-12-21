@@ -97,7 +97,7 @@ per frame per node with the attribute. The methods in RMF::NodeHandle
 to get and set the attributes take an optional frame number.
 
 The library provides decorators to group together and provide easier
-manipulation of standard attributes. Examples include RMF::Particle,
+manipulation of standard attributes. Examples include RMF::decorator::Particle,
 RMF::decorator::Colored, RMF::decorator::Ball etc. See [Decorators](\ref decoratorsattributes) for
 more information.
 
@@ -128,8 +128,8 @@ Each data type has associated typedefs such as
 |--------:|:-----:|--------------------------------------|
 |RMF::Float | `float` | the type used to pass a floating point value |
 |RMF::Floats | std::vector<RMF::Float> | the type used to pass a list of floating point values. It looks like an \c std::vector in \c C++ and a \c list in \c Python |
-|RMF::FloatKey | RMF::ID<RMF::FloatTraits> | a RMF::Key used to identify a floating point value associated with a node in the RMF hierarchy |
-|RMF::FloatsKey | std::vector<RMF::FloatKey> | a RMF::Key used to identify a list of floating points value associated with a node in the RMF hierarchy |
+|RMF::FloatKey | RMF::ID<RMF::FloatTag> | an RMF::ID used to identify a floating point value associated with a node in the RMF hierarchy |
+|RMF::FloatsKey | std::vector<RMF::FloatKey> | an RMF::ID used to identify a list of floating points value associated with a node in the RMF hierarchy |
 |RMF::FloatTraits | RMF::FloatTraits | a traits classes to tell HDF5 how to read and write one or more floating point values |
 |RMF::FloatsTraits | RMF::FloatsTraits | a traits classes to tell HDF5 how to read and write one or more lists of floating point values |
 

@@ -26,13 +26,13 @@ import pickle
 
 
 class _MockMPIValues:
-    """Replace samplers.MPI_values when in test mode"""
+    """Replace samplers.MPI_values when in test mode."""
     def get_percentile(self, name):
         return 0.
 
 
 class _RMFRestraints:
-    """All restraints that are written out to the RMF file"""
+    """All restraints that are written out to the RMF file."""
     def __init__(self, model, user_restraints):
         self._rmf_rs = IMP.pmi.tools.get_restraint_set(model, rmf=True)
         self._user_restraints = user_restraints if user_restraints else []
@@ -60,6 +60,105 @@ class _RMFRestraints:
             return FakePMIWrapper(r)
         else:
             raise IndexError("Out of range")
+
+
+class _StatFile:
+    """All output statistics objects to add to stat files and/or RMFs."""
+    def __init__(self, output_objects, rmf_output_objects):
+        self.objects = self.rmf_objects = None
+        # Don't modify user-provided objects; use a copy instead
+        if output_objects is not None:
+            self.objects = output_objects[:]
+        if rmf_output_objects is not None:
+            self.rmf_objects = rmf_output_objects[:]
+
+    def append(self, obj):
+        if self.objects is not None:
+            self.objects.append(obj)
+        if self.rmf_objects is not None:
+            self.rmf_objects.append(obj)
+
+
+class _RestartInfo:
+    """Parameters for writing restart files."""
+    def __init__(self, frames, restart_dir):
+        self._frames = frames
+        self._restart_dir = restart_dir
+        # Number of the restart; this will be incremented every time we
+        # run _RestartRun.execute_macro()
+        self._number = 0
+
+    def _write_frame(self, rex, frame, myindex, rex_stats):
+        """Possibly write a restart file for the replica exchange run `rex`."""
+        if frame % self._frames != 0:
+            return
+        print(f'--- writing restart file at frame {frame}')
+        d = Path(rex.vars["global_output_directory"]) / self._restart_dir
+        d.mkdir(exist_ok=True)
+        fname = d / f'restart.{myindex}.pck'
+        # Keep a backup of the previous restart
+        if fname.exists():
+            prev = d / f'restart.{myindex}.prev.pck'
+            fname.replace(prev)
+        else:
+            self._write_readme(d / 'README.txt')
+
+        r = _RestartRun(rex, frame, rex_stats)
+        with open(fname, 'wb') as fh:
+            pickle.dump(r, fh)
+
+    def _write_readme(self, fname):
+        with open(fname, 'w') as fh:
+            fh.write("""
+This directory contains files that can be used to restart an interrupted
+simulation. To do so, use the IMP.pmi.macros.restart_replica_exchange function.
+
+Restart files are Python pickles that contain the current configuration of
+the IMP model (e.g. coordinates), the scoring function, and the PMI sampler
+(e.g. Monte Carlo movers and acceptance statistics). Each replica has its own
+internal state and thus its own restart file. Files for the previous restart
+are also kept (with a .prev.pck extension) in case the most recent restart
+is corrupted.
+
+Restart files contain IMP internal state and so will probably not work with
+a different version of IMP, or on a different operating system. As with all
+Python pickles, these files may contain executable Python code and so you
+should not use a restart file from an untrusted source.
+""")
+
+    restarted = property(lambda self: self._number > 0,
+                         doc="True iff this simulation has been restarted")
+
+
+class _RestartRun:
+    """Information about a restarted simulation (usually pickled)."""
+    def __init__(self, rex, frame, rex_stats):
+        # Ensure that IMP::Model is unpickled before the PMI rex macro so that
+        # model IDs are resolved correctly
+        self._pck_info = (rex.model, rex)
+        self._rstate = IMP.random_number_generator.get_state()
+        self._frame = frame
+        self._rex_stats = rex_stats
+
+    def execute_macro(self):
+        """Restart the interrupted replica exchange simulation."""
+        m, rex = self._pck_info
+        IMP.random_number_generator.set_state(self._rstate)
+        rex._restart._number += 1
+        rex._restart_from_frame = self._frame
+        rex._rex_stats = self._rex_stats
+        return rex.execute_macro()
+
+    def get_number_of_replicas(self):
+        rex = self._pck_info[1]
+        return rex.replica_exchange_object.get_number_of_replicas()
+
+
+class _TotalScoreObject:
+    """A simple wrapper object for the total score. It contains a
+       single attribute, `score`."""
+    def __init__(self):
+        self.score = None
 
 
 class ReplicaExchange:
@@ -116,9 +215,9 @@ class ReplicaExchange:
            @param root_hier Top-level (System)hierarchy
            @param monte_carlo_sample_objects Objects for MC sampling, which
                   should generally be a simple list of Mover objects, e.g.
-                  from DegreesOfFreedom.get_movers().
+                  from DegreesOfFreedom.get_movers()
            @param molecular_dynamics_sample_objects Objects for MD sampling,
-                  which should generally be a simple list of particles.
+                  which should generally be a simple list of particles
            @param output_objects A list of structural objects and restraints
                   that will be included in output (ie, statistics "stat"
                   files). Any object that provides a get_output() method
@@ -131,26 +230,26 @@ class ReplicaExchange:
                   based on post-sampling analysis)
            @param simulated_annealing If True, perform simulated annealing
            @param simulated_annealing_minimum_temperature Should generally be
-                  the same as monte_carlo_temperature.
+                  the same as monte_carlo_temperature
            @param simulated_annealing_minimum_temperature_nframes Number of
-                  frames to compute at minimum temperature.
+                  frames to compute at minimum temperature
            @param simulated_annealing_maximum_temperature_nframes Number of
                   frames to compute at
-                  temps > simulated_annealing_maximum_temperature.
+                  temps > simulated_annealing_maximum_temperature
            @param replica_exchange_minimum_temperature Low temp for REX; should
-                  generally be the same as monte_carlo_temperature.
+                  generally be the same as monte_carlo_temperature
            @param replica_exchange_maximum_temperature High temp for REX
            @param replica_exchange_swap Boolean, enable disable temperature
                   swap (Default=True)
            @param num_sample_rounds        Number of rounds of MC/MD per cycle
            @param number_of_best_scoring_models Number of top-scoring PDB/mmCIF
-                  models to keep around for analysis.
+                  models to keep around for analysis
            @param mmcif If True, write best scoring models in mmCIF format;
-                  if False (the default), write in legacy PDB format.
+                  if False (the default), write in legacy PDB format
            @param best_pdb_dir The directory under `global_output_directory`
-                  where best-scoring PDB/mmCIF files are written.
+                  where best-scoring PDB/mmCIF files are written
            @param best_pdb_name_suffix Part of the file name for best-scoring
-                  PDB/mmCIF files.
+                  PDB/mmCIF files
            @param monte_carlo_steps        Number of MC steps per round
            @param self_adaptive     self adaptive scheme for Monte Carlo movers
            @param molecular_dynamics_steps  Number of MD steps per round
@@ -164,30 +263,32 @@ class ReplicaExchange:
                   "50th_score" all replicas whose score is below the 50th
                   percentile
                   "75th_score" all replicas whose score is below the 75th
-                  percentile
+                  percentile.
            @param nframes_write_coordinates How often to write the coordinates
                   of a frame
            @param write_initial_rmf        Write the initial configuration
            @param global_output_directory Folder that will be created to house
-                  output.
+                  output
            @param test_mode Set to True to avoid writing any files, just test
-                  one frame.
+                  one frame
            @param score_moved   If True, attempt to speed up Monte Carlo
                   sampling by caching scoring function terms on particles
-                  that didn't move.
+                  that didn't move
            @param use_nestor   If True, follows the Nested Sampling workflow
                   of the NestOR module and skips writing stat files and
-                  replica stat files.
+                  replica stat files
            @param nestor_restraints   A list of restraints for which
-                  likelihoods are to be computed for use by NestOR module.
+                  likelihoods are to be computed for use by NestOR module
            @param nestor_rmf_fname_prefix   Prefix to be used for storing .rmf3
-                  files generated by NestOR .
+                  files generated by NestOR
            @param use_jax If set to True, sample the scoring function using
                   JAX instead of IMP's internal C++ implementation (requires
-                  that all PMI restraints used have a JAX implementation).
+                  that all PMI restraints used have a JAX implementation)
         """
         self.model = model
         self.vars = {}
+        self._restart = None
+        self._restart_from_frame = 0
 
         # add check hierarchy is multistate
         if output_objects == []:
@@ -197,14 +298,15 @@ class ReplicaExchange:
         else:
             self.output_objects = output_objects
         self.rmf_output_objects = rmf_output_objects
+        self._total_score_obj = _TotalScoreObject()
         if (isinstance(root_hier, IMP.atom.Hierarchy)
                 and not root_hier.get_parent()):
             if self.output_objects is not None:
                 self.output_objects.append(
-                    IMP.pmi.io.TotalScoreOutput(self.model))
+                    IMP.pmi.io.TotalScoreOutput(self._total_score_obj))
             if self.rmf_output_objects is not None:
                 self.rmf_output_objects.append(
-                    IMP.pmi.io.TotalScoreOutput(self.model))
+                    IMP.pmi.io.TotalScoreOutput(self._total_score_obj))
             self.root_hier = root_hier
             states = IMP.atom.get_by_type(root_hier, IMP.atom.STATE_TYPE)
             self.vars["number_of_states"] = len(states)
@@ -273,6 +375,36 @@ class ReplicaExchange:
         self.vars["use_nestor"] = self.nest = use_nestor
         self.nestor_restraints = nestor_restraints
         self.nestor_rmf_fname = nestor_rmf_fname_prefix
+        if use_jax:
+            # Currently, we don't support PBC, only the unbounded space
+            self._jax_space = self._get_jax_free_space()
+
+    def set_restart(self, frames, restart_dir="restart"):
+        """Enable a simulation to be restarted if it is interrupted.
+
+           If enabled, restart files containing a complete description of
+           the IMP system are written periodically during the simulation,
+           one per replica. If the simulation is interrupted, it can be
+           restarted using the restart_replica_exchange function, which
+           reads these files. Files for the previous restart are also kept
+           (with a .prev.pck extension) in case the most recent restart
+           is corrupted.
+
+           Restart files contain IMP internal state and so will probably
+           not work with a different version of IMP, or on a different
+           operating system. As with all Python pickles, these files may
+           contain executable Python code and so you should not use a
+           restart file from an untrusted source.
+
+           @param frames How often a restart file should be written
+                  (number of frames), or zero to not write restart files
+           @param restart_dir The directory under `global_output_directory`
+                  where restart files are written
+        """
+        if frames == 0:
+            self._restart = None
+        else:
+            self._restart = _RestartInfo(frames, restart_dir)
 
     def add_geometries(self, geometries):
         if self.vars["geometries"] is None:
@@ -286,6 +418,8 @@ class ReplicaExchange:
         print("--- it stores the best scoring pdb models in pdbs/")
         print("--- the stat.*.out and rmfs/*.rmf3 are saved only at the "
               "lowest temperature")
+        if self._restart and self._restart.restarted:
+            print("--- this is a restart of a failed simulation")
         print("--- variables:")
         for k, v in sorted(self.vars.items(), key=itemgetter(0)):
             print("------", k.ljust(30), v)
@@ -294,7 +428,7 @@ class ReplicaExchange:
         return self.replica_exchange_object
 
     def _add_provenance(self, sampler_md, sampler_mc):
-        """Record details about the sampling in the IMP Hierarchies"""
+        """Record details about the sampling in the IMP Hierarchies."""
         iterations = 0
         if sampler_md:
             method = "Molecular Dynamics"
@@ -320,7 +454,8 @@ class ReplicaExchange:
         sampler_mc = IMP.pmi.samplers.MonteCarlo(
             self.model, self.monte_carlo_sample_objects,
             self.vars["monte_carlo_temperature"],
-            score_moved=self.score_moved)
+            score_moved=self.score_moved,
+            start_frame=self._restart_from_frame)
         if self.use_jax:
             sampler_mc.set_use_jax(self.vars["monte_carlo_steps"])
         if self.vars["simulated_annealing"]:
@@ -334,17 +469,14 @@ class ReplicaExchange:
         if self.vars["self_adaptive"]:
             sampler_mc.set_self_adaptive(
                 isselfadaptive=self.vars["self_adaptive"])
-        if self.output_objects is not None:
-            self.output_objects.append(sampler_mc)
-        if self.rmf_output_objects is not None:
-            self.rmf_output_objects.append(sampler_mc)
         return sampler_mc
 
     def _setup_md_sampler(self):
         sampler_md = IMP.pmi.samplers.MolecularDynamics(
             self.model, self.molecular_dynamics_sample_objects,
             self.vars["monte_carlo_temperature"],
-            maximum_time_step=self.molecular_dynamics_max_time_step)
+            maximum_time_step=self.molecular_dynamics_max_time_step,
+            start_frame=self._restart_from_frame)
         if self.use_jax:
             sampler_md.set_use_jax(self.vars["molecular_dynamics_steps"])
         if self.vars["simulated_annealing"]:
@@ -355,17 +487,24 @@ class ReplicaExchange:
             nfmax = self.vars[
                 "simulated_annealing_maximum_temperature_nframes"]
             sampler_md.set_simulated_annealing(tmin, tmax, nfmin, nfmax)
-        if self.output_objects is not None:
-            self.output_objects.append(sampler_md)
-        if self.rmf_output_objects is not None:
-            self.rmf_output_objects.append(sampler_md)
         return sampler_md
 
-    def _get_jax_model(self, sampler_mc):
+    def _get_jax_free_space(self):
+        # Currently, only the default unbounded space is supported
+        import IMP.jax
+        return IMP.jax.FreeSpace
+
+    def _get_jax_data(self, sampler_mc):
         if self.use_jax:
-            return sampler_mc.get_jax_model()
+            return IMP.pmi.tools._JAXData(
+                model=sampler_mc.get_jax_model(),
+                space=self._jax_space)
 
     def execute_macro(self):
+        # Are we restarting a failed simulation?
+        restarted = self._restart.restarted if self._restart else False
+
+        stat_file = _StatFile(self.output_objects, self.rmf_output_objects)
         temp_index_factor = 100000.0
         samplers = []
         sampler_mc = None
@@ -373,11 +512,13 @@ class ReplicaExchange:
         if self.monte_carlo_sample_objects is not None:
             print("Setting up MonteCarlo")
             sampler_mc = self._setup_mc_sampler()
+            stat_file.append(sampler_mc)
             samplers.append(sampler_mc)
 
         if self.molecular_dynamics_sample_objects is not None:
             print("Setting up MolecularDynamics")
             sampler_md = self._setup_md_sampler()
+            stat_file.append(sampler_md)
             samplers.append(sampler_md)
 
 # -------------------------------------------------------------------------
@@ -388,12 +529,13 @@ class ReplicaExchange:
             self.vars["replica_exchange_maximum_temperature"], samplers,
             replica_exchange_object=self.replica_exchange_object)
         self.replica_exchange_object = rex.rem
+        if restarted:
+            # Restore replica exchange stats from restart
+            rex.stats = self._rex_stats
+            del self._rex_stats
 
         myindex = rex.get_my_index()
-        if self.output_objects is not None:
-            self.output_objects.append(rex)
-        if self.rmf_output_objects is not None:
-            self.rmf_output_objects.append(rex)
+        stat_file.append(rex)
         # must reset the minimum temperature due to the
         # different binary length of rem.get_my_parameter double and python
         # float
@@ -421,11 +563,7 @@ class ReplicaExchange:
 
 # -------------------------------------------------------------------------
 
-        sw = IMP.pmi.tools.Stopwatch()
-        if self.output_objects is not None:
-            self.output_objects.append(sw)
-        if self.rmf_output_objects is not None:
-            self.rmf_output_objects.append(sw)
+        stat_file.append(IMP.pmi.tools.Stopwatch())
 
         output = IMP.pmi.output.Output(atomistic=self.vars["atomistic"])
 
@@ -440,15 +578,23 @@ class ReplicaExchange:
             self.model.update()
 
         if not self.test_mode and not self.nest:
-            if self.output_objects is not None:
+            if stat_file.objects is not None:
                 output.init_stat2(low_temp_stat_file,
-                                  self.output_objects,
+                                  stat_file.objects,
                                   extralabels=["rmf_file", "rmf_frame_index"],
-                                  jax_model=self._get_jax_model(sampler_mc))
+                                  jax_data=self._get_jax_data(sampler_mc),
+                                  append=restarted)
+                # todo: also truncate outputs from MD?
+                if restarted and sampler_mc:
+                    nline = output._count_stat2_nframe(
+                        low_temp_stat_file, 'MonteCarlo_Nframe',
+                        self._restart_from_frame)
+                    if nline is not None:
+                        output._truncate_stat2_nline(low_temp_stat_file, nline)
         else:
             print("Stat file writing is disabled")
 
-        if self.rmf_output_objects is not None and not self.nest:
+        if stat_file.rmf_objects is not None and not self.nest:
             print("Stat info being written in the rmf file")
 
         if not self.test_mode and not self.nest:
@@ -459,7 +605,11 @@ class ReplicaExchange:
             if not self.test_mode:
                 output.init_stat2(replica_stat_file, [rex],
                                   extralabels=["score"],
-                                  jax_model=self._get_jax_model(sampler_mc))
+                                  jax_data=self._get_jax_data(sampler_mc),
+                                  append=restarted)
+                if restarted:
+                    output._truncate_stat2_nline(
+                        replica_stat_file, self._restart_from_frame)
 
             print("Setting up best pdb files")
             if not self.is_multi_state:
@@ -502,12 +652,12 @@ class ReplicaExchange:
         else:
             output_hierarchies = [self.root_hier]
 
-        if not self.test_mode and not self.nest:
+        if not self.test_mode and not self.nest and not restarted:
             print("Setting up and writing initial rmf coordinate file")
             init_suffix = globaldir + self.vars["initial_rmf_name_suffix"]
             output.init_rmf(init_suffix + "." + str(myindex) + ".rmf3",
                             output_hierarchies,
-                            listofobjects=self.rmf_output_objects)
+                            listofobjects=stat_file.rmf_objects)
             if self._rmf_restraints:
                 output.add_restraints_to_rmf(
                     init_suffix + "." + str(myindex) + ".rmf3",
@@ -524,10 +674,13 @@ class ReplicaExchange:
 
         if not self.test_mode and not self.nest:
             print("Setting up production rmf files")
-            rmfname = rmf_dir + "/" + str(myindex) + ".rmf3"
+            if restarted:
+                rmfname = f"{rmf_dir}/{myindex}.rs{self._restart._number}.rmf3"
+            else:
+                rmfname = rmf_dir + "/" + str(myindex) + ".rmf3"
             output.init_rmf(rmfname, output_hierarchies,
                             geometries=self.vars["geometries"],
-                            listofobjects=self.rmf_output_objects)
+                            listofobjects=stat_file.rmf_objects)
 
             if self._rmf_restraints:
                 output.add_restraints_to_rmf(rmfname, self._rmf_restraints)
@@ -539,7 +692,7 @@ class ReplicaExchange:
 
             output.init_rmf(nestor_rmf_fname, output_hierarchies,
                             geometries=self.vars["geometries"],
-                            listofobjects=self.rmf_output_objects)
+                            listofobjects=stat_file.rmf_objects)
 
         ntimes_at_low_temp = 0
 
@@ -551,7 +704,9 @@ class ReplicaExchange:
             nframes = 1
 
         sampled_likelihoods = []
-        for i in range(nframes):
+        for i in range(self._restart_from_frame, nframes):
+            if self._restart and i != self._restart_from_frame:
+                self._restart._write_frame(self, i, myindex, rex.stats)
             if self.test_mode:
                 score = 0.
             else:
@@ -576,6 +731,8 @@ class ReplicaExchange:
                 mpivs.set_value("score", score)
             if not self.nest:
                 output.set_output_entry("score", score)
+            # Pass score to TotalScore stat file entry
+            self._total_score_obj.score = score
 
             my_temp_index = int(rex.get_my_temp() * temp_index_factor)
 
@@ -620,16 +777,16 @@ class ReplicaExchange:
                     else:
                         output.set_output_entry("rmf_file", rmfname)
                         output.set_output_entry("rmf_frame_index", '-1')
-                    if self.output_objects is not None:
+                    if stat_file.objects is not None:
                         output.write_stat2(
                             low_temp_stat_file,
-                            jax_model=self._get_jax_model(sampler_mc))
+                            jax_data=self._get_jax_data(sampler_mc))
                 ntimes_at_low_temp += 1
 
             if not self.test_mode and not self.nest:
                 output.write_stat2(
                     replica_stat_file,
-                    jax_model=self._get_jax_model(sampler_mc))
+                    jax_data=self._get_jax_data(sampler_mc))
             if self.vars["replica_exchange_swap"]:
                 rex.swap_temp(i, score)
 
@@ -647,6 +804,37 @@ class ReplicaExchange:
         if not self.test_mode and not self.nest:
             print("closing production rmf files")
             output.close_rmf(rmfname)
+
+
+def restart_replica_exchange(restart_dir, prev=False):
+    """Continue a failed ReplicaExchange sampling run.
+
+       @see ReplicaExchange.set_restart
+
+       @param restart_dir The directory containing the restart file(s)
+       @param prev If True, use the previous restart
+              (e.g. `restart.0.prev.pck`) rather than the most recent
+              restart (e.g. `restart.0.pck`)
+    """
+    # Make sure that we are running MPI with the same number of replicas
+    # as the original run
+    try:
+        import IMP.mpi
+        r = IMP.mpi.ReplicaExchange()
+        nproc, myindex = r.get_number_of_replicas(), r.get_my_index()
+    except ImportError:
+        # Not running with MPI; assume just one replica
+        nproc, myindex = 1, 0
+
+    ext = 'prev.pck' if prev else 'pck'
+    with open(f'{restart_dir}/restart.{myindex}.{ext}', 'rb') as fh:
+        mc = pickle.load(fh)
+    old_nproc = mc.get_number_of_replicas()
+    if old_nproc != nproc:
+        raise ValueError(
+            f"Mismatch trying to read restart files: the original run used "
+            f"{old_nproc} replicas and this run has {nproc}")
+    return mc.execute_macro()
 
 
 class BuildSystem:
@@ -681,7 +869,7 @@ class BuildSystem:
     def __init__(self, model, sequence_connectivity_scale=4.0,
                  force_create_gmm_files=False, resolutions=[1, 10],
                  name='System'):
-        """Constructor
+        """Constructor.
         @param model An IMP Model
         @param sequence_connectivity_scale For scaling the connectivity
                restraint
@@ -690,7 +878,7 @@ class BuildSystem:
                   files don't exist. If number of Gaussians is zero, won't
                   do anything.
         @param resolutions The resolutions to build for structured regions
-        @param name The name of the top-level hierarchy node.
+        @param name The name of the top-level hierarchy node
         """
         self.model = model
         self.system = IMP.pmi.topology.System(self.model, name=name)
@@ -875,7 +1063,7 @@ class BuildSystem:
 
     def execute_macro(self, max_rb_trans=4.0, max_rb_rot=0.04,
                       max_bead_trans=4.0, max_srb_trans=4.0, max_srb_rot=0.04):
-        """Builds representations and sets up degrees of freedom"""
+        """Builds representations and sets up degrees of freedom."""
         print("BuildSystem.execute_macro: building representations")
         self.root_hier = self.system.build()
 
@@ -1012,7 +1200,7 @@ class AnalysisReplicaExchange0:
 
     def add_protocol_output(self, p):
         """Capture details of the modeling protocol.
-           @param p an instance of IMP.pmi.output.ProtocolOutput or a subclass.
+           @param p an instance of IMP.pmi.output.ProtocolOutput or a subclass
         """
         # Assume last state is the one we're interested in
         self._protocol_output.append((p, p._last_state))
@@ -1025,7 +1213,7 @@ class AnalysisReplicaExchange0:
                                 get_every=1,
                                 nframes_trajectory=10000):
         """ Get a trajectory of the modeling run, for generating
-        demonstrative movies
+        demonstrative movies.
 
         @param score_key           The score for ranking models
         @param rmf_file_key        Key pointing to RMF filename
@@ -1067,7 +1255,7 @@ class AnalysisReplicaExchange0:
 
     def _expand_ambiguity(self, prot, d):
         """If using PMI2, expand the dictionary to include copies as
-           ambiguous options
+           ambiguous options.
 
            This also keeps the states separate.
         """
@@ -1131,7 +1319,7 @@ class AnalysisReplicaExchange0:
         Can pass None for copy or state to ignore that field.
         If you don't pass a specific copy number
 
-        @param score_key              The score for ranking models.
+        @param score_key              The score for ranking models
         @param rmf_file_key           Key pointing to RMF filename
         @param rmf_file_frame_key     Key pointing to RMF frame number
         @param state_number           State number to analyze
@@ -1162,7 +1350,7 @@ class AnalysisReplicaExchange0:
         @param get_every                      Extract every nth frame
         @param first_and_last_frames          A tuple with the first and last
                frames to be analyzed. Values are percentages!
-               Default: get all frames
+               Default: get all frames.
         @param density_custom_ranges          For density calculation
                (same format as alignment_components)
         @param write_pdb_with_centered_coordinates
@@ -1659,9 +1847,9 @@ class AnalysisReplicaExchange:
         Construction of the Class.
         @param model IMP.Model()
         @param stat_files list of string. Can be ascii stat files,
-               rmf files names
+               rmf files names.
         @param best_models Integer. Number of best scoring models,
-               if None: all models will be read
+               if None: all models will be read.
         @param score_key Use the provided stat key keyword as the score
                (by default, the total score is used)
         @param alignment boolean (Default=True). Align before computing
@@ -1702,7 +1890,7 @@ class AnalysisReplicaExchange:
 
     def set_rmsd_selection(self, **kwargs):
         """
-        Setup the selection onto which the rmsd is computed
+        Setup the selection onto which the rmsd is computed.
         @param kwargs use IMP.atom.Selection keywords
         """
         self.sel0_rmsd = IMP.atom.Selection(self.stath0, **kwargs)
@@ -1711,14 +1899,14 @@ class AnalysisReplicaExchange:
 
     def set_symmetric(self, molecule_name):
         """
-        Store names of symmetric molecules
+        Store names of symmetric molecules.
         """
         self.symmetric_molecules[molecule_name] = 0
         self.update_seldicts()
 
     def set_alignment_selection(self, **kwargs):
         """
-        Setup the selection onto which the alignment is computed
+        Setup the selection onto which the alignment is computed.
         @param kwargs use IMP.atom.Selection keywords
         """
         self.sel0_alignment = IMP.atom.Selection(self.stath0, **kwargs)
@@ -1747,7 +1935,7 @@ class AnalysisReplicaExchange:
 
     def refine(self, rmsd_cutoff=10):
         """
-        Refine the clusters by merging the ones whose centers are close
+        Refine the clusters by merging the ones whose centers are close.
         @param rmsd_cutoff cutoff distance in Angstorms
         """
         clusters_copy = self.clusters
@@ -1783,7 +1971,7 @@ class AnalysisReplicaExchange:
 
     def get_cluster_data(self, cluster):
         """
-        Return the model data from a cluster
+        Return the model data from a cluster.
         @param cluster IMP.pmi.output.Cluster object
         """
         data = []
@@ -1793,14 +1981,14 @@ class AnalysisReplicaExchange:
 
     def save_data(self, filename='data.pkl'):
         """
-        Save the data for the whole models into a pickle file
+        Save the data for the whole models into a pickle file.
         @param filename string
         """
         self.stath0.save_data(filename)
 
     def set_data(self, data):
         """
-        Set the data from an external IMP.pmi.output.Data
+        Set the data from an external IMP.pmi.output.Data.
         @param data IMP.pmi.output.Data
         """
         self.stath0.data = data
@@ -1808,7 +1996,7 @@ class AnalysisReplicaExchange:
 
     def load_data(self, filename='data.pkl'):
         """
-        Load the data from an external pickled file
+        Load the data from an external pickled file.
         @param filename string
         """
         self.stath0.load_data(filename)
@@ -1833,7 +2021,7 @@ class AnalysisReplicaExchange:
 
     def save_clusters(self, filename='clusters.pkl'):
         """
-        Save the clusters into a pickle file
+        Save the clusters into a pickle file.
         @param filename string
         """
         import pickle
@@ -1842,9 +2030,9 @@ class AnalysisReplicaExchange:
 
     def load_clusters(self, filename='clusters.pkl', append=False):
         """
-        Load the clusters from a pickle file
+        Load the clusters from a pickle file.
         @param filename string
-        @param append bool (Default=False), if True. append the clusters
+        @param append bool (Default=False); if True, append the clusters
                to the ones currently present
         """
         import pickle
@@ -1862,7 +2050,7 @@ class AnalysisReplicaExchange:
 
     def compute_cluster_center(self, cluster):
         """
-        Compute the cluster center for a given cluster
+        Compute the cluster center for a given cluster.
         """
         member_distance = defaultdict(float)
 
@@ -1881,7 +2069,7 @@ class AnalysisReplicaExchange:
     def save_coordinates(self, cluster, rmf_name=None, reference="Absolute",
                          prefix="./"):
         """
-        Save the coordinates of the current cluster a single rmf file
+        Save the coordinates of the current cluster a single rmf file.
         """
         print("saving coordinates", cluster)
         if self.alignment:
@@ -1905,8 +2093,8 @@ class AnalysisReplicaExchange:
 
     def prune_redundant_structures(self, rmsd_cutoff=10):
         """
-        remove structures that are similar
-        append it to a new cluster
+        Remove structures that are similar and
+        append them to a new cluster.
         """
         print("pruning models")
         selected = 0
@@ -1940,7 +2128,7 @@ class AnalysisReplicaExchange:
 
     def precision(self, cluster):
         """
-        Compute the precision of a cluster
+        Compute the precision of a cluster.
         """
         npairs = 0
         rmsd = 0.0
@@ -1970,7 +2158,7 @@ class AnalysisReplicaExchange:
     def bipartite_precision(self, cluster1, cluster2, verbose=False):
         """
         Compute the bipartite precision (ie the cross-precision)
-        between two clusters
+        between two clusters.
         """
         npairs = 0
         rmsd = 0.0
@@ -1990,10 +2178,10 @@ class AnalysisReplicaExchange:
     def rmsf(self, cluster, molecule, copy_index=0, state_index=0,
              cluster_ref=None, step=1):
         """
-        Compute the Root mean square fluctuations
-        of a molecule in a cluster
+        Compute the root mean square fluctuations
+        of a molecule in a cluster.
         Returns an IMP.pmi.tools.OrderedDict() where the keys are the
-        residue indexes and the value is the rmsf
+        residue indexes and the value is the rmsf.
         """
         rmsf = IMP.pmi.tools.OrderedDict()
 
@@ -2354,7 +2542,7 @@ class AnalysisReplicaExchange:
 
     def update_clusters(self):
         """
-        Update the cluster id numbers
+        Update the cluster id numbers.
         """
         for n, c in enumerate(self.clusters):
             c.cluster_id = n
@@ -2365,7 +2553,7 @@ class AnalysisReplicaExchange:
 
     def update_seldicts(self):
         """
-        Update the seldicts
+        Update the seldicts.
         """
         self.seldict0 = IMP.pmi.tools.get_selections_dictionary(
             self.sel0_rmsd.get_selected_particles())
@@ -2396,7 +2584,7 @@ class AnalysisReplicaExchange:
 
     def aggregate(self, idxs, rmsd_cutoff=10, metric=IMP.atom.get_rmsd):
         '''
-        initial filling of the clusters.
+        Initial filling of the clusters.
         '''
         n0 = idxs.pop()
         print("clustering model "+str(n0))
@@ -2423,7 +2611,7 @@ class AnalysisReplicaExchange:
 
     def merge_aggregates(self, rmsd_cutoff, metric=IMP.atom.get_rmsd):
         """
-        merge the clusters that have close members
+        Merge the clusters that have close members.
 
         @param rmsd_cutoff cutoff distance in Angstorms
         @param metric Function to calculate distance between two Selections
@@ -2454,7 +2642,8 @@ class AnalysisReplicaExchange:
 
     def have_close_members(self, c0, c1, rmsd_cutoff, metric):
         '''
-        returns true if c0 and c1 have members that are closer than rmsd_cutoff
+        Returns true if c0 and c1 have members that are closer than
+        rmsd_cutoff.
         '''
         print("check close members for clusters " + str(c0.cluster_id) +
               " and " + str(c1.cluster_id))
@@ -2469,7 +2658,7 @@ class AnalysisReplicaExchange:
 
     def merge(self, c0, c1):
         '''
-        merge two clusters
+        Merge two clusters.
         '''
         c0 += c1
         c1.members = []
@@ -2477,8 +2666,8 @@ class AnalysisReplicaExchange:
 
     def rmsd_helper(self, sels0, sels1, metric):
         '''
-        a function that returns the permutation best_sel of sels0 that
-        minimizes metric
+        A function that returns the permutation best_sel of sels0 that
+        minimizes metric.
         '''
         best_rmsd2 = float('inf')
         best_sel = None
@@ -2562,7 +2751,7 @@ class AnalysisReplicaExchange:
     def set_reference(self, reference, cluster):
         """
         Fix the reference structure for structural alignment, rmsd and
-        chain assignment
+        chain assignment.
 
         @param reference can be either "Absolute" (cluster center of the
                first cluster) or Relative (cluster center of the current
@@ -2580,8 +2769,8 @@ class AnalysisReplicaExchange:
 
     def apply_molecular_assignments(self, n1):
         """
-        compute the molecular assignments between multiple copies
-        of the same sequence. It changes the Copy index of Molecules
+        Compute the molecular assignments between multiple copies
+        of the same sequence. It changes the Copy index of Molecules.
         """
         _ = self.stath1[n1]
         _, molecular_assignment = self.rmsd()
@@ -2594,7 +2783,7 @@ class AnalysisReplicaExchange:
 
     def undo_apply_molecular_assignments(self, n1):
         """
-        Undo the Copy index assignment
+        Undo the Copy index assignment.
         """
         _ = self.stath1[n1]
         _, molecular_assignment = self.rmsd()

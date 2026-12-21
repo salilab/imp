@@ -1,8 +1,8 @@
 /**
- *  \file IMP/RAII.h    \brief Basic types used by IMP.
- *  \brief Temporarily change something; undo the change when object destroyed
+ *  \file IMP/RAII.h
+ *  \brief Temporarily change something; undo the change when object destroyed.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -15,7 +15,7 @@
 
 IMPKERNEL_BEGIN_NAMESPACE
 
-//! Temporarily change something; undo the change when this object is destroyed
+//! Temporarily change something; undo the change when this object is destroyed.
 /** An RAII class (Resource Acquisition Is Initialization) provides a way of
     temporarily changing something and undoing the change when the RAII object
     is destroyed. Examples include reference counting and changing the log level

@@ -2,7 +2,7 @@
  * \file IMP/atom/CHARMMStereochemistryRestraint.h
  * \brief Class to maintain CHARMM stereochemistry.
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -50,7 +50,7 @@ class IMPATOMEXPORT CHARMMStereochemistryRestraint : public Restraint {
  public:
   CHARMMStereochemistryRestraint(Hierarchy h, CHARMMTopology *topology);
 
-  //! Initialize the restraint and limit to a set of particles
+  //! Initialize the restraint and limit to a set of particles.
   /** Will only create restraints where every particle in the restraint
       is in the provided list.
   */
@@ -59,13 +59,13 @@ class IMPATOMEXPORT CHARMMStereochemistryRestraint : public Restraint {
 
   //! Get a PairFilter that excludes all stereochemical pairs.
   /** \return a StereochemistryPairFilter that excludes all 1-2 (bond),
-              1-3 (angle) and 1-4 (dihedral) pairs.
+              1-3 (angle) and 1-4 (dihedral) pairs
    */
   StereochemistryPairFilter *get_pair_filter();
 
-  //! Get a PairFilter including everything from original topology
+  //! Get a PairFilter including everything from original topology.
   /** \return a StereochemistryPairFilter that excludes all 1-2 (bond),
-              1-3 (angle) and 1-4 (dihedral) pairs before limiting to selection.
+              1-3 (angle) and 1-4 (dihedral) pairs before limiting to selection
    */
   StereochemistryPairFilter *get_full_pair_filter();
 

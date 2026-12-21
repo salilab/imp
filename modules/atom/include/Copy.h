@@ -2,7 +2,7 @@
  *  \file IMP/atom/Copy.h
  *  \brief A decorator for keeping track of copies of a molecule.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -53,7 +53,7 @@ class IMPATOMEXPORT Copy : public Molecule {
 IMP_DECORATORS(Copy, Copies, ParticlesTemp);
 
 //! Walk up the hierarchy to find the current copy index.
-/** \return the copy index, or -1 if there is none.
+/** \return the copy index, or -1 if there is none
  */
 IMPATOMEXPORT int get_copy_index(Hierarchy h);
 

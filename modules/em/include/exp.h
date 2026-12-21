@@ -2,7 +2,7 @@
  *  \file IMP/em/exp.h
  *  \brief An approximation of the exponential function.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -16,7 +16,8 @@
    function" Technical Report IDSIA-07-98
    (Neural Computation 11(4))
    The function returns values within 1-2% deviation of the correct ones in
-   the range (-700,700)
+   the range (-700,700). Smaller inputs (for which the approximation would
+   yield NaN or large negative values) return zero.
 */
 
 #include <IMP/em/em_config.h>
@@ -63,6 +64,9 @@ typedef union {
 #define IMP_EXP_C 60801
 
 inline double EXP(float y) {
+  if (y < -700.f) {
+    return 0.;
+  }
   static _eco eco;
   eco.n.i = (int)(IMP_EXP_A * (y) + (1072693248 - IMP_EXP_C));
   return eco.d;

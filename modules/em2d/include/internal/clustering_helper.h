@@ -1,8 +1,8 @@
 /**
  *  \file clustering_helper.h
- *  \brief Implementation details for clustering algorithms
+ *  \brief Implementation details for clustering algorithms.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

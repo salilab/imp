@@ -2,7 +2,7 @@
  *  \file IMP/core/AngleRestraint.h
  *  \brief Angle restraint between three particles.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -21,7 +21,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Angle restraint between three particles
+//! Angle restraint between three particles.
 /** \see AngleTripletScore
  */
 class IMPCOREEXPORT AngleRestraint : public TripletRestraint {
@@ -35,11 +35,11 @@ class IMPCOREEXPORT AngleRestraint : public TripletRestraint {
 
  public:
   //! Create the angle restraint.
-  /** \param[in] m Model.
-      \param[in] score_func Scoring function for the restraint.
-      \param[in] p1 First particle in angle restraint.
-      \param[in] p2 Second particle in angle restraint.
-      \param[in] p3 Third particle in angle restraint.
+  /** \param[in] m Model
+      \param[in] score_func Scoring function for the restraint
+      \param[in] p1 First particle in angle restraint
+      \param[in] p2 Second particle in angle restraint
+      \param[in] p3 Third particle in angle restraint
    */
   AngleRestraint(Model *m, UnaryFunction* score_func, ParticleIndexAdaptor p1,
                  ParticleIndexAdaptor p2, ParticleIndexAdaptor p3);

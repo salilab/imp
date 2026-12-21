@@ -1,6 +1,6 @@
 /**
  *  \file RMF/FileHandle.h
- *  \brief Declaration for RMF::FileHandle.
+ *  \brief A handle for a writable RMF file.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *
@@ -35,12 +35,12 @@ namespace RMF {
 
 class FileHandle;
 
-//! Pass a list of them
+//! Pass a list of them.
 typedef std::vector<FileHandle> FileHandles;
 
 class BufferHandle;
 
-//! A handle for an RMF file
+//! A handle for an RMF file.
 /** Use this handle to perform operations relevant to the
     whole RMF hierarchy as well as to start traversal of the
     hierarchy.
@@ -128,7 +128,7 @@ class RMFEXPORT FileHandle : public FileConstHandle {
 RMFEXPORT FileHandle create_rmf_file(std::string path);
 
 //! Create an RMF in a buffer.
-/** \param buffer The buffer to place the contents in.
+/** \param buffer the buffer to place the contents in
  */
 RMFEXPORT FileHandle create_rmf_buffer(BufferHandle buffer);
 

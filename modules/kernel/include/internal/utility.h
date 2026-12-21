@@ -1,8 +1,8 @@
 /**
  *  \file internal/utility.h
- *  \brief Various useful utilities
+ *  \brief Various useful utilities.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKERNEL_INTERNAL_UTILITY_H
@@ -44,7 +44,7 @@ struct Counter {
 // Note that older g++ is confused by queue.back().get<2>()
 #define IMP_PRINT_TREE(stream, NodeType, start, num_children, get_child, show) \
   {                                                                            \
-    Vector<boost::tuple<std::string, std::string, NodeType> > queue;     \
+    Vector<boost::tuple<std::string, std::string, NodeType>> queue;     \
     queue.push_back(boost::make_tuple(std::string(), std::string(), start));   \
     do {                                                                       \
       boost::tuple<std::string, std::string, NodeType> &back = queue.back();   \
@@ -101,7 +101,7 @@ struct SFResetBitset {
 
 IMPKERNELEXPORT void show_dg_node(ModelObject *mo, TextOutput to);
 
-//! Transform a C++ ABI ID (from typeid) to C++ source identifier
+//! Transform a C++ ABI ID (from typeid) to C++ source identifier.
 inline std::string demangle_cxx(std::string const &name) {
 #ifdef _MSC_VER
   return name;

@@ -1,6 +1,6 @@
 /**
  *  \file RMF/decorator/bond.h
- *  \brief Helper functions for manipulating RMF files.
+ *  \brief Decorators to represent bonds between nodes.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

@@ -1,8 +1,8 @@
 /**
  *  \file internal/log_stream.h
- *  \brief Various useful utilities for logging
+ *  \brief Various useful utilities for logging.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKERNEL_INTERNAL_LOG_STREAM_H

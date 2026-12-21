@@ -1,9 +1,9 @@
 /**
- *  \file KinematicNode. cpp
- *  \brief functionality for defining nodes on a kinematic chain
+ *  \file KinematicNode.cpp
+ *  \brief functionality for defining nodes on a kinematic chain.
  *  \authors Dina Schneidman, Barak Raveh
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <IMP/kinematics/KinematicForest.h>
@@ -43,7 +43,7 @@ void KinematicNode::do_setup_particle(Model* m,
   }
 }
 
-//! returns the kinematic forest associated with this node
+//! returns the kinematic forest associated with this node.
 KinematicForest* KinematicNode::get_owner() {
   Object* owner_as_obj =
       get_model()->get_attribute(get_owner_key(), get_particle_index());

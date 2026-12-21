@@ -1,8 +1,8 @@
 /**
  *  \file density_analysis.cpp
- *  \brief tools for analyzing density maps
+ *  \brief tools for analyzing density maps.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -21,20 +21,20 @@ namespace {
 typedef boost::adjacency_list<
     boost::vecS, boost::vecS, boost::undirectedS,
     boost::property<boost::vertex_index_t, long>,
-    boost::property<boost::edge_centrality_t, double> > DensityGraph;
+    boost::property<boost::edge_centrality_t, double>> DensityGraph;
 typedef boost::graph_traits<DensityGraph>::vertex_descriptor DGVertex;
 typedef boost::graph_traits<DensityGraph>::edge_descriptor DGEdge;
 
 class DensitySegmentationByCommunities {
  public:
-  //! Constructor
+  //! Constructor.
   /**
      \param[input] dmap the map to segment
      \param[input] dens_t only consider voxels above this threshold
    */
   DensitySegmentationByCommunities(em::DensityMap *dmap, float dens_t)
       : dmap_(dmap), dens_t_(dens_t) {}
-  //! Build the density graph
+  //! Build the density graph.
   /**
      \param[input] edge_threshold two voxels are considered
      neighbors if the difference between their density does

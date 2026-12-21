@@ -1,8 +1,8 @@
 /**
  *  \file IMP/isd/UniformPrior.cpp
- *  \brief Restrain a scale particle with log(scale)
+ *  \brief A uniform prior on a scale parameter.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

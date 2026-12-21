@@ -129,7 +129,7 @@ class VectorBaseD : public GeometricPrimitiveD<D> {
   }
 
 #endif
-  //! Default constructor
+  //! Default constructor.
   VectorBaseD() {}
 
   double get_scalar_product(const VectorBaseD &o) const {
@@ -157,7 +157,7 @@ class VectorBaseD : public GeometricPrimitiveD<D> {
 
   double get_magnitude() const { return std::sqrt(get_squared_magnitude()); }
 
-  //! Return the distance between this and another vector
+  //! Return the distance between this and another vector.
   /** This is essentially identical to (v1 - v2).get_magnitude() but
       may be slightly more efficient as it avoids creating a temporary
       vector object. */
@@ -283,7 +283,7 @@ inline VT get_unit_vector(VT vt) {
     // NOTE: (1) avoids vector_generators / SphereD to prevent recursiveness
     //       (2) D might be -1, so use get_dimension()
     static boost::variate_generator<RandomNumberGenerator,
-      boost::normal_distribution<> >
+      boost::normal_distribution<>>
       generator(IMP::random_number_generator,
                 ::boost::normal_distribution<>(0, 1.0));
     for (unsigned int i = 0; i < vt.get_dimension(); ++i) {

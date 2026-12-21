@@ -1,6 +1,6 @@
 /**
  *  \file RMF/Label.h
- *  \brief Declaration of RMF::Label.
+ *  \brief A decorator-like class to mark nodes as having a property.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *
@@ -15,7 +15,7 @@
 RMF_ENABLE_WARNINGS
 namespace RMF {
 
-//! A decorator-like class to mark certain nodes (e.g. molecule boundaries)
+//! A decorator-like class to mark certain nodes (e.g. molecule boundaries).
 /** Labels mark a node of the hierarchy as having a property, but, unlike
     Decorator nodes, don't have any other associated data.
  */

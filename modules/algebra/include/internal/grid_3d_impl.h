@@ -1,7 +1,8 @@
 /**
- *  \file grid_3d_impl.h   \brief A class to represent a voxel grid.
+ *  \file IMP/algebra/internal/grid_3d_impl.h
+ *  \brief Helpers for trilinear interpolation on 3D grids.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -18,8 +19,10 @@ void compute_voxel(
     const Vector3D &v, int *ivox, Vector3D &remainder) {
   // std::cout << "getting " << v << std::endl;
   for (unsigned int i = 0; i < 3; ++i) {
-    double fvox = (v[i] - g.get_bounding_box().get_corner(0)[i]) *
-                  g.get_inverse_unit_cell()[i];
+    // Voxel values are located at voxel centers, so measure from the
+    // center of the first voxel, not from the grid corner
+    double fvox = (v[i] - g.get_bounding_box().get_corner_0()[i]) *
+                  g.get_inverse_unit_cell()[i] - .5;
     ivox[i] = static_cast<int>(std::floor(fvox));
     // std::cout << "setting ivox " << i << " to "
     // << ivox[i] << " for " << fvox << std::endl;

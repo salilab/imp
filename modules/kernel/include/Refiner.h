@@ -2,7 +2,7 @@
  *  \file IMP/Refiner.h
  *  \brief Refine a particle into a list of particles.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKERNEL_REFINER_H
@@ -15,6 +15,8 @@
 #include <IMP/deprecation_macros.h>
 #include <IMP/check_macros.h>
 #include "model_object_helpers.h"
+#include <cereal/access.hpp>
+#include <cereal/types/base_class.hpp>
 
 IMPKERNEL_BEGIN_NAMESPACE
 
@@ -35,8 +37,14 @@ class IMPKERNELEXPORT Refiner : public ParticleInputs, public Object {
   struct Accessor;
   bool is_by_ref_;
 
+  friend class cereal::access;
+  template<class Archive> void serialize(Archive &ar) {
+    // ParticleInputs has no members, so nothing to serialize
+    ar(cereal::base_class<Object>(this), is_by_ref_);
+  }
+
  public:
-  //! Constructs the refiner
+  //! Constructs the refiner.
   /**
       @param name object name for refiner
       @param is_by_ref if true, this refiner is expected to support
@@ -46,7 +54,7 @@ class IMPKERNELEXPORT Refiner : public ParticleInputs, public Object {
   */
   Refiner(std::string name = "Refiner %1%", bool is_by_ref = false);
 
-  //! Return true if this refiner can refine that particle
+  //! Return true if this refiner can refine that particle.
   /** This should not throw, so be careful what fields are touched.
    */
   virtual bool get_can_refine(Particle *) const { return false; }
@@ -58,7 +66,7 @@ class IMPKERNELEXPORT Refiner : public ParticleInputs, public Object {
    */
   virtual const ParticlesTemp get_refined(Particle *a) const = 0;
 
-  //! Return the indexes of the particles returned by get_refined()
+  //! Return the indexes of the particles returned by get_refined().
   /** Return the indexes of the particles returned by get_refined()
       for particle pi in model m.
 
@@ -69,7 +77,7 @@ class IMPKERNELEXPORT Refiner : public ParticleInputs, public Object {
   virtual ParticleIndexes get_refined_indexes
     (Model *m, ParticleIndex pi) const;
 
-  //! Return the indexes of the particles returned by get_refined()
+  //! Return the indexes of the particles returned by get_refined().
   /** Return the indexes of the particles returned by get_refined()
       for particle pi in model m by reference (possibly faster).
 
@@ -119,7 +127,7 @@ class IMPKERNELEXPORT Refiner : public ParticleInputs, public Object {
 /** @} */
 #endif
 };
-//! a collection of Refiner objects
+//! a collection of Refiner objects.
 IMP_OBJECTS(Refiner, Refiners);
 
 #if !defined(SWIG) && !defined(IMP_DOXYGEN)

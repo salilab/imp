@@ -22,6 +22,7 @@ class Tests(unittest.TestCase):
                            type_symbol='N', x=1.0, y=2.0, z=3.0)
         self.assertEqual(s.asym_unit, 'foo')
         self.assertEqual(s.seq_id, 1)
+        self.assertIsNone(s.auth_atom_id)
 
     def test_model(self):
         """Test Model class"""
@@ -190,9 +191,10 @@ class Tests(unittest.TestCase):
         """Test construction of NotModeledResidueRange"""
         e = ihm.Entity('ACGT')
         asym = ihm.AsymUnit(e, 'foo')
-        rr = ihm.model.NotModeledResidueRange(asym, 1, 2)
+        rr = ihm.model.NotModeledResidueRange(asym, 1, 2, details='foo')
         self.assertEqual(rr.seq_id_begin, 1)
         self.assertEqual(rr.seq_id_end, 2)
+        self.assertEqual(rr.details, 'foo')
         # Cannot create reversed range
         self.assertRaises(ValueError, ihm.model.NotModeledResidueRange,
                           asym, 3, 1)

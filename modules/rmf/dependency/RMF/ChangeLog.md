@@ -1,6 +1,17 @@
 Change Log {#changelog}
 ==========
 
+# 1.8.0 - 2026-12-16 # {#changelog_1_8_0}
+- The bundled copy of Avro has been updated from a patched fork of
+  Avro 1.7.5 to Avro 1.11.5. RMF files written by older versions of RMF
+  can still be read, and files written by this version can be read by
+  older versions of RMF.
+- RMF Python extensions can now be built using the Python limited API using
+  the `RMF_PY_LIMITED_API` CMake option.
+
+# 1.7.2 - 2026-08-07 # {#changelog_1_7_2}
+- Fix build with SWIG 4.5 or later.
+
 # 1.7.1 - 2026-04-29 # {#changelog_1_7_1}
 - Fix build with Boost 1.89 or later.
 - Minor build and documentation fixes.

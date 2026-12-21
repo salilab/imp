@@ -1,9 +1,9 @@
 /**
  * \file IMP/kinematics/CCDLoopClosure.h
- * \brief
+ * \brief CCD loop closure.
  *
  * \authors Dina Schneidman, Yannick Spill
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -16,7 +16,7 @@
 
 IMPKINEMATICS_BEGIN_NAMESPACE
 
-//! CCD loop closure
+//! CCD loop closure.
 /** see Canutescu and Dunbrack, Protein Science
  */
 class IMPKINEMATICSEXPORT CCDLoopClosure {

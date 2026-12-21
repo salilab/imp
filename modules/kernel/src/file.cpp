@@ -1,6 +1,6 @@
 /**
  *  \file file.cpp
- *  \brief Get directories used by IMP.
+ *  \brief Handling of file input/output.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *

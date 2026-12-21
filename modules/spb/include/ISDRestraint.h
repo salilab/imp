@@ -3,7 +3,7 @@
  *  \brief A lognormal restraint that uses the ISPA model to model NOE-derived
  *  distance fit.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -21,7 +21,7 @@
 IMPSPB_BEGIN_NAMESPACE
 
 //! Apply an NOE distance restraint between two particles.
-/** \note Be sure to check out the swig wrapper file and how it
+/** \note Be sure to check out the SWIG wrapper file and how it
     wraps this class.
 
     The source code is as follows:

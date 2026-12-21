@@ -1,7 +1,7 @@
 /**
  *  \file Rotation3D.cpp   \brief Simple 3D rotation class.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -12,6 +12,7 @@
 #include "IMP/algebra/utility.h"
 #include <IMP/check_macros.h>
 #include <IMP/log_macros.h>
+#include <algorithm>
 #include <limits>
 
 
@@ -217,8 +218,8 @@ Rotation3D get_random_rotation_3d() {
 Rotation3Ds get_uniform_cover_rotations_3d(unsigned int n) {
   // "surface area" is 2 pi^2 r^3= 2pi^2.
   // each rotation has an area of approximately 4/3 pi distance^3
-  Vector<VectorD<4> > vs =
-      internal::uniform_cover_sphere<4>(n, get_zero_vector_d<4>(), 1, false);
+  Vector<VectorD<4>> vs =
+      internal::uniform_cover_sphere(n, get_zero_vector_d<4>(), 1, false);
   Rotation3Ds ret;
   for (unsigned int i = 0; i < vs.size(); ++i) {
     if (vs[i][0] <= 0) {
@@ -231,10 +232,10 @@ Rotation3Ds get_uniform_cover_rotations_3d(unsigned int n) {
 
 Rotation3D get_random_rotation_3d(const Rotation3D &center, double distance) {
   unsigned int count = 0;
-  double d2 = get_squared(distance);
   while (count < 10000) {
     Rotation3D rr = get_random_rotation_3d();
-    if (get_distance(center, rr) < d2) {
+    // get_distance() is in the same units as distance; don't square it
+    if (get_distance(center, rr) < distance) {
       return rr;
     }
     ++count;
@@ -386,32 +387,35 @@ std::pair<Vector3D, double> get_axis_and_angle(const Rotation3D &rot) {
   // }
 }
 
-//! Generates a nondegenerate set of Euler angles with a delta resolution
+//! Generates a nondegenerate set of Euler angles with a delta resolution.
 algebra::Rotation3Ds get_uniformly_sampled_rotations(double delta_rad) {
   double delta = delta_rad / PI * 180.0;
   Vector3D eu_start(0., 0., 0.);  // psi,theta,phi
   Vector3D eu_end(360., 180., 360.);
   Vector3D eu_range = eu_end - eu_start;
-  double phi_steps = get_rounded((eu_range[2] / delta) + 0.499);
+  int phi_steps = get_rounded((eu_range[2] / delta) + 0.499);
   double phi_real_dist = eu_range[2] / phi_steps;
-  double theta_steps = get_rounded((eu_range[1] / delta) + 0.499);
+  int theta_steps = get_rounded((eu_range[1] / delta) + 0.499);
   double theta_real_dist = eu_range[1] / theta_steps;
   double angle2rad = PI / 180.;
-  double psi_steps, psi_ang_dist, psi_real_dist;
 
+  // Use integer counters rather than accumulating floating point angles,
+  // which can add or drop a step due to rounding
   algebra::Rotation3Ds ret;
-  for (double phi = eu_start[2]; phi < eu_end[2]; phi += phi_real_dist) {
-    for (double theta = eu_start[1]; theta <= eu_end[1];
-         theta += theta_real_dist) {
-      if (theta == 0.0 || theta == 180.0) {
-        psi_steps = 1;
-      } else {
-        psi_steps =
-            get_rounded(360.0 * std::cos((90.0 - theta) * angle2rad) / delta);
+  for (int iphi = 0; iphi < phi_steps; ++iphi) {
+    double phi = eu_start[2] + iphi * phi_real_dist;
+    // theta runs over the closed range [0, 180]
+    for (int itheta = 0; itheta <= theta_steps; ++itheta) {
+      double theta = eu_start[1] + itheta * theta_real_dist;
+      int psi_steps = 1;
+      // Only one psi is needed at the poles
+      if (itheta != 0 && itheta != theta_steps) {
+        psi_steps = std::max(1, get_rounded(
+            360.0 * std::cos((90.0 - theta) * angle2rad) / delta));
       }
-      psi_ang_dist = 360.0 / psi_steps;
-      psi_real_dist = eu_range[0] / (ceil(eu_range[0] / psi_ang_dist));
-      for (double psi = eu_start[0]; psi < eu_end[0]; psi += psi_real_dist) {
+      double psi_real_dist = eu_range[0] / psi_steps;
+      for (int ipsi = 0; ipsi < psi_steps; ++ipsi) {
+        double psi = eu_start[0] + ipsi * psi_real_dist;
         ret.push_back(get_rotation_from_fixed_zxz(
             phi * angle2rad, theta * angle2rad, psi * angle2rad));
       }

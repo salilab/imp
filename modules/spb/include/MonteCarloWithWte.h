@@ -1,8 +1,8 @@
 /**
  *  \file IMP/spb/MonteCarloWithWte.h
- *  \brief An exotic version of MonteCarlo
+ *  \brief An exotic version of MonteCarlo.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPSPB_MONTE_CARLO_WITH_WTE_H
@@ -15,7 +15,7 @@
 
 IMPSPB_BEGIN_NAMESPACE
 
-//! MonteCarlo in the Well-Tempered Ensemble
+//! MonteCarlo in the Well-Tempered Ensemble.
 class IMPSPBEXPORT MonteCarloWithWte : public core::MonteCarlo {
   double min_;
   double max_;

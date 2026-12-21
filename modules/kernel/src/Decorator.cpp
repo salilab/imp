@@ -1,7 +1,8 @@
 /**
- *  \file Restraint.cpp   \brief Abstract base class for all restraints.
+ *  \file Decorator.cpp
+ *  \brief The base class for decorators and undecorators.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -11,7 +12,7 @@
 #include "IMP/Particle.h"
 
 IMPKERNEL_BEGIN_INTERNAL_NAMESPACE
-extern Vector<std::pair<ParticleFunction, ParticleFunction> >
+extern Vector<std::pair<ParticleFunction, ParticleFunction>>
     particle_validators;
 
 void add_particle_check(ParticleFunction instance, ParticleFunction check) {

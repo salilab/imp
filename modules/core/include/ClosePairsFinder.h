@@ -2,7 +2,7 @@
  *  \file IMP/core/ClosePairsFinder.h
  *  \brief A base class for algorithms to detect proximities.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_CLOSE_PAIRS_FINDER_H
@@ -25,7 +25,7 @@ class MovedSingletonContainer;
 }
 #endif
 
-//! A base class for algorithms to find spatial proximities
+//! A base class for algorithms to find spatial proximities.
 /** In general, the algorithm should make sure it returns all
     pairs of appropriate objects which are within the distance
     of one another (including their radius). They are free to
@@ -49,10 +49,10 @@ class IMPCOREEXPORT ClosePairsFinder : public ParticleInputs,
   ClosePairsFinder() : IMP::Object("") {}
   ~ClosePairsFinder();
 
-  //! return all close pairs among pc in model m
+  //! return all close pairs among pc in model m.
   virtual ParticleIndexPairs get_close_pairs(
       Model *m, const ParticleIndexes &pc) const = 0;
-  //! return all close pairs among pc in model m
+  //! return all close pairs among pc in model m.
   virtual ParticleIndexPairs get_close_pairs(
       Model *m, const ParticleIndexes &pca,
       const ParticleIndexes &pcb) const = 0;
@@ -61,7 +61,19 @@ class IMPCOREEXPORT ClosePairsFinder : public ParticleInputs,
   virtual IntPairs get_close_pairs(const algebra::BoundingBox3Ds &bas,
                                    const algebra::BoundingBox3Ds &bbs)
       const = 0;
-  /** @} */
+
+  //! Return only those of the given pairs that this finder could ever return.
+  /** Some finders never return certain pairs, regardless of the distance
+      between the particles (for example, RigidClosePairsFinder never
+      returns pairs of particles in the same rigid body). This method
+      removes such pairs from the passed list. Neither the distance
+      threshold nor the pair filters are considered.
+      The default implementation returns all pairs unchanged.
+   */
+  virtual ParticleIndexPairs filter_possible_pairs(
+      Model *, const ParticleIndexPairs &pips) const {
+    return pips;
+  }
 
   /** \name The distance threshold
       All pairs within this distance threshold are added to the output
@@ -84,7 +96,7 @@ class IMPCOREEXPORT ClosePairsFinder : public ParticleInputs,
   IMP_LIST(public, PairFilter, pair_filter, PairPredicate *, PairPredicates);
 /**@}*/
 #if !defined(SWIG) && !defined(IMP_DOXYGEN)
-  //! Return a container of all particles which moved more than threshold
+  //! Return a container of all particles which moved more than threshold.
   virtual internal::MovedSingletonContainer *get_moved_singleton_container(
       SingletonContainer *in, double threshold) const;
 #endif

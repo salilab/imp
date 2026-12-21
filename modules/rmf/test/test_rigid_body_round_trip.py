@@ -2,7 +2,7 @@ import IMP.rmf
 import IMP.test
 import IMP.core
 import RMF
-from IMP.algebra import *
+import sys
 
 
 class Tests(IMP.test.TestCase):
@@ -613,6 +613,7 @@ class Tests(IMP.test.TestCase):
                 print(m.get_particle_name(pi))
                 rb_count += 1
         self.assertEqual(rb_count, 2)
+
 
 if __name__ == '__main__':
     IMP.test.main()

@@ -1,8 +1,8 @@
 /**
  * \file internal/KMCentersNodeLeaf.h
- * \brief leaf node of the kc-tree
+ * \brief leaf node of the kc-tree.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -27,7 +27,7 @@ class IMPSTATISTICSEXPORT KMCentersNodeLeaf : public KMCentersNode {
 
  public:
   KMCentersNodeLeaf() {}
-  //! Constructor
+  //! Constructor.
   /**
 \param[in] bb the bounding rectangle of the points that are associated
               with the node
@@ -49,19 +49,19 @@ class IMPSTATISTICSEXPORT KMCentersNodeLeaf : public KMCentersNode {
     n_data_ = data_ps_.size();
   }
 
-  //!Compute sums
+  //!Compute sums.
   /**  Computes the sums and the sum of squares of points associated with
        the node. The sum of squares is the sum of dot products of each
        point with itself.
   */
   void compute_sums() override;
-  //! Compute neighbors for centers
+  //! Compute neighbors for centers.
   void get_neighbors(const Ints &cands, KMPointArray *sums, KMPoint *sum_sqs,
                      Ints *weights) override;
-  //! Get assignments for leaf node
+  //! Get assignments for leaf node.
   void get_assignments(const Ints &cands, Ints &close_center) override;
 
-  //! Sample a center point c
+  //! Sample a center point c.
   KMPoint sample_center() override;
   void show(std::ostream &out = std::cout) const override;
 

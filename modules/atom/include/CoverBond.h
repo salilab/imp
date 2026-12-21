@@ -1,8 +1,8 @@
 /**
  *  \file IMP/atom/CoverBond.h
- *  \brief Cover a bond with a sphere
+ *  \brief Cover a bond with a sphere.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPATOM_COVER_BOND_H
@@ -17,7 +17,7 @@
 
 IMPATOM_BEGIN_NAMESPACE
 
-//! Cover a bond with a sphere
+//! Cover a bond with a sphere.
 /** This is a version of core::CoverRefined optimized for bonds. It is
     about 4x faster than the general purpose one.
  */

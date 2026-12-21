@@ -1,7 +1,8 @@
 /**
- *  \file exception.cpp   \brief Check handling.
+ *  \file exception.cpp
+ *  \brief Exception definitions and assertions.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

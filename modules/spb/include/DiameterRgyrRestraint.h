@@ -1,8 +1,8 @@
 /**
  *  \file IMP/spb/DiameterRgyrRestraint.h
- *  \brief Diameter Restraint
+ *  \brief Diameter Restraint.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPSPB_DIAMETER_RGYR_RESTRAINT_H
@@ -17,7 +17,7 @@
 
 IMPSPB_BEGIN_NAMESPACE
 
-//! Diameter and radius of gyration Restraint
+//! Diameter and radius of gyration Restraint.
 /** Restraint to fix the diameter based on radius of gyration from SAXS
 
  */

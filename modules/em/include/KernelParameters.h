@@ -2,7 +2,7 @@
  *  \file IMP/em/KernelParameters.h
  *  \brief Calculates and stores Gaussian kernel parameters.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -25,7 +25,7 @@
 
 IMPEM_BEGIN_NAMESPACE
 
-//! Calculates and stores Gaussian kernel parameters
+//! Calculates and stores Gaussian kernel parameters.
 class IMPEMEXPORT KernelParameters {
  public:
   KernelParameters() { initialized_ = false; }
@@ -45,7 +45,7 @@ class IMPEMEXPORT KernelParameters {
   //! full width at half maximum criterion
   inline float get_rsigsq() const { return rsigsq_; }
 
-  //! Get the inverse of sigma squared
+  //! Get the inverse of sigma squared.
   inline float get_inv_rsigsq() const { return inv_rsigsq_; }
 
   //! Gets the number of sigma used.
@@ -54,23 +54,23 @@ class IMPEMEXPORT KernelParameters {
    */
   inline float get_timessig() const { return timessig_; }
 
-  //! Get the non-sigma portion of the Gaussian normalization factor
+  //! Get the non-sigma portion of the Gaussian normalization factor.
   inline float get_sq2pi3() const { return sq2pi3_; }
 
-  //! Get the Gaussian normalization factor
+  //! Get the Gaussian normalization factor.
   inline float get_rnormfac() const { return rnormfac_; }
 
-  //! Get the length of the Gaussian (sigma*number_of_sigmas_used)
+  //! Get the length of the Gaussian (sigma*number_of_sigmas_used).
   inline float get_rkdist() const { return rkdist_; }
 
-  //! Get the squared length of the Gaussian (sigma*number_of_sigmas_used)
+  //! Get the squared length of the Gaussian (sigma*number_of_sigmas_used).
   inline float get_rkdistsq() const { return rkdistsq_; }
 
-  //! Gets the value of lim parameter
+  //! Gets the value of lim parameter.
   inline float get_lim() const { return lim_; }
 
 #if !defined(SWIG) && !defined(IMP_DOXYGEN)
-  //! Get radius dependent kernel parameters
+  //! Get radius dependent kernel parameters.
   /**
       \param[in] radius searching for parameters of this radius
       \param[in] eps tolerance around radius to search for
@@ -142,7 +142,7 @@ IMPEMEXPORT
 Kernel3D create_3d_gaussian(double sigma, double sigma_factor);
 IMPEMEXPORT
 Kernel3D create_3d_laplacian();
-//! Truncate a kernel according to an input sigma
+//! Truncate a kernel according to an input sigma.
 IMPEMEXPORT
 Kernel3D get_truncated(double* data, int extent, double sigmap,
                        double sigma_fac);

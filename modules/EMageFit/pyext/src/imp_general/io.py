@@ -176,7 +176,7 @@ def read_reference_frames(fn, n=10):
 
 def write_pdb_for_reference_frames(fn_pdbs, refs_texts, fn_output):
     """
-        Read the PDB files, apply reference frames to them, and write a pdb
+        Read the PDB files, apply reference frames to them, and write a PDB
     """
     model = IMP.Model()
     assembly = IMP.EMageFit.imp_general.representation.create_assembly(

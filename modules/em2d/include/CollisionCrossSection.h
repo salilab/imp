@@ -1,8 +1,8 @@
 /**
  *  \file IMP/em2d/CollisionCrossSection.h
- *  \brief
+ *  \brief Determine the collision cross section of particles.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -17,17 +17,17 @@
 
 IMPEM2D_BEGIN_NAMESPACE
 
-//! Determine the collision cross section for some projections of particles
+//! Determine the collision cross section for some projections of particles.
 class IMPEM2DEXPORT CollisionCrossSection : public IMP::Object {
  public:
   /*!
     \param[in] n_projections Number of projections to use for obtaining the CCS
-    \param[in] resolution "Resolution" to use to generate the projections.
+    \param[in] resolution "Resolution" to use to generate the projections
     \param[in] pixel_size size in A/pix to use when generating the projections
     \param[in] projection_image_size The size of the projections to generate;
                for this value you should request a size so that
                pixel_size * projection_image_size >= Max distance between two
-               particles.
+               particles
   */
   CollisionCrossSection(unsigned int n_projections, double resolution,
                         double pixel_size, double projection_image_size);
@@ -45,7 +45,7 @@ class IMPEM2DEXPORT CollisionCrossSection : public IMP::Object {
    */
   double get_ccs() const;
 
-  //! Shows information about the class
+  //! Shows information about the class.
   /** @param out Stream used to show the information
    */
   void show(std::ostream &out) const {
@@ -54,11 +54,11 @@ class IMPEM2DEXPORT CollisionCrossSection : public IMP::Object {
   IMP_OBJECT_METHODS(CollisionCrossSection);
 
  protected:
-  //! Gets the sum of the values in the pixels with value > 0
+  //! Gets the sum of the values in the pixels with value > 0.
   /** \param[in] m The projected area is computed for this matrix
       \return Values of the area
   */
-  double get_projected_area(const cv::Mat &m) const;
+  double get_projected_area(const DoubleMatrix &m) const;
 
   unsigned int n_projections_;
   double resolution_;
@@ -66,7 +66,7 @@ class IMPEM2DEXPORT CollisionCrossSection : public IMP::Object {
   unsigned int img_size_;
   bool particles_set_;
   em2d::RegistrationResults regs_;
-  cv::Mat average_projection_;
+  DoubleMatrix average_projection_;
   em2d::MasksManagerPtr masks_manager_;
   double collision_cross_section_;
 };

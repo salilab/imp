@@ -1,6 +1,6 @@
 /**
- *  \file RMF/internal/SharedData.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file backend/deprecated_hdf5/HDF5SharedData.h
+ *  \brief Shared data implementation for the deprecated HDF5 backend.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *
@@ -667,12 +667,13 @@ class HDF5SharedData : public backends::BackwardsIOBase {
   void flush();
 
   /**
-     constructs HDF5SharedData for the RMF file g, either creating
+     Construct HDF5SharedData for the RMF file g, either creating
      or opening the file according to the value of create.
 
-     @param g - path to file
-     @param create - whether to create the file or just open it
-     @exception RMF::IOException if couldn't create / open file
+     \param g path to file
+     \param create whether to create the file or just open it
+     \param read_only whether to open the file in read-only mode
+     \exception RMF::IOException if couldn't create / open file
                 or bad file format
    */
   HDF5SharedData(std::string g, bool create, bool read_only);

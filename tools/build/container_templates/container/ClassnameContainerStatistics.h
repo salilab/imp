@@ -2,7 +2,7 @@
  *  \file IMP/container/ClassnameContainerStatistics.h
  *  \brief A container for Classnames.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCONTAINER_CLASSNAME_CONTAINER_STATISTICS_H
@@ -15,7 +15,7 @@
 
 IMPCONTAINER_BEGIN_NAMESPACE
 
-//! Track statistics on a ClassnameContainer
+//! Track statistics on a ClassnameContainer.
 /** The current statistics are average and min/max occupancy. Other
     statistics can be added on request, but we probably want to
     restrict it to ones that are cheap to gather. */

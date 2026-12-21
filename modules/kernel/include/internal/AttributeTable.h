@@ -1,5 +1,6 @@
 /**
- *  \file AttributeTable.h    \brief Keys to cache lookup of attribute strings.
+ *  \file IMP/internal/AttributeTable.h
+ *  \brief Storage of particle attributes in the Model.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -76,23 +77,28 @@ template<class T> struct sphere_equal {
 */
 template <class T, class K>
 struct DefaultTraits {
-  //! a container storing the attribute data for all particles (indexed by ParticleIndex)
+  //! a container storing the attribute data for all particles (indexed by ParticleIndex).
   typedef IndexVector<ParticleIndexTag, T> Container;
   typedef T Value;
   typedef T PassValue;
   typedef K Key;
   typedef PassValue const* ContainerConstDataAccess;
   typedef Value* ContainerDataAccess;
-  //! returns the maximum of a and b
+  //! returns the maximum of a and b.
   static const T &max(const T &a, const T &b) { return std::max(a, b); }
-  //! returns the minimum of a and b
+  //! returns the minimum of a and b.
   static const T &min(const T &a, const T &b) { return std::min(a, b); }
-  //! compares a and b for equality
+  //! compares a and b for equality.
   static bool is_equal(const T &a, const T &b) { return a == b; }
-  //! allow direct const access to the container data
+  //! allow direct const access to the container data.
   static ContainerConstDataAccess access_container_data(Container const& c) { return c.data(); }
-  //! allow direct non-const access to the container data
+  //! allow direct non-const access to the container data.
   static ContainerDataAccess access_container_data(Container&       c) { return c.data(); }
+
+  //! allow direct non-const access to the entire container data.
+  static ContainerDataAccess access_full_container_data(Container& c) {
+    return c.data();
+  }
 };
 
 template <class T, class K, class Allocator = std::allocator<T>>
@@ -108,15 +114,157 @@ struct ArrayTraits {
   static const Value &max(const Value &a, const Value &) { return a; }
   static const Value &min(const Value &, const Value &b) { return b; }
   static bool is_equal(const Value &a, const Value &b) { return a == b; }
-  //! allow direct const access to the container data
+  //! allow direct const access to the container data.
   static ContainerConstDataAccess access_container_data(Container const& c) { return c.data(); }
-  //! allow direct non-const access to the container data
+  //! allow direct non-const access to the container data.
   static ContainerDataAccess access_container_data(Container&       c) { return c.data(); }
+
+  //! allow direct non-const access to the entire container data.
+  static ContainerDataAccess access_full_container_data(Container& c) {
+    return c.data();
+  }
+};
+
+// A view into an IndexVector that contains one or more sets of
+// attributes, exposing a single active set at a time. The sets are
+// stored contiguously in memory, as a large 1D array.
+template <class Tag, class T, class Allocator = std::allocator<T>,
+          class Equal = std::equal_to<T>>
+class MultiIndexVector {
+  typedef IndexVector<Tag, T, Allocator, Equal> V;
+  typedef Vector<T, Allocator> P;
+
+  // Note that we provide a custom operator= so that must be updated
+  // if any members here are changed
+
+  // The full IndexVector of size_ particle attributes over nsets_
+  // attribute sets
+  V full_vector_;
+  int active_set_;
+  // Pointer into full_vector_ of the start of the active set
+  // ( = size_ * active_set_)
+  T *front_pointer_;
+  size_t offset_;
+  size_t size_;
+  int nsets_;
+  bool external_;
+
+  friend class cereal::access;
+  template<class Archive> void serialize(Archive &ar) {
+    ar(nsets_, full_vector_, external_);
+    if (nsets_ > 1) {
+      ar(active_set_);
+    } else {
+      if (std::is_base_of<cereal::detail::InputArchiveBase, Archive>::value) {
+        active_set_ = 0;
+      }
+    }
+    if (std::is_base_of<cereal::detail::InputArchiveBase, Archive>::value) {
+      size_ = full_vector_.size() / nsets_;
+      set_front_pointer();
+    }
+  }
+
+  void set_front_pointer() {
+    offset_ = size_ * active_set_;
+    // Since we keep a raw pointer, must reset it whenever full_vector_'s
+    // storage potentially changes, e.g. after any resize
+    front_pointer_ = full_vector_.data() + offset_;
+  }
+
+ public:
+  typedef T& reference;
+  typedef typename P::const_iterator const_iterator;
+  typedef typename P::iterator iterator;
+
+  MultiIndexVector() : active_set_(0), size_(0), nsets_(1), external_(false) {
+    set_front_pointer();
+  }
+  IMP_BRACKET(T, Index<Tag>, get_as_unsigned_int(i) < size_,
+              return front_pointer_[get_as_unsigned_int(i)]);
+
+  // Update front pointer after copy constructor
+  MultiIndexVector(const MultiIndexVector& s)
+          : full_vector_(s.full_vector_), active_set_(s.active_set_),
+            size_(s.size_), nsets_(s.nsets_), external_(s.external_) {
+    // pointer points into s; update it to point into this
+    set_front_pointer();
+  }
+
+  // Update front pointer after assignment from another object
+  MultiIndexVector& operator=(const MultiIndexVector& s) {
+    full_vector_ = s.full_vector_;
+    active_set_ = s.active_set_;
+    size_ = s.size_;
+    nsets_ = s.nsets_;
+    // pointer points into s; update it to point into this
+    set_front_pointer();
+    return *this;
+  }
+
+  T* data() { return front_pointer_; }
+  const T* data() const { return front_pointer_; }
+
+  T* full_data() { return full_vector_.data(); }
+  const T* full_data() const { return full_vector_.data(); }
+
+  std::size_t size() const { return size_; }
+
+  //! Get the number of attribute sets (we generally start with 1).
+  int get_number_of_sets() const { return nsets_; }
+
+  void set_number_of_sets(int nsets, const T &fill_value) {
+    IMP_USAGE_CHECK(nsets >= 1, "Cannot have less than 1 set");
+    IMP_USAGE_CHECK(active_set_ == 0,
+                    "Cannot set number of sets when active set is not 0");
+    nsets_ = nsets;
+    active_set_ = 0;
+    if (!external_) {
+      full_vector_.resize(size_ * nsets, fill_value);
+    }
+    set_front_pointer();
+  }
+
+  void set_active_set(int set) {
+    IMP_USAGE_CHECK(set >= 0 && set < nsets_, "Invalid set index");
+    IMP_USAGE_CHECK(!external_,
+                    "Cannot change active set when using external storage");
+    active_set_ = set;
+    set_front_pointer();
+  }
+
+  void set_sets_external(bool external) {
+    IMP_USAGE_CHECK(nsets_ == 1,
+                    "Cannot change external flag unless number of sets is 1");
+    IMP_USAGE_CHECK(active_set_ == 0,
+                    "Cannot change external flag when active set is not 0");
+    external_ = external;
+  }
+
+  bool get_sets_external() const { return external_; }
+
+  void resize(size_t count, const T &fill_value) {
+    if (nsets_ == 1) {
+      size_ = count;
+      full_vector_.resize(count, fill_value);
+      set_front_pointer();
+    } else {
+      // we *could* allow this when using external storage
+      IMP_THROW("Cannot add particles when using more than one attribute set",
+                IndexException);
+    }
+  }
+
+  iterator begin() { return full_vector_.begin() + offset_; }
+  iterator end() { return full_vector_.begin() + offset_ + size_; }
+  const_iterator begin() const { return full_vector_.begin() + offset_; }
+  const_iterator end() const { return full_vector_.begin() + offset_ + size_; }
 };
 
 //! traits for a table of Float attribute (a C/C++ double type),
 //! see also DefaultTraits
 struct FloatAttributeTableTraits : public DefaultTraits<double, FloatKey> {
+  typedef MultiIndexVector<ParticleIndexTag, double> Container;
   static double get_invalid() {
     /* do not use NaN as sometimes GCC will optimize things incorrectly.*/
     /*if (std::numeric_limits<float>::has_quiet_NaN) {
@@ -134,11 +282,15 @@ struct FloatAttributeTableTraits : public DefaultTraits<double, FloatKey> {
       } else*/
     return f < std::numeric_limits<double>::max();
   }
-  //  //! allow direct const access to the container data
-  //  static double const* access_container_data(Container const& c) { return c.data(); }
-  //  //! allow direct non-const access to the container data
-  //  static double*       access_container_data(Container&       c) { return c.data(); }
+  //! allow direct const access to the container data.
+  static ContainerConstDataAccess access_container_data(Container const& c) { return c.data(); }
+  //! allow direct non-const access to the container data.
+  static ContainerDataAccess access_container_data(Container&       c) { return c.data(); }
 
+  //! allow direct const access to the full container data (all sets).
+  static ContainerConstDataAccess access_full_container_data(Container const& c) { return c.full_data(); }
+  //! allow direct non-const access to the full container data (all sets).
+  static ContainerDataAccess access_full_container_data(Container&       c) { return c.full_data(); }
 };
 
 struct ParticleAttributeTableTraits
@@ -157,7 +309,7 @@ struct ObjectAttributeTableTraits {
   typedef Object *Value;
   typedef Object *PassValue;
   typedef ObjectKey Key;
-  typedef IndexVector<ParticleIndexTag, Pointer<Object> > Container;
+  typedef IndexVector<ParticleIndexTag, Pointer<Object>> Container;
   typedef Pointer<Object> const* ContainerConstDataAccess;
   typedef Pointer<Object>* ContainerDataAccess;
   static Value get_invalid() { return nullptr; }
@@ -165,10 +317,15 @@ struct ObjectAttributeTableTraits {
   static Value min(Value a, Value b) { return std::min(a, b); }
   static Value max(Value a, Value b) { return std::max(a, b); }
   static bool is_equal(Value a, Value b) { return a == b; }
-    //! allow direct const access to the container data
+    //! allow direct const access to the container data.
   static ContainerConstDataAccess access_container_data(Container const& c) { return c.data(); }
-  //! allow direct non-const access to the container data
+  //! allow direct non-const access to the container data.
   static ContainerDataAccess access_container_data(Container&       c) { return c.data(); }
+
+  //! allow direct non-const access to the entire container data.
+  static ContainerDataAccess access_full_container_data(Container& c) {
+    return c.data();
+  }
 
 };
 
@@ -176,7 +333,7 @@ struct WeakObjectAttributeTableTraits {
   typedef Object *Value;
   typedef Object *PassValue;
   typedef WeakObjectKey Key;
-  typedef IndexVector<ParticleIndexTag, WeakPointer<Object> > Container;
+  typedef IndexVector<ParticleIndexTag, WeakPointer<Object>> Container;
   typedef WeakPointer<Object> const* ContainerConstDataAccess;
   typedef WeakPointer<Object>* ContainerDataAccess;
   static Value get_invalid() { return nullptr; }
@@ -184,10 +341,15 @@ struct WeakObjectAttributeTableTraits {
   static Value min(Value a, Value b) { return std::min(a, b); }
   static Value max(Value a, Value b) { return std::max(a, b); }
   static bool is_equal(Value a, Value b) { return a == b; }
-    //! allow direct const access to the container data
+    //! allow direct const access to the container data.
   static ContainerConstDataAccess access_container_data(Container const& c) { return c.data(); }
-  //! allow direct non-const access to the container data
+  //! allow direct non-const access to the container data.
   static ContainerDataAccess access_container_data(Container&       c) { return c.data(); }
+
+  //! allow direct non-const access to the entire container data.
+  static ContainerDataAccess access_full_container_data(Container& c) {
+    return c.data();
+  }
 };
 
 struct ObjectsAttributeTableTraits {
@@ -208,10 +370,15 @@ struct ObjectsAttributeTableTraits {
     return b;
   }
   static bool is_equal(Value a, Value b) { return a == b; }
-  //! allow direct const access to the container data
+  //! allow direct const access to the container data.
   static ContainerConstDataAccess access_container_data(Container const& c) { return c.data(); }
-  //! allow direct non-const access to the container data
+  //! allow direct non-const access to the container data.
   static ContainerDataAccess access_container_data(Container&       c) { return c.data(); }
+
+  //! allow direct non-const access to the entire container data.
+  static ContainerDataAccess access_full_container_data(Container& c) {
+    return c.data();
+  }
 };
 
 struct IntsAttributeTableTraits : ArrayTraits<int, IntsKey> {};
@@ -229,8 +396,8 @@ struct VectorDAttributeTableTraits {
   typedef K Key;
   typedef VectorD<D> Value;
   typedef VectorD<D> PassValue;
-  typedef IndexVector<ParticleIndexTag, Value, std::allocator<Value>,
-                      vector_equal<Value>> Container;
+  typedef MultiIndexVector<ParticleIndexTag, Value, std::allocator<Value>,
+                           vector_equal<Value>> Container;
   typedef PassValue const* ContainerConstDataAccess;
   typedef Value* ContainerDataAccess;
 
@@ -260,14 +427,19 @@ struct VectorDAttributeTableTraits {
     return b;
   }
 
-  //! allow direct const access to the container data
+  //! allow direct const access to the container data.
   static ContainerConstDataAccess access_container_data(Container const& c) {
     return c.data();
   }
 
-  //! allow direct non-const access to the container data
+  //! allow direct non-const access to the container data.
   static ContainerDataAccess access_container_data(Container& c) {
     return c.data();
+  }
+
+  //! allow direct non-const access to the full container data (all sets).
+  static ContainerDataAccess access_full_container_data(Container& c) {
+    return c.full_data();
   }
 };
 
@@ -277,7 +449,7 @@ struct GenericBoolAttributeTableTraits : public DefaultTraits<bool, K> {
     friend class cereal::access;
 
     template<class Archive> void serialize(Archive &ar) {
-      ar(cereal::base_class<boost::dynamic_bitset<> >(this));
+      ar(cereal::base_class<boost::dynamic_bitset<>>(this));
     }
 
     typedef boost::dynamic_bitset<> P;
@@ -292,10 +464,15 @@ struct GenericBoolAttributeTableTraits : public DefaultTraits<bool, K> {
   typedef Container& ContainerDataAccess;
   static bool get_invalid() { return false; }
   static bool get_is_valid(bool f) { return f; }
-    //! allow direct const access to the container data
+    //! allow direct const access to the container data.
   ContainerConstDataAccess access_container_data(Container const& c) { return c; }
-  //! allow direct non-const access to the container data
+  //! allow direct non-const access to the container data.
   static ContainerDataAccess access_container_data(Container&       c) { return c; }
+
+  //! allow direct non-const access to the entire container data.
+  static ContainerDataAccess access_full_container_data(Container& c) {
+    return c.data();
+  }
 
 };
 

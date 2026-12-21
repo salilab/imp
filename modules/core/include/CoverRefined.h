@@ -43,7 +43,7 @@ class IMPCOREEXPORT CoverRefined : public SingletonModifier {
   Float slack_;
 
  public:
-  //! Create with the given refiner and radius key
+  //! Create with the given refiner and radius key.
   /** Slack is the amount added to the radius. */
   CoverRefined(Refiner *ref, Float slack = 0);
 

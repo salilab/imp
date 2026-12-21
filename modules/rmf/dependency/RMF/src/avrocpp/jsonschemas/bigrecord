@@ -1,9 +1,11 @@
 {
     "type": "record",
+    "doc": "Top level Doc.",
     "name": "RootRecord",
     "fields": [
         {
             "name": "mylong",
+            "doc": "mylong field doc.",
             "type": "long"
         },
         {
@@ -32,6 +34,13 @@
             "type": {
                 "type": "map",
                 "values": "int"
+            }
+        },
+        {
+            "name": "recordmap",
+            "type": {
+                "type": "map",
+                "values": "Nested"
             }
         },
         {
@@ -95,6 +104,10 @@
         {
             "name": "bytes",
             "type": "bytes"
+        },
+                        {
+            "name": "null",
+            "type": "null"
         }
     ]
 }

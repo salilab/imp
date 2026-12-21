@@ -1,4 +1,4 @@
-\brief Restraints designed for modeling the Nuclear Pore Complex (NPC)
+\brief Restraints designed for modeling the Nuclear Pore Complex (NPC).
 
 # NPC complex
 

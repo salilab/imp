@@ -1,8 +1,8 @@
 /**
  *  \file IMP/isd/em_utilities.h
- *  \brief Common scoring functions
+ *  \brief Common scoring functions.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -61,7 +61,7 @@ inline FloatsList sample_points_from_density(const em::DensityMap * dmap_orig,
     boost::random::uniform_real_distribution<> uni_dist(0,1);
     boost::variate_generator<
          IMP::RandomNumberGenerator&,
-         boost::random::uniform_real_distribution<> >
+         boost::random::uniform_real_distribution<>>
                 uni(IMP::random_number_generator, uni_dist);
     for (int i=0;i<npoints;i++){
       algebra::Vector3D vs = algebra::get_random_vector_in(bbox);

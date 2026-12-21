@@ -1,8 +1,8 @@
 /**
  *  \file IMP/core/TableRefiner.h
- *  \brief A lookup based particle refiner
+ *  \brief A lookup based particle refiner.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_TABLE_REFINER_H
@@ -14,7 +14,7 @@
 #include <boost/unordered_map.hpp>
 IMPCORE_BEGIN_NAMESPACE
 
-//! A lookup based particle refiner
+//! A lookup based particle refiner.
 /** Each particle is refined by returning the list
     of particles stored for it in a table.
  */
@@ -22,16 +22,16 @@ class IMPCOREEXPORT TableRefiner : public Refiner {
   boost::unordered_map<Particle *, Particles> map_;
 
  public:
-  //! Initialize it with an empty table
+  //! Initialize it with an empty table.
   TableRefiner();
 
-  //! Add a mapping to the table
+  //! Add a mapping to the table.
   void add_particle(Particle *p, const ParticlesTemp &ps);
 
-  //! Remove a mapping from the table
+  //! Remove a mapping from the table.
   void remove_particle(Particle *p);
 
-  //! Set the mapping for a particular particle
+  //! Set the mapping for a particular particle.
   void set_particle(Particle *p, const ParticlesTemp &ps);
 
   virtual bool get_can_refine(Particle *) const override;

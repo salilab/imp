@@ -10,7 +10,7 @@ import IMP.pmi.restraints
 
 class WeightRestraint(IMP.pmi.restraints.RestraintBase):
 
-    """Wrapper for an ``IMP.isd.WeightRestraint``"""
+    """Wrapper for an ``IMP.isd.WeightRestraint``."""
 
     def __init__(self, w, lower, upper, kappa, label=None, weight=1.):
         """Create restraint on weight parameter.
@@ -37,7 +37,7 @@ class WeightRestraint(IMP.pmi.restraints.RestraintBase):
 
 class JeffreysPrior(IMP.pmi.restraints.RestraintBase):
 
-    """Wrapper for ``IMP.isd.JeffreysRestraint``"""
+    """Wrapper for ``IMP.isd.JeffreysRestraint``."""
 
     def __init__(self, nuisance, label=None, weight=1.):
         """Create Jeffreys prior.

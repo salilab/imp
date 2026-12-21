@@ -1,8 +1,8 @@
 /**
  *  \file IMP/gsl/QuasiNewton.h
- *  \brief A GSL-based Quasi-Newton optimizer
+ *  \brief A GSL-based Quasi-Newton optimizer.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPGSL_QUASI_NEWTON_H
@@ -14,7 +14,7 @@
 
 IMPGSL_BEGIN_NAMESPACE
 
-//! A quasi-Newton optimizer taken from GSL
+//! A quasi-Newton optimizer taken from GSL.
 /** \untested{QuasiNewton}
  */
 class IMPGSLEXPORT QuasiNewton : public GSLOptimizer {

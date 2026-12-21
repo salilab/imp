@@ -66,12 +66,12 @@ public:
 
   double get_attractive_weight() const { return attractive_weight_; }
 
-  //! Return the precalculated repulsive factors for each pair of LJ types
+  //! Return the precalculated repulsive factors for each pair of LJ types.
   /** This will become invalid if new types are added or well depths
       or radii are changed. */
   Floats get_repulsive_type_factors() const { return params_->aij_; }
 
-  //! Return the precalculated attractive factors for each pair of LJ types
+  //! Return the precalculated attractive factors for each pair of LJ types.
   /** This will become invalid if new types are added or well depths
       or radii are changed. */
   Floats get_attractive_type_factors() const { return params_->bij_; }

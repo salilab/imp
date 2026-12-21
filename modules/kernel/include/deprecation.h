@@ -2,7 +2,7 @@
  *  \file IMP/deprecation.h
  *  \brief Control display of deprecation information.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -13,7 +13,7 @@
 
 IMPKERNEL_BEGIN_NAMESPACE
 
-//! Toggle printing of warnings on using deprecated classes
+//! Toggle printing of warnings on using deprecated classes.
 /** If set to true (the default) a warning is printed every
     time a class marked as deprecated is used.
  */

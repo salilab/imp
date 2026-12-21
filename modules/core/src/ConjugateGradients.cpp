@@ -1,7 +1,7 @@
 /**
  *  \file ConjugateGradients.cpp  \brief Simple conjugate gradients optimizer.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -25,7 +25,7 @@
 IMPCORE_BEGIN_NAMESPACE
 
 namespace {
-//! Estimate of limit of machine precision
+//! Estimate of limit of machine precision.
 const double cg_eps = 1.2e-7;
 
 template <class NT>
@@ -44,12 +44,12 @@ void ConjugateGradients::failure() {
 }
 
 //! Get the score for a given model state.
-/** \param[in] model The model to score.
-    \param[in] model_data The corresponding ModelData.
-    \param[in] float_indices Indices of optimizable variables.
-    \param[in] x Current value of optimizable variables.
-    \param[out] dscore First derivatives for current state.
-    \return The model score.
+/** \param[in] model The model to score
+    \param[in] model_data The corresponding ModelData
+    \param[in] float_indices Indices of optimizable variables
+    \param[in] x Current value of optimizable variables
+    \param[out] dscore First derivatives for current state
+    \return The model score
  */
 ConjugateGradients::NT ConjugateGradients::get_score(
     Vector<FloatIndex> float_indices, Vector<NT> &x,
@@ -98,7 +98,7 @@ ConjugateGradients::NT ConjugateGradients::get_score(
     \param[in]    estimate  Initial state
 
     \return true if the line search succeeded, false if max_steps was exceeded
-            or a minimum could not be found.
+            or a minimum could not be found
  */
 bool ConjugateGradients::line_search(
     Vector<NT> &x, Vector<NT> &dx, NT &alpha,
@@ -156,11 +156,12 @@ bool ConjugateGradients::line_search(
       dal += dx[i] * search[i];
     }
 
-    /* TEST WHETHER THE NEW POINT HAS A NEGATIVE SLOPE BUT A HIGHER
+    /* TEST WHETHER THE NEW POINT HAS A NEGATIVE OR ZERO SLOPE BUT A HIGHER
        FUNCTION VALUE THAN ALPHA=0. IF THIS IS THE CASE,THE SEARCH
        HAS PASSED THROUGH A LOCAL MAX AND IS HEADING FOR A DISTANT LOCAL
-       MINIMUM. */
-    if (f > minf && dal < 0.) {
+       MINIMUM, OR HAS REACHED A PLATEAU (WHERE THE CUBIC INTERPOLATION
+       BELOW WOULD DIVIDE ZERO BY ZERO). */
+    if (f > minf && dal <= 0.) {
       /* REDUCE ALPHA AND RESTART THE SEARCH. */
       alpha /= 3.0;
       ap = 0.;
@@ -230,7 +231,7 @@ bool ConjugateGradients::line_search(
   return true;
 }
 
-//! Constructor
+//! Constructor.
 ConjugateGradients::ConjugateGradients(Model *m, std::string name)
     : AttributeOptimizer(m, name) {
   threshold_ = std::numeric_limits<Float>::epsilon();

@@ -1,8 +1,8 @@
 /**
  *  \file IMP/symmetry/RigidBodyMover.h
- *  \brief A mover that keeps a rigid body in a box
+ *  \brief A mover that keeps a rigid body in a box.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -19,7 +19,7 @@
 
 IMPSYMMETRY_BEGIN_NAMESPACE
 
-//! Move a rigid body and keep it in the primitive cell of a periodic lattice
+//! Move a rigid body and keep it in the primitive cell of a periodic lattice.
 class IMPSYMMETRYEXPORT RigidBodyMover : public core::MonteCarloMover {
  public:
   /** The rigid body is rotated and translated to move

@@ -1,8 +1,8 @@
 /**
  *  \file KMLocalSearch.cpp   \brief Generic algorithm from k-means
- *                                 clustering by local search
+ *                                 clustering by local search.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

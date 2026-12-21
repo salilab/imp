@@ -2,7 +2,7 @@
  *  \file IMP/algebra/ReferenceFrame3D.h
  *  \brief A reference frame in 3D.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -45,12 +45,12 @@ class IMPALGEBRAEXPORT ReferenceFrame3D {
 
  public:
   IMP_CXX11_DEFAULT_COPY_CONSTRUCTOR(ReferenceFrame3D);
-  //! Create the default reference frame
+  //! Create the default reference frame.
   /** That is, the origin with x,y,z axis as the principal axes. */
   ReferenceFrame3D()
       : tr_(get_identity_transformation_3d()), has_inverse_(true), tri_(tr_) {}
 
-  //! A reference frame specified by a transformation matrix
+  //! A reference frame specified by a transformation matrix.
   /** Constructs a reference frame using transformation tr
 
       @param tr a transformation from local coordinates in this
@@ -61,7 +61,7 @@ class IMPALGEBRAEXPORT ReferenceFrame3D {
   explicit ReferenceFrame3D(const Transformation3D &tr)
       : tr_(tr), has_inverse_(false) {}
   ~ReferenceFrame3D();
-  //! Return transformation from local to global coordinates
+  //! Return transformation from local to global coordinates.
 
   /**
      Get the transformation that brings the origin of the global reference
@@ -69,7 +69,7 @@ class IMPALGEBRAEXPORT ReferenceFrame3D {
   */
   const Transformation3D &get_transformation_to() const { return tr_; }
 
-  //! Return the transformation from global to local coordinates
+  //! Return the transformation from global to local coordinates.
   /**
      Get the transformation from the origin of this reference frame
      to the origin of the global frame (both in global coordinates).

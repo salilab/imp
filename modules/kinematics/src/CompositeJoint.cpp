@@ -1,10 +1,10 @@
 /**
  *  \file CompositeJoint.cpp
  *  \brief a joint composed of several joints, applied on the same
- *         pair of rigid bodies
+ *         pair of rigid bodies.
  *  \authors Dina Schneidman, Barak Raveh
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <IMP/kinematics/KinematicForest.h>

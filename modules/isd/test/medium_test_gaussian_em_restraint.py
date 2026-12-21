@@ -7,6 +7,7 @@ import IMP.test
 import numpy as np
 from math import pi, sqrt, exp, log
 import pickle
+import sys
 
 
 def create_test_points(mu, radii):
@@ -173,10 +174,12 @@ class Tests(IMP.test.TestCase):
     def test_serialize(self):
         """Test (un-)serialize of GaussianEMRestraint"""
         origscore = self.gem.evaluate(False)
+        self.assertTrue(self.gem.get_is_custom_reset())
         dump = pickle.dumps(self.gem)
         newgem = pickle.loads(dump)
         newscore = newgem.evaluate(False)
         self.assertAlmostEqual(newscore, origscore, delta=1e-3)
+        self.assertTrue(newgem.get_is_custom_reset())
 
     def test_serialize_polymorphic(self):
         """Test (un-)serialize of GaussianEMRestraint via polymorphic ptr"""
@@ -186,7 +189,6 @@ class Tests(IMP.test.TestCase):
         newscore = newsf.evaluate(False)
         self.assertAlmostEqual(newscore, origscore, delta=1e-3)
 
-    @IMP.test.unstable
     def test_gem_score(self):
         """test accuracy of GMM score"""
         for nt in range(10):
@@ -196,6 +198,18 @@ class Tests(IMP.test.TestCase):
             pycc, pyscore = gem_score(self.model_ps, self.density_ps)
             self.assertAlmostEqual(score, pyscore, delta=0.02)
             self.assertAlmostEqual(cc, pycc, delta=0.02)
+
+    def test_gem_score_rigid_body(self):
+        """test GMM score when the model Gaussians are in a rigid body"""
+        rb = IMP.core.RigidBody.setup_particle(IMP.Particle(self.m),
+                                               self.model_ps)
+        for nt in range(10):
+            IMP.core.transform(rb, IMP.algebra.Transformation3D(
+                IMP.algebra.get_random_rotation_3d(),
+                IMP.algebra.Vector3D(0, 0, 0)))
+            score = self.sf.evaluate(False)
+            pycc, pyscore = gem_score(self.model_ps, self.density_ps)
+            self.assertAlmostEqual(score, pyscore, delta=1e-6)
 
     def test_gem_score_with_slope(self):
         """test accuracy of GMM score using slope"""
@@ -221,7 +235,8 @@ class Tests(IMP.test.TestCase):
             for p in self.model_ps:
                 d = IMP.core.XYZ(p)
                 #print 'n', IMP.test.xyz_numerical_derivatives(self.m, d, 0.01), 'a', d.get_derivatives()
-                self.assertXYZDerivativesInTolerance(self.sf, d, tolerance = 1e-2,percentage=10.0)
+                self.assertXYZDerivativesInTolerance(
+                    self.sf, d, tolerance=1e-2, percentage=10.0)
 
     def test_gem_derivatives_with_slope(self):
         """test accuracy of GMM derivatives"""
@@ -233,8 +248,45 @@ class Tests(IMP.test.TestCase):
             for p in self.model_ps:
                 d = IMP.core.XYZ(p)
                 #print 'n', IMP.test.xyz_numerical_derivatives(self.m, d, 0.01), 'a', d.get_derivatives()
-                self.assertXYZDerivativesInTolerance(self.sf, d, tolerance = 1e-2,percentage=10.0)
+                self.assertXYZDerivativesInTolerance(
+                    self.sf, d, tolerance=1e-2, percentage=10.0)
         self.gem.set_slope(0.0)
+
+    def test_gem_score_no_overlap(self):
+        """Test that GMM score is capped if model and data do not overlap"""
+        # Suppress warnings (we don't use the objects set up above)
+        self.sf.set_was_used(True)
+        self.gem.set_was_used(True)
+        reset_coords(self.model_ps, self.orig_coords)
+        # Move the model far away from the density, beyond the cutoff
+        for p in self.model_ps:
+            d = IMP.core.XYZ(p)
+            d.set_coordinates(d.get_coordinates()
+                              + IMP.algebra.Vector3D(1000., 0., 0.))
+        psigma = IMP.Particle(self.m)
+        IMP.isd.Scale.setup_particle(psigma, 1.0)
+        slope = 0.1
+        gem = IMP.isd.GaussianEMRestraint(self.m, self.model_ps,
+                                          self.density_ps, psigma,
+                                          0., 0., slope, True, False)
+        sf = IMP.core.RestraintsScoringFunction([gem])
+        score = sf.evaluate(True)
+        self.assertAlmostEqual(gem.get_cross_correlation_coefficient(), 0.,
+                               delta=1e-8)
+        # Score should be -log(DBL_MIN) plus the slope term
+        slope_score = slope * sum(
+            IMP.core.get_distance(IMP.core.XYZ(mp), IMP.core.XYZ(dp))
+            for mp in self.model_ps for dp in self.density_ps)
+        self.assertAlmostEqual(score,
+                               -log(sys.float_info.min) + slope_score,
+                               delta=1e-2)
+        # Derivatives should be finite, from the slope term only
+        for p in self.model_ps:
+            d = IMP.core.XYZ(p)
+            self.assertTrue(np.all(np.isfinite(list(d.get_derivatives()))))
+            self.assertXYZDerivativesInTolerance(
+                sf, d, tolerance=1e-2, percentage=10.0)
+        reset_coords(self.model_ps, self.orig_coords)
 
     def test_rasterize(self):
         """Test making a map from a GMM"""
@@ -277,6 +329,7 @@ class LocalTests(IMP.test.TestCase):
             score = self.sf.evaluate(False)
             pycc, pyscore = gem_score(self.model_ps, self.density_ps)
             print(score,pycc,pyscore)
+
 
 if __name__ == '__main__':
     IMP.test.main()

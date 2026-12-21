@@ -1,7 +1,7 @@
 /**
- * \file IMP/saxs/ProfileFitter.h \brief a class for fitting two profiles
+ * \file IMP/saxs/ProfileFitter.h \brief a class for fitting two profiles.
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -28,7 +28,7 @@ IMPSAXS_BEGIN_NAMESPACE
 template <typename ScoringFunctionT = ChiScore>
 class ProfileFitter : public Object {
  public:
-  //! Constructor
+  //! Constructor.
   /**
      \param[in] exp_profile Experimental profile we want to fit
   */
@@ -44,11 +44,11 @@ class ProfileFitter : public Object {
     scoring_function_ = sf;
   }
 
-  //! compute fit score
+  //! compute fit score.
   double compute_score(const Profile* model_profile, bool use_offset = false,
                        const std::string fit_file_name = "") const;
 
-  //! fit experimental profile through optimization of c1 and c2 parameters
+  //! fit experimental profile through optimization of c1 and c2 parameters.
   /**
      c1 - adjusts the excluded volume, valid range [0.95 - 1.05]
      c2 - adjusts the density of hydration layer, valid range [-2.0 - 4.0]
@@ -67,7 +67,7 @@ class ProfileFitter : public Object {
                             double max_c2 = 4.0, bool use_offset = false,
                             const std::string fit_file_name = "") const;
 
-  //! computes the scaling factor needed for fitting the modeled profile
+  //! computes the scaling factor needed for fitting the modeled profile.
   // onto the experimental one
   /** resampling of the modeled profile is required prior to calling
       to this function, in order to match the q values of the exp. profile.
@@ -79,7 +79,7 @@ class ProfileFitter : public Object {
                                                    offset);
   }
 
-  //! computes offset for fitting for fitting the modeled profile
+  //! computes offset for fitting for fitting the modeled profile.
   // onto the experimental one
   /** resampling of the modeled profile is required prior to calling
       to this function, in order to match the q values of the exp. profile.
@@ -89,7 +89,7 @@ class ProfileFitter : public Object {
     return scoring_function_->compute_offset(exp_profile_, model_profile);
   }
 
-  //! resampling of the modeled profile is required to fit the q
+  //! resampling of the modeled profile is required to fit the q.
   // values of the computational profile to the experimental one
   void resample(const Profile* model_profile, Profile* resampled_profile) const;
 

@@ -1,8 +1,8 @@
 /**
  *  \file  Cone3D.cpp
- *  \brief simple implementation of cones in 3D
+ *  \brief simple implementation of cones in 3D.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 #include <IMP/algebra/Cone3D.h>
 IMPALGEBRA_BEGIN_NAMESPACE

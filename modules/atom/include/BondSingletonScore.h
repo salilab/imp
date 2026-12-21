@@ -2,7 +2,7 @@
  *  \file IMP/atom/BondSingletonScore.h
  *  \brief A Score on the distance between a the two particles in a bond.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPATOM_BOND_SINGLETON_SCORE_H
@@ -28,7 +28,7 @@ class IMPATOMEXPORT BondSingletonScore : public SingletonScore {
   IMP::PointerMember<UnaryFunction> f_;
 
  public:
-  //! Use f to penalize deviations in length
+  //! Use f to penalize deviations in length.
   BondSingletonScore(UnaryFunction *f);
   UnaryFunction *get_unary_function() const { return f_; }
   virtual double evaluate_index(Model *m, ParticleIndex p,

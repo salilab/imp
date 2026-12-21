@@ -1,8 +1,8 @@
 /**
  *  \file IMP/multifit/WeightedExcludedVolumeRestraint.h
- *  \brief Calculate weighted excluded volume between rigid bodies
+ *  \brief Calculate weighted excluded volume between rigid bodies.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -22,14 +22,11 @@
 
 IMPMULTIFIT_BEGIN_NAMESPACE
 
-//! Calculate score based on fit to EM map
-/** \ingroup exp_restraint
-
- */
+//! Calculate score based on fit to EM map.
 class IMPMULTIFITEXPORT WeightedExcludedVolumeRestraint
     : public Restraint {
  public:
-  //! Constructor
+  //! Constructor.
   /**
     \param[in] rbs Excluded volume will be calculated between these Rigid bodies
     \param[in] refiner rigid body refiner
@@ -52,7 +49,7 @@ class IMPMULTIFITEXPORT WeightedExcludedVolumeRestraint
 #endif
 
  private:
-  //! Create density maps: one for each rigid body
+  //! Create density maps: one for each rigid body.
   /**
   \todo the user should pass a refiner for each rigid body. For now we
         assume that each rigid body is a molecular hierarchy
@@ -63,7 +60,7 @@ class IMPMULTIFITEXPORT WeightedExcludedVolumeRestraint
   mutable em::SurfaceShellDensityMaps rbs_surface_maps_;
   // reference to the IMP environment
   // derivatives
-  std::vector<std::vector<float> > rb_refined_dx_, rb_refined_dy_,
+  std::vector<std::vector<float>> rb_refined_dx_, rb_refined_dy_,
       rb_refined_dz_;
   //  bool special_treatment_of_particles_outside_of_density_;
   // rigid bodies handling

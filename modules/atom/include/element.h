@@ -1,7 +1,7 @@
 /**
  * \file IMP/atom/element.h \brief Define the elements used in \imp.
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -147,13 +147,13 @@ class IMPATOMEXPORT ElementTable {
  public:
   ElementTable();
 
-  //! get element from the string name (PDB columns 77-78)
+  //! get element from the string name (PDB columns 77-78).
   Element get_element(const std::string& s) const;
 
-  //! get string name for Element
+  //! get string name for Element.
   std::string get_name(Element e) const;
 
-  //! get mass for Element
+  //! get mass for Element.
   Float get_mass(Element e) const { return mass_[e]; }
 
  private:

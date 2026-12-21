@@ -7,7 +7,7 @@
  * "License"); you may not use this file except in compliance
  * with the License.  You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -27,43 +27,42 @@
 #include "avro/Specific.hh"
 #include "avro/Generic.hh"
 
-int main() {
-  std::ifstream ifs("cpx.json");
+int
+main()
+{
+    std::ifstream ifs("cpx.json");
 
-  internal_avro::ValidSchema cpxSchema;
-  internal_avro::compileJsonSchema(ifs, cpxSchema);
+    internal_avro::ValidSchema cpxSchema;
+    internal_avro::compileJsonSchema(ifs, cpxSchema);
 
-  std::shared_ptr<internal_avro::OutputStream> out =
-      internal_avro::memoryOutputStream();
-  internal_avro::EncoderPtr e = internal_avro::binaryEncoder();
-  e->init(*out);
-  c::cpx c1;
-  c1.re = 100.23;
-  c1.im = 105.77;
-  internal_avro::encode(*e, c1);
+    std::unique_ptr<internal_avro::OutputStream> out = internal_avro::memoryOutputStream();
+    internal_avro::EncoderPtr e = internal_avro::binaryEncoder();
+    e->init(*out);
+    c::cpx c1;
+    c1.re = 100.23;
+    c1.im = 105.77;
+    internal_avro::encode(*e, c1);
 
-  std::shared_ptr<internal_avro::InputStream> in =
-      internal_avro::memoryInputStream(*out);
-  internal_avro::DecoderPtr d = internal_avro::binaryDecoder();
-  d->init(*in);
+    std::unique_ptr<internal_avro::InputStream> in = internal_avro::memoryInputStream(*out);
+    internal_avro::DecoderPtr d = internal_avro::binaryDecoder();
+    d->init(*in);
 
-  internal_avro::GenericDatum datum(cpxSchema);
-  internal_avro::decode(*d, datum);
-  std::cout << "Type: " << datum.type() << std::endl;
-  if (datum.type() == internal_avro::AVRO_RECORD) {
-    const internal_avro::GenericRecord& r =
-        datum.value<internal_avro::GenericRecord>();
-    std::cout << "Field-count: " << r.fieldCount() << std::endl;
-    if (r.fieldCount() == 2) {
-      const internal_avro::GenericDatum& f0 = r.fieldAt(0);
-      if (f0.type() == internal_avro::AVRO_DOUBLE) {
-        std::cout << "Real: " << f0.value<double>() << std::endl;
-      }
-      const internal_avro::GenericDatum& f1 = r.fieldAt(1);
-      if (f1.type() == internal_avro::AVRO_DOUBLE) {
-        std::cout << "Imaginary: " << f1.value<double>() << std::endl;
-      }
+    internal_avro::GenericDatum datum(cpxSchema);
+    internal_avro::decode(*d, datum);
+    std::cout << "Type: " << datum.type() << std::endl;
+    if (datum.type() == internal_avro::AVRO_RECORD) {
+        const internal_avro::GenericRecord& r = datum.value<internal_avro::GenericRecord>();
+        std::cout << "Field-count: " << r.fieldCount() << std::endl;
+        if (r.fieldCount() == 2) {
+            const internal_avro::GenericDatum& f0 = r.fieldAt(0);
+            if (f0.type() == internal_avro::AVRO_DOUBLE) {
+                std::cout << "Real: " << f0.value<double>() << std::endl;
+            }
+            const internal_avro::GenericDatum& f1 = r.fieldAt(1);
+            if (f1.type() == internal_avro::AVRO_DOUBLE) {
+                std::cout << "Imaginary: " << f1.value<double>() << std::endl;
+            }
+        }
     }
-  }
-  return 0;
+    return 0;
 }

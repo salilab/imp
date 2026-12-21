@@ -1,7 +1,7 @@
 /**
- *  \file IMP/isd/FNormal.h    \brief Normal distribution of Function
+ *  \file IMP/isd/FNormal.h    \brief Normal distribution of Function.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPISD_FNORMAL_H
@@ -16,7 +16,7 @@
 
 IMPISD_BEGIN_NAMESPACE
 
-//! FNormal
+//! FNormal.
 /** Probability density function and -log(p) of normal sampling from some
     function F. If A is drawn from the F-Normal distribution then F(A) is
     drawn from a normal distribution with mean F(M) and standard deviation

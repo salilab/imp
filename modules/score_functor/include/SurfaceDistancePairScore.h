@@ -1,8 +1,8 @@
 /**
  *  \file IMP/score_functor/SurfaceDistancePairScore.h
- *  \brief A Score on the distance between a pair of particles.
+ *  \brief Create efficient surface distance-based pair scores.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPSCORE_FUNCTOR_SURFACE_DISTANCE_PAIR_SCORE_H
@@ -49,7 +49,7 @@ class SurfaceDistancePairScore : public PairScore {
         std::string name = "FunctorSurfaceDistancePairScore %1%")
         : PairScore(name), ds_(t0) {}
 
-    //! Compute the score and the derivative if needed
+    //! Compute the score and the derivative if needed.
     /** \note In the passed `ParticleIndexPair`, the first particle must
         be for the surface.
      */

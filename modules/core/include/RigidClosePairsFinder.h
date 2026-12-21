@@ -1,8 +1,8 @@
 /**
  *  \file IMP/core/RigidClosePairsFinder.h
- *  \brief Handle rigid bodies by looking at their members
+ *  \brief Handle rigid bodies by looking at their members.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_RIGID_CLOSE_PAIRS_FINDER_H
@@ -54,7 +54,7 @@ IMPCORE_BEGIN_NAMESPACE
     \include rigid_collisions.py
 
     \uses{class RigidClosePairsFinder, CGAL}
-    \see ClosePairsScoreState
+    \see container::ClosePairContainer
     \see RigidBody
     \see cover_members()
  */
@@ -104,6 +104,10 @@ class IMPCOREEXPORT RigidClosePairsFinder : public ClosePairsFinder {
   virtual ParticleIndexPairs get_close_pairs(
       Model *m, const ParticleIndexes &pca,
       const ParticleIndexes &pcb) const override;
+
+  //! Remove pairs of particles that are members of the same rigid body
+  virtual ParticleIndexPairs filter_possible_pairs(
+      Model *m, const ParticleIndexPairs &pips) const override;
   IMP_OBJECT_METHODS(RigidClosePairsFinder);
 };
 

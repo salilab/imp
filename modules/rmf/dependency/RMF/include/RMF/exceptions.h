@@ -1,6 +1,6 @@
 /**
  *  \file RMF/exceptions.h
- *  \brief Declarations of the various exception types.
+ *  \brief The various exception types thrown by RMF.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

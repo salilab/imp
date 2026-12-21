@@ -1,8 +1,8 @@
 /**
  *  \file isd/JeffreysRestraint.cpp
- *  \brief Restrain a scale particle with log(scale)
+ *  \brief Restrain a scale particle with log(scale).
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

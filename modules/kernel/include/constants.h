@@ -14,15 +14,15 @@
 IMPKERNEL_BEGIN_NAMESPACE
 #if !defined(IMP_DOXYGEN) && !defined(SWIG)
 #if defined(_GLIBCXX_USE_C99_MATH) && defined(__GNUC__)
-//! the constant pi
+//! the constant pi.
 static const double PI = M_PI;
 #else
-//! the constant pi
+//! the constant pi.
 static const double PI = 3.1415926535897931;
 #endif  // C99
 #endif
 
-//! Use this value when you want to turn off maximum for restraint evaluation
+//! Use this value when you want to turn off maximum for restraint evaluation.
 IMPKERNELEXPORT extern const double NO_MAX;
 /** Evaluation can return this value if limits are exceeded and
     it is a ScoringFunction::evaluate_if_below() or

@@ -2,11 +2,12 @@
  *  \file SampledDensityMap.cpp
  *  \brief Sampled density map.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
 #include <IMP/em/SampledDensityMap.h>
+#include <cmath>
 
 IMPEM_BEGIN_NAMESPACE
 
@@ -267,7 +268,7 @@ void SampledDensityMap::project(const ParticlesTemp &ps, int x_margin,
   int lower_margin[3];
   int upper_margin[3];
 
-  /// set lower margins
+  /// set lower margins.
   lower_margin[0] = x_margin;
   lower_margin[1] = y_margin;
   lower_margin[2] = z_margin;
@@ -295,9 +296,11 @@ void SampledDensityMap::project(const ParticlesTemp &ps, int x_margin,
     double x_find = (loc[0] - orig[0]) / spacing;
     double y_find = (loc[1] - orig[1]) / spacing;
     double z_find = (loc[2] - orig[2]) / spacing;
-    x0 = get_dim_index_by_location(loc, 0);
-    y0 = get_dim_index_by_location(loc, 1);
-    z0 = get_dim_index_by_location(loc, 2);
+    // the trilinear weights below assume that x0 <= x_find < x0 + 1, so
+    // use floor (get_dim_index_by_location rounds to the nearest voxel)
+    x0 = static_cast<int>(std::floor(x_find));
+    y0 = static_cast<int>(std::floor(y_find));
+    z0 = static_cast<int>(std::floor(z_find));
     x1 = x0 + 1;
     y1 = y0 + 1;
     z1 = z0 + 1;
@@ -359,7 +362,7 @@ void SampledDensityMap::determine_grid_size(double resolution,
     IMP_LOG_VERBOSE(std::endl);
     IMP_LOG_VERBOSE("max radius is: " << max_radius << std::endl);
   }
-  set_header(bb.get_corner(0), bb.get_corner(1), max_radius, resolution,
+  set_header(bb.get_corner_0(), bb.get_corner_1(), max_radius, resolution,
              voxel_size, sig_cutoff);
   data_.reset(new double[header_.get_number_of_voxels()]);
 }

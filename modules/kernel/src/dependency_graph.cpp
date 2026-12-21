@@ -1,8 +1,8 @@
 /**
- *  \file Model.cpp \brief Storage of a model, its restraints,
- *                         constraints and particles.
+ *  \file dependency_graph.cpp
+ *  \brief Build dependency graphs on models.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

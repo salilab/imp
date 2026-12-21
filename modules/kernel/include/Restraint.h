@@ -2,7 +2,7 @@
  *  \file IMP/Restraint.h
  *  \brief Abstract base class for all restraints.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -117,14 +117,20 @@ class IMPKERNELEXPORT Restraint : public ModelObject {
       may be overridden by restraints to be more efficient, e.g. by
       skipping terms that involve unchanged particles.
 
-      \param da Object to accumulate derivatives, or nullptr.
+      This function is intended to be called in a loop within an
+      optimizer that moves only a subset of particles each time,
+      e.g. Monte Carlo. Before the first call (where the state of the model
+      is unknown) you should call clear_moved_cache() otherwise out of date
+      information may be used.
+
+      \param da Object to accumulate derivatives, or nullptr
       \param moved_pis Particles that have moved since the last
-             scoring function evaluation.
+             scoring function evaluation
       \param reset_pis Particles that have moved, but back to the
              positions they had at the last-but-one evaluation
-             (e.g. due to a rejected Monte Carlo move).
+             (e.g. due to a rejected Monte Carlo move)
 
-      \return Current score.
+      \return Current score
    */
   virtual double unprotected_evaluate_moved(
            DerivativeAccumulator *da, const ParticleIndexes &moved_pis,
@@ -132,6 +138,11 @@ class IMPKERNELEXPORT Restraint : public ModelObject {
     IMP_UNUSED(moved_pis);
     IMP_UNUSED(reset_pis);
     return unprotected_evaluate(da);
+  }
+
+  //! Clear any caches used by unprotected_evaluate_moved().
+  virtual void clear_moved_cache() {
+    last_score_ = last_last_score_ = BAD_SCORE;
   }
 
   /** The function calling this will treat any score >= get_maximum_score
@@ -165,7 +176,7 @@ class IMPKERNELEXPORT Restraint : public ModelObject {
 
 /** @} */
 
-  //! \return static key:value information about this restraint, or null.
+  //! \return static key:value information about this restraint, or null
   /** \return a set of key:value pairs that contain static information
       about this restraint (i.e. information that doesn't change during
       a sampling run, such as the type of restraint or filename from
@@ -179,7 +190,7 @@ class IMPKERNELEXPORT Restraint : public ModelObject {
     return nullptr;
   }
 
-  //! \return dynamic key:value information about this restraint, or null.
+  //! \return dynamic key:value information about this restraint, or null
   /** \return a set of key:value pairs that contain dynamic information
       about this restraint (i.e. information that changes during a sampling
       run, such as scores or cross correlations).
@@ -204,7 +215,7 @@ class IMPKERNELEXPORT Restraint : public ModelObject {
                  const ParticleIndexes &reset_pis) const;
 #endif
 
-  //! Decompose this restraint into constituent terms
+  //! Decompose this restraint into constituent terms.
   /** Given the set of input particles, decompose the restraint into parts
       that are as simple as possible. For many restraints, the simplest
       part is simply the restraint itself.
@@ -218,7 +229,7 @@ class IMPKERNELEXPORT Restraint : public ModelObject {
    */
   Restraint *create_decomposition() const;
 
-  //! Decompose this restraint into constituent terms for the current conf
+  //! Decompose this restraint into constituent terms for the current conf.
   /** \return a decomposition that is value for the current conformation,
       but will not necessarily be valid if any of the particles are
       changed. This is the same as create_decomposition() for
@@ -282,13 +293,16 @@ class IMPKERNELEXPORT Restraint : public ModelObject {
    */
   virtual double get_last_score() const { return last_score_; }
 
-  //! Get the unweighted score from the last-but-one time it was evaluated
+  //! Get the unweighted score from the last-but-one time it was evaluated.
   /** \see get_last_score
     */
   double get_last_last_score() const { return last_last_score_; }
 
-  //! Return whether this restraint wraps a number of other restraints
+  //! Return whether this restraint wraps a number of other restraints.
   bool get_is_aggregate() const { return is_aggregate_; }
+
+  //! Return whether this restraint provides custom logic for reset moves.
+  bool get_is_custom_reset() const { return is_custom_reset_; }
 
   /** Return whether this restraint violated its maximum last time it was
       evaluated.
@@ -316,6 +330,13 @@ class IMPKERNELEXPORT Restraint : public ModelObject {
     return do_create_decomposition();
   }
 
+  //! Add the score and (if requested) derivatives to the accumulator.
+  /** By default this calls unprotected_evaluate(), or
+      unprotected_evaluate_if_good() or unprotected_evaluate_if_below()
+      as appropriate, and adds the returned score to the accumulator.
+      Restraints that create their own OpenMP tasks should override this
+      method instead of unprotected_evaluate().
+   */
   virtual void do_add_score_and_derivatives(ScoreAccumulator sa) const;
 
   virtual void do_add_score_and_derivatives_moved(
@@ -328,7 +349,7 @@ class IMPKERNELEXPORT Restraint : public ModelObject {
   }
 
  protected:
-  bool is_aggregate_;
+  bool is_aggregate_, is_custom_reset_;
 
  private:
   ScoringFunction *create_internal_scoring_function() const;
@@ -350,6 +371,8 @@ class IMPKERNELEXPORT Restraint : public ModelObject {
      last_score_ = last_last_score_ = BAD_SCORE;
      cached_internal_scoring_function_ = nullptr;
    }
+   // Note that flags (is_aggregate_, is_custom_reset_) are not read or
+   // written here, as they are only ever set in the constructor
  }
 
 };

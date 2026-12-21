@@ -2,7 +2,7 @@
  *  \file IMP/em/SpiderReaderWriter.h
  *  \brief Management of Spider Headers Electron Microscopy. Compatible with
  *  Spider and Xmipp formats
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 
 #ifndef IMPEM_SPIDER_READER_WRITER_H
@@ -27,7 +27,7 @@
 
 IMPEM_BEGIN_NAMESPACE
 
-//! Class to read EM maps (3D) in Spider and Xmipp formats
+//! Class to read EM maps (3D) in Spider and Xmipp formats.
 /**
  * \note: Compatible only with Xmipp 2.2 and Spider floating point maps
  * \note: A DensityHeader class must be provided
@@ -69,7 +69,7 @@ class IMPEMEXPORT SpiderMapReaderWriter : public MapReaderWriter {
    *  \param[in] filename file to read
    *  \param[in] data pointer to the structure where to store the data
    *  \param[in] header DensityHeader class where to store the info
-   *  from the header.
+   *  from the header
    */
   void read(const char *filename, float **data,
             DensityHeader &header) override;
@@ -79,7 +79,7 @@ class IMPEMEXPORT SpiderMapReaderWriter : public MapReaderWriter {
    *  \param[in] filename file to write
    *  \param[in] data pointer to the structure where data are stored
    *  \param[in] header DensityHeader class where the header info is stored
-   *  data from the header.
+   *  data from the header
    */
   void write(const char *filename, const float *data,
              const DensityHeader &header) override;

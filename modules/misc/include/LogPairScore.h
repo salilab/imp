@@ -2,7 +2,7 @@
  *  \file IMP/misc/LogPairScore.h
  *  \brief Track the particles pairs passed to the pair score.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPMISC_LOG_PAIR_SCORE_H
@@ -22,7 +22,7 @@ class LogPairScore : public PairScore {
   mutable boost::unordered_map<ParticlePair, unsigned int> map_;
 
  public:
-  //! create with an empty map
+  //! create with an empty map.
   LogPairScore() {}
   virtual double evaluate_index(Model *m,
                                 const ParticleIndexPair &p,
@@ -34,7 +34,7 @@ class LogPairScore : public PairScore {
   IMP_PAIR_SCORE_METHODS(LogPairScore);
   IMP_OBJECT_METHODS(LogPairScore);
 
-  //! Get a list of all pairs (without multiplicity)
+  //! Get a list of all pairs (without multiplicity).
   ParticlePairsTemp get_particle_pairs() const {
     ParticlePairsTemp ret;
     for (boost::unordered_map<ParticlePair,
@@ -44,9 +44,9 @@ class LogPairScore : public PairScore {
     }
     return ret;
   }
-  //! Clear the lst of pairs
+  //! Clear the lst of pairs.
   void clear() { map_.clear(); }
-  //! Return true if the pair is in the list
+  //! Return true if the pair is in the list.
   bool get_contains(const ParticlePair &pp) const {
     return map_.find(pp) != map_.end();
   }

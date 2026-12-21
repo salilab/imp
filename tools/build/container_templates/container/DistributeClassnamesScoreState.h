@@ -2,7 +2,7 @@
  *  \file IMP/container/DistributeClassnamesScoreState.h
  *  \brief Apply a ClassnameScore to each Classname in a list.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -22,7 +22,7 @@
 
 IMPCONTAINER_BEGIN_NAMESPACE
 
-//! Distribute contents of one container into several based on predicates
+//! Distribute contents of one container into several based on predicates.
 /** This ScoreState takes a list of predicates and values. For
     each tuple in the input container, it is placed in a given output container
     if the predicate, when applied, has the passed value.

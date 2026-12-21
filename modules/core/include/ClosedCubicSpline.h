@@ -21,8 +21,8 @@ IMPCORE_BEGIN_NAMESPACE
  */
 class IMPCOREEXPORT ClosedCubicSpline : public UnaryFunction {
  public:
-  /** \param[in] values   Score value at each spline point.
-      \param[in] minrange Feature value at first spline point.
+  /** \param[in] values   Score value at each spline point
+      \param[in] minrange Feature value at first spline point
       \param[in] spacing  Distance (in feature space) between points
    */
   ClosedCubicSpline(const Floats &values, double minrange, double spacing);
@@ -40,7 +40,7 @@ class IMPCOREEXPORT ClosedCubicSpline : public UnaryFunction {
   Float get_spacing() const { return spacing_; }
   Floats get_values() const { return values_; }
 
-  //! Get the calculated second derivatives corresponding to the spline values
+  //! Get the calculated second derivatives corresponding to the spline values.
   Floats get_second_derivatives() const { return second_derivs_; }
 
  private:

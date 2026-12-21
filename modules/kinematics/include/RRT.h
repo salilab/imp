@@ -1,10 +1,10 @@
 /**
  * \file IMP/kinematics/RRT.h
- * \brief Implementation of Randomly-Exploring Random Trees
+ * \brief Implementation of Randomly-Exploring Random Trees.
  *
  *  \authors Dina Schneidman, Barak Raveh
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -25,12 +25,12 @@ IMPKINEMATICS_BEGIN_NAMESPACE
 
 // TODO: should move out of kinematics, or be in kinematic_algorithms
 
-//! Simple implementation of the Rapidly-exploring Random Trees algorithm
+//! Simple implementation of the Rapidly-exploring Random Trees algorithm.
 class IMPKINEMATICSEXPORT RRT : public IMP::Sampler {
  public:
   IMP_OBJECT_METHODS(RRT);
 
-  //! Simple RRT node implementation
+  //! Simple RRT node implementation.
   /** we may replace it with something from boost so we can use boost graph */
   class RRTNode {
    public:
@@ -43,7 +43,7 @@ class IMPKINEMATICSEXPORT RRT : public IMP::Sampler {
     // Accessors
     const DOFValues& get_DOFValues() const { return vec_; }
 
-    const std::vector<std::pair<const RRTNode*, float> >& get_edges() const {
+    const std::vector<std::pair<const RRTNode*, float>>& get_edges() const {
       return edges_;
     }
 
@@ -76,7 +76,7 @@ class IMPKINEMATICSEXPORT RRT : public IMP::Sampler {
    private:
     const DOFValues vec_;
     // a node and a distance between two dofs
-    std::vector<std::pair<const RRTNode*, float> > edges_;
+    std::vector<std::pair<const RRTNode*, float>> edges_;
     int id_;
     float score_;
     static int node_counter_;
@@ -112,7 +112,7 @@ class IMPKINEMATICSEXPORT RRT : public IMP::Sampler {
 #endif
 
  public:
-  //! Constructor
+  //! Constructor.
   RRT(Model* m, DOFsSampler* sampler, LocalPlanner* planner,
       const DOFs& cspace_dofs, unsigned int iteration_number = 1000,
       unsigned int tree_size = 100,
@@ -126,7 +126,7 @@ class IMPKINEMATICSEXPORT RRT : public IMP::Sampler {
     return nullptr;
   }
 
-  //! Run the specified number of iterations
+  //! Run the specified number of iterations.
   /** If zero, will run for default iteration number.DOFValuesVector
       This option allows to output the already sampled
       configurations during the sampling run. */
@@ -136,20 +136,20 @@ class IMPKINEMATICSEXPORT RRT : public IMP::Sampler {
 
   /* Parameters for controlling RRT stop condition */
 
-  //! Set number of RRT iterations
+  //! Set number of RRT iterations.
   void set_number_of_iterations(unsigned int num) {
     default_parameters_.number_of_iterations_ = num;
   }
 
-  //! Set tree size
+  //! Set tree size.
   void set_tree_size(unsigned int num) { default_parameters_.tree_size_ = num; }
 
-  //! Set the actual tree size - not including path nodes
+  //! Set the actual tree size - not including path nodes.
   void set_actual_tree_size(unsigned int num) {
     default_parameters_.actual_tree_size_ = num;
   }
 
-  //! Set the number of collisions
+  //! Set the number of collisions.
   void set_number_of_collisions(unsigned int num) {
     default_parameters_.number_of_collisions_ = num;
   }

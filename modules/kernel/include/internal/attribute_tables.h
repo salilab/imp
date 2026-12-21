@@ -26,7 +26,7 @@
 
 #define IMP_ATTRIBUTE_CHECKED_PARAM checked
 #if IMP_HAS_CHECKS >= IMP_INTERNAL
-//! parameter in function call
+//! parameter in function call.
 #define IMP_CHECK_MASK(mask, particle_index, key, operation, entity)           \
   IMP_USAGE_CHECK(!mask || mask->size() > get_as_unsigned_int(particle_index), \
                   "For some reason the mask is too small.");                   \
@@ -197,18 +197,18 @@ class BasicAttributeTable {
       return data_[k.get_index()][particle];
     }
 
-  //! const-access to internally stored data table
+  //! const-access to internally stored data table.
   Vector<typename Traits::Container> const& access_data() const
   {
     return data_;
   }
 
-    //! access to internally stored data table
+    //! access to internally stored data table.
   Vector<typename Traits::Container>& access_data(){
     return data_;
   }
 
-  //! fast access for batch operations - for advanced users only
+  //! fast access for batch operations - for advanced users only.
   typename Traits::ContainerConstDataAccess access_attribute_data
     (Key k) const
   {
@@ -226,6 +226,13 @@ class BasicAttributeTable {
     IMP_USAGE_CHECK(ki < data_.size(),
                     "trying to access an attribute that was not added to this model");
     return Traits::access_container_data(data_[ki]);
+  }
+
+  typename Traits::ContainerDataAccess access_full_attribute_data(Key k) {
+    unsigned int ki = k.get_index();
+    IMP_USAGE_CHECK(ki < data_.size(),
+         "trying to access an attribute that was not added to this model");
+    return Traits::access_full_container_data(data_[ki]);
   }
 
   typename Traits::Container::reference access_attribute(
@@ -284,6 +291,68 @@ class BasicAttributeTable {
   unsigned int size(unsigned int i) const { return data_[i].size(); }
 };
 IMP_SWAP_1(BasicAttributeTable);
+
+/** A template for storing a table that holds multiple attribute sets for
+    the attribute
+*/
+template <class Traits>
+class MultiBasicAttributeTable : public BasicAttributeTable<Traits> {
+ public:
+  typedef typename Traits::Key Key;
+  typedef BasicAttributeTable<Traits> P;
+
+  MultiBasicAttributeTable() : BasicAttributeTable<Traits>() {}
+
+  void set_number_of_attribute_sets(Key k, int nsets) {
+    unsigned ind = k.get_index();
+    if (P::size() <= ind) {
+      P::access_data().resize(ind + 1);
+    }
+    P::access_data()[ind].set_number_of_sets(nsets, Traits::get_invalid());
+  }
+
+  void set_attribute_sets_external(Key k, bool external) {
+    unsigned ind = k.get_index();
+    if (P::size() <= ind) {
+      P::access_data().resize(ind + 1);
+    }
+    P::access_data()[ind].set_sets_external(external);
+  }
+
+  bool get_attribute_sets_external(Key k) const {
+    unsigned ind = k.get_index();
+    if (P::size() <= ind) {
+      return false;
+    } else {
+      return P::access_data()[ind].get_sets_external();
+    }
+  }
+
+  int get_number_of_attribute_sets(Key k) const {
+    unsigned ind = k.get_index();
+    if (P::size() <= ind) {
+      return 1;
+    } else {
+      return P::access_data()[ind].get_number_of_sets();
+    }
+  }
+
+  void set_active_attribute_set(Key k, int set) {
+    unsigned ind = k.get_index();
+    if (P::size() <= ind) {
+      P::access_data().resize(ind + 1);
+    }
+    P::access_data()[ind].set_active_set(set);
+  }
+
+  typename Traits::ContainerDataAccess access_full_attribute_data(Key k) {
+    unsigned int ki = k.get_index();
+    IMP_USAGE_CHECK(ki < P::size(),
+             "trying to access an attribute that was not added to this model");
+    return Traits::access_full_container_data(P::access_data()[ki]);
+  }
+};
+IMP_SWAP_1(MultiBasicAttributeTable);
 
 /** a template for storing a table that holds the values of multiple attributes
     for multiple particles, using sparse storage.
@@ -396,24 +465,27 @@ IMP_SWAP_1(SparseBasicAttributeTable);
 class FloatAttributeTable {
   // vector<algebra::Sphere3D> spheres_;
   // vector<algebra::Sphere3D> sphere_derivatives_;
+  MultiIndexVector<ParticleIndexTag, algebra::Sphere3D,
+              IMP_VECTOR_ALLOCATOR<algebra::Sphere3D>,
+              sphere_equal<algebra::Sphere3D>> spheres_;
   IndexVector<ParticleIndexTag, algebra::Sphere3D,
               IMP_VECTOR_ALLOCATOR<algebra::Sphere3D>,
-              sphere_equal<algebra::Sphere3D> > spheres_;
-  IndexVector<ParticleIndexTag, algebra::Sphere3D,
-              IMP_VECTOR_ALLOCATOR<algebra::Sphere3D>,
-              sphere_equal<algebra::Sphere3D> > sphere_derivatives_;
+              sphere_equal<algebra::Sphere3D>> sphere_derivatives_;
+  MultiIndexVector<ParticleIndexTag, Vector3D,
+              std::allocator<Vector3D>,
+              vector_equal<Vector3D>> internal_coordinates_;
   IndexVector<ParticleIndexTag, Vector3D,
               std::allocator<Vector3D>,
-              vector_equal<Vector3D> > internal_coordinates_;
-  IndexVector<ParticleIndexTag, Vector3D,
-              std::allocator<Vector3D>,
-              vector_equal<Vector3D> >
+              vector_equal<Vector3D>>
       internal_coordinate_derivatives_;
   BasicAttributeTable<internal::FloatAttributeTableTraits> data_;
   BasicAttributeTable<internal::FloatAttributeTableTraits> derivatives_;
   // make use bitset
   BasicAttributeTable<internal::BoolAttributeTableTraits> optimizeds_;
   FloatRanges ranges_;
+  // For external storage, XYZ and R can have different numbers of
+  // attribute sets (for internal, they must match the number of spheres)
+  int n_xyz_sets_, n_radius_sets_;
 #if IMP_HAS_CHECKS >= IMP_INTERNAL
   Mask *read_mask_, *write_mask_, *add_remove_mask_, *read_derivatives_mask_,
       *write_derivatives_mask_;
@@ -425,6 +497,7 @@ class FloatAttributeTable {
     // Note that we don't serialize masks; they are handled by Model
     ar(spheres_, sphere_derivatives_, internal_coordinates_);
     ar(internal_coordinate_derivatives_, data_, derivatives_, optimizeds_);
+    ar(n_xyz_sets_, n_radius_sets_);
   }
 
   algebra::Sphere3D get_invalid_sphere() const {
@@ -445,10 +518,13 @@ class FloatAttributeTable {
     IMP_SWAP_MEMBER(optimizeds_);
     IMP_SWAP_MEMBER(internal_coordinates_);
     IMP_SWAP_MEMBER(internal_coordinate_derivatives_);
+    IMP_SWAP_MEMBER(n_xyz_sets_);
+    IMP_SWAP_MEMBER(n_radius_sets_);
   }
   FloatAttributeTable()
+      : n_xyz_sets_(1), n_radius_sets_(1)
 #if IMP_HAS_CHECKS >= IMP_INTERNAL
-      : read_mask_(nullptr),
+      , read_mask_(nullptr),
         write_mask_(nullptr),
         add_remove_mask_(nullptr),
         read_derivatives_mask_(nullptr),
@@ -705,7 +781,7 @@ class FloatAttributeTable {
     }
   }
 
-  //! return attribute k of specified particle
+  //! return attribute k of specified particle.
   double get_attribute(FloatKey k, ParticleIndex particle,
 		       bool IMP_ATTRIBUTE_CHECKED_PARAM=true ) const
   {
@@ -777,6 +853,12 @@ class FloatAttributeTable {
   algebra::Sphere3D* access_spheres_data(){
     return spheres_.data();
   }
+  algebra::Sphere3D const* access_full_spheres_data() const {
+    return spheres_.full_data();
+  }
+  algebra::Sphere3D* access_full_spheres_data() {
+    return spheres_.full_data();
+  }
   unsigned get_sphere_derivatives_size() const {
     return sphere_derivatives_.size();
   }
@@ -832,6 +914,13 @@ class FloatAttributeTable {
     IMP_USAGE_CHECK(ki < (data_.access_data()).size(),
                     "trying to access an attribute that was not added to this model");
     return internal::FloatAttributeTableTraits::access_container_data
+      ((data_.access_data())[ki]);
+  }
+  double* access_full_attribute_data(FloatKey k){
+    IMP_USAGE_CHECK(k.get_index()>=7,
+		    "coordinates and radius should be accessed by specialized methods");
+    unsigned int ki= k.get_index()-7;
+    return internal::FloatAttributeTableTraits::access_full_container_data
       ((data_.access_data())[ki]);
   }
   //! Get the size of the derivative table for the given key.
@@ -907,6 +996,145 @@ class FloatAttributeTable {
            && (data_.access_data())[ki].size() > 0;
   }
   /** @} */
+
+  int get_number_of_attribute_sets(FloatKey k) const {
+    if (k.get_index() >= 7) {
+      unsigned ind = k.get_index() - 7;
+      if (data_.size() <= ind) {
+        return 1;
+      } else {
+        return data_.access_data()[ind].get_number_of_sets();
+      }
+    } else {
+      IMP_THROW("Use specialized methods for xyz, radii, internal coordinates",
+                TypeException);
+    }
+  }
+
+  int get_number_of_sphere_attribute_sets() const {
+    IMP_USAGE_CHECK(!spheres_.get_sets_external(),
+                    "Only supported for internal storage");
+    return spheres_.get_number_of_sets();
+  }
+
+  void set_sphere_attribute_sets_external(bool external) {
+    spheres_.set_sets_external(external);
+  }
+
+  bool get_sphere_attribute_sets_external() const {
+    return spheres_.get_sets_external();
+  }
+
+  int get_number_of_internal_coordinate_attribute_sets() const {
+    return internal_coordinates_.get_number_of_sets();
+  }
+
+  void set_internal_coordinate_attribute_sets_external(bool external) {
+    internal_coordinates_.set_sets_external(external);
+  }
+
+  bool get_internal_coordinate_attribute_sets_external() const {
+    return internal_coordinates_.get_sets_external();
+  }
+
+  void set_number_of_attribute_sets(FloatKey k, int nsets) {
+    if (k.get_index() >= 7) {
+      unsigned ind = k.get_index() - 7;
+      if (data_.size() <= ind) {
+        data_.access_data().resize(ind + 1);
+      }
+      data_.access_data()[ind].set_number_of_sets(
+          nsets, internal::FloatAttributeTableTraits::get_invalid());
+    } else {
+      IMP_THROW("Use specialized methods for xyz, radii, internal coordinates",
+                TypeException);
+    }
+  }
+
+  void set_attribute_sets_external(FloatKey k, bool external) {
+    if (k.get_index() >= 7) {
+      unsigned ind = k.get_index() - 7;
+      if (data_.size() <= ind) {
+        data_.access_data().resize(ind + 1);
+      }
+      data_.access_data()[ind].set_sets_external(external);
+    } else {
+      IMP_THROW("Use specialized methods for xyz, radii, internal coordinates",
+                TypeException);
+    }
+  }
+
+  bool get_attribute_sets_external(FloatKey k) const {
+    if (k.get_index() >= 7) {
+      unsigned ind = k.get_index() - 7;
+      if (data_.size() <= ind) {
+        return false;
+      } else {
+        return data_.access_data()[ind].get_sets_external();
+      }
+    } else {
+      IMP_THROW("Use specialized methods for xyz, radii, internal coordinates",
+                TypeException);
+    }
+  }
+
+  int get_number_of_xyz_attribute_sets() const {
+    IMP_USAGE_CHECK(spheres_.get_sets_external(),
+                    "Only supported for external storage");
+    return n_xyz_sets_;
+  }
+
+  void set_number_of_xyz_attribute_sets(int nsets) {
+    IMP_USAGE_CHECK(spheres_.get_sets_external(),
+                    "Only supported for external storage");
+    IMP_USAGE_CHECK(nsets >= 1, "Cannot have less than 1 set");
+    n_xyz_sets_ = nsets;
+  }
+
+  int get_number_of_radius_attribute_sets() const {
+    IMP_USAGE_CHECK(spheres_.get_sets_external(),
+                    "Only supported for external storage");
+    return n_radius_sets_;
+  }
+
+  void set_number_of_radius_attribute_sets(int nsets) {
+    IMP_USAGE_CHECK(spheres_.get_sets_external(),
+                    "Only supported for external storage");
+    IMP_USAGE_CHECK(nsets >= 1, "Cannot have less than 1 set");
+    n_radius_sets_ = nsets;
+  }
+
+  void set_number_of_sphere_attribute_sets(int nsets) {
+    IMP_USAGE_CHECK(!spheres_.get_sets_external(),
+                    "Only supported for internal storage");
+    spheres_.set_number_of_sets(nsets, get_invalid_sphere());
+  }
+
+  void set_number_of_internal_coordinate_attribute_sets(int nsets) {
+    internal_coordinates_.set_number_of_sets(
+                     nsets, get_invalid_sphere().get_center());
+  }
+
+  void set_active_attribute_set(FloatKey k, int set) {
+    if (k.get_index() >= 7) {
+      unsigned ind = k.get_index() - 7;
+      if (data_.size() <= ind) {
+        data_.access_data().resize(ind + 1);
+      }
+      data_.access_data()[ind].set_active_set(set);
+    } else {
+      IMP_THROW("Use specialized methods for xyz, radii, internal coordinates",
+                TypeException);
+    }
+  }
+
+  void set_active_sphere_attribute_set(int set) {
+    spheres_.set_active_set(set);
+  }
+
+  void set_active_internal_coordinate_attribute_set(int set) {
+    internal_coordinates_.set_active_set(set);
+  }
 
   void set_range(FloatKey k, FloatRange fr) { ranges_[k.get_index()] = fr; }
   FloatRange get_range(FloatKey k) {
@@ -1132,6 +1360,10 @@ class VectorDDerivAttributeTable {
     return data_.access_attribute_data(k);
   }
 
+  VectorD<D>* access_full_attribute_data(Key k) {
+    return data_.access_full_attribute_data(k);
+  }
+
   VectorD<D> const* access_derivative_data(Key k) const {
     return derivatives_.access_attribute_data(k);
   }
@@ -1152,6 +1384,49 @@ class VectorDDerivAttributeTable {
     data_.clear_attributes(particle);
     derivatives_.clear_attributes(particle);
     optimizeds_.clear_attributes(particle);
+  }
+
+  void set_number_of_attribute_sets(Key k, int nsets) {
+    unsigned ind = k.get_index();
+    if (data_.size() <= ind) {
+      data_.access_data().resize(ind + 1);
+    }
+    data_.access_data()[ind].set_number_of_sets(
+        nsets, internal::VectorDAttributeTableTraits<D, K>::get_invalid());
+  }
+
+  int get_number_of_attribute_sets(Key k) const {
+    unsigned ind = k.get_index();
+    if (data_.size() <= ind) {
+      return 1;
+    } else {
+      return data_.access_data()[ind].get_number_of_sets();
+    }
+  }
+
+  void set_attribute_sets_external(Key k, bool external) {
+    unsigned ind = k.get_index();
+    if (data_.size() <= ind) {
+      data_.access_data().resize(ind + 1);
+    }
+    data_.access_data()[ind].set_sets_external(external);
+  }
+
+  bool get_attribute_sets_external(Key k) const {
+    unsigned ind = k.get_index();
+    if (data_.size() <= ind) {
+      return false;
+    } else {
+      return data_.access_data()[ind].get_sets_external();
+    }
+  }
+
+  void set_active_attribute_set(Key k, int set) {
+    unsigned ind = k.get_index();
+    if (data_.size() <= ind) {
+      data_.access_data().resize(ind + 1);
+    }
+    data_.access_data()[ind].set_active_set(set);
   }
 
   IMP::Vector<Key> get_attribute_keys(ParticleIndex particle) const {
@@ -1194,11 +1469,11 @@ typedef BasicAttributeTable<internal::ParticleAttributeTableTraits>
     ParticleAttributeTable;
 typedef BasicAttributeTable<internal::ParticlesAttributeTableTraits>
     ParticlesAttributeTable;
-typedef BasicAttributeTable<internal::VectorDAttributeTableTraits<3, Vector3DKey>>
+typedef MultiBasicAttributeTable<internal::VectorDAttributeTableTraits<3, Vector3DKey>>
     Vector3DAttributeTable;
 typedef VectorDDerivAttributeTable<3, Vector3DDerivKey>
     Vector3DDerivAttributeTable;
-typedef BasicAttributeTable<internal::VectorDAttributeTableTraits<4, Vector4DKey>>
+typedef MultiBasicAttributeTable<internal::VectorDAttributeTableTraits<4, Vector4DKey>>
     Vector4DAttributeTable;
 typedef VectorDDerivAttributeTable<4, Vector4DDerivKey>
     Vector4DDerivAttributeTable;
@@ -1248,9 +1523,16 @@ IMPKERNEL_END_INTERNAL_NAMESPACE
   using Base::get_has_attribute;   \
   using Base::set_attribute;       \
   using Base::get_attribute
+#define IMP_MODEL_ATTRIBUTE_SET_IMPORT(Base)     \
+  using Base::get_number_of_attribute_sets;   \
+  using Base::set_number_of_attribute_sets;   \
+  using Base::set_attribute_sets_external;   \
+  using Base::get_attribute_sets_external;   \
+  using Base::set_active_attribute_set
 #else
 #define IMP_MODEL_IMPORT(Base)
 #define IMP_MODEL_SPARSE_IMPORT(Base)
+#define IMP_MODEL_ATTRIBUTE_SET_IMPORT(Base)
 #endif
 
 #endif /* IMPKERNEL_INTERNAL_ATTRIBUTE_TABLES_H */

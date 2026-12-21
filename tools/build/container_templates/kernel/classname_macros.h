@@ -2,7 +2,7 @@
  *  \file IMP/classname_macros.h
  *  \brief Macros for various classes.
  *
- *  Copyright 2007-2025 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKERNEL_CLASSNAME_MACROS_H
@@ -165,7 +165,7 @@
     return ret;                                                                \
   }
 
-//! Define extra the functions needed for a ClassnamePredicate
+//! Define extra the functions needed for a ClassnamePredicate.
 #define IMP_CLASSNAME_PREDICATE_METHODS(Name)                                  \
   int get_value(ARGUMENTTYPE a) const {                                        \
     return get_value_index(IMP::internal::get_model(a),                        \
@@ -206,7 +206,7 @@
         ps.end());                                                             \
   });
 
-//! Use IMP_CLASSNAME_MODIFIER() instead
+//! Use IMP_CLASSNAME_MODIFIER() instead.
 #define IMP_CLASSNAME_DERIVATIVE_MODIFIER(Name) IMP_CLASSNAME_MODIFIER(Name)
 
 /** Define
@@ -222,7 +222,7 @@
     }                                                                    \
   }
 
-//! Use IMP_INDEX_CLASSNAME_MODIFIER instead
+//! Use IMP_INDEX_CLASSNAME_MODIFIER instead.
 #define IMP_INDEX_CLASSNAME_DERIVATIVE_MODIFIER(Name) \
   IMP_INDEX_CLASSNAME_MODIFIER(Name)
 

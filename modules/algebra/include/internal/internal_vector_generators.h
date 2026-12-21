@@ -1,7 +1,8 @@
 /**
- *  \file cgal_predicates.h
- *  \brief predicates implemented using CGAL
- *  Copyright 2007-2024 IMP Inventors. All rights reserved.
+ *  \file IMP/algebra/internal/internal_vector_generators.h
+ *  \brief Implementation of random and uniform vector generation.
+ *
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPALGEBRA_INTERNAL_VECTOR_GENERATORS_H
@@ -26,10 +27,10 @@
 IMPALGEBRA_BEGIN_INTERNAL_NAMESPACE
 template <int D>
 inline VectorD<D> get_random_vector_in(const BoundingBoxD<D> &bb) {
-  VectorD<D> ret = bb.get_corner(0);  // some appropriate vector
+  VectorD<D> ret = bb.get_corner_0();  // some appropriate vector
   for (unsigned int i = 0; i < bb.get_dimension(); ++i) {
-    ::boost::random::uniform_real_distribution<> rand(bb.get_corner(0)[i],
-                                                      bb.get_corner(1)[i]);
+    ::boost::random::uniform_real_distribution<> rand(bb.get_corner_0()[i],
+                                                      bb.get_corner_1()[i]);
     ret[i] = rand(random_number_generator);
   }
   return ret;
@@ -89,12 +90,12 @@ inline VectorD<3> get_random_vector_on_unit_sphere() {
   } while (true);
 }
 
-//! returns a random vector on a unit simplex
+//! returns a random vector on a unit simplex.
 template <int D>
 inline VectorD<D> get_random_vector_on(const UnitSimplexD<D> &s) {
   boost::exponential_distribution<> dist(1.0);
   boost::variate_generator<RandomNumberGenerator&,
-                           boost::exponential_distribution<double> >
+                           boost::exponential_distribution<double>>
       randexp(random_number_generator, dist);
   int d = s.get_dimension();
   VectorD<D> p = get_zero_vector_kd<D>(d);
@@ -152,11 +153,13 @@ inline VectorD<3> get_random_vector_on(const SphereD<3> &s) {
   }*/
 
 template <int D>
-inline Vector<VectorD<D> > native_uniform_cover_unit_sphere(
+inline Vector<VectorD<D>> native_uniform_cover_unit_sphere(
     unsigned int d, unsigned int n, bool ALL) {
   static_assert(D != 3, "VectorD wrong size");
-  Vector<VectorD<D> > ret(n);
-  for (unsigned int i = 0; i < std::min(d, n / (ALL ? 2 : 1)); ++i) {
+  Vector<VectorD<D>> ret(n);
+  // Use basis vectors (and their negations, if ALL) first...
+  unsigned int nbasis = std::min(d, n / (ALL ? 2 : 1));
+  for (unsigned int i = 0; i < nbasis; ++i) {
     VectorD<D> v = get_basis_vector_kd(d, i);
     if (ALL) {
       ret[2 * i] = v;
@@ -165,7 +168,8 @@ inline Vector<VectorD<D> > native_uniform_cover_unit_sphere(
       ret[i] = v;
     }
   }
-  for (unsigned int i = (ALL ? 2 * d : d); i < n; ++i) {
+  // ...then fill the remaining slots with random points
+  for (unsigned int i = (ALL ? 2 * nbasis : nbasis); i < n; ++i) {
     VectorD<D> v = internal::get_random_vector_on(get_unit_sphere_kd(d));
     if (!ALL && v[d - 1] <= 0) v = -v;
     ret[i] = v;
@@ -176,10 +180,10 @@ inline Vector<VectorD<D> > native_uniform_cover_unit_sphere(
 /*If all is true, cover the whole sphere.
  */
 template <int D>
-inline Vector<VectorD<D> > uniform_cover_sphere(unsigned int n,
+inline Vector<VectorD<D>> uniform_cover_sphere(unsigned int n,
                                                       const VectorD<D> &center,
                                                       double radius, bool ALL) {
-  Vector<VectorD<D> > ret =
+  Vector<VectorD<D>> ret =
       native_uniform_cover_unit_sphere<D>(center.get_dimension(), n, ALL);
   for (unsigned int i = 0; i < ret.size(); ++i) {
     if (!ALL && ret[i][center.get_dimension() - 1] < 0) {
@@ -193,10 +197,10 @@ inline Vector<VectorD<D> > uniform_cover_sphere(unsigned int n,
 
 /*If all is true, cover the whole sphere.
  */
-inline Vector<VectorD<4> > uniform_cover_sphere(unsigned int n,
+inline Vector<VectorD<4>> uniform_cover_sphere(unsigned int n,
                                                       const VectorD<4> &center,
                                                       double radius, bool ALL) {
-  Vector<VectorD<4> > ret =
+  Vector<VectorD<4>> ret =
       native_uniform_cover_unit_sphere<4>(center.get_dimension(), n, ALL);
 #ifdef IMP_ALGEBRA_USE_IMP_CGAL
   IMP::cgal::internal::refine_unit_sphere_cover_4d(ret, ALL);
@@ -260,11 +264,14 @@ inline Vector2Ds uniform_cover_sphere(unsigned int N, const Vector2D &center,
                                       double r, bool ALL) {
   Vector2Ds ret(N);
   for (unsigned int i = 0; i < N; ++i) {
+    // Angle from the +y axis, in radians
     double f;
     if (ALL) {
-      f = static_cast<double>(i) / (N + 1);
+      // Evenly spaced around the whole circle
+      f = 2. * PI * static_cast<double>(i) / N;
     } else {
-      f = static_cast<double>(i) / (2 * N + 2);
+      // Evenly spaced over the upper half (y >= center), in (-pi/2, pi/2)
+      f = PI * ((static_cast<double>(i) + .5) / N - .5);
     }
     ret[i] = center + r * Vector2D(sin(f), cos(f));
   }
@@ -276,8 +283,8 @@ struct RandomVectorOnBB {
   static VectorD<D> get(BoundingBoxD<D> bb) {
     IMP_USAGE_CHECK(D > 0, "Does not work in runtime D yet");
     boost::scoped_array<double> areas(new double[bb.get_dimension() * 2]);
-    VectorD<D> lb = bb.get_corner(0);
-    VectorD<D> ub = bb.get_corner(1);
+    VectorD<D> lb = bb.get_corner_0();
+    VectorD<D> ub = bb.get_corner_1();
     for (unsigned int i = 0; i < bb.get_dimension(); ++i) {
       areas[i] = 1;
       for (unsigned int j = 1; j < bb.get_dimension(); ++j) {

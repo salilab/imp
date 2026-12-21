@@ -1,6 +1,6 @@
 /**
- *  \file RMF/internal/SharedData.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file RMF/internal/paths.h
+ *  \brief Functions to manipulate file paths.
  *
  *  Copyright 2007-2023 IMP Inventors. All rights reserved.
  *

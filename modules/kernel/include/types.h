@@ -1,7 +1,7 @@
 /**
  *  \file IMP/types.h    \brief Basic types used by IMP.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -15,22 +15,22 @@
 
 // IMPKERNEL_BEGIN_NAMESPACE
 namespace IMP {
-//! Basic floating-point value (could be float, double...)
+//! Basic floating-point value (could be float, double...).
 typedef double Float;
 
-//! A pair representing a function value with its first derivative
+//! A pair representing a function value with its first derivative.
 typedef std::pair<double, double> DerivativePair;
 IMP_BUILTIN_VALUES(DerivativePair, DerivativePairs);
 
-//! A generic pair of floats
+//! A generic pair of floats.
 typedef std::pair<double, double> FloatPair;
 IMP_BUILTIN_VALUES(FloatPair, FloatPairs);
 
-//! A pair representing the allowed range for a Float attribute
+//! A pair representing the allowed range for a Float attribute.
 typedef std::pair<Float, Float> FloatRange;
 IMP_BUILTIN_VALUES(FloatRange, FloatRanges);
 
-//! Basic integer value
+//! Basic integer value.
 typedef int Int;
 
 typedef std::pair<Int, Int> IntRange;
@@ -39,25 +39,25 @@ IMP_BUILTIN_VALUES(IntRange, IntRanges);
 typedef std::pair<Int, Int> IntPair;
 IMP_BUILTIN_VALUES(IntPair, IntPairs);
 
-//! Basic string value
+//! Basic string value.
 typedef std::string String;
 
-//! Standard way to pass a bunch of Float values
+//! Standard way to pass a bunch of Float values.
 IMP_BUILTIN_VALUES(Float, Floats);
-//! Standard way to pass a bunch of Int values
+//! Standard way to pass a bunch of Int values.
 IMP_BUILTIN_VALUES(Int, Ints);
-//! Standard way to pass a bunch of String values
+//! Standard way to pass a bunch of String values.
 IMP_BUILTIN_VALUES(String, Strings);
 
-//! Standard way to pass a bunch of Floats values
+//! Standard way to pass a bunch of Floats values.
 IMP_BUILTIN_VALUES(Floats, FloatsList);
-//! Standard way to pass a bunch of Ints values
+//! Standard way to pass a bunch of Ints values.
 IMP_BUILTIN_VALUES(Ints, IntsList);
-//! Standard way to pass a bunch of Strings values
+//! Standard way to pass a bunch of Strings values.
 IMP_BUILTIN_VALUES(Strings, StringsList);
 
 class Object;
-//! A list of objects
+//! A list of objects.
 IMP_OBJECTS(Object, Objects);
 }
 // IMPKERNEL_END_NAMESPACE

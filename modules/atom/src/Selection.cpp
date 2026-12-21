@@ -2,7 +2,7 @@
  *  \file IMP/atom/Selection.cpp
  *  \brief Select a subset of a hierarchy.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -54,7 +54,7 @@ namespace {
     else return internal::SelectionPredicate::MISMATCH;
   }
 
-  //! Reverse a match
+  //! Reverse a match.
   class NotSelectionPredicate : public internal::SelectionPredicate {
     Pointer<SelectionPredicate> predicate_;
   public:
@@ -110,7 +110,7 @@ namespace {
     IMP_OBJECT_METHODS(NotSelectionPredicate);
   };
 
-  //! Match only if every subpredicate matches (or there are no subpredicates)
+  //! Match only if every subpredicate matches (or there are no subpredicates).
   class AndSelectionPredicate : public internal::ListSelectionPredicate {
   public:
     AndSelectionPredicate(std::string name = "AndSelectionPredicate%1%")
@@ -159,7 +159,7 @@ namespace {
     IMP_OBJECT_METHODS(AndSelectionPredicate);
   };
 
-  //! Match if any subpredicate matches (or there are no subpredicates)
+  //! Match if any subpredicate matches (or there are no subpredicates).
   class OrSelectionPredicate : public internal::ListSelectionPredicate {
   public:
     OrSelectionPredicate(std::string name = "OrSelectionPredicate%1%")
@@ -202,7 +202,7 @@ namespace {
     IMP_OBJECT_METHODS(OrSelectionPredicate);
   };
 
-  //! Match if an odd number of subpredicates match (or there are none)
+  //! Match if an odd number of subpredicates match (or there are none).
   class XorSelectionPredicate : public internal::ListSelectionPredicate {
   public:
     XorSelectionPredicate(std::string name = "XorSelectionPredicate%1%")
@@ -1036,7 +1036,7 @@ HierarchyTree get_hierarchy_tree(Hierarchy h) {
   HierarchyTree ret;
   typedef boost::property_map<HierarchyTree, boost::vertex_name_t>::type VM;
   VM vm = boost::get(boost::vertex_name, ret);
-  Vector<std::pair<int, Hierarchy> > queue;
+  Vector<std::pair<int, Hierarchy>> queue;
   int v = boost::add_vertex(ret);
   vm[v] = h;
   queue.push_back(std::make_pair(v, h));

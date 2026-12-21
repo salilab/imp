@@ -1,8 +1,8 @@
 /**
  *  \file IMP/algebra/grid_storages.h
- *  \brief A class to represent a voxel grid.
+ *  \brief Dense and sparse storage of the voxel data in a grid.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -44,7 +44,8 @@ class DenseGridStorageD : public BoundedGridRangeD<D> {
   template <class I>
   unsigned int index(const I &i) const {
     unsigned int ii = 0;
-    for (int d = D - 1; d >= 0; --d) {
+    // Use the index's dimension, as D is -1 for runtime-dimension grids
+    for (int d = static_cast<int>(i.get_dimension()) - 1; d >= 0; --d) {
       unsigned int cur = i[d];
       for (int ld = d - 1; ld >= 0; --ld) {
         cur *= BoundedGridRangeD<D>::get_number_of_voxels(ld);
@@ -160,10 +161,14 @@ class DenseGridStorageD : public BoundedGridRangeD<D> {
     typename Grid::ExtendedIndex lb(typename Grid::ExtendedIndex::Filled(),
                                     g.get_dimension(), 0);
     typename Grid::ExtendedIndex ub(BoundedGridRangeD<D>::get_end_index());
-    typename Grid::Vector corner = g.get_bounding_box().get_corner(0);
+    typename Grid::Vector corner = g.get_bounding_box().get_corner_0();
     typename Grid::Vector cell = g.get_unit_cell();
-    typename Grid::Index cur;
-    typename Grid::Vector center;
+    // Size the index and center to the grid's dimension (this matters
+    // for runtime-dimension grids, where default construction gives
+    // zero-length storage)
+    typename Grid::Index cur(typename Grid::Index::Uninitialized(),
+                             g.get_dimension());
+    typename Grid::Vector center = corner;
     internal::GridApplier<Functor, Grid, D - 1>::apply(g, lb, ub, corner, cell,
                                                        cur, center, f);
     return f;
@@ -179,7 +184,7 @@ class DenseGridStorageD : public BoundedGridRangeD<D> {
     \see Grid3D
 */
 template <int D, class VT, class Base,
-          class Map = typename boost::unordered_map<GridIndexD<D>, VT> >
+          class Map = typename boost::unordered_map<GridIndexD<D>, VT>>
 class SparseGridStorageD : public Base {
   typedef Map Data;
   struct GetIndex {
@@ -214,7 +219,7 @@ class SparseGridStorageD : public Base {
       : Base(counts), default_(default_value) {}
   IMP_SHOWABLE_INLINE(SparseGridStorage3D, out << "Sparse grid with "
                                                << data_.size() << " cells set");
-  //! Add a voxel to the storage, this voxel will now have a GridIndex3D
+  //! Add a voxel to the storage, this voxel will now have a GridIndex3D.
   GridIndexD<D> add_voxel(const ExtendedGridIndexD<D> &i, const VT &gi) {
     IMP_USAGE_CHECK(Base::get_has_index(i), "Out of grid domain " << i);
     GridIndexD<D> ret(i.begin(), i.end());
@@ -228,7 +233,7 @@ class SparseGridStorageD : public Base {
   using Base::get_number_of_voxels;
 #endif
   unsigned int get_number_of_voxels() const { return data_.size(); }
-  //! Return true if the voxel has been added
+  //! Return true if the voxel has been added.
   bool get_has_index(const ExtendedGridIndexD<D> &i) const {
     return data_.find(GridIndexD<D>(i.begin(), i.end())) != data_.end();
   }
@@ -317,11 +322,11 @@ class SparseGridStorageD : public Base {
 #endif
   IndexIterator indexes_begin(const ExtendedGridIndexD<D> &lb,
                               const ExtendedGridIndexD<D> &ub) const {
-    ExtendedGridIndexD<D> eub = ub.get_offset(1, 1, 1);
-    if (lb == ub) {
+    // ub is inclusive, so lb == ub is a range containing one voxel
+    ExtendedGridIndexD<D> eub = ub.get_uniform_offset(1);
+    if (!internal::get_is_non_empty(lb, eub)) {
       return IndexIterator();
     } else {
-      IMP_INTERNAL_CHECK(internal::get_is_non_empty(lb, eub), "empty range");
       return IndexIterator(lb, eub, ItHelper(this));
     }
   }
@@ -332,9 +337,9 @@ class SparseGridStorageD : public Base {
   }
 #endif
 
-  Vector<GridIndexD<D> > get_indexes(
+  Vector<GridIndexD<D>> get_indexes(
       const ExtendedGridIndexD<D> &lb, const ExtendedGridIndexD<D> &ub) const {
-    return Vector<GridIndexD<D> >(indexes_begin(lb, ub),
+    return Vector<GridIndexD<D>>(indexes_begin(lb, ub),
                                         indexes_end(lb, ub));
   }
   /** @} */
@@ -347,7 +352,7 @@ class SparseGridStorageD : public Base {
     return f;
   }
 #ifndef IMP_DOXYGEN
-  //! Return the index which has no lower index in each coordinate
+  //! Return the index which has no lower index in each coordinate.
   ExtendedGridIndexD<D> get_minimum_extended_index() const {
     IMP_USAGE_CHECK(!data_.empty(), "No voxels in grid.");
     GridIndexD<D> reti = data_.begin()->first;
@@ -359,14 +364,14 @@ class SparseGridStorageD : public Base {
     }
     return ret;
   }
-  //! Return the index that has no higher index in each coordinate
+  //! Return the index that has no higher index in each coordinate.
   ExtendedGridIndexD<D> get_maximum_extended_index() const {
     IMP_USAGE_CHECK(!data_.empty(), "No voxels in grid.");
     GridIndexD<D> reti = data_.begin()->first;
     ExtendedGridIndexD<D> ret(reti.begin(), reti.end());
     for (const auto &it : data_) {
       for (unsigned int i = 0; i < ret.get_dimension(); ++i) {
-        ret.access_data().get_data()[i] = std::min(ret[i], it.first[i]);
+        ret.access_data().get_data()[i] = std::max(ret[i], it.first[i]);
       }
     }
     return ret;

@@ -1,8 +1,8 @@
 /**
- *  \file  Segment3D.cpp
- *  \brief simple implementation of segments in 3D
+ *  \file shortest_segment.cpp
+ *  \brief Get the shortest segment between geometric objects.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 #include <IMP/algebra/shortest_segment.h>
 #include <IMP/log.h>

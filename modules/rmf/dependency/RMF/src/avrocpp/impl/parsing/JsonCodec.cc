@@ -7,7 +7,7 @@
  * "License"); you may not use this file except in compliance
  * with the License.  You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -16,23 +16,17 @@
  * limitations under the License.
  */
 
-#define __STDC_LIMIT_MACROS
-
-#include <string>
-#include <map>
 #include <algorithm>
-#include <iterator>
-#include <ctype.h>
-#include <memory>
-#include <boost/any.hpp>
 #include <boost/math/special_functions/fpclassify.hpp>
+#include <map>
+#include <memory>
+#include <string>
 
-#include "ValidatingCodec.hh"
-#include "Symbol.hh"
-#include "ValidSchema.hh"
 #include "Decoder.hh"
 #include "Encoder.hh"
-#include "NodeImpl.hh"
+#include "Symbol.hh"
+#include "ValidSchema.hh"
+#include "ValidatingCodec.hh"
 
 #include "../json/JsonIO.hh"
 
@@ -40,607 +34,628 @@ namespace internal_avro {
 
 namespace parsing {
 
-using std::shared_ptr;
-using std::static_pointer_cast;
+using std::make_shared;
 
-using std::map;
-using std::vector;
-using std::string;
-using std::reverse;
-using std::ostringstream;
 using std::istringstream;
+using std::map;
+using std::ostringstream;
+using std::reverse;
+using std::string;
+using std::vector;
 
-using internal_avro::json::JsonParser;
 using internal_avro::json::JsonGenerator;
+using internal_avro::json::JsonNullFormatter;
+using internal_avro::json::JsonParser;
 
 class JsonGrammarGenerator : public ValidatingGrammarGenerator {
-  Production doGenerate(const NodePtr& n,
-                        std::map<NodePtr, std::shared_ptr<Production> >& m);
+    ProductionPtr doGenerate(const NodePtr &n,
+                             std::map<NodePtr, ProductionPtr> &m) final;
 };
 
-static std::string nameOf(const NodePtr& n) {
-  if (n->hasName()) {
-    return n->name();
-  }
-  std::ostringstream oss;
-  oss << n->type();
-  return oss.str();
+static std::string nameOf(const NodePtr &n) {
+    if (n->hasName()) {
+        return std::string(n->name());
+    }
+    std::ostringstream oss;
+    oss << n->type();
+    return oss.str();
 }
 
-Production JsonGrammarGenerator::doGenerate(
-    const NodePtr& n, std::map<NodePtr, std::shared_ptr<Production> >& m) {
-  switch (n->type()) {
-    case AVRO_NULL:
-    case AVRO_BOOL:
-    case AVRO_INT:
-    case AVRO_LONG:
-    case AVRO_FLOAT:
-    case AVRO_DOUBLE:
-    case AVRO_STRING:
-    case AVRO_BYTES:
-    case AVRO_FIXED:
-    case AVRO_ARRAY:
-    case AVRO_MAP:
-    case AVRO_SYMBOLIC:
-      return ValidatingGrammarGenerator::doGenerate(n, m);
-    case AVRO_RECORD: {
-      Production result;
+ProductionPtr JsonGrammarGenerator::doGenerate(const NodePtr &n,
+                                               std::map<NodePtr, ProductionPtr> &m) {
+    switch (n->type()) {
+        case AVRO_NULL:
+        case AVRO_BOOL:
+        case AVRO_INT:
+        case AVRO_LONG:
+        case AVRO_FLOAT:
+        case AVRO_DOUBLE:
+        case AVRO_STRING:
+        case AVRO_BYTES:
+        case AVRO_FIXED:
+        case AVRO_ARRAY:
+        case AVRO_MAP:
+        case AVRO_SYMBOLIC:
+            return ValidatingGrammarGenerator::doGenerate(n, m);
+        case AVRO_RECORD: {
+            ProductionPtr result = make_shared<Production>();
 
-      m.erase(n);
+            m.erase(n);
 
-      size_t c = n->leaves();
-      result.reserve(2 + 2 * c);
-      result.push_back(Symbol::recordStartSymbol());
-      for (size_t i = 0; i < c; ++i) {
-        const NodePtr& leaf = n->leafAt(i);
-        Production v = doGenerate(leaf, m);
-        result.push_back(Symbol::fieldSymbol(n->nameAt(i)));
-        copy(v.rbegin(), v.rend(), back_inserter(result));
-      }
-      result.push_back(Symbol::recordEndSymbol());
-      reverse(result.begin(), result.end());
+            size_t c = n->leaves();
+            result->reserve(2 + 2 * c);
+            result->push_back(Symbol::recordStartSymbol());
+            for (size_t i = 0; i < c; ++i) {
+                const NodePtr &leaf = n->leafAt(i);
+                ProductionPtr v = doGenerate(leaf, m);
+                result->push_back(Symbol::fieldSymbol(n->nameAt(i)));
+                copy(v->rbegin(), v->rend(), back_inserter(*result));
+            }
+            result->push_back(Symbol::recordEndSymbol());
+            reverse(result->begin(), result->end());
 
-      bool found = m.find(n) != m.end();
-
-      shared_ptr<Production> p = std::make_shared<Production>(result);
-      m[n] = p;
-
-      return found ? Production(1, Symbol::indirect(p)) : result;
-    }
-    case AVRO_ENUM: {
-      vector<string> nn;
-      size_t c = n->names();
-      nn.reserve(c);
-      for (size_t i = 0; i < c; ++i) {
-        nn.push_back(n->nameAt(i));
-      }
-      Symbol r[] = {Symbol::nameListSymbol(nn), Symbol::enumSymbol()};
-      Production result(r, r + 2);
-      m[n] = std::make_shared<Production>(result);
-      return result;
-    }
-    case AVRO_UNION: {
-      size_t c = n->leaves();
-
-      vector<Production> vv;
-      vv.reserve(c);
-
-      vector<string> names;
-      names.reserve(c);
-
-      for (size_t i = 0; i < c; ++i) {
-        const NodePtr& nn = n->leafAt(i);
-        Production v = doGenerate(nn, m);
-        if (nn->type() != AVRO_NULL) {
-          Production v2;
-          v2.push_back(Symbol::recordEndSymbol());
-          copy(v.begin(), v.end(), back_inserter(v2));
-          v.swap(v2);
+            m[n] = result;
+            return make_shared<Production>(1, Symbol::indirect(result));
         }
-        vv.push_back(v);
-        names.push_back(nameOf(nn));
-      }
-      Symbol r[] = {Symbol::alternative(vv), Symbol::nameListSymbol(names),
-                    Symbol::unionSymbol()};
-      return Production(r, r + 3);
+        case AVRO_ENUM: {
+            vector<string> nn;
+            size_t c = n->names();
+            nn.reserve(c);
+            for (size_t i = 0; i < c; ++i) {
+                nn.push_back(n->nameAt(i));
+            }
+            ProductionPtr result = make_shared<Production>();
+            result->push_back(Symbol::nameListSymbol(nn));
+            result->push_back(Symbol::enumSymbol());
+            m[n] = result;
+            return result;
+        }
+        case AVRO_UNION: {
+            size_t c = n->leaves();
+
+            vector<ProductionPtr> vv;
+            vv.reserve(c);
+
+            vector<string> names;
+            names.reserve(c);
+
+            for (size_t i = 0; i < c; ++i) {
+                const NodePtr &nn = n->leafAt(i);
+                ProductionPtr v = doGenerate(nn, m);
+                if (nn->type() != AVRO_NULL) {
+                    ProductionPtr v2 = make_shared<Production>();
+                    v2->push_back(Symbol::recordEndSymbol());
+                    copy(v->begin(), v->end(), back_inserter(*v2));
+                    v.swap(v2);
+                }
+                vv.push_back(v);
+                names.push_back(nameOf(nn));
+            }
+            ProductionPtr result = make_shared<Production>();
+            result->push_back(Symbol::alternative(vv));
+            result->push_back(Symbol::nameListSymbol(names));
+            result->push_back(Symbol::unionSymbol());
+            return result;
+        }
+        default:
+            throw Exception("Unknown node type");
     }
-    default:
-      throw Exception("Unknown node type");
-  }
 }
 
-static void expectToken(JsonParser& in, JsonParser::Token tk) {
-  in.expectToken(tk);
+static void expectToken(JsonParser &in, JsonParser::Token tk) {
+    in.expectToken(tk);
 }
 
 class JsonDecoderHandler {
-  JsonParser& in_;
+    JsonParser &in_;
 
- public:
-  JsonDecoderHandler(JsonParser& p) : in_(p) {}
-  size_t handle(const Symbol& s) {
-    switch (s.kind()) {
-      case Symbol::sRecordStart:
-        expectToken(in_, JsonParser::tkObjectStart);
-        break;
-      case Symbol::sRecordEnd:
-        expectToken(in_, JsonParser::tkObjectEnd);
-        break;
-      case Symbol::sField:
-        expectToken(in_, JsonParser::tkString);
-        if (s.extra<string>() != in_.stringValue()) {
-          throw Exception("Incorrect field");
+public:
+    explicit JsonDecoderHandler(JsonParser &p) : in_(p) {}
+    size_t handle(const Symbol &s) {
+        switch (s.kind()) {
+            case Symbol::Kind::RecordStart:
+                expectToken(in_, JsonParser::Token::ObjectStart);
+                break;
+            case Symbol::Kind::RecordEnd:
+                expectToken(in_, JsonParser::Token::ObjectEnd);
+                break;
+            case Symbol::Kind::Field:
+                expectToken(in_, JsonParser::Token::String);
+                if (s.extra<string>() != in_.stringValue()) {
+                    throw Exception(boost::format("Incorrect field: expected \"%1%\" but got \"%2%\".") %
+                        s.extra<string>() % in_.stringValue());
+                }
+                break;
+            default:
+                break;
         }
-        break;
-      default:
-        break;
+        return 0;
     }
-    return 0;
-  }
 };
 
-template <typename P>
+template<typename P>
 class JsonDecoder : public Decoder {
-  JsonParser in_;
-  JsonDecoderHandler handler_;
-  P parser_;
+    JsonParser in_;
+    JsonDecoderHandler handler_;
+    P parser_;
 
-  void init(InputStream& is);
-  void decodeNull();
-  bool decodeBool();
-  int32_t decodeInt();
-  int64_t decodeLong();
-  float decodeFloat();
-  double decodeDouble();
-  void decodeString(string& value);
-  void skipString();
-  void decodeBytes(vector<uint8_t>& value);
-  void skipBytes();
-  void decodeFixed(size_t n, vector<uint8_t>& value);
-  void skipFixed(size_t n);
-  size_t decodeEnum();
-  size_t arrayStart();
-  size_t arrayNext();
-  size_t skipArray();
-  size_t mapStart();
-  size_t mapNext();
-  size_t skipMap();
-  size_t decodeUnionIndex();
+    void init(InputStream &is) final;
+    void decodeNull() final;
+    bool decodeBool() final;
+    int32_t decodeInt() final;
+    int64_t decodeLong() final;
+    float decodeFloat() final;
+    double decodeDouble() final;
+    void decodeString(string &value) final;
+    void skipString() final;
+    void decodeBytes(vector<uint8_t> &value) final;
+    void skipBytes() final;
+    void decodeFixed(size_t n, vector<uint8_t> &value) final;
+    void skipFixed(size_t n) final;
+    size_t decodeEnum() final;
+    size_t arrayStart() final;
+    size_t arrayNext() final;
+    size_t skipArray() final;
+    size_t mapStart() final;
+    size_t mapNext() final;
+    size_t skipMap() final;
+    size_t decodeUnionIndex() final;
 
-  void expect(JsonParser::Token tk);
-  void skipComposite();
+    void expect(JsonParser::Token tk);
+    void skipComposite();
+    void drain() final;
 
- public:
-  JsonDecoder(const ValidSchema& s)
-      : handler_(in_),
-        parser_(JsonGrammarGenerator().generate(s), NULL, handler_) {}
+public:
+    explicit JsonDecoder(const ValidSchema &s) : handler_(in_),
+                                                 parser_(JsonGrammarGenerator().generate(s), NULL, handler_) {}
 };
 
-template <typename P>
-void JsonDecoder<P>::init(InputStream& is) {
-  in_.init(is);
+template<typename P>
+void JsonDecoder<P>::init(InputStream &is) {
+    in_.init(is);
+    parser_.reset();
 }
 
-template <typename P>
+template<typename P>
 void JsonDecoder<P>::expect(JsonParser::Token tk) {
-  expectToken(in_, tk);
+    expectToken(in_, tk);
 }
 
-template <typename P>
+template<typename P>
 void JsonDecoder<P>::decodeNull() {
-  parser_.advance(Symbol::sNull);
-  expect(JsonParser::tkNull);
+    parser_.advance(Symbol::Kind::Null);
+    expect(JsonParser::Token::Null);
 }
 
-template <typename P>
+template<typename P>
 bool JsonDecoder<P>::decodeBool() {
-  parser_.advance(Symbol::sBool);
-  expect(JsonParser::tkBool);
-  bool result = in_.boolValue();
-  return result;
+    parser_.advance(Symbol::Kind::Bool);
+    expect(JsonParser::Token::Bool);
+    bool result = in_.boolValue();
+    return result;
 }
 
-template <typename P>
+template<typename P>
 int32_t JsonDecoder<P>::decodeInt() {
-  parser_.advance(Symbol::sInt);
-  expect(JsonParser::tkLong);
-  int64_t result = in_.longValue();
-  if (result < INT32_MIN || result > INT32_MAX) {
-    throw Exception(boost::format("Value out of range for Avro int: %1%") %
-                    result);
-  }
-  return static_cast<int32_t>(result);
+    parser_.advance(Symbol::Kind::Int);
+    expect(JsonParser::Token::Long);
+    int64_t result = in_.longValue();
+    if (result < INT32_MIN || result > INT32_MAX) {
+        throw Exception(boost::format("Value out of range for Avro int: %1%")
+                        % result);
+    }
+    return static_cast<int32_t>(result);
 }
 
-template <typename P>
+template<typename P>
 int64_t JsonDecoder<P>::decodeLong() {
-  parser_.advance(Symbol::sLong);
-  expect(JsonParser::tkLong);
-  int64_t result = in_.longValue();
-  return result;
+    parser_.advance(Symbol::Kind::Long);
+    expect(JsonParser::Token::Long);
+    int64_t result = in_.longValue();
+    return result;
 }
 
-template <typename P>
+template<typename P>
 float JsonDecoder<P>::decodeFloat() {
-  parser_.advance(Symbol::sFloat);
-  expect(JsonParser::tkDouble);
-  double result = in_.doubleValue();
-  return static_cast<float>(result);
+    parser_.advance(Symbol::Kind::Float);
+    expect(JsonParser::Token::Double);
+    double result = in_.doubleValue();
+    return static_cast<float>(result);
 }
 
-template <typename P>
+template<typename P>
 double JsonDecoder<P>::decodeDouble() {
-  parser_.advance(Symbol::sDouble);
-  expect(JsonParser::tkDouble);
-  double result = in_.doubleValue();
-  return result;
+    parser_.advance(Symbol::Kind::Double);
+    expect(JsonParser::Token::Double);
+    double result = in_.doubleValue();
+    return result;
 }
 
-template <typename P>
-void JsonDecoder<P>::decodeString(string& value) {
-  parser_.advance(Symbol::sString);
-  expect(JsonParser::tkString);
-  value = in_.stringValue();
+template<typename P>
+void JsonDecoder<P>::decodeString(string &value) {
+    parser_.advance(Symbol::Kind::String);
+    expect(JsonParser::Token::String);
+    value = in_.stringValue();
 }
 
-template <typename P>
+template<typename P>
 void JsonDecoder<P>::skipString() {
-  parser_.advance(Symbol::sString);
-  expect(JsonParser::tkString);
+    parser_.advance(Symbol::Kind::String);
+    expect(JsonParser::Token::String);
 }
 
-static vector<uint8_t> toBytes(const string& s) {
-  return vector<uint8_t>(s.begin(), s.end());
+static vector<uint8_t> toBytes(const string &s) {
+    return vector<uint8_t>(s.begin(), s.end());
 }
 
-template <typename P>
-void JsonDecoder<P>::decodeBytes(vector<uint8_t>& value) {
-  parser_.advance(Symbol::sBytes);
-  expect(JsonParser::tkString);
-  value = toBytes(in_.stringValue());
+template<typename P>
+void JsonDecoder<P>::decodeBytes(vector<uint8_t> &value) {
+    parser_.advance(Symbol::Kind::Bytes);
+    expect(JsonParser::Token::String);
+    value = toBytes(in_.bytesValue());
 }
 
-template <typename P>
+template<typename P>
 void JsonDecoder<P>::skipBytes() {
-  parser_.advance(Symbol::sBytes);
-  expect(JsonParser::tkString);
+    parser_.advance(Symbol::Kind::Bytes);
+    expect(JsonParser::Token::String);
 }
 
-template <typename P>
-void JsonDecoder<P>::decodeFixed(size_t n, vector<uint8_t>& value) {
-  parser_.advance(Symbol::sFixed);
-  parser_.assertSize(n);
-  expect(JsonParser::tkString);
-  value = toBytes(in_.stringValue());
-  if (value.size() != n) {
-    throw Exception("Incorrect value for fixed");
-  }
+template<typename P>
+void JsonDecoder<P>::decodeFixed(size_t n, vector<uint8_t> &value) {
+    parser_.advance(Symbol::Kind::Fixed);
+    parser_.assertSize(n);
+    expect(JsonParser::Token::String);
+    value = toBytes(in_.bytesValue());
+    if (value.size() != n) {
+        throw Exception("Incorrect value for fixed");
+    }
 }
 
-template <typename P>
+template<typename P>
 void JsonDecoder<P>::skipFixed(size_t n) {
-  parser_.advance(Symbol::sFixed);
-  parser_.assertSize(n);
-  expect(JsonParser::tkString);
-  vector<uint8_t> result = toBytes(in_.stringValue());
-  if (result.size() != n) {
-    throw Exception("Incorrect value for fixed");
-  }
+    parser_.advance(Symbol::Kind::Fixed);
+    parser_.assertSize(n);
+    expect(JsonParser::Token::String);
+    vector<uint8_t> result = toBytes(in_.bytesValue());
+    if (result.size() != n) {
+        throw Exception("Incorrect value for fixed");
+    }
 }
 
-template <typename P>
+template<typename P>
 size_t JsonDecoder<P>::decodeEnum() {
-  parser_.advance(Symbol::sEnum);
-  expect(JsonParser::tkString);
-  size_t result = parser_.indexForName(in_.stringValue());
-  return result;
+    parser_.advance(Symbol::Kind::Enum);
+    expect(JsonParser::Token::String);
+    size_t result = parser_.indexForName(in_.stringValue());
+    return result;
 }
 
-template <typename P>
+template<typename P>
 size_t JsonDecoder<P>::arrayStart() {
-  parser_.advance(Symbol::sArrayStart);
-  expect(JsonParser::tkArrayStart);
-  return arrayNext();
+    parser_.advance(Symbol::Kind::ArrayStart);
+    parser_.pushRepeatCount(0);
+    expect(JsonParser::Token::ArrayStart);
+    return arrayNext();
 }
 
-template <typename P>
+template<typename P>
 size_t JsonDecoder<P>::arrayNext() {
-  parser_.processImplicitActions();
-  if (in_.peek() == JsonParser::tkArrayEnd) {
-    in_.advance();
-    parser_.popRepeater();
-    parser_.advance(Symbol::sArrayEnd);
-    return 0;
-  }
-  parser_.setRepeatCount(1);
-  return 1;
+    parser_.processImplicitActions();
+    if (in_.peek() == JsonParser::Token::ArrayEnd) {
+        in_.advance();
+        parser_.popRepeater();
+        parser_.advance(Symbol::Kind::ArrayEnd);
+        return 0;
+    }
+    parser_.nextRepeatCount(1);
+    return 1;
 }
 
-template <typename P>
+template<typename P>
 void JsonDecoder<P>::skipComposite() {
-  size_t level = 0;
-  for (;;) {
-    switch (in_.advance()) {
-      case JsonParser::tkArrayStart:
-      case JsonParser::tkObjectStart:
-        ++level;
-        continue;
-      case JsonParser::tkArrayEnd:
-      case JsonParser::tkObjectEnd:
-        if (level == 0) {
-          return;
+    size_t level = 0;
+    for (;;) {
+        switch (in_.advance()) {
+            case JsonParser::Token::ArrayStart:
+            case JsonParser::Token::ObjectStart:
+                ++level;
+                continue;
+            case JsonParser::Token::ArrayEnd:
+            case JsonParser::Token::ObjectEnd:
+                if (level == 0) {
+                    return;
+                }
+                --level;
+                continue;
+            default:
+                continue;
         }
-        --level;
-        continue;
-      default:
-        continue;
     }
-  }
 }
 
-template <typename P>
+template<typename P>
+void JsonDecoder<P>::drain() {
+    parser_.processImplicitActions();
+    in_.drain();
+}
+
+template<typename P>
 size_t JsonDecoder<P>::skipArray() {
-  parser_.advance(Symbol::sArrayStart);
-  parser_.pop();
-  parser_.advance(Symbol::sArrayEnd);
-  expect(JsonParser::tkArrayStart);
-  skipComposite();
-  return 0;
+    parser_.advance(Symbol::Kind::ArrayStart);
+    parser_.pop();
+    parser_.advance(Symbol::Kind::ArrayEnd);
+    expect(JsonParser::Token::ArrayStart);
+    skipComposite();
+    return 0;
 }
 
-template <typename P>
+template<typename P>
 size_t JsonDecoder<P>::mapStart() {
-  parser_.advance(Symbol::sMapStart);
-  expect(JsonParser::tkObjectStart);
-  return mapNext();
+    parser_.advance(Symbol::Kind::MapStart);
+    parser_.pushRepeatCount(0);
+    expect(JsonParser::Token::ObjectStart);
+    return mapNext();
 }
 
-template <typename P>
+template<typename P>
 size_t JsonDecoder<P>::mapNext() {
-  parser_.processImplicitActions();
-  if (in_.peek() == JsonParser::tkObjectEnd) {
-    in_.advance();
-    parser_.popRepeater();
-    parser_.advance(Symbol::sMapEnd);
-    return 0;
-  }
-  parser_.setRepeatCount(1);
-  return 1;
-}
-
-template <typename P>
-size_t JsonDecoder<P>::skipMap() {
-  parser_.advance(Symbol::sMapStart);
-  parser_.pop();
-  parser_.advance(Symbol::sMapEnd);
-  expect(JsonParser::tkObjectStart);
-  skipComposite();
-  return 0;
-}
-
-template <typename P>
-size_t JsonDecoder<P>::decodeUnionIndex() {
-  parser_.advance(Symbol::sUnion);
-
-  size_t result;
-  if (in_.peek() == JsonParser::tkNull) {
-    result = parser_.indexForName("null");
-  } else {
-    expect(JsonParser::tkObjectStart);
-    expect(JsonParser::tkString);
-    result = parser_.indexForName(in_.stringValue());
-  }
-  parser_.selectBranch(result);
-  return result;
-}
-
-class JsonHandler {
-  JsonGenerator& generator_;
-
- public:
-  JsonHandler(JsonGenerator& g) : generator_(g) {}
-  size_t handle(const Symbol& s) {
-    switch (s.kind()) {
-      case Symbol::sRecordStart:
-        generator_.objectStart();
-        break;
-      case Symbol::sRecordEnd:
-        generator_.objectEnd();
-        break;
-      case Symbol::sField:
-        generator_.encodeString(s.extra<string>());
-        break;
-      default:
-        break;
+    parser_.processImplicitActions();
+    if (in_.peek() == JsonParser::Token::ObjectEnd) {
+        in_.advance();
+        parser_.popRepeater();
+        parser_.advance(Symbol::Kind::MapEnd);
+        return 0;
     }
+    parser_.nextRepeatCount(1);
+    return 1;
+}
+
+template<typename P>
+size_t JsonDecoder<P>::skipMap() {
+    parser_.advance(Symbol::Kind::MapStart);
+    parser_.pop();
+    parser_.advance(Symbol::Kind::MapEnd);
+    expect(JsonParser::Token::ObjectStart);
+    skipComposite();
     return 0;
-  }
+}
+
+template<typename P>
+size_t JsonDecoder<P>::decodeUnionIndex() {
+    parser_.advance(Symbol::Kind::Union);
+
+    size_t result;
+    if (in_.peek() == JsonParser::Token::Null) {
+        result = parser_.indexForName("null");
+    } else {
+        expect(JsonParser::Token::ObjectStart);
+        expect(JsonParser::Token::String);
+        result = parser_.indexForName(in_.stringValue());
+    }
+    parser_.selectBranch(result);
+    return result;
+}
+
+template<typename F = JsonNullFormatter>
+class JsonHandler {
+    JsonGenerator<F> &generator_;
+
+public:
+    explicit JsonHandler(JsonGenerator<F> &g) : generator_(g) {}
+    size_t handle(const Symbol &s) {
+        switch (s.kind()) {
+            case Symbol::Kind::RecordStart:
+                generator_.objectStart();
+                break;
+            case Symbol::Kind::RecordEnd:
+                generator_.objectEnd();
+                break;
+            case Symbol::Kind::Field:
+                generator_.encodeString(s.extra<string>());
+                break;
+            default:
+                break;
+        }
+        return 0;
+    }
 };
 
-template <typename P>
+template<typename P, typename F = JsonNullFormatter>
 class JsonEncoder : public Encoder {
-  JsonGenerator out_;
-  JsonHandler handler_;
-  P parser_;
+    JsonGenerator<F> out_;
+    JsonHandler<F> handler_;
+    P parser_;
 
-  void init(OutputStream& os);
-  void flush();
-  void encodeNull();
-  void encodeBool(bool b);
-  void encodeInt(int32_t i);
-  void encodeLong(int64_t l);
-  void encodeFloat(float f);
-  void encodeDouble(double d);
-  void encodeString(const std::string& s);
-  void encodeBytes(const uint8_t* bytes, size_t len);
-  void encodeFixed(const uint8_t* bytes, size_t len);
-  void encodeEnum(size_t e);
-  void arrayStart();
-  void arrayEnd();
-  void mapStart();
-  void mapEnd();
-  void setItemCount(size_t count);
-  void startItem();
-  void encodeUnionIndex(size_t e);
+    void init(OutputStream &os) final;
+    void flush() final;
+    int64_t byteCount() const final;
+    void encodeNull() final;
+    void encodeBool(bool b) final;
+    void encodeInt(int32_t i) final;
+    void encodeLong(int64_t l) final;
+    void encodeFloat(float f) final;
+    void encodeDouble(double d) final;
+    void encodeString(const std::string &s) final;
+    void encodeBytes(const uint8_t *bytes, size_t len) final;
+    void encodeFixed(const uint8_t *bytes, size_t len) final;
+    void encodeEnum(size_t e) final;
+    void arrayStart() final;
+    void arrayEnd() final;
+    void mapStart() final;
+    void mapEnd() final;
+    void setItemCount(size_t count) final;
+    void startItem() final;
+    void encodeUnionIndex(size_t e) final;
 
- public:
-  JsonEncoder(const ValidSchema& schema)
-      : handler_(out_),
-        parser_(JsonGrammarGenerator().generate(schema), NULL, handler_) {}
+public:
+    explicit JsonEncoder(const ValidSchema &schema) : handler_(out_),
+                                                      parser_(JsonGrammarGenerator().generate(schema), NULL, handler_) {}
 };
 
-template <typename P>
-void JsonEncoder<P>::init(OutputStream& os) {
-  out_.init(os);
+template<typename P, typename F>
+void JsonEncoder<P, F>::init(OutputStream &os) {
+    out_.init(os);
 }
 
-template <typename P>
-void JsonEncoder<P>::flush() {
-  parser_.processImplicitActions();
-  out_.flush();
+template<typename P, typename F>
+void JsonEncoder<P, F>::flush() {
+    parser_.processImplicitActions();
+    out_.flush();
 }
 
-template <typename P>
-void JsonEncoder<P>::encodeNull() {
-  parser_.advance(Symbol::sNull);
-  out_.encodeNull();
+template<typename P, typename F>
+int64_t JsonEncoder<P, F>::byteCount() const {
+    return out_.byteCount();
 }
 
-template <typename P>
-void JsonEncoder<P>::encodeBool(bool b) {
-  parser_.advance(Symbol::sBool);
-  out_.encodeBool(b);
+template<typename P, typename F>
+void JsonEncoder<P, F>::encodeNull() {
+    parser_.advance(Symbol::Kind::Null);
+    out_.encodeNull();
 }
 
-template <typename P>
-void JsonEncoder<P>::encodeInt(int32_t i) {
-  parser_.advance(Symbol::sInt);
-  out_.encodeNumber(i);
+template<typename P, typename F>
+void JsonEncoder<P, F>::encodeBool(bool b) {
+    parser_.advance(Symbol::Kind::Bool);
+    out_.encodeBool(b);
 }
 
-template <typename P>
-void JsonEncoder<P>::encodeLong(int64_t l) {
-  parser_.advance(Symbol::sLong);
-  out_.encodeNumber(l);
+template<typename P, typename F>
+void JsonEncoder<P, F>::encodeInt(int32_t i) {
+    parser_.advance(Symbol::Kind::Int);
+    out_.encodeNumber(i);
 }
 
-template <typename P>
-void JsonEncoder<P>::encodeFloat(float f) {
-  parser_.advance(Symbol::sFloat);
-  if (f == std::numeric_limits<float>::infinity()) {
-    out_.encodeString("Infinity");
-  } else if (f == -std::numeric_limits<float>::infinity()) {
-    out_.encodeString("-Infinity");
-  } else if (boost::math::isnan(f)) {
-    out_.encodeString("NaN");
-  } else {
-    out_.encodeNumber(f);
-  }
+template<typename P, typename F>
+void JsonEncoder<P, F>::encodeLong(int64_t l) {
+    parser_.advance(Symbol::Kind::Long);
+    out_.encodeNumber(l);
 }
 
-template <typename P>
-void JsonEncoder<P>::encodeDouble(double d) {
-  parser_.advance(Symbol::sDouble);
-  if (d == std::numeric_limits<double>::infinity()) {
-    out_.encodeString("Infinity");
-  } else if (d == -std::numeric_limits<double>::infinity()) {
-    out_.encodeString("-Infinity");
-  } else if (boost::math::isnan(d)) {
-    out_.encodeString("NaN");
-  } else {
-    out_.encodeNumber(d);
-  }
+template<typename P, typename F>
+void JsonEncoder<P, F>::encodeFloat(float f) {
+    parser_.advance(Symbol::Kind::Float);
+    if (f == std::numeric_limits<float>::infinity()) {
+        out_.encodeString("Infinity");
+    } else if (-f == std::numeric_limits<float>::infinity()) {
+        out_.encodeString("-Infinity");
+    } else if (boost::math::isnan(f)) {
+        out_.encodeString("NaN");
+    } else {
+        out_.encodeNumber(f);
+    }
 }
 
-template <typename P>
-void JsonEncoder<P>::encodeString(const std::string& s) {
-  parser_.advance(Symbol::sString);
-  out_.encodeString(s);
+template<typename P, typename F>
+void JsonEncoder<P, F>::encodeDouble(double d) {
+    parser_.advance(Symbol::Kind::Double);
+    if (d == std::numeric_limits<double>::infinity()) {
+        out_.encodeString("Infinity");
+    } else if (-d == std::numeric_limits<double>::infinity()) {
+        out_.encodeString("-Infinity");
+    } else if (boost::math::isnan(d)) {
+        out_.encodeString("NaN");
+    } else {
+        out_.encodeNumber(d);
+    }
 }
 
-template <typename P>
-void JsonEncoder<P>::encodeBytes(const uint8_t* bytes, size_t len) {
-  parser_.advance(Symbol::sBytes);
-  out_.encodeBinary(bytes, len);
+template<typename P, typename F>
+void JsonEncoder<P, F>::encodeString(const std::string &s) {
+    parser_.advance(Symbol::Kind::String);
+    out_.encodeString(s);
 }
 
-template <typename P>
-void JsonEncoder<P>::encodeFixed(const uint8_t* bytes, size_t len) {
-  parser_.advance(Symbol::sFixed);
-  parser_.assertSize(len);
-  out_.encodeBinary(bytes, len);
+template<typename P, typename F>
+void JsonEncoder<P, F>::encodeBytes(const uint8_t *bytes, size_t len) {
+    parser_.advance(Symbol::Kind::Bytes);
+    out_.encodeBinary(bytes, len);
 }
 
-template <typename P>
-void JsonEncoder<P>::encodeEnum(size_t e) {
-  parser_.advance(Symbol::sEnum);
-  const string& s = parser_.nameForIndex(e);
-  out_.encodeString(s);
+template<typename P, typename F>
+void JsonEncoder<P, F>::encodeFixed(const uint8_t *bytes, size_t len) {
+    parser_.advance(Symbol::Kind::Fixed);
+    parser_.assertSize(len);
+    out_.encodeBinary(bytes, len);
 }
 
-template <typename P>
-void JsonEncoder<P>::arrayStart() {
-  parser_.advance(Symbol::sArrayStart);
-  out_.arrayStart();
+template<typename P, typename F>
+void JsonEncoder<P, F>::encodeEnum(size_t e) {
+    parser_.advance(Symbol::Kind::Enum);
+    const string &s = parser_.nameForIndex(e);
+    out_.encodeString(s);
 }
 
-template <typename P>
-void JsonEncoder<P>::arrayEnd() {
-  parser_.popRepeater();
-  parser_.advance(Symbol::sArrayEnd);
-  out_.arrayEnd();
+template<typename P, typename F>
+void JsonEncoder<P, F>::arrayStart() {
+    parser_.advance(Symbol::Kind::ArrayStart);
+    parser_.pushRepeatCount(0);
+    out_.arrayStart();
 }
 
-template <typename P>
-void JsonEncoder<P>::mapStart() {
-  parser_.advance(Symbol::sMapStart);
-  out_.objectStart();
+template<typename P, typename F>
+void JsonEncoder<P, F>::arrayEnd() {
+    parser_.popRepeater();
+    parser_.advance(Symbol::Kind::ArrayEnd);
+    out_.arrayEnd();
 }
 
-template <typename P>
-void JsonEncoder<P>::mapEnd() {
-  parser_.popRepeater();
-  parser_.advance(Symbol::sMapEnd);
-  out_.objectEnd();
-}
-
-template <typename P>
-void JsonEncoder<P>::setItemCount(size_t count) {
-  parser_.setRepeatCount(count);
-}
-
-template <typename P>
-void JsonEncoder<P>::startItem() {
-  parser_.processImplicitActions();
-  if (parser_.top() != Symbol::sRepeater) {
-    throw Exception("startItem at not an item boundary");
-  }
-}
-
-template <typename P>
-void JsonEncoder<P>::encodeUnionIndex(size_t e) {
-  parser_.advance(Symbol::sUnion);
-
-  const std::string name = parser_.nameForIndex(e);
-
-  if (name != "null") {
+template<typename P, typename F>
+void JsonEncoder<P, F>::mapStart() {
+    parser_.advance(Symbol::Kind::MapStart);
+    parser_.pushRepeatCount(0);
     out_.objectStart();
-    out_.encodeString(name);
-  }
-  parser_.selectBranch(e);
 }
 
-}  // namespace parsing
-
-DecoderPtr jsonDecoder(const ValidSchema& s) {
-  return std::make_shared<parsing::JsonDecoder<
-      parsing::SimpleParser<parsing::JsonDecoderHandler> > >(s);
+template<typename P, typename F>
+void JsonEncoder<P, F>::mapEnd() {
+    parser_.popRepeater();
+    parser_.advance(Symbol::Kind::MapEnd);
+    out_.objectEnd();
 }
 
-EncoderPtr jsonEncoder(const ValidSchema& schema) {
-  return std::make_shared<
-      parsing::JsonEncoder<parsing::SimpleParser<parsing::JsonHandler> > >(
-      schema);
+template<typename P, typename F>
+void JsonEncoder<P, F>::setItemCount(size_t count) {
+    parser_.nextRepeatCount(count);
 }
 
-}  // namespace internal_avro
+template<typename P, typename F>
+void JsonEncoder<P, F>::startItem() {
+    parser_.processImplicitActions();
+    if (parser_.top() != Symbol::Kind::Repeater) {
+        throw Exception("startItem at not an item boundary");
+    }
+}
+
+template<typename P, typename F>
+void JsonEncoder<P, F>::encodeUnionIndex(size_t e) {
+    parser_.advance(Symbol::Kind::Union);
+
+    const std::string name = parser_.nameForIndex(e);
+
+    if (name != "null") {
+        out_.objectStart();
+        out_.encodeString(name);
+    }
+    parser_.selectBranch(e);
+}
+
+} // namespace parsing
+
+DecoderPtr jsonDecoder(const ValidSchema &s) {
+    return std::make_shared<parsing::JsonDecoder<
+        parsing::SimpleParser<parsing::JsonDecoderHandler>>>(s);
+}
+
+EncoderPtr jsonEncoder(const ValidSchema &schema) {
+    return std::make_shared<parsing::JsonEncoder<
+        parsing::SimpleParser<parsing::JsonHandler<internal_avro::json::JsonNullFormatter>>, internal_avro::json::JsonNullFormatter>>(schema);
+}
+
+EncoderPtr jsonPrettyEncoder(const ValidSchema &schema) {
+    return std::make_shared<parsing::JsonEncoder<
+        parsing::SimpleParser<parsing::JsonHandler<internal_avro::json::JsonPrettyFormatter>>, internal_avro::json::JsonPrettyFormatter>>(schema);
+}
+
+} // namespace internal_avro

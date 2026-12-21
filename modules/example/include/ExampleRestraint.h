@@ -15,8 +15,8 @@
 
 IMPEXAMPLE_BEGIN_NAMESPACE
 
-//! Restrain a particle to be in the x,y plane
-/** \note Be sure to check out the swig wrapper file and how it
+//! Restrain a particle to be in the x,y plane.
+/** \note Be sure to check out the SWIG wrapper file and how it
     wraps this class.
 
     The source code is as follows:

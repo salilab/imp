@@ -1,7 +1,7 @@
 /**
  *  \file IMP/spb/Gaussian.h    \brief Gaussian function.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPSPB_GAUSSIAN_H
@@ -13,7 +13,7 @@
 
 IMPSPB_BEGIN_NAMESPACE
 
-//! %Gaussian function (symmetric about the mean)
+//! %Gaussian function (symmetric about the mean).
 /**
     Senes at al., JMB 366, 436 (2007)
  */

@@ -19,6 +19,14 @@ import operator
 import warnings
 
 
+def _get_cross_link_restraint_class(exact_forward_model):
+    """Get the crosslink restraint class for the given forward model."""
+    if exact_forward_model:
+        return IMP.isd.ExactCrossLinkMSRestraint
+    else:
+        return IMP.isd.CrossLinkMSRestraint
+
+
 class CrossLinkingMassSpectrometryRestraint(IMP.pmi.restraints.RestraintBase):
     """Setup cross-link distance restraints from mass spectrometry data.
     The noise in the data and the structural uncertainty of cross-linked
@@ -29,7 +37,8 @@ class CrossLinkingMassSpectrometryRestraint(IMP.pmi.restraints.RestraintBase):
 
     def __init__(self, root_hier, database=None, length=10.0, resolution=None,
                  slope=0.02, label=None, filelabel="None",
-                 attributes_for_label=None, linker=None, weight=1.):
+                 attributes_for_label=None, linker=None, weight=1.,
+                 exact_forward_model=False):
         """Constructor.
         @param root_hier The canonical hierarchy containing all the states
         @param database The IMP.pmi.io.crosslink.CrossLinkDataBase
@@ -37,7 +46,7 @@ class CrossLinkingMassSpectrometryRestraint(IMP.pmi.restraints.RestraintBase):
         @param length maximal cross-linker length (including the residue
                sidechains)
         @param resolution what representation resolution should the cross-link
-                restraint be applied to.
+                restraint be applied to
         @param slope  The slope of a distance-linear scoring function that
                funnels the score when the particles are
                too far away. Suggested value 0.02.
@@ -53,6 +62,9 @@ class CrossLinkingMassSpectrometryRestraint(IMP.pmi.restraints.RestraintBase):
                (see https://python-ihm.readthedocs.io/en/latest/main.html#ihm.ChemDescriptor).
                Common cross-linkers can be found in the `ihm.cross_linkers`
                module.
+        @param exact_forward_model Whether to use the exact forward model,
+               or the approximation to it that was used in IMP 2.25 or earlier.
+               True is recommended for new applications.
         """  # noqa: E501
 
         model = root_hier.get_model()
@@ -72,6 +84,8 @@ class CrossLinkingMassSpectrometryRestraint(IMP.pmi.restraints.RestraintBase):
         if resolution == 0 or resolution is None:
             raise Exception("You must pass a resolution and it can't be zero")
 
+        _xlms_cls = _get_cross_link_restraint_class(exact_forward_model)
+
         indb = open("included." + filelabel + ".xl.db", "w")
         exdb = open("excluded." + filelabel + ".xl.db", "w")  # noqa: F841
         midb = open("missing." + filelabel + ".xl.db", "w")
@@ -86,6 +100,8 @@ class CrossLinkingMassSpectrometryRestraint(IMP.pmi.restraints.RestraintBase):
         self.rspsi = self._create_restraint_set("PriorPsi")
         self.rssig = self._create_restraint_set("PriorSig")
         self.rslin = self._create_restraint_set("Linear")
+        # These are only dummy restraints, so their score can be skipped
+        self.rslin.set_weight(0.0)
         # Add custom metadata (will be saved in RMF output)
         self.rs.set_metadata(self.database.name, length, slope)
         if linker:
@@ -230,10 +246,7 @@ class CrossLinkingMassSpectrometryRestraint(IMP.pmi.restraints.RestraintBase):
                     if new_contribution:
                         print("generating a new cross-link restraint")
                         new_contribution = False
-                        dr = IMP.isd.CrossLinkMSRestraint(
-                            self.model,
-                            length,
-                            slope)
+                        dr = _xlms_cls(self.model, length, slope)
                         dr.set_source_protein1(c1)
                         dr.set_source_protein2(c2)
                         dr.set_source_residue1(r1)
@@ -334,23 +347,23 @@ class CrossLinkingMassSpectrometryRestraint(IMP.pmi.restraints.RestraintBase):
     dataset = property(lambda self: self.database.dataset, __set_dataset)
 
     def get_hierarchies(self):
-        """ get the hierarchy """
+        """ Get the hierarchy. """
         return self.prot
 
     def get_restraint_sets(self):
-        """ get the restraint set """
+        """ Get the restraint set. """
         return self.rs
 
     def get_restraints(self):
-        """ get the restraints in a list """
+        """ Get the restraints in a list. """
         return self.xl_restraints
 
     def get_restraint_for_rmf(self):
-        """ get the dummy restraints to be displayed in the rmf file """
+        """ Get the dummy restraints to be displayed in the rmf file. """
         return self.rs, self.rssig, self.rspsi
 
     def get_particle_pairs(self):
-        """ Get a list of tuples containing the particle pairs """
+        """ Get a list of tuples containing the particle pairs. """
         ppairs = []
         for i in range(len(self.pairs)):
             p0 = self.pairs[i][0]
@@ -359,15 +372,15 @@ class CrossLinkingMassSpectrometryRestraint(IMP.pmi.restraints.RestraintBase):
         return ppairs
 
     def set_output_level(self, level="low"):
-        """ Set the output level of the output """
+        """ Set the output level of the output. """
         self.outputlevel = level
 
     def set_psi_is_sampled(self, is_sampled=True):
-        """ Switch on/off the sampling of psi particles """
+        """ Switch on/off the sampling of psi particles. """
         self.psi_is_sampled = is_sampled
 
     def set_sigma_is_sampled(self, is_sampled=True):
-        """ Switch on/off the sampling of sigma particles """
+        """ Switch on/off the sampling of sigma particles. """
         self.sigma_is_sampled = is_sampled
 
     def create_sigma(self, name):
@@ -424,7 +437,7 @@ class CrossLinkingMassSpectrometryRestraint(IMP.pmi.restraints.RestraintBase):
 
     def get_output(self):
         """Get the output of the restraint to be used by the IMP.pmi.output
-           object"""
+           object."""
         # todo: return a callable here instead
         output = super().get_output()(None)
 
@@ -455,7 +468,7 @@ class CrossLinkingMassSpectrometryRestraint(IMP.pmi.restraints.RestraintBase):
         return output
 
     def get_likelihood(self):
-        """Get the unweighted likelihood of the restraint"""
+        """Get the unweighted likelihood of the restraint."""
         likelihood = 1
         for restraint in self.xl_restraints:
             likelihood *= restraint.get_probability()
@@ -463,7 +476,7 @@ class CrossLinkingMassSpectrometryRestraint(IMP.pmi.restraints.RestraintBase):
         return likelihood
 
     def get_movers(self):
-        """ Get all need data to construct a mover in IMP.pmi.dof class"""
+        """ Get all need data to construct a mover in IMP.pmi.dof class."""
         movers = []
         if self.sigma_is_sampled:
             for sigmaname in self.sigma_dictionary:
@@ -494,7 +507,7 @@ class CrossLinkingMassSpectrometryRestraint(IMP.pmi.restraints.RestraintBase):
         return movers
 
     def get_particles_to_sample(self):
-        """ Get the particles to be sampled by the IMP.pmi.sampler object """
+        """ Get the particles to be sampled by the IMP.pmi.sampler object. """
         ps = {}
         if self.sigma_is_sampled:
             for sigmaname in self.sigma_dictionary:
@@ -514,10 +527,10 @@ class CrossLinkingMassSpectrometryRestraint(IMP.pmi.restraints.RestraintBase):
 
 
 class AtomicCrossLinkMSRestraint(IMP.pmi.restraints.RestraintBase):
-    """Setup cross-link distance restraints at atomic level
+    """Setup cross-link distance restraints at atomic level.
     The "atomic" aspect is that it models the particle uncertainty with
     a Gaussian. The noise in the data and the structural uncertainty of
-    cross-linked amino-acids is inferred using Bayes' theory of probability
+    cross-linked amino-acids is inferred using Bayes' theory of probability.
     @note Wraps an IMP::isd::AtomicCrossLinkMSRestraint
     """
 
@@ -753,8 +766,8 @@ class AtomicCrossLinkMSRestraint(IMP.pmi.restraints.RestraintBase):
         return psi
 
     def create_restraints_for_rmf(self):
-        """ create dummy harmonic restraints for each XL but don't add to model
-        Makes it easy to see each contribution to each XL in RMF
+        """Create dummy harmonic restraints for each XL but don't add to model.
+        Makes it easy to see each contribution to each XL in RMF.
         """
         class MyGetRestraint:
             def __init__(self, rs):
@@ -780,7 +793,7 @@ class AtomicCrossLinkMSRestraint(IMP.pmi.restraints.RestraintBase):
         return dummy_rs
 
     def get_particles_to_sample(self):
-        """ Get the particles to be sampled by the IMP.pmi.sampler object """
+        """ Get the particles to be sampled by the IMP.pmi.sampler object. """
         ps = {}
         if self.sigma_is_sampled:
             for sigmaname in self.sigma_dictionary:
@@ -973,13 +986,13 @@ class AtomicCrossLinkMSRestraint(IMP.pmi.restraints.RestraintBase):
 
     def get_best_stats(self, limit_to_state=None, limit_to_chains=None,
                        exclude_chains='', use_CA=False):
-        ''' return the probability, best distance, two coords, and possibly
-        the psi for each xl
+        ''' Return the probability, best distance, two coords, and possibly
+        the psi for each xl.
         @param limit_to_state Only examine contributions from one state
         @param limit_to_chains Returns the particles for certain "easy
                to visualize" chains
         @param exclude_chains  Even if you limit, don't let one end be in
-               this list. Only works if you also limit chains
+               this list. Only works if you also limit chains.
         @param use_CA          Limit to CA particles
         '''
         ret = []
@@ -1360,7 +1373,8 @@ class DisulfideCrossLinkRestraint:
                  length=6.5,
                  resolution=1,
                  slope=0.01,
-                 label="None"):
+                 label="None",
+                 exact_forward_model=False):
 
         self.m = representation_or_hier.get_model()
         ps1 = IMP.pmi.tools.select_by_tuple_2(representation_or_hier,
@@ -1385,6 +1399,8 @@ class DisulfideCrossLinkRestraint:
         self.sigma_is_sampled = False
         self.xl = {}
 
+        _xlms_cls = _get_cross_link_restraint_class(exact_forward_model)
+
         if len(ps1) > 1 or len(ps1) == 0:
             raise ValueError(
                 "DisulfideBondRestraint: ERROR> first selection pattern "
@@ -1406,7 +1422,7 @@ class DisulfideCrossLinkRestraint:
         si = sigma.get_particle().get_index()
         psii = psi.get_particle().get_index()
 
-        dr = IMP.isd.CrossLinkMSRestraint(self.m, length, slope)
+        dr = _xlms_cls(self.m, length, slope)
 
         dr.add_contribution((p1i, p2i), (si, si), psii)
 
@@ -1453,7 +1469,7 @@ class DisulfideCrossLinkRestraint:
         self.sigma_is_sampled = is_sampled
 
     def create_sigma(self, name):
-        ''' a nuisance on the structural uncertainty '''
+        ''' A nuisance on the structural uncertainty. '''
         if name in self.sigma_dictionary:
             return self.sigma_dictionary[name][0]
 
@@ -1472,7 +1488,7 @@ class DisulfideCrossLinkRestraint:
         return sigma
 
     def create_psi(self, name):
-        ''' a nuisance on the inconsistency '''
+        ''' A nuisance on the inconsistency. '''
         if name in self.psi_dictionary:
             return self.psi_dictionary[name][0]
 

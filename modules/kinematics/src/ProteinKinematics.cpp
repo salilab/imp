@@ -1,8 +1,8 @@
 /**
- * \file ProteinKinematics
- * \brief functionality for defining a kinematic forest for proteins
+ * \file ProteinKinematics.cpp
+ * \brief functionality for defining a kinematic forest for proteins.
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *  \authors Dina Schneidman, Barak Raveh
  *
  */
@@ -370,7 +370,7 @@ void ProteinKinematics::build_rigid_bodies() {
   unsigned int num = boost::connected_components(graph_, &component[0]);
 
   // store the atoms of each rigid body using node index
-  std::vector<std::vector<int> > rigid_bodies_atoms(num);
+  std::vector<std::vector<int>> rigid_bodies_atoms(num);
   for (unsigned int i = 0; i < component.size(); i++) {
     rigid_bodies_atoms[component[i]].push_back(i);
   }

@@ -1,8 +1,8 @@
 /**
- *  \file RestraintGraph.cpp
- *  \brief creates a MRF from a set of particles and restraints
+ *  \file tree_inference.cpp
+ *  \brief Perform inference on a tree of subsets.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

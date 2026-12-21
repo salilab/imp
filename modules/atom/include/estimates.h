@@ -2,7 +2,7 @@
  *  \file IMP/atom/estimates.h
  *  \brief Estimates of various physical quantities.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPATOM_ESTIMATES_H
@@ -44,7 +44,7 @@ enum ProteinDensityReference {
 IMPATOMEXPORT double get_protein_density_from_reference
 ( ProteinDensityReference densityReference );
 
-//! Estimate the volume of a protein from its mass
+//! Estimate the volume of a protein from its mass.
 /**
  * \param[in] m   the mass for which we want to output the corresponding volume
  * \param[in] ref the protein density reference used in the computation.
@@ -54,7 +54,7 @@ IMPATOMEXPORT double get_volume_from_mass
 ( double m,
   ProteinDensityReference ref = ALBER);
 
-//! Estimate the mass of a protein from its volume
+//! Estimate the mass of a protein from its volume.
 /**
  * \param[in] v   the volume for which we want to output the corresponding mass
  * \param[in] ref the protein density reference used in the computation.
@@ -64,7 +64,7 @@ IMPATOMEXPORT double get_mass_from_volume
 ( double v,
   ProteinDensityReference ref = ALBER );
 
-//! Estimate the mass of a protein from the number of amino acids
+//! Estimate the mass of a protein from the number of amino acids.
 /** We use an estimate of 110 Daltons per residue, following Chimera.
 
     The mass is in Daltons.
@@ -72,7 +72,7 @@ IMPATOMEXPORT double get_mass_from_volume
 IMPATOMEXPORT double get_mass_from_number_of_residues
 ( unsigned int num_aa );
 
-//! Return an estimate for the volume of a given residue
+//! Return an estimate for the volume of a given residue.
 /** The volume estimates are taken from
  Pontius J, Richelle J, Wodak SJ.,
  \external{https://www.ncbi.nlm.nih.gov/pubmed/8950272,
@@ -210,11 +210,11 @@ IMPATOMEXPORT double get_rotational_diffusion_coefficient
 IMPATOMEXPORT double get_energy_in_femto_joules
 ( double energy_in_kcal_per_mol );
 
-//! Convert force from kcal/mol/A to femtonewtons
+//! Convert force from kcal/mol/A to femtonewtons.
 IMPATOMEXPORT double get_force_in_femto_newtons
 ( double force_in_kcal_per_mol_per_angstrom );
 
-//! Convert spring constant from kcal/mol/A^2 to femtonewton/A
+//! Convert spring constant from kcal/mol/A^2 to femtonewton/A.
 IMPATOMEXPORT double get_spring_constant_in_femto_newtons_per_angstrom
 ( double k_in_kcal_per_mol_per_angstrom_square );
 

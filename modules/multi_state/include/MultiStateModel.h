@@ -1,9 +1,9 @@
 /**
  * \file IMP/multi_state/MultiStateModel.h
- * \brief Keep track of multiple states
+ * \brief Keep track of multiple states.
  *
  * \authors Dina Schneidman
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -19,7 +19,7 @@
 
 IMPMULTISTATE_BEGIN_NAMESPACE
 
-//! Keep track of multiple states
+//! Keep track of multiple states.
 class MultiStateModel {
 public:
   MultiStateModel(unsigned int size) : score_(0.0), zscore_(0.0) {
@@ -67,7 +67,7 @@ private:
   double zscore_;
 };
 
-//! Utility class to help sort MultiStateModel objects
+//! Utility class to help sort MultiStateModel objects.
 class CompareMultiStateModels {
 public:
   bool operator()(const MultiStateModel& e1, const MultiStateModel& e2) const {

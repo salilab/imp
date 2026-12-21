@@ -1,8 +1,8 @@
 /**
  *  \file has_cereal_raw_pointer.cpp
- *  \brief Check if cereal uses raw pointers for registerSharedPointer()
+ *  \brief Check if cereal uses raw pointers for registerSharedPointer().
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

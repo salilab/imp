@@ -3,7 +3,7 @@
  *  \brief Compute a Bayesian formalism score and its derivatives
  *  to assess degree of match between a tested model and a density object.
  *
- *  Copyright 2007-2020 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -18,14 +18,14 @@
 IMPEM_BEGIN_NAMESPACE
 
 namespace {
-  //! Quick function for extracting first element of pair to a vector of floats
+  //! Quick function for extracting first element of pair to a vector of floats.
   template <typename M, typename V>
   void bayesem3d_map_first_to_floats(const M &m, V &v) {
     for (typename M::const_iterator it = m.begin(); it != m.end(); ++it)
       v.push_back(it->first);
   }
 
-  //! Quick function for extracting second element of pair to a vector of floats
+  //! Quick function for extracting second element of pair to a vector of floats.
   template <typename M, typename V>
   void bayesem3d_map_second_to_floats(const M &m, V &v) {
     for (typename M::const_iterator it = m.begin(); it != m.end(); ++it)
@@ -89,7 +89,13 @@ double bayesem3d_linear_interpolate(const Floats &x_data, const Floats &y_data,
                                     double x, bool extrapolate) {
   int size = x_data.size();
 
-  if (size < 2) IMP_ERROR("The box size cannot be smaller than 2")
+  // Note that IMP_ERROR does not throw in all build configurations
+  if (size < 2) {
+    IMP_THROW("The box size cannot be smaller than 2", ValueException);
+  }
+  if (y_data.size() < x_data.size()) {
+    IMP_THROW("y_data must be at least as large as x_data", ValueException);
+  }
 
   int i = 0;                    // find left end of interval for interpolation
   if (x >= x_data[size - 2]) {  // special case: beyond right end
@@ -291,11 +297,12 @@ DensityMap *bayesem3d_get_density_from_particle(DensityMap *em,
   ret->reset_data(0.);
   double *vals = ret->get_data();
 
-  int ivox, ivoxx, ivoxy, ivoxz, iminx, imaxx, iminy, imaxy, iminz, imaxz;
-  int nxny = em_header->get_nx() * em_header->get_ny();
-  int znxny;
+  long ivox;
+  int ivoxx, ivoxy, ivoxz, iminx, imaxx, iminy, imaxy, iminz, imaxz;
+  long nxny = static_cast<long>(em_header->get_nx()) * em_header->get_ny();
+  long znxny;
 
-  boost::unordered_set<int> visited_voxels;
+  boost::unordered_set<long> visited_voxels;
 
   for (unsigned int ii = 0; ii < xyzr.size(); ii++) {
     double px = xyzr[ii].get_x();
@@ -322,14 +329,15 @@ DensityMap *bayesem3d_get_density_from_particle(DensityMap *em,
           vals[ivox] =
               bayesem3d_get_logsumprodexp(vals[ivox], value[0], 1., value[1]);
 
-          ivox++;
+          // Record the voxel we just wrote to, before moving to the next one
           visited_voxels.insert(ivox);
+          ivox++;
         }
       }
     }
   }
 
-  for (boost::unordered_set<int>::iterator vv = visited_voxels.begin();
+  for (boost::unordered_set<long>::iterator vv = visited_voxels.begin();
        vv != visited_voxels.end(); ++vv) {
     vals[*vv] = exp(vals[*vv]) - 1.;
   }

@@ -1,8 +1,8 @@
 /**
  *  \file IMP/statistics/Metric.h
- *  \brief Cluster sets of points.
+ *  \brief Store data to be clustered for distance metric based algorithms.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -16,7 +16,7 @@
 
 IMPSTATISTICS_BEGIN_NAMESPACE
 
-//! Store data to be clustered for distance metric based algorithms
+//! Store data to be clustered for distance metric based algorithms.
 /** Metric clustering needs a way of computing the
     distances between the things being clustered. Classes that
     implement this abstract base class provide a way of getting the
@@ -25,7 +25,7 @@ IMPSTATISTICS_BEGIN_NAMESPACE
 class IMPSTATISTICSEXPORT Metric : public IMP::Object {
  protected:
   Metric(std::string name);
-  //! By default return 1.0
+  //! By default return 1.0.
   virtual double do_get_weight(unsigned int i) const {
     IMP_UNUSED(i);
     return 1.0;

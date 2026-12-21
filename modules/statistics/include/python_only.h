@@ -1,7 +1,7 @@
 /**
- * \file IMP/statistics/python_only.h \brief Python-only functionality
+ * \file IMP/statistics/python_only.h \brief Python-only functionality.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -20,7 +20,7 @@ IMPSTATISTICS_BEGIN_NAMESPACE
     only 1D and 2D histograms are supported.
 
     \param[in] h The histogram to show; the plot is sized to the histogram's
-                 bounding box.
+                 bounding box
     \param[in] xscale Whether the xscale is "linear" or "log"
     \param[in] yscale Whether the yscale is "linear" or "log"
     \param[in] curves A list of Python functions to plot on the histogram as

@@ -1,6 +1,6 @@
 /**
- *  \file test_associations.cpp
- *  \brief A nullptr-initialized pointer to an \imp Object.
+ *  \file test_buffer.cpp
+ *  \brief Test writing to and reading from an in-memory buffer.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

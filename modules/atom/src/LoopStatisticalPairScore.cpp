@@ -1,8 +1,8 @@
 /**
  *  \file LoopStatisticalPairScore.cpp
- *  \brief Fiser/Melo loop modeling statistical potential
+ *  \brief Fiser/Melo loop modeling statistical potential.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

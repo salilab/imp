@@ -98,6 +98,8 @@ class Tests(IMP.test.TestCase):
                        'DGUA', 'DTHY', 'DURA', 'DCYT', 'DADE',
                        'DG', 'DT', 'DU', 'DC', 'DA']:
             r = p.get_residue_topology(IMP.atom.ResidueType(resnam))
+            # These residues use BILD rather than IC lines
+            self.assertGreater(r.get_number_of_internal_coordinates(), 0)
         self.assertRaises(ValueError, p.get_residue_topology,
                           IMP.atom.ResidueType('garbage'))
 
@@ -221,7 +223,9 @@ class Tests(IMP.test.TestCase):
              DIHE N CA CB CG
              PHI C CA CB CG
              IMPR N CA CB CG
-             IMPH C CA CB CG""")
+             IMPH C CA CB CG
+             IC N CA CB CG 1.0 2.0 3.0 4.0 5.0
+             BILD C CA CB CG 1.0 2.0 3.0 4.0 5.0""")
         with open(parname, 'w') as fh:
             fh.write("""
              BOND
@@ -258,6 +262,7 @@ class Tests(IMP.test.TestCase):
         self.assertEqual(h.get_number_of_angles(), 2)
         self.assertEqual(h.get_number_of_dihedrals(), 2)
         self.assertEqual(h.get_number_of_impropers(), 2)
+        self.assertEqual(h.get_number_of_internal_coordinates(), 2)
         os.unlink(topname)
         os.unlink(parname)
 
@@ -299,6 +304,109 @@ class Tests(IMP.test.TestCase):
                             for i in range(rcharmm.get_number_of_removed_atoms())]
             self.assertEqual(atoms_pdb, atoms_charmm)
 
+    def test_patch_after_residue(self):
+        """Patch atoms and bonds should not be assigned to previous residue"""
+        with IMP.test.temporary_directory() as tmpdir:
+            fname = os.path.join(tmpdir, 'top.inp')
+            with open(fname, 'w') as fh:
+                fh.write("""
+MASS 1 HA 1.008 H
+MASS 2 CT 12.011 C
+RESI GLY 0.0
+ATOM CA CT 0.0
+ATOM C CT 0.0
+BOND CA C
+PRES PGLY 0.0
+ATOM PATGLY HA 0.0
+ATOM CA CT 0.0
+BOND CA C
+BOND CA PATGLY
+RESI PTLG 0.0
+ATOM C1 CT 0.0
+PRES PLIG 0.0
+ATOM PATLIG HA 0.0
+PRES PDIS 0.0
+ATOM 1:PATONE HA 0.0
+ATOM 2PATTWO HA 0.0
+""")
+            ff = IMP.atom.CHARMMParameters(fname)
+        table = IMP.atom.get_element_table()
+        h = table.get_element('H')
+
+        def check_types(exist, absent):
+            if exist:
+                m = IMP.Model()
+            for typ in exist:
+                self.assertTrue(IMP.atom.AtomType.get_key_exists(typ))
+                a = IMP.atom.Atom.setup_particle(
+                    IMP.Particle(m), IMP.atom.AtomType(typ))
+                self.assertEqual(a.get_element(), h)
+            for typ in absent:
+                self.assertFalse(IMP.atom.AtomType.get_key_exists(typ))
+
+        # AtomTypes for patch atoms should not be created until the patch
+        # is applied, regardless of the type of the preceding residue
+        names = ('PATGLY', 'PATLIG', 'PATONE', 'PATTWO')
+        check_types([], names + tuple('HET:' + n for n in names))
+        # Patches applied to regular residues should create plain types
+        res = IMP.atom.CHARMMResidueTopology(
+            ff.get_residue_topology(IMP.atom.GLY))
+        ff.get_patch('PGLY').apply(res)
+        check_types(['PATGLY'], ['HET:PATGLY'])
+        # Patches applied to ligands should create HET: types
+        res = IMP.atom.CHARMMResidueTopology(
+            ff.get_residue_topology(IMP.atom.ResidueType('PTLG')))
+        ff.get_patch('PLIG').apply(res)
+        check_types(['HET:PATLIG'], ['PATLIG'])
+        # Two-residue patches should create types without the prefix
+        res1 = IMP.atom.CHARMMResidueTopology(
+            ff.get_residue_topology(IMP.atom.GLY))
+        res2 = IMP.atom.CHARMMResidueTopology(
+            ff.get_residue_topology(IMP.atom.ResidueType('PTLG')))
+        ff.get_patch('PDIS').apply(res1, res2)
+        check_types(['PATONE', 'HET:PATTWO'],
+                    ['HET:PATONE', 'PATTWO', '1:PATONE', '2PATTWO'])
+        # The bonds and atoms in PGLY should not be added to GLY on read
+        topology = IMP.atom.CHARMMTopology(ff)
+        topology.add_sequence('G')
+        m = IMP.Model()
+        h = topology.create_hierarchy(m)
+        ff.add_bonds(h)
+        atoms = IMP.atom.get_by_type(h, IMP.atom.ATOM_TYPE)
+        self.assertEqual(len(atoms), 2)
+        self.assertEqual(IMP.atom.Bonded(atoms[0]).get_number_of_bonds(), 1)
+
+    def test_all_atom_patches(self):
+        """Hierarchies can be made using patches from the all-atom topology"""
+        ff = IMP.atom.get_all_atom_CHARMM_parameters()
+
+        def make_residue():
+            return IMP.atom.CHARMMResidueTopology(
+                ff.get_residue_topology(IMP.atom.ALA))
+
+        def check_hierarchy(residues):
+            segment = IMP.atom.CHARMMSegmentTopology()
+            for res in residues:
+                segment.add_residue(res)
+            topology = IMP.atom.CHARMMTopology(ff)
+            topology.add_segment(segment)
+            m = IMP.Model()
+            h = topology.create_hierarchy(m)
+            self.assertEqual(len(IMP.atom.get_by_type(h, IMP.atom.ATOM_TYPE)),
+                             sum(r.get_number_of_atoms() for r in residues))
+
+        for name in ('ACE', 'ACP', 'CT1', 'CT2', 'CT3', 'TP1', 'TP2', 'PURG',
+                     'PURA', '5TER', '5MET', '5PHO', '3TER', '3PHO', '9MG',
+                     '9EG', '1MC', '5MC1', '1MT', '5DP'):
+            res = make_residue()
+            ff.get_patch(name).apply(res)
+            check_hierarchy([res])
+        for name in ('25P1', '25P2'):
+            res1 = make_residue()
+            res2 = make_residue()
+            ff.get_patch(name).apply(res1, res2)
+            check_hierarchy([res1, res2])
+
     def test_charmm_elements(self):
         """Test that new atom types from CHARMM get elements assigned"""
         ff = IMP.atom.get_heavy_atom_CHARMM_parameters()
@@ -317,6 +425,171 @@ class Tests(IMP.test.TestCase):
             a = IMP.atom.Atom.setup_particle(p, IMP.atom.AtomType(charmm_name))
             # Make sure each new atom type has the correct element
             self.assertEqual(a.get_element(), t.get_element(element))
+
+    def test_no_final_newline(self):
+        """Check reading files that do not end in a newline, or are empty"""
+        with IMP.test.temporary_directory() as tmpdir:
+            top = os.path.join(tmpdir, 'top.inp')
+            par = os.path.join(tmpdir, 'par.inp')
+            with open(top, 'w') as fh:
+                fh.write("RESI HIS 0.0\nATOM CB CH2E 0.0")
+            with open(par, 'w') as fh:
+                fh.write("NONBONDED\nx\nCH2E 0.0 -0.1 2.0")
+            f = IMP.atom.CHARMMParameters(top, par)
+            r = f.get_residue_topology(IMP.atom.HIS)
+            self.assertEqual(r.get_number_of_atoms(), 1)
+            with open(top, 'w') as fh:
+                pass
+            f = IMP.atom.CHARMMParameters(top)
+
+    def test_similar_type_names(self):
+        """Parameters should be separate for similar atom type names"""
+        with IMP.test.temporary_directory() as tmpdir:
+            top = os.path.join(tmpdir, 'top.inp')
+            par = os.path.join(tmpdir, 'par.inp')
+            with open(top, 'w') as fh:
+                fh.write("MASS 1 C 12.011 C\n")
+            # The concatenation of each pair or triple of names is the same
+            with open(par, 'w') as fh:
+                fh.write("""
+BONDS
+C CT1 100.0 1.1
+CC T1 200.0 2.2
+
+ANGLES
+C CC T1 10.0 90.0
+CC C T1 20.0 120.0
+
+NONBONDED
+x
+C 0.0 -0.1 2.0
+END
+""")
+            f = IMP.atom.CHARMMParameters(top, par)
+        self.assertAlmostEqual(f.get_bond_parameters('C', 'CT1').ideal, 1.1,
+                               delta=1e-5)
+        self.assertAlmostEqual(f.get_bond_parameters('CT1', 'C').ideal, 1.1,
+                               delta=1e-5)
+        self.assertAlmostEqual(f.get_bond_parameters('CC', 'T1').ideal, 2.2,
+                               delta=1e-5)
+        self.assertAlmostEqual(
+            f.get_angle_parameters('C', 'CC', 'T1').ideal, 90.0, delta=1e-5)
+        self.assertAlmostEqual(
+            f.get_angle_parameters('T1', 'CC', 'C').ideal, 90.0, delta=1e-5)
+        self.assertAlmostEqual(
+            f.get_angle_parameters('CC', 'C', 'T1').ideal, 120.0, delta=1e-5)
+
+    def test_malformed_topology_lines(self):
+        """Lines with the wrong number of fields should raise an error"""
+        with IMP.test.temporary_directory() as tmpdir:
+            fname = os.path.join(tmpdir, 'top.inp')
+            for line in ('BOND CA', 'BOND CA C N', 'BOND CA C N! comment',
+                         'ANGL CA C', 'ANGL CA C N O',
+                         'DIHE CA C N', 'DIHE CA C N O HA',
+                         'IMPR CA C N', 'IMPR CA C N O HA',
+                         'PATC FIRS', 'PATC FIRS NONE LAST'):
+                with open(fname, 'w') as fh:
+                    fh.write("RESI HIS 0.0\n%s\n" % line)
+                self.assertRaisesRegex(
+                    ValueError, 'Expected fields in groups',
+                    IMP.atom.CHARMMParameters, fname)
+
+    def test_topology_comments(self):
+        """Comments should be ignored in topology lines"""
+        with IMP.test.temporary_directory() as tmpdir:
+            fname = os.path.join(tmpdir, 'top.inp')
+            with open(fname, 'w') as fh:
+                fh.write("""
+RESI GLY 0.0
+ATOM CA CT 0.0
+ATOM C CT 0.0
+BOND CA C ! comment after bond
+BOND C CA! comment after atom
+ANGL CA C N ! a comment
+ANGL C CA N! a comment
+DIHE CA C N O ! a comment
+DIHE C CA N O! a comment
+IMPR CA C N O ! a comment
+IMPR C CA N O! a comment
+PATC FIRS NONE ! a comment
+PATC LAST CTER! a comment
+PRES PGLY 0.0
+DELE ATOM CA ! a comment
+DELE ATOM C! a comment
+""")
+            ff = IMP.atom.CHARMMParameters(fname)
+        r = ff.get_residue_topology(IMP.atom.GLY)
+        self.assertEqual(r.get_number_of_bonds(), 2)
+        self.assertBondBetween(r.get_bond(1), ['C', 'CA'])
+        self.assertEqual(r.get_number_of_angles(), 2)
+        self.assertBondBetween(r.get_angle(1), ['C', 'CA', 'N'])
+        self.assertEqual(r.get_number_of_dihedrals(), 2)
+        self.assertBondBetween(r.get_dihedral(1), ['C', 'CA', 'N', 'O'])
+        self.assertEqual(r.get_number_of_impropers(), 2)
+        self.assertBondBetween(r.get_improper(1), ['C', 'CA', 'N', 'O'])
+        self.assertEqual(r.get_default_first_patch(), '')
+        self.assertEqual(r.get_default_last_patch(), 'CTER')
+        p = ff.get_patch('PGLY')
+        self.assertEqual(p.get_number_of_removed_atoms(), 2)
+        self.assertEqual(p.get_removed_atom(1), 'C')
+        # Bonds should also be available from ForceFieldParameters
+        topology = IMP.atom.CHARMMTopology(ff)
+        topology.add_sequence('G')
+        m = IMP.Model()
+        h = topology.create_hierarchy(m)
+        ff.add_bonds(h)
+        ca = IMP.atom.get_by_type(h, IMP.atom.ATOM_TYPE)[0]
+        self.assertEqual(IMP.atom.Bonded(ca).get_number_of_bonds(), 2)
+
+    def test_repeated_dihedral_lookup(self):
+        """Repeated dihedral parameter lookups should give the same results"""
+        with IMP.test.temporary_directory() as tmpdir:
+            top = os.path.join(tmpdir, 'top.inp')
+            par = os.path.join(tmpdir, 'par.inp')
+            with open(top, 'w') as fh:
+                fh.write("MASS 1 C 12.011 C\n")
+            with open(par, 'w') as fh:
+                fh.write("""
+DIHEDRALS
+CA CB CC CD 1.0 1 0.0
+CE CB CC CD 2.0 2 10.0
+CD CC CB CA 3.0 3 20.0
+X CB CC X 4.0 4 30.0
+NONBONDED
+x
+C 0.0 -0.1 2.0
+END
+""")
+            f = IMP.atom.CHARMMParameters(top, par)
+
+        def get_force_constants(*types):
+            return [p.force_constant
+                    for p in f.get_dihedral_parameters(*types)]
+
+        for _ in range(2):
+            # Exact matches, including multiple terms and either order
+            self.assertEqual(
+                get_force_constants('CA', 'CB', 'CC', 'CD'), [1.0, 3.0])
+            self.assertEqual(
+                get_force_constants('CD', 'CC', 'CB', 'CA'), [1.0, 3.0])
+            self.assertEqual(
+                get_force_constants('CE', 'CB', 'CC', 'CD'), [2.0])
+            # Permutations of the types are different dihedrals
+            self.assertRaises(IndexError, f.get_dihedral_parameters,
+                              'CB', 'CA', 'CC', 'CD')
+            # Wildcard matches, in either order
+            self.assertEqual(
+                get_force_constants('CF', 'CB', 'CC', 'CG'), [4.0])
+            self.assertEqual(
+                get_force_constants('CG', 'CC', 'CB', 'CF'), [4.0])
+            # A failed lookup should report the requested types each time
+            self.assertRaisesRegex(
+                IndexError, 'CF-CG-CH-CI', f.get_dihedral_parameters,
+                'CF', 'CG', 'CH', 'CI')
+            self.assertRaisesRegex(
+                IndexError, 'CI-CH-CG-CF', f.get_dihedral_parameters,
+                'CI', 'CH', 'CG', 'CF')
+
 
 if __name__ == '__main__':
     IMP.test.main()

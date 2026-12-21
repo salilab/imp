@@ -1,8 +1,8 @@
 /**
  *  \file symmetry.cpp
- *  \brief Transform a particle
+ *  \brief Implement various types of symmetry.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <IMP/core/symmetry.h>

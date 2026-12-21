@@ -1,8 +1,8 @@
 /**
  *  \file IMP/score_functor/LoopStatistical.h
- *  \brief Fiser/Melo loop modeling statistical potential
+ *  \brief Fiser/Melo loop modeling statistical potential.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPSCORE_FUNCTOR_LOOP_STATISTICAL_H
@@ -22,7 +22,7 @@ typedef Key<6453472> LoopStatisticalType;
 IMP_VALUES(LoopStatisticalType, LoopStatisticalTypes);
 #endif
 
-//! Score atoms based on the Fiser/Melo loop modeling statistical potential
+//! Score atoms based on the Fiser/Melo loop modeling statistical potential.
 /**
     See Fiser et al, Modeling of loops in protein structures.
     Protein Science 9, 1753-1773, 2000.

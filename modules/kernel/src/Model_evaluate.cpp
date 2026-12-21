@@ -1,8 +1,8 @@
 /**
- *  \file Model.cpp \brief Storage of a model, its restraints,
- *                         constraints and particles.
+ *  \file Model_evaluate.cpp
+ *  \brief Model functions used before and after scoring function evaluation.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

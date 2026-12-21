@@ -1,8 +1,8 @@
 /**
  * \file IMP/kinematics/local_planners.h
- * \brief Planners
+ * \brief Planners.
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -53,7 +53,7 @@ class IMPKINEMATICSEXPORT LocalPlanner : public IMP::Object {
  */
 class IMPKINEMATICSEXPORT PathLocalPlanner : public LocalPlanner {
  public:
-  //! Construct a path planner (default planning is linear)
+  //! Construct a path planner (default planning is linear).
   /** @param model the working model
       @param dofs_sampler an object for sampling node configurations
       @param directional_dof XX TODO XX

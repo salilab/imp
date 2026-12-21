@@ -89,7 +89,7 @@ class IMPInstallTests(unittest.TestCase):
                                  "output is %s" % (app.name, ret, out))
 
     def test_get_numpy(self):
-        """Test numpy support"""
+        """Test NumPy support"""
         m1 = IMP.Model("numpy get_ints")
         p1 = IMP.Particle(m1)
         p2 = IMP.Particle(m1)

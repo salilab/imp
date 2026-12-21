@@ -2,11 +2,14 @@
  *  \file DensityHeader.cpp
  *  \brief Metadata for a density file.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
 #include <IMP/em/DensityHeader.h>
+#include <algorithm>
+#include <cstring>
+#include <string>
 
 IMPEM_BEGIN_NAMESPACE
 
@@ -151,8 +154,8 @@ void DensityHeader::update_cell_dimensions() {
 DensityHeader create_density_header(const algebra::BoundingBoxD<3> &bb,
                                     float spacing) {
   DensityHeader header;
-  algebra::Vector3D origin = bb.get_corner(0);
-  algebra::Vector3D top = bb.get_corner(1);
+  algebra::Vector3D origin = bb.get_corner_0();
+  algebra::Vector3D top = bb.get_corner_1();
   header.set_xorigin(origin[0]);
   header.set_yorigin(origin[1]);
   header.set_zorigin(origin[2]);
@@ -191,7 +194,13 @@ void DensityHeader::show(std::ostream &out) const {
   out << "machinestamp: " << machinestamp << std::endl;
   out << "rms: " << rms << std::endl;
   out << "nlabl: " << nlabl << std::endl;
-  for (int i = 0; i < nlabl; i++)
-    out << "comments[" << i << "] = ->" << comments[i] << "<-" << std::endl;
+  for (int i = 0; i < std::min(nlabl, static_cast<int>(COMMENT_FIELD_NUM_OF));
+       i++) {
+    // comments are fixed-width and not necessarily null-terminated
+    out << "comments[" << i << "] = ->"
+        << std::string(comments[i],
+                       strnlen(comments[i], COMMENT_FIELD_SINGLE_SIZE))
+        << "<-" << std::endl;
+  }
 }
 IMPEM_END_NAMESPACE

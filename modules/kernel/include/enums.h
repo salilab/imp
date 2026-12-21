@@ -1,7 +1,7 @@
 /**
  *  \file IMP/enums.h    \brief Basic enumeration types used by IMP.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -15,7 +15,7 @@
 // IMPKERNEL_BEGIN_NAMESPACE
 namespace IMP {
 
-//! The log levels supported by \imp
+//! The log levels supported by \imp.
 enum LogLevel {
   /** Use to specify that the global log level should be used
       (eg  in IMP::Object::set_log_level())*/
@@ -47,7 +47,7 @@ IMPKERNELEXPORT std::ostream &operator<<(std::ostream &in, LogLevel ll);
 // duplicated in IMP_kernel_exception.i otherwise IMP_kernel_exception.i
 // is processed without seeing this definition yet.
 #ifndef SWIG
-//! Specify the level of runtime checks performed
+//! Specify the level of runtime checks performed.
 enum CheckLevel {
   /** Use the default check level (eg IMP::Object::set_check_level()).*/
   DEFAULT_CHECK = -1,

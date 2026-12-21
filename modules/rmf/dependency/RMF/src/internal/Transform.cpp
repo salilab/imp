@@ -1,6 +1,6 @@
 /**
- *  \file RMF/Transform.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file internal/Transform.cpp
+ *  \brief Classes to represent rotations and rigid transformations.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

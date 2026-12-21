@@ -2,7 +2,7 @@
  *  \file IMP/example/ExampleTemplateClass.h
  *  \brief Show how to manage a template class with Python.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -42,7 +42,7 @@ class ExampleTemplateClassD {
     eps_[0] = a;
     eps_[1] = b;
   }
-  //! Get one of the endpoints
+  //! Get one of the endpoints.
   const IMP::algebra::VectorD<D> &get_point(unsigned int i) const {
     IMP_USAGE_CHECK(i < 2, "The endpoint index can only be 0 or 1");
     return eps_[i];
@@ -52,7 +52,7 @@ class ExampleTemplateClassD {
 };
 
 typedef ExampleTemplateClassD<3> ExampleTemplateClass3D;
-typedef Vector<ExampleTemplateClassD<3> > ExampleTemplateClass3Ds;
+typedef Vector<ExampleTemplateClassD<3>> ExampleTemplateClass3Ds;
 
 IMPEXAMPLE_END_NAMESPACE
 

@@ -1,6 +1,6 @@
 /**
  *  \file KMeans.h
- *  \brief
+ *  \brief Include file for kmeans algorithms.
  *
 //----------------------------------------------------------------------
 //      File:           KMeans.h
@@ -142,7 +142,7 @@ IMPKMEANSEXPORT void kmPrintPt(  // print a point
     int dim,                     // the dimension
     bool fancy = true);          // print plain or fancy?
 
-//! Log a point depending on log level (see log.h)
+//! Log a point depending on log level (see log.h).
 IMPKMEANSEXPORT void kmLogPt(LogLevel ll, KMpoint p,  // the point
                              int dim,                       // the dimension
                              bool fancy = true);  // print plain or fancy?
@@ -154,7 +154,7 @@ IMPKMEANSEXPORT void kmPrintPts(  // print points
     int dim,                      // the dimension
     bool fancy = true);           // print plain or fancy?
 
-//! Log points depending on log level (see log.h)
+//! Log points depending on log level (see log.h).
 IMPKMEANSEXPORT void kmLogPts(LogLevel ll,
                               std::string title,   // name of point set
                               KMpointArray pa,     // the point array

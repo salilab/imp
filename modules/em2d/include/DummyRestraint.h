@@ -1,8 +1,8 @@
 /**
  *  \file IMP/em2d/DummyRestraint.h
- *  \brief
+ *  \brief Dummy restraints on particles.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -20,7 +20,7 @@
 
 IMPEM2D_BEGIN_NAMESPACE
 
-//! Dummy restraint between two particles
+//! Dummy restraint between two particles.
 /*!
     The restraint does do anything and returns 0 as a value. Use this
     restraint to force two particles to be considered by DOMINO as belonging
@@ -61,7 +61,7 @@ class IMPEM2DEXPORT DummyRestraint : public Restraint {
 };
 IMP_OBJECTS(DummyRestraint, DummyRestraints);
 
-//! Dummy restraint for a set of particles. Same use as DummyRestraint
+//! Dummy restraint for a set of particles. Same use as DummyRestraint.
 class IMPEM2DEXPORT ParticlesDummyRestraint : public Restraint {
   Pointer<SingletonContainer> container_;
 

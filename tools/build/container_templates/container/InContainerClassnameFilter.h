@@ -2,7 +2,7 @@
  *  \file IMP/container/InContainerClassnameFilter.h
  *  \brief A filter for Classnames.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCONTAINER_IN_CONTAINER_CLASSNAME_FILTER_H
@@ -19,7 +19,7 @@
 
 IMPCONTAINER_BEGIN_NAMESPACE
 
-//! A filter which returns true if a container contains the Classname
+//! A filter which returns true if a container contains the Classname.
 /** This predicate returns 1 if the passed tuple is in the container.
     \note Use the handle_permutations parameter to the constructor to
     determine whether only exact matches, or matches under permutation

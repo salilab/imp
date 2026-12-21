@@ -1,8 +1,8 @@
 /**
  *  \file RestraintsScoringFunction.cpp
- *  \brief A scoring function on a list of restraints
+ *  \brief A scoring function on a list of restraints.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

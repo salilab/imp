@@ -1,7 +1,7 @@
 /**
- * \file IMP/saxs/ChiScoreLog.h \brief scoring with log intensity
+ * \file IMP/saxs/ChiScoreLog.h \brief scoring with log intensity.
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

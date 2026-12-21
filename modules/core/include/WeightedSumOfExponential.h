@@ -2,7 +2,7 @@
  *  \file IMP/core/WeightedSumOfExponential.h
  *  \brief Negative logarithm of weighted sum of negative exponential of unary functions.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_WEIGHTED_SUM_OF_EXPONENTIAL_H
@@ -61,41 +61,41 @@ class WeightedSumOfExponential : public UnaryFunction {
     return -std::log(exp_sum) * denom_;
   }
 
-  //! Get the number of functions
+  //! Get the number of functions.
   unsigned int get_function_number() {
     return funcs_.size();
   }
 
-  //! Set the function weights
+  //! Set the function weights.
   void set_weights(Floats weights) {
     IMP_USAGE_CHECK(weights.size() == get_function_number(),
                     "Number of weights and functions must match.");
     weights_ = weights;
   }
 
-  //! Get the function weights
+  //! Get the function weights.
   Floats get_weights() { return weights_; }
 
-  //! Get function weight at index
+  //! Get function weight at index.
   double get_weight(unsigned int i) const {
     IMP_USAGE_CHECK(i < weights_.size(), "Invalid weight index");
     return weights_[i];
   }
 
-  //! Get function at index
+  //! Get function at index.
   UnaryFunction* get_function(unsigned int i) {
     IMP_USAGE_CHECK(i < get_function_number(), "Invalid function index");
     return funcs_[i];
   }
 
-  //! Set the denominator of the exponential
+  //! Set the denominator of the exponential.
   void set_denominator(double denom) {
     IMP_USAGE_CHECK(denom != 0.,
                     "Exponential denominator must be nonzero.");
     denom_ = denom;
   }
 
-  //! Get the denominator of the exponential
+  //! Get the denominator of the exponential.
   double get_denominator() { return denom_; }
 
   IMP_OBJECT_METHODS(WeightedSumOfExponential);

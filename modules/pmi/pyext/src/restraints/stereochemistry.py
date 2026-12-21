@@ -32,10 +32,10 @@ class ConnectivityRestraint(IMP.pmi.restraints.RestraintBase):
         @param disorderedlength - This flag uses either disordered length
                calculated for random coil peptides (True) or zero
                surface-to-surface distance between beads (False)
-               as optimal distance for the sequence connectivity restraint.
+               as optimal distance for the sequence connectivity restraint
         @param upperharmonic - This flag uses either harmonic (False)
                or upperharmonic (True) in the intra-pair
-               connectivity restraint.
+               connectivity restraint
         @param resolution - The resolution to connect things at - only used
                if you pass PMI objects
         @param label - A string to identify this restraint in the
@@ -132,11 +132,11 @@ class ConnectivityRestraint(IMP.pmi.restraints.RestraintBase):
                 self.rs.add_restraint(r)
 
     def get_num_restraints(self):
-        """ Returns number of connectivity restraints """
+        """ Returns number of connectivity restraints. """
         return len(self.rs.get_restraints())
 
     def get_particle_pairs(self):
-        """ Returns the list of connected particles pairs """
+        """ Returns the list of connected particles pairs. """
         return self.particle_pairs
 
 
@@ -229,13 +229,13 @@ class ExcludedVolumeSphere(IMP.pmi.restraints.RestraintBase):
 
 class HelixRestraint(IMP.pmi.restraints.RestraintBase):
     """Enforce ideal Helix dihedrals and bonds for a selection
-       at resolution 0"""
+       at resolution 0."""
     def __init__(self,
                  hierarchy,
                  selection_tuple,
                  weight=1.0,
                  label=None):
-        """Constructor
+        """Constructor.
         @param hierarchy the root node
         @param selection_tuple (start, stop, molname, copynum=0)
         @param weight
@@ -272,7 +272,7 @@ class ResidueBondRestraint(IMP.pmi.restraints.RestraintBase):
     residues/beads to enforce the stereochemistry.
     """
     def __init__(self, objects, distance=3.78, strength=10.0, jitter=None):
-        """Constructor
+        """Constructor.
         @param objects  Objects to restrain
         @param distance Resting distance for restraint
         @param strength Bond constant
@@ -303,10 +303,11 @@ class ResidueBondRestraint(IMP.pmi.restraints.RestraintBase):
                     pair.append(p)
             print("ResidueBondRestraint: adding a restraint between %s %s"
                   % (pair[0].get_name(), pair[1].get_name()))
-            self.rs.add_restraint(
-                IMP.core.DistanceRestraint(self.model, ts, pair[0], pair[1]))
             self.pairslist.append(IMP.ParticlePair(pair[0], pair[1]))
             self.pairslist.append(IMP.ParticlePair(pair[1], pair[0]))
+        lpc = IMP.container.ListPairContainer(self.model, self.pairslist[::2])
+        r = IMP.container.PairsRestraint(IMP.core.DistancePairScore(ts), lpc)
+        self.rs.add_restraint(r)
 
     def get_excluded_pairs(self):
         return self.pairslist
@@ -329,6 +330,7 @@ class ResidueAngleRestraint(IMP.pmi.restraints.RestraintBase):
              math.pi * anglemax / 180.0),
             strength)
 
+        triplets = []
         for ps in IMP.pmi.tools.sublist_iterator(particles, 3, 3):
             triplet = []
             if len(ps) != 3:
@@ -341,13 +343,13 @@ class ResidueAngleRestraint(IMP.pmi.restraints.RestraintBase):
             print("ResidueAngleRestraint: adding a restraint between %s %s %s"
                   % (triplet[0].get_name(), triplet[1].get_name(),
                      triplet[2].get_name()))
-            self.rs.add_restraint(
-                IMP.core.AngleRestraint(triplet[0].get_model(), ts,
-                                        triplet[0],
-                                        triplet[1],
-                                        triplet[2]))
+            triplets.append(triplet)
             self.pairslist.append(IMP.ParticlePair(triplet[0], triplet[2]))
             self.pairslist.append(IMP.ParticlePair(triplet[2], triplet[0]))
+        ltc = IMP.container.ListTripletContainer(self.model, triplets)
+        r = IMP.container.TripletsRestraint(
+            IMP.core.AngleTripletScore(ts), ltc)
+        self.rs.add_restraint(r)
 
     def get_excluded_pairs(self):
         return self.pairslist
@@ -371,6 +373,9 @@ class ResidueDihedralRestraint(IMP.pmi.restraints.RestraintBase):
         if stringsequence is None:
             stringsequence = "T" * (len(particles) - 3)
 
+        trans_quads = []
+        cis_quads = []
+
         for n, ps in enumerate(
                 IMP.pmi.tools.sublist_iterator(particles, 4, 4)):
             quadruplet = []
@@ -383,46 +388,53 @@ class ResidueDihedralRestraint(IMP.pmi.restraints.RestraintBase):
                     quadruplet.append(p)
             dihedraltype = stringsequence[n]
             if dihedraltype == "C":
-                anglemin = -20.0
-                anglemax = 20.0
-                ts = IMP.core.HarmonicWell(
-                    (math.pi * anglemin / 180.0,
-                     math.pi * anglemax / 180.0),
-                    strength)
+                cis_quads.append(quadruplet)
                 print("ResidueDihedralRestraint: adding a CYS restraint "
                       "between %s %s %s %s"
                       % (quadruplet[0].get_name(), quadruplet[1].get_name(),
                          quadruplet[2].get_name(), quadruplet[3].get_name()))
-            if dihedraltype == "T":
-                anglemin = 180 - 70.0
-                anglemax = 180 + 70.0
-                ts = IMP.core.HarmonicWell(
-                    (math.pi * anglemin / 180.0,
-                     math.pi * anglemax / 180.0),
-                    strength)
+            else:
+                trans_quads.append(quadruplet)
                 print("ResidueDihedralRestraint: adding a TRANS restraint "
                       "between %s %s %s %s"
                       % (quadruplet[0].get_name(),
                          quadruplet[1].get_name(), quadruplet[2].get_name(),
                          quadruplet[3].get_name()))
-            self.rs.add_restraint(
-                IMP.core.DihedralRestraint(self.model, ts,
-                                           quadruplet[0],
-                                           quadruplet[1],
-                                           quadruplet[2],
-                                           quadruplet[3]))
             self.pairslist.append(
                 IMP.ParticlePair(quadruplet[0], quadruplet[3]))
             self.pairslist.append(
                 IMP.ParticlePair(quadruplet[3], quadruplet[0]))
 
+        if cis_quads:
+            ts = IMP.core.HarmonicWell(
+                (math.pi * -20.0 / 180.0,
+                 math.pi * 20.0 / 180.0),
+                strength)
+
+            lqc = IMP.container.ListQuadContainer(self.model, cis_quads)
+            r = IMP.container.QuadsRestraint(
+                IMP.core.DihedralQuadScore(ts), lqc)
+            self.rs.add_restraint(r)
+
+        if trans_quads:
+            anglemin = 180 - 70.0
+            anglemax = 180 + 70.0
+            ts = IMP.core.HarmonicWell(
+                (math.pi * anglemin / 180.0,
+                 math.pi * anglemax / 180.0),
+                strength)
+            lqc = IMP.container.ListQuadContainer(self.model, trans_quads)
+            r = IMP.container.QuadsRestraint(
+                IMP.core.DihedralQuadScore(ts), lqc)
+            self.rs.add_restraint(r)
+
 
 class ElasticNetworkRestraint:
-    """Add harmonic restraints between all pairs
+    """Add harmonic restraints between all pairs.
     """
     def __init__(self, hierarchy, selection_tuples=None, resolution=1,
                  strength=0.01, dist_cutoff=10.0, ca_only=True):
-        """Constructor
+        """Constructor.
         @param hierarchy Root hierarchy to select from
         @param selection_tuples Selecting regions for the restraint
                [[start,stop,molname,copy_index=0],...]
@@ -493,15 +505,15 @@ class ElasticNetworkRestraint:
 
 
 class CharmmForceFieldRestraint:
-    """ Enable CHARMM force field """
+    """ Enable CHARMM force field. """
     def __init__(self, root, ff_temp=300.0, zone_ps=None, zone_size=10.0,
                  enable_nonbonded=True, enable_bonded=True,
                  zone_nonbonded=False):
         """Setup the CHARMM restraint on a selection. Expecting atoms.
         @param root             The node at which to apply the restraint
         @param ff_temp          The temperature of the force field
-        @param zone_ps          Create a zone around this set of particles
-               Automatically includes the entire residue (incl. backbone)
+        @param zone_ps          Create a zone around this set of particles.
+               Automatically includes the entire residue (incl. backbone).
         @param zone_size        The size for looking for neighbor residues
         @param enable_nonbonded Allow the repulsive restraint
         @param enable_bonded    Allow the bonded restraint
@@ -602,13 +614,13 @@ class CharmmForceFieldRestraint:
 
 
 class PseudoAtomicRestraint:
-    """Add bonds and improper dihedral restraints for the CBs
+    """Add bonds and improper dihedral restraints for the CBs.
     """
     def __init__(
         self, rnums, representation, selection_tuple, strength=10.0, kappa=1.0,
             jitter_angle=0.0, jitter_improper=0.0):
         '''
-        need to add:
+        Need to add the following.
         ca-ca bond
         ca-cb is a constraint, no restraint needed
         ca-ca-ca
@@ -756,7 +768,7 @@ class SymmetryRestraint:
     """
     def __init__(self, references, clones_list, transforms,
                  label='', strength=10.0, ca_only=False):
-        """Constructor
+        """Constructor.
         @param references Can be one of the following inputs:
                IMP Hierarchy, PMI System/State/Molecule/TempResidue,
                or a list/set of them
@@ -839,10 +851,10 @@ class FusionRestraint:
                      calculated for random coil peptides (True) or zero
                      surface-to-surface distance between beads (False)
                      as optimal distance for the sequence connectivity
-                     restraint.
+                     restraint
         @param upperharmonic - This flag uses either harmonic (False)
                      or upperharmonic (True) in the intra-pair
-                     connectivity restraint.
+                     connectivity restraint
         @param resolution - The resolution to connect things at - only used
                if you pass PMI objects
         @param label - A string to identify this restraint in the
@@ -911,7 +923,7 @@ class PlaneDihedralRestraint(IMP.pmi.restraints.RestraintBase):
 
     def __init__(self, particle_triplets, angle=0., k=1., label=None,
                  weight=1.):
-        """Constructor
+        """Constructor.
         @param particle_triplets List of lists of 3 particles. Each triplet
                                  defines a plane. Dihedrals of adjacent planes
                                  in list are scored.

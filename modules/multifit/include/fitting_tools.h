@@ -1,8 +1,8 @@
 /**
  *  \file IMP/multifit/fitting_tools.h
- *  \brief tools for handling fitting records
+ *  \brief tools for handling fitting records.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -18,7 +18,7 @@
 #include "FittingSolutionRecord.h"
 IMPMULTIFIT_BEGIN_NAMESPACE
 
-//! prune solutions by distance to an anchor point
+//! prune solutions by distance to an anchor point.
 /**
 \param[in] fit_sols initial fitting solutions
 \param[in] mh the molecule the fitting solutions apply for

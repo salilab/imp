@@ -1,7 +1,7 @@
 /**
  *  \file IMP/atom/State.h     \brief A decorator for States.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -52,7 +52,7 @@ class IMPATOMEXPORT State : public Hierarchy {
 IMP_DECORATORS(State, States, Hierarchies);
 
 //! Walk up the hierarchy to find the current state.
-/** \return the state index, or -1 if there is none. */
+/** \return the state index, or -1 if there is none */
 IMPATOMEXPORT int get_state_index(Hierarchy h);
 
 IMPATOM_END_NAMESPACE

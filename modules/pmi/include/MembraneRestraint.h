@@ -2,7 +2,7 @@
  *  \file IMP/pmi/MembraneRestraint.h
  *  \brief Favor configurations where target is in the membrane.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -15,7 +15,7 @@
 
 IMPPMI_BEGIN_NAMESPACE
 
-//! Membrane Restraint
+//! Membrane restraint.
 /** Favors configurations where target is in the membrane.
     This is the C++ implementation; for most modeling the Python wrapper
     is more useful - see IMP.pmi.restraints.basic.MembraneRestraint.

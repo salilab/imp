@@ -1,8 +1,8 @@
 /**
- *  \file IMP/Flag.h
- *  \brief Various general useful macros for IMP.
+ *  \file IMP/internal/Flag.h
+ *  \brief Implementation of command line flags (FlagImpl).
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

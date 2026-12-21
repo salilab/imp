@@ -22,6 +22,18 @@ class Tests(IMP.test.TestCase):
                     IMP.algebra.get_distance(chain[i], chain[j]),
                     .9 * 2 * r)
 
+    def test_random_chain_empty(self):
+        """Test creation of an empty random chain"""
+        self.assertEqual(len(IMP.algebra.get_random_chain(0, 1.0)), 0)
+
+    def test_random_chain_impossible(self):
+        """Test random chain that cannot be placed"""
+        start = IMP.algebra.Vector3D(1, 2, 3)
+        # Obstacle surrounding the start point blocks every placement
+        obst = [IMP.algebra.Sphere3D(start, 10.0)]
+        self.assertRaises(IMP.InternalException, IMP.algebra.get_random_chain,
+                          5, 1.0, start, obst)
+
     def test_random_chain_obst(self):
         """Testing the creation of a random chain with obstacles"""
         IMP.set_log_level(IMP.VERBOSE)

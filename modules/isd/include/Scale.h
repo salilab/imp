@@ -1,8 +1,8 @@
 /**
  *  \file IMP/isd/Scale.h
- *  \brief A decorator for scale parameters particles
+ *  \brief A decorator for scale parameters particles.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPISD_SCALE_H
@@ -18,7 +18,7 @@
 
 IMPISD_BEGIN_NAMESPACE
 
-//! Add scale parameter to particle
+//! Add scale parameter to particle.
 /** This is just syntactic sugar for a Nuisance bounded to be positive.
  */
 class IMPISDEXPORT Scale : public Nuisance {

@@ -36,6 +36,11 @@ class DoxConfigFileGenerator(tools.FileGenerator):
             doxygen = doxygen.replace("@PROJECT_NAME@", '"IMP Manual"')
             doxygen = doxygen.replace("@PROJECT_BRIEF@", "")
             doxygen = doxygen.replace("@MAINPAGE@", "")
+            # Images used by doxygen_add_nav.py
+            doxygen = doxygen.replace(
+                "@HTML_EXTRA_FILES@",
+                " ".join("%s/doc/manual/images/%s.png" % (source, img)
+                         for img in ("prev", "up", "next")))
             doxygen = doxygen.replace("@RECURSIVE@", "YES")
             doxygen = doxygen.replace("@HTML_OUTPUT@", "doc/manual/")
             doxygen = doxygen.replace(
@@ -55,7 +60,9 @@ class DoxConfigFileGenerator(tools.FileGenerator):
                 "@PROJECT_NAME@", '"IMP Reference Guide"')
             doxygen = doxygen.replace("@PROJECT_BRIEF@",
                                       '"The Integrative Modeling Platform"')
-            doxygen = doxygen.replace("@MAINPAGE@", "mainpage.md")
+            doxygen = doxygen.replace(
+                "@MAINPAGE@", "%s/doc/ref/mainpage.md" % source)
+            doxygen = doxygen.replace("@HTML_EXTRA_FILES@", "")
             doxygen = doxygen.replace("@RECURSIVE@", "YES")
             doxygen = doxygen.replace("@HTML_OUTPUT@", "doc/ref/")
             doxygen = doxygen.replace(

@@ -3,7 +3,7 @@
  * \brief Define and manipulate a kinematic structure over a model.
  * \authors Dina Schneidman, Barak Raveh
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKINEMATICS_KINEMATIC_FOREST_H
@@ -92,7 +92,7 @@ class IMPKINEMATICSEXPORT KinematicForest
     }
   }
 
-  //! rebuild tree (same topology but change directionality)
+  //! rebuild tree (same topology but change directionality).
   void reset_root(IMP::Particle* new_root) {
     // TODO: implement
     IMP_NOT_IMPLEMENTED;
@@ -139,7 +139,7 @@ class IMPKINEMATICSEXPORT KinematicForest
     is_external_coords_updated_ = true;
   }
 
-  //! return joints sorted by BFS traversal
+  //! return joints sorted by BFS traversal.
   Joints get_ordered_joints() const {
     Joints ret;
     // tree BFS traversal from roots
@@ -257,7 +257,7 @@ class IMPKINEMATICSEXPORT KinematicForest
     mark_external_coordinates_changed();
   }
 
-  //! apply a rigid body transformation to the entire forest safely
+  //! apply a rigid body transformation to the entire forest safely.
   /** Apply a rigid body transformation to the entire forest
       safely, such that the forest will return correct external
       and internal coordinates if queries through get_coordinates_safe()

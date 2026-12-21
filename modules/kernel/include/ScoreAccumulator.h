@@ -2,7 +2,7 @@
  *  \file IMP/ScoreAccumulator.h   \brief Class for adding scores from
  *                                         restraints to the model.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -70,7 +70,7 @@ class IMPKERNELEXPORT ScoreAccumulator : public Value {
 
  public:
   IMP_CXX11_DEFAULT_COPY_CONSTRUCTOR(ScoreAccumulator);
-  /** For swig, makes invalid (not null) state.*/
+  /** For SWIG, makes invalid (not null) state.*/
   ScoreAccumulator() : score_(nullptr) {}
   /** Compose outer accumulator with one for this restraint. */
   ScoreAccumulator(ScoreAccumulator o, const Restraint *r);
@@ -95,7 +95,7 @@ class IMPKERNELEXPORT ScoreAccumulator : public Value {
     IMP_LOG_VERBOSE("Score is now " << score_->score << std::endl);
   }
 
-  //! Return if the score already exceeds the maximum
+  //! Return if the score already exceeds the maximum.
   /** Expensive restraints can check this during evaluation to determine
       if another restraint has aborted evaluation.
   */

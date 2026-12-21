@@ -2,7 +2,7 @@
  *  \file IMP/saxs/Restraint.h
  *  \brief Calculate score based on fit to SAXS profile.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -26,10 +26,8 @@
 
 IMPSAXS_BEGIN_NAMESPACE
 
-//! Calculate score based on fit to SAXS profile
-/** \ingroup exp_restraint
-
-    The restraint takes rigid bodies into account, in order
+//! Calculate score based on fit to SAXS profile.
+/** The restraint takes rigid bodies into account, in order
     to speed up the calculations. Rigid body should be given as single
     RigidBody Particle. Other, non-rigid body Particles can also be given.
 
@@ -43,7 +41,7 @@ IMPSAXS_BEGIN_NAMESPACE
  */
 class IMPSAXSEXPORT Restraint : public IMP::Restraint {
  public:
-  //! Constructor
+  //! Constructor.
   /**
      \param[in] particles The particles participating in the fitting score
      \param[in] exp_profile  The experimental profile used in the fitting score
@@ -71,7 +69,7 @@ class IMPSAXSEXPORT Restraint : public IMP::Restraint {
  protected:
   ParticleIndexes particles_;
   Pointer<RigidBodiesProfileHandler> handler_;
-  Pointer<ProfileFitter<ChiScore> > profile_fitter_;  // computes profiles
+  Pointer<ProfileFitter<ChiScore>> profile_fitter_;  // computes profiles
   // computes derivatives
   Pointer<DerivativeCalculator> derivative_calculator_;
  private:

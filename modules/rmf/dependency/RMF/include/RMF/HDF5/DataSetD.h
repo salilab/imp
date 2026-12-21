@@ -1,6 +1,6 @@
 /**
  *  \file RMF/HDF5/DataSetD.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \brief Read and write access to an HDF5 data set.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *
@@ -83,7 +83,7 @@ class DataSetD : public MutableAttributes<ConstDataSetD<TypeTraits, D> > {
                                      P::get_data_space(), value);
   }
 #endif
-  //! Write a rectangular block starting at ln of size size
+  //! Write a rectangular block starting at ln of size size.
   void set_block(const Index& lb, const Index& size,
                  const typename TypeTraits::Types& value) {
     RMF_IF_CHECK {

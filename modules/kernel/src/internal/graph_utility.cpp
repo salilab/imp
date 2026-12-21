@@ -1,7 +1,8 @@
 /**
- *  \file constants.cpp  \brief Various useful constants.
+ *  \file internal/graph_utility.cpp
+ *  \brief Various useful utilities for working with graphs.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

@@ -1,7 +1,8 @@
 /**
- *  \file Log.cpp   \brief Logging and error reporting support.
+ *  \file SetLogState.cpp
+ *  \brief A class to change and restore log state.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -21,11 +22,6 @@ void SetLogState::do_set(Object *o, LogLevel l) {
   }
 }
 
-SetLogState::SetLogState(LogLevel l) {
-  obj_ = nullptr;
-  level_ = DEFAULT;
-  set(l);
-}
 void SetLogState::set(LogLevel l) {
   reset();
   if (l != DEFAULT) {

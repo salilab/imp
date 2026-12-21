@@ -1,8 +1,8 @@
 /**
  *  \file IMP/display/particle_geometry.h
- *  \brief Represent an XYZR particle with a sphere
+ *  \brief Represent an XYZR particle with a sphere.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPDISPLAY_PARTICLE_GEOMETRY_H
@@ -19,7 +19,7 @@
 
 IMPDISPLAY_BEGIN_NAMESPACE
 
-//! A base class for geometry contained in particles
+//! A base class for geometry contained in particles.
 /** */
 class IMPDISPLAYEXPORT SingletonGeometry : public Geometry {
   IMP::Pointer<Particle> p_;
@@ -44,7 +44,7 @@ class IMPDISPLAYEXPORT SingletonGeometry : public Geometry {
   virtual ~SingletonGeometry() {}
 };
 
-//! A base class for geometry from a set of particles
+//! A base class for geometry from a set of particles.
 /**
  */
 class IMPDISPLAYEXPORT SingletonsGeometry : public Geometry {
@@ -59,7 +59,7 @@ class IMPDISPLAYEXPORT SingletonsGeometry : public Geometry {
   virtual ~SingletonsGeometry() {}
 };
 
-//! A base class for geometry contained in particles
+//! A base class for geometry contained in particles.
 /** */
 class IMPDISPLAYEXPORT PairGeometry : public Geometry {
   IMP::Pointer<Particle> p0_, p1_;
@@ -88,7 +88,7 @@ class IMPDISPLAYEXPORT PairGeometry : public Geometry {
   virtual ~PairGeometry() {}
 };
 
-//! A base class for geometry from a set of particles
+//! A base class for geometry from a set of particles.
 /**
  */
 class IMPDISPLAYEXPORT PairsGeometry : public Geometry {

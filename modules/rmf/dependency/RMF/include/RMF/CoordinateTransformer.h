@@ -1,6 +1,6 @@
 /**
  *  \file RMF/CoordinateTransformer.h
- *  \brief Declare the RMF::CoordinateTransformer class.
+ *  \brief Transform coordinates from a nested reference frame into the global one.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *
@@ -23,7 +23,7 @@ namespace decorator {
 class ReferenceFrameConst;
 }
 
-//! Transform coordinates into the global reference frame
+//! Transform coordinates into the global reference frame.
 /** Transform coordinates into the global reference frame from
     a nested one.
  */
@@ -52,7 +52,7 @@ class RMFEXPORT CoordinateTransformer {
   const Vector4& get_rotation() const { return transform_.get_rotation(); }
 };
 
-//! A list of them
+//! A list of them.
 typedef std::vector<CoordinateTransformer> CoordinateTransformers;
 
 } /* namespace RMF */

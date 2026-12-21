@@ -1,7 +1,8 @@
 /**
- *  \file Check.cpp   \brief Checking and error reporting support.
+ *  \file SetCheckState.cpp
+ *  \brief A class to change and restore check state.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

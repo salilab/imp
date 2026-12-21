@@ -1,8 +1,8 @@
 /**
- *  \file domino/DominoSampler.h
- *  \brief A Bayesian inference-based sampler.
+ *  \file assignment_containers.cpp
+ *  \brief Containers for storing assignments.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <IMP/domino/assignment_containers.h>
@@ -232,7 +232,7 @@ void WriteAssignmentContainer::add_assignment(const Assignment &a) {
   if (cache_.size() > max_cache_) flush();
 }
 
-/// Capped writer
+/// Capped writer.
 CappedAssignmentContainer::CappedAssignmentContainer(AssignmentContainer *c,
                                                      int max, std::string name)
     : P(name), contained_(c), max_(max) {}
@@ -310,7 +310,7 @@ void ReadAssignmentContainer::add_assignment(const Assignment &) {
   IMP_NOT_IMPLEMENTED;
 }
 
-////////////////////////// RangeViewAssignmentContainer
+////////////////////////// RangeViewAssignmentContainer.
 
 unsigned int RangeViewAssignmentContainer::get_number_of_assignments()
     const {
@@ -334,7 +334,7 @@ void RangeViewAssignmentContainer::add_assignment(const Assignment &) {
   IMP_NOT_IMPLEMENTED;
 }
 
-////////////////////////// HEAP ASSIGNMENT CONTAINER
+////////////////////////// HEAP ASSIGNMENT CONTAINER.
 
 unsigned int HeapAssignmentContainer::get_number_of_assignments() const {
   return d_.size();

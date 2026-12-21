@@ -1,6 +1,6 @@
 /**
  *  \file RMF/HDF5/Object.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \brief Base class wrapping an HDF5 object.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *
@@ -48,7 +48,7 @@ class RMFEXPORT Object {
     return std::string(buf);
   }
 
-  //! Get an object for the file containing the object
+  //! Get an object for the file containing the object.
   File get_file() const;
 
   RMF_SHOWABLE(Object, "Object " << get_name());

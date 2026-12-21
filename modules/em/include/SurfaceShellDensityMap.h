@@ -1,8 +1,8 @@
 /**
  *  \file IMP/em/SurfaceShellDensityMap.h
- *  \brief Represent a molecule as shells of distance from the surface
+ *  \brief Represent a molecule as shells of distance from the surface.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -21,7 +21,7 @@ IMPEM_BEGIN_NAMESPACE
 #define IMP_DEFAULT_NUM_SHELLS 5
 #define IMP_SIG_CUTOFF 3
 
-//! The class represents a molecule as shells of distance from the surface
+//! The class represents a molecule as shells of distance from the surface.
 /**
  */
 class IMPEMEXPORT SurfaceShellDensityMap : public SampledDensityMap {
@@ -39,7 +39,7 @@ class IMPEMEXPORT SurfaceShellDensityMap : public SampledDensityMap {
 
   //! Generate a surface shell density map from the input particles.
   /** \param[in] ps    particles with XYZ, radius and weight attributes
-      \param[in] voxel_size   the voxel size.
+      \param[in] voxel_size   the voxel size
       \param[in] mass_key key to use to weight particles
       \param[in] num_shells number of shells
       \note the voxel size and the number of shells determines
@@ -50,7 +50,7 @@ class IMPEMEXPORT SurfaceShellDensityMap : public SampledDensityMap {
                              IMP::atom::Mass::get_mass_key(),
                          int num_shells = IMP_DEFAULT_NUM_SHELLS);
 
-  //! Resample the grid to consist of density shells of a model
+  //! Resample the grid to consist of density shells of a model.
   /**
   All voxels that are outside of the model defined by the particles will be
   set to zero.
@@ -61,14 +61,14 @@ class IMPEMEXPORT SurfaceShellDensityMap : public SampledDensityMap {
   from the surface).
   */
   void resample() override;
-  //! Set the value of the map voxels as either scene or background
+  //! Set the value of the map voxels as either scene or background.
   /**
     \param[in] scene_val      all voxels corresponding to particles will
                               be set to this value
    */
   void binarize(float scene_val);
 
-  //! Checks if the one of the neighbors of the voxel is a background voxel
+  //! Checks if the one of the neighbors of the voxel is a background voxel.
   /**
     \param[in] voxel_ind      the index of the voxel
     \return true if at least one of the neighbors of the voxel is
@@ -82,7 +82,7 @@ class IMPEMEXPORT SurfaceShellDensityMap : public SampledDensityMap {
   //! (i.e, separate background from scene)
   /**
      \param[in] shell indexes of all of the surface particles
-                      will be stored here.
+                      will be stored here
   */
   void set_surface_shell(std::vector<long> *shell);
   void set_kernel();

@@ -1,8 +1,8 @@
 /**
  *  \file internal/angle_helpers.h
- *  \brief Helper functions to calculate and handle angles
+ *  \brief Helper functions to calculate and handle angles.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_ANGLE_HELPERS_H
@@ -64,7 +64,7 @@ inline double angle(const P &d0, const P &d1, const P &d2,
   return angle;
 }
 
-//! Return the difference between two angles
+//! Return the difference between two angles.
 /** Both angles, and the difference, are given in radians.
     The difference is the shortest distance from angle1 to angle2, and is
     thus in the range -PI to PI.

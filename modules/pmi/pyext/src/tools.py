@@ -16,13 +16,18 @@ import ast
 from time import process_time
 import RMF
 import IMP.rmf
-from collections import defaultdict, OrderedDict
+from collections import defaultdict, OrderedDict, namedtuple
 import warnings
 import numbers
 
 
+# Keep track of JAX data (the actual model coordinates, plus the
+# space we are working in)
+_JAXData = namedtuple('_JAXData', ('model', 'space'))
+
+
 def _get_system_for_hier(hier):
-    """Given a hierarchy, return the System that created it, or None"""
+    """Given a hierarchy, return the System that created it, or None."""
     # If we are given the raw particle, get the corresponding Hierarchy
     # decorator if available
     if hier and not hasattr(hier, 'get_parent'):
@@ -47,7 +52,7 @@ def _get_system_for_hier(hier):
 
 def _all_protocol_outputs(hier):
     """Iterate over all (ProtocolOutput, State) pairs for the
-       given hierarchy"""
+       given hierarchy."""
     system = _get_system_for_hier(hier)
     if system:
         for state in system.states:
@@ -260,7 +265,8 @@ def get_log_grid(gmin, gmax, ngrid):
 
 def cross_link_db_filter_parser(inputstring):
     '''
-    example '"{ID_Score}" > 28 AND "{Sample}" ==
+    Parse a filter string for a cross-link database.
+    Example '"{ID_Score}" > 28 AND "{Sample}" ==
      "%10_1%" OR ":Sample}" == "%10_2%" OR ":Sample}"
     == "%10_3%" OR ":Sample}" == "%8_1%" OR ":Sample}" == "%8_2%"'
     '''
@@ -314,8 +320,8 @@ def get_ids_from_fasta_file(fastafile):
 
 def get_closest_residue_position(hier, resindex, terminus="N"):
     '''
-    this function works with plain hierarchies, as read from the pdb,
-    no multi-scale hierarchies
+    This function works with plain hierarchies, as read from the pdb,
+    no multi-scale hierarchies.
     '''
     p = []
     niter = 0
@@ -428,7 +434,8 @@ class map:
 
 
 def select_by_tuple_2(hier, tuple_selection, resolution):
-    """New tuple format: molname OR (start,stop,molname,copynum,statenum)
+    """Select particles using a tuple.
+    New tuple format: molname OR (start,stop,molname,copynum,statenum).
     Copy and state are optional. Can also use 'None' for them which will
     get all. You can also pass -1 for stop which will go to the end.
     Returns the particles
@@ -477,7 +484,7 @@ def get_db_from_csv(csvfilename, encoding=None):
 
 
 def get_prot_name_from_particle(p, list_of_names):
-    '''Return the component name provided a particle and a list of names'''
+    '''Return the component name provided a particle and a list of names.'''
     root = p
     protname = root.get_name()
     is_a_bead = False
@@ -540,7 +547,7 @@ def sort_by_residues(particles):
 
 
 def scatter_and_gather(data):
-    """Synchronize data over a parallel run"""
+    """Synchronize data over a parallel run."""
     from mpi4py import MPI
     comm = MPI.COMM_WORLD
     rank = comm.Get_rank()
@@ -573,7 +580,7 @@ def scatter_and_gather(data):
 
 def sublist_iterator(ls, lmin=1, lmax=None):
     '''
-    Yield all sublists of length >= lmin and <= lmax
+    Yield all sublists of length >= lmin and <= lmax.
     '''
     if lmax is None:
         lmax = len(ls)
@@ -609,8 +616,8 @@ def chunk_list_into_segments(seq, num):
 
 class Segments:
 
-    ''' This class stores integers
-    in ordered compact lists eg:
+    '''This class stores integers in ordered compact lists.
+    For example:
     [[1,2,3],[6,7,8]]
     the methods help splitting and merging the internal lists
     Example:
@@ -625,7 +632,7 @@ class Segments:
     '''
 
     def __init__(self, index):
-        '''index can be a integer or a list of integers '''
+        '''Index can be a integer or a list of integers. '''
         if isinstance(index, int):
             self.segs = [[index]]
         elif isinstance(index, list):
@@ -636,7 +643,7 @@ class Segments:
             raise TypeError("index must be an int or list of ints")
 
     def add(self, index):
-        '''index can be a integer or a list of integers '''
+        '''Index can be a integer or a list of integers. '''
         if isinstance(index, numbers.Integral):
             mergeleft = None
             mergeright = None
@@ -671,7 +678,7 @@ class Segments:
             raise TypeError("index must be an int or list of ints")
 
     def remove(self, index):
-        '''index can be a integer'''
+        '''Index can be a integer.'''
         for n, s in enumerate(self.segs):
             if index in s:
                 if s[0] == index:
@@ -689,7 +696,7 @@ class Segments:
         self.segs.sort(key=lambda tup: tup[0])
 
     def get_flatten(self):
-        ''' Returns a flatten list '''
+        ''' Returns a flatten list. '''
         return [item for sublist in self.segs for item in sublist]
 
     def __repr__(self):
@@ -734,7 +741,7 @@ def print_multicolumn(list_of_strings, ncolumns=2, truncate=40):
 
 
 class ColorChange:
-    '''Change color code to hexadecimal to rgb'''
+    '''Change color code to hexadecimal to rgb.'''
     def __init__(self):
         self._NUMERALS = '0123456789abcdefABCDEF'
         self._HEXDEC = dict((v, int(v, 16)) for v in
@@ -859,7 +866,7 @@ def set_coordinates_from_rmf(hier, rmf_fn, frame_num=0):
 
 def input_adaptor(stuff, pmi_resolution=0, flatten=False, selection_tuple=None,
                   warn_about_slices=True):
-    """Adapt things for PMI (degrees of freedom, restraints, ...)
+    """Adapt things for PMI (degrees of freedom, restraints, ...).
     Returns list of list of hierarchies, separated into Molecules if possible.
     The input can be a list, or a list of lists (iterable of ^1 or
     iterable of ^2)
@@ -875,7 +882,7 @@ def input_adaptor(stuff, pmi_resolution=0, flatten=False, selection_tuple=None,
            Must be uniform input, however. No mixing object types.
     @param pmi_resolution For selecting, only does it if you pass PMI
           objects. Set it to "all" if you want all resolutions!
-    @param flatten Set to True if you just want all hierarchies in one list.
+    @param flatten Set to True if you just want all hierarchies in one list
     @param warn_about_slices Print a warning if you are requesting only part
            of a bead. Sometimes you just don't care!
     @note since this relies on IMP::atom::Selection, this will not return
@@ -1032,7 +1039,7 @@ def get_sorted_segments(mol):
 
 def display_bonds(mol):
     """Decorate the sequence-consecutive particles from a PMI2 molecule
-    with a bond, so that they appear connected in the rmf file"""
+    with a bond, so that they appear connected in the rmf file."""
     SortedSegments = get_sorted_segments(mol)
     for x in range(len(SortedSegments) - 1):
 
@@ -1053,7 +1060,7 @@ def display_bonds(mol):
 
 
 def get_all_leaves(list_of_hs):
-    """ Just get the leaves from a list of hierarchies """
+    """ Just get the leaves from a list of hierarchies. """
     lvs = list(itertools.chain.from_iterable(
         IMP.atom.get_leaves(item) for item in list_of_hs))
     return lvs
@@ -1133,7 +1140,7 @@ def get_particles_within_zone(hier,
 
 
 def get_rbs_and_beads(hiers):
-    """Returns unique objects in original order"""
+    """Returns unique objects in original order."""
     rbs = set()
     beads = []
     rbs_ordered = []
@@ -1157,7 +1164,7 @@ def get_rbs_and_beads(hiers):
 
 
 def get_molecules(input_objects):
-    "This function returns the parent molecule hierarchies of given objects"
+    "This function returns the parent molecule hierarchies of given objects."
     stuff = input_adaptor(input_objects, pmi_resolution='all', flatten=True)
     molecules = set()
     for h in stuff:
@@ -1456,6 +1463,134 @@ def shuffle_configuration(objects,
         return debug
 
 
+# Sparse keys
+_membrane_side_key = IMP.SparseIntKey("pmi_membrane_side")
+_membrane_center_key = IMP.SparseFloatKey("pmi_membrane_center")
+
+
+def _set_membrane_side(p, side, center):
+    """Get membrane side as MembraneRestraint
+    (1 above, 0 inside, -1 below) and the membrane center, for
+    place_in_membrane()."""
+    for key, value in ((_membrane_side_key, side),
+                       (_membrane_center_key, center)):
+        if p.has_attribute(key):
+            p.set_value(key, value)
+        else:
+            p.add_attribute(key, value)
+
+
+def place_in_membrane(objects):
+    """Place rigid bodies with MembraneRestraints on them in the membrane.
+
+    @param objects Can be one of the following inputs:
+               IMP Hierarchy, PMI System/State/Molecule/TempResidue, or
+               a list/set of them
+    """
+    z_axis = IMP.algebra.Vector3D(0, 0, 1)
+    for body in _get_membrane_rigid_bodies(objects):
+        inside = _get_centroid(body['inside'])
+        rotation = IMP.algebra.get_rotation_taking_first_to_second(
+            _get_membrane_normal(body, inside), z_axis)
+        target = IMP.algebra.Vector3D(inside[0], inside[1], body['center'])
+        _transform_body(body, IMP.algebra.Transformation3D(
+            rotation, target - rotation.get_rotated(inside)))
+
+
+def shuffle_in_membrane(objects, bounding_box=((-300, -300), (300, 300)),
+                        niterations=1000):
+    """Move the rigid bodies in the membrane to random x, y positions.
+
+    No rotation, and z is kept, so bodies placed with place_in_membrane()
+    @param objects Can be one of the following inputs:
+               IMP Hierarchy, PMI System/State/Molecule/TempResidue, or
+               a list/set of them
+    @param bounding_box ((x1, y1), (x2, y2)) to place the bodies in
+    @param niterations Tries to avoid overlap between bodies
+    """
+    bb = IMP.algebra.BoundingBox2D(IMP.algebra.Vector2D(*bounding_box[0]),
+                                   IMP.algebra.Vector2D(*bounding_box[1]))
+    placed = []
+    for body in _get_membrane_rigid_bodies(objects):
+        inside = _get_centroid(body['inside'])
+        center = IMP.algebra.Vector2D(inside[0], inside[1])
+        members = list(body['rb'].get_rigid_members()) + body['beads']
+        radius = max(
+            IMP.algebra.get_distance(
+                center, IMP.algebra.Vector2D(IMP.core.XYZ(p).get_x(),
+                                             IMP.core.XYZ(p).get_y()))
+            for p in members)
+        for i in range(niterations):
+            xy = IMP.algebra.get_random_vector_in(bb)
+            if all(IMP.algebra.get_distance(xy, other) > radius + r
+                   for other, r in placed):
+                break
+        placed.append((xy, radius))
+        _transform_body(body, IMP.algebra.Transformation3D(
+            IMP.algebra.Vector3D(xy[0] - inside[0], xy[1] - inside[1], 0)))
+
+
+def _get_membrane_rigid_bodies(objects):
+    """Rigid bodies in objects with particles restrained inside a membrane,
+    with their restrained particles by side and the flexible beads of their
+    molecules."""
+    hierarchies = input_adaptor(objects, pmi_resolution='all', flatten=True)
+    rigid_bodies, beads = get_rbs_and_beads(hierarchies)
+    beads = [p for p in beads if not IMP.core.NonRigidMember.get_is_setup(p)]
+    bodies = []
+    for rb in rigid_bodies:
+        body = {'rb': rb, 'inside': [], 'above': [], 'below': [],
+                'centers': set(), 'molecules': set()}
+        for p in rb.get_rigid_members():
+            p = p.get_particle()
+            if not p.has_attribute(_membrane_side_key):
+                continue
+            side = {1: 'above', 0: 'inside', -1: 'below'}[
+                p.get_value(_membrane_side_key)]
+            body[side].append(p)
+            body['centers'].add(p.get_value(_membrane_center_key))
+            h = IMP.atom.Hierarchy(p)
+            body['molecules'].add((IMP.atom.get_molecule_name(h),
+                                   IMP.atom.get_copy_index(h)))
+        if not body['inside']:
+            continue
+        if len(body['centers']) != 1:
+            raise ValueError("Rigid body %s is in MembraneRestraints with "
+                             "different centers: %s"
+                             % (rb.get_name(), sorted(body['centers'])))
+        body['center'] = body['centers'].pop()
+        body['beads'] = [
+            p for p in beads
+            if (IMP.atom.get_molecule_name(IMP.atom.Hierarchy(p)),
+                IMP.atom.get_copy_index(IMP.atom.Hierarchy(p)))
+            in body['molecules']]
+        bodies.append(body)
+    return bodies
+
+
+def _get_centroid(particles):
+    return IMP.algebra.get_centroid(
+        [IMP.core.XYZ(p).get_coordinates() for p in particles])
+
+
+def _get_membrane_normal(body, inside):
+    """Membrane normal of a body, pointing to the side above."""
+    if not body['above'] and not body['below']:
+        # only particles inside: their main axis, sign unknown
+        coords = [IMP.core.XYZ(p).get_coordinates() for p in body['inside']]
+        return IMP.algebra.get_principal_components(
+            coords).get_principal_component(0)
+    above = _get_centroid(body['above']) if body['above'] else inside
+    below = _get_centroid(body['below']) if body['below'] else inside
+    return (above - below).get_unit_vector()
+
+
+def _transform_body(body, transformation):
+    IMP.core.transform(body['rb'], transformation)
+    for p in body['beads']:
+        IMP.core.transform(IMP.core.XYZ(p), transformation)
+
+
 class ColorHierarchy:
 
     def __init__(self, hier):
@@ -1556,7 +1691,7 @@ class ColorHierarchy:
 
 
 def color2rgb(colorname):
-    """Given a Chimera color name or hex color value, return RGB"""
+    """Given a Chimera color name or hex color value, return RGB."""
     d = {'aquamarine': (0.4980392156862745, 1.0, 0.8313725490196079),
          'black': (0.0, 0.0, 0.0),
          'blue': (0.0, 0.0, 1.0),
@@ -1630,25 +1765,25 @@ class RestraintStatScorer:
        primarily used in a PMI restraint's get_output() method to obtain
        restraint scores for stat file output.
 
-       @param name The name of the score in the stat file.
+       @param name The name of the score in the stat file
        @param weight_object A Python object with a 'weight' attribute
-              (usually a PMI restraint) which is used to weight the score.
-       @param restraint The IMP Restraint to score.
+              (usually a PMI restraint) which is used to weight the score
+       @param restraint The IMP Restraint to score
     """
     def __init__(self, name, weight_object, restraint):
         self.name, self.restraint = name, restraint
         self._weight_object = weight_object
         self._jax_score = None
 
-    def __call__(self, jm=None):
-        """Get the score for the current JAX Model if `jm` is given,
+    def __call__(self, jax_data=None):
+        """Get the score for the given JAX data if `jax_data` is given,
            otherwise for the current IMP Model."""
-        if jm is not None:
+        if jax_data is not None:
             if self._jax_score is None:
                 import jax
-                ji = self.restraint._get_jax()
+                ji = self.restraint._get_jax(space=jax_data.space)
                 self._jax_score = jax.jit(ji.score_func)
-            return self._jax_score(jm)
+            return self._jax_score(jax_data.model)
         else:
             weight = self._weight_object.weight
             return weight * self.restraint.unprotected_evaluate(None)

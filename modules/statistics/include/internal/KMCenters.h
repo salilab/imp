@@ -1,7 +1,7 @@
 /**
- * \file KMCenters.h \brief Holds the centers of the clusters
+ * \file KMCenters.h \brief Holds the centers of the clusters.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -13,7 +13,7 @@ IMPSTATISTICS_BEGIN_INTERNAL_NAMESPACE
 
 #ifndef IMP_DOXYGEN
 
-//! Manages the centers of the data points
+//! Manages the centers of the data points.
 /**
    \unstable{KMCenters}
  */
@@ -22,7 +22,7 @@ class IMPSTATISTICSEXPORT KMCenters {
   KMCenters() {}
   KMCenters(int k, KMData* p);
   virtual ~KMCenters();
-  //! Copy constrator
+  //! Copy constrator.
   /** Deep copy the centers and shallow copy the data_points_
 /note This is needed for the local sampling algorithm.
    */

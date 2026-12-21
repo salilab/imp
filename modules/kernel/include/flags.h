@@ -2,7 +2,7 @@
  *  \file IMP/flags.h
  *  \brief Support for shared command line flags.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -34,7 +34,7 @@ IMPKERNELEXPORT std::string get_executable_name();
 /**
     \param[in] argc argc
     \param[in] argv argv
-    \param[in] description A message describing what the program does.
+    \param[in] description A message describing what the program does
     \throws UsageException if a problem with the command line was found.
     */
 IMPKERNELEXPORT void setup_from_argv(int argc, char **argv,
@@ -46,7 +46,7 @@ IMPKERNELEXPORT void setup_from_argv(int argc, char **argv,
 
     \param[in] argc argc
     \param[in] argv argv
-    \param[in] description A message describing what the program does.
+    \param[in] description A message describing what the program does
     \throws UsageException if a problem with the command line was found.
     */
 IMPKERNELEXPORT Strings setup_from_argv_allowing_unknown(int argc, char **argv,
@@ -57,12 +57,12 @@ IMPKERNELEXPORT Strings setup_from_argv_allowing_unknown(int argc, char **argv,
 
     \param[in] argc argc
     \param[in] argv argv
-    \param[in] description A message describing what the program does.
+    \param[in] description A message describing what the program does
     \param[in] positional_description A message describing the the
     positional arguments
     \param[in] num_positional A positive integer to require that
     many positional arguments, or a negative integer to require at
-    least that many.
+    least that many
     \throws UsageException if a problem with the command line was found.
     */
 IMPKERNELEXPORT Strings
@@ -74,7 +74,7 @@ IMPKERNELEXPORT Strings
     positional arguments. For Python.
 
     \param[in] argv sys.argv
-    \param[in] description A message describing what the program does.
+    \param[in] description A message describing what the program does
     \throws UsageException if a problem with the command line was found.
     */
 IMPKERNELEXPORT void setup_from_argv(const Strings &argv,
@@ -84,12 +84,12 @@ IMPKERNELEXPORT void setup_from_argv(const Strings &argv,
     positional arguments. For Python.
 
     \param[in] argv sys.argv
-    \param[in] description A message describing what the program does.
+    \param[in] description A message describing what the program does
     \param[in] positional_description A message describing the positional
     arguments, eg "input.pdb output.pdb"
     \param[in] num_positional A positive integer to require that
     many positional arguments, or a negative integer to require at
-    least that many.
+    least that many
     \throws UsageException if a problem with the command line was found.
     */
 IMPKERNELEXPORT Strings

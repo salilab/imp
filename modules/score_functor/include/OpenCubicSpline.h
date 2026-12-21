@@ -1,6 +1,6 @@
 /**
  *  \file IMP/score_functor/OpenCubicSpline.h
- *  \brief A Score on the distance between a pair of particles.
+ *  \brief Open cubic spline function.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
@@ -34,7 +34,7 @@ class OpenCubicSpline : public Score {
       \param[in] minrange Feature value at first spline point
       \param[in] spacing  Distance (in feature space) between points
       \param[in] extend  If extend is true, the nearest value is used
-      as the value for any feature outside of the range.
+      as the value for any feature outside of the range
    */
   OpenCubicSpline(const Floats &values, Float minrange, Float spacing,
                   bool extend = false)
@@ -110,7 +110,7 @@ class OpenCubicSpline : public Score {
 
   Floats get_values() const { return spline_.get_values(); }
 
-  //! Get the calculated second derivatives corresponding to the spline values
+  //! Get the calculated second derivatives corresponding to the spline values.
   Floats get_second_derivatives() const {
     return spline_.get_second_derivatives();
   }

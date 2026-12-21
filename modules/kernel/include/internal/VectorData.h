@@ -1,11 +1,11 @@
 /**
- *  \file VectorData.h
+ *  \file IMP/internal/VectorData.h
  *  \brief Underlying storage for VectorD
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 
-#ifndef IMPKERNEL_INTERNAL_VECTOR_BASE_H
-#define IMPKERNEL_INTERNAL_VECTOR_BASE_H
+#ifndef IMPKERNEL_INTERNAL_VECTOR_DATA_H
+#define IMPKERNEL_INTERNAL_VECTOR_DATA_H
 
 #include <IMP/kernel_config.h>
 #include <IMP/exception.h>
@@ -154,4 +154,4 @@ class VectorData<T, -1, KNOWN_DEFAULT> {
 
 IMPKERNEL_END_INTERNAL_NAMESPACE
 
-#endif /* IMPKERNEL_INTERNAL_VECTOR_BASE_H */
+#endif /* IMPKERNEL_INTERNAL_VECTOR_DATA_H */

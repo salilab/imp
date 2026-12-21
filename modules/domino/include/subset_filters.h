@@ -1,8 +1,8 @@
 /**
  *  \file IMP/domino/subset_filters.h
- *  \brief A Bayesian inference-based sampler.
+ *  \brief Filter assignments to subsets.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -48,7 +48,7 @@ class IMPDOMINOEXPORT SubsetFilter : public IMP::Object {
   //! it was created with
   virtual bool get_is_ok(const Assignment &state) const = 0;
 
-  //! Return a next possible acceptable state for the particle in pos
+  //! Return a next possible acceptable state for the particle in pos.
   /** The default implementation returns the current value +1. This method
       needs to make sure it does not skip any valid states.
 
@@ -85,7 +85,7 @@ class IMPDOMINOEXPORT SubsetFilterTable : public IMP::Object {
   virtual SubsetFilter *get_subset_filter(
       const Subset &s, const Subsets &prior_subsets) const = 0;
 
-  //! The strength is a rough metric of how this filter restricts the subset
+  //! The strength is a rough metric of how this filter restricts the subset.
   /** It is still kind of nebulous, but as a rough guide, it should be
       the fraction of the states that are eliminated by the filter.
    */
@@ -97,7 +97,7 @@ class IMPDOMINOEXPORT SubsetFilterTable : public IMP::Object {
 
 class RestraintScoreSubsetFilterTable;
 
-//! Filter a configuration of the subset using the Model thresholds
+//! Filter a configuration of the subset using the Model thresholds.
 /** This filter table creates filters using the maximum scores
     set in the Model for various restraints.
  */
@@ -122,7 +122,7 @@ class IMPDOMINOEXPORT RestraintScoreSubsetFilterTable
 
 IMP_OBJECTS(RestraintScoreSubsetFilterTable, RestraintScoreSubsetFilterTables);
 
-//! Filter a configuration of the subset using the Model thresholds
+//! Filter a configuration of the subset using the Model thresholds.
 /** Filter based on an allowed number of failures for the restraints
     in a list passed.
  */
@@ -153,7 +153,7 @@ class IMPDOMINOEXPORT MinimumRestraintScoreSubsetFilterTable
 IMP_OBJECTS(MinimumRestraintScoreSubsetFilterTable,
             MinimumRestraintScoreSubsetFilterTables);
 
-/** \brief A base class
+/** \brief A base class.
 
     A number of filters work on disjoint sets of the input particles.
     These can be specified in several different ways
@@ -166,7 +166,7 @@ class IMPDOMINOEXPORT DisjointSetsSubsetFilterTable : public SubsetFilterTable {
   ParticlesTemp elements_;
   boost::vector_property_map<int> parent_, rank_;
   mutable boost::disjoint_sets<boost::vector_property_map<int>,
-                               boost::vector_property_map<int> > disjoint_sets_;
+                               boost::vector_property_map<int>> disjoint_sets_;
   boost::unordered_map<const Particle *, int> index_;
   mutable Vector<ParticlesTemp> sets_;
   mutable boost::unordered_map<const Particle *, int> set_indexes_;
@@ -227,7 +227,7 @@ IMP_DISJOINT_SUBSET_FILTER_TABLE_DECL(Exclusion);
  */
 IMP_DISJOINT_SUBSET_FILTER_TABLE_DECL(Equality);
 
-/** \brief Define sets of equivalent particles
+/** \brief Define sets of equivalent particles.
 
     Particles in an equivalency set are assumed to be equivalent under
     exchange. Given that, one should only generate each of the equivalent
@@ -237,7 +237,7 @@ IMP_DISJOINT_SUBSET_FILTER_TABLE_DECL(Equality);
 */
 IMP_DISJOINT_SUBSET_FILTER_TABLE_DECL(Equivalence);
 
-/** \brief Define sets of equivalent and exclusive particles
+/** \brief Define sets of equivalent and exclusive particles.
 
     This is equivalent to having both an EquivalenceSubsetFilterTable
     and an ExclusionSubsetFilterTable on the same particles, but faster.
@@ -254,7 +254,7 @@ class IMPDOMINOEXPORT ListSubsetFilterTable : public SubsetFilterTable {
  public:
 #if !defined(IMP_DOXYGEN) && !defined(SWIG)
   boost::unordered_map<Particle *, int> map_;
-  Vector<boost::dynamic_bitset<> > states_;
+  Vector<boost::dynamic_bitset<>> states_;
   Pointer<ParticleStatesTable> pst_;
   mutable double num_ok_, num_test_;
   int get_index(Particle *p) const;
@@ -326,7 +326,7 @@ class IMPDOMINOEXPORT ProbabilisticSubsetFilterTable
  public:
   /** \param[in] p Allow states to pass with probability p
       \param[in] leaves_only If true, only filter the leaves of
-      the merge tree.
+      the merge tree
   */
   ProbabilisticSubsetFilterTable(double p, bool leaves_only = false);
   virtual IMP::domino::SubsetFilter *get_subset_filter(

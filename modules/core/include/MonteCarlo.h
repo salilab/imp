@@ -1,7 +1,7 @@
 /**
  *  \file IMP/core/MonteCarlo.h    \brief Simple Monte Carlo optimizer.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -15,6 +15,8 @@
 #include <IMP/internal/container_helpers.h>
 #include <IMP/algebra/vector_search.h>
 #include <IMP/Configuration.h>
+#include <cereal/access.hpp>
+#include <cereal/types/base_class.hpp>
 
 #include <boost/random/uniform_real_distribution.hpp>
 
@@ -45,6 +47,8 @@ class IMPCOREEXPORT MonteCarlo : public Optimizer {
  public:
   MonteCarlo(Model *m);
 
+  MonteCarlo() : rand_(0, 1) {}
+
  protected:
   ParticleIndexes reset_pis_;
   virtual Float do_optimize(unsigned int max_steps) override;
@@ -58,7 +62,7 @@ class IMPCOREEXPORT MonteCarlo : public Optimizer {
 
   bool get_return_best() const { return return_best_; }
 
-  //! If set true (default false), only rescore moved particles
+  //! If set true (default false), only rescore moved particles.
   /** By default, on each move the score of the entire system is
       calculated. If it is guaranteed that only Movers and ScoreStates
       move the system, then the score can potentially be calculated
@@ -102,20 +106,20 @@ class IMPCOREEXPORT MonteCarlo : public Optimizer {
   /** \name Statistics
       @{
    */
-  //! Return how many times the optimizer has stepped to lower score
+  //! Return how many times the optimizer has stepped to lower score.
   unsigned int get_number_of_downward_steps() const {
     return stat_downward_steps_taken_;
   }
-  //! Return how many times the optimizer has stepped to higher score
+  //! Return how many times the optimizer has stepped to higher score.
   unsigned int get_number_of_upward_steps() const {
     return stat_upward_steps_taken_;
   }
-  //! Get number of proposed moves
+  //! Get number of proposed moves.
   unsigned int get_number_of_proposed_steps() const {
     return stat_downward_steps_taken_ + stat_upward_steps_taken_ +
            stat_num_failures_;
   }
-  //! Get number of accepted moves
+  //! Get number of accepted moves.
   unsigned int get_number_of_accepted_steps() const {
     return stat_downward_steps_taken_ + stat_upward_steps_taken_;
   }
@@ -179,9 +183,9 @@ class IMPCOREEXPORT MonteCarlo : public Optimizer {
   }
 
   MonteCarloMoverResult do_move();
-  //! a class that inherits from this should override this method
+  //! a class that inherits from this should override this method.
   virtual void do_step();
-  //! Get the current energy
+  //! Get the current energy.
   /** By default it just calls
       Optimizer::get_scoring_function()->evaluate(false). However,
       if an incremental scoring function is used, the list of moved
@@ -226,9 +230,19 @@ class IMPCOREEXPORT MonteCarlo : public Optimizer {
   double min_score_;
   IMP::PointerMember<Configuration> best_;
   ::boost::random::uniform_real_distribution<> rand_;
+
+  friend class cereal::access;
+  template<class Archive> void serialize(Archive &ar) {
+    // don't serialize rand_ as it is constant (0, 1)
+    ar(cereal::base_class<Optimizer>(this), temp_, last_energy_, best_energy_,
+       max_difference_, stat_downward_steps_taken_, stat_upward_steps_taken_,
+       stat_num_failures_, return_best_, score_moved_, min_score_, best_,
+       mutable_access_movers());
+  }
+  IMP_OBJECT_SERIALIZE_DECL(MonteCarlo);
 };
 
-//! This variant of Monte Carlo that relaxes after each move
+//! This variant of Monte Carlo that relaxes after each move.
 class IMPCOREEXPORT MonteCarloWithLocalOptimization : public MonteCarlo {
   IMP::PointerMember<Optimizer> opt_;
   unsigned int num_local_;
@@ -245,7 +259,7 @@ class IMPCOREEXPORT MonteCarloWithLocalOptimization : public MonteCarlo {
   IMP_OBJECT_METHODS(MonteCarloWithLocalOptimization);
 };
 
-//! This variant of Monte Carlo uses basis hopping
+//! This variant of Monte Carlo uses basis hopping.
 /** Basin hopping is where, after a move, a local optimizer is used to relax
     the model before the energy computation. However, the pre-relaxation state
     of the model is used as the starting point for the next step. The idea

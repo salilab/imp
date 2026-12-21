@@ -1,6 +1,65 @@
 ChangeLog {#changelog}
 =========
 
+# 2.26.0 - 2026-12-22 # {#changelog_2_26_0}
+- The new Binary Binding Mode (BBM) module, IMP::bbm, implements a Bayesian
+  restraint that incorporates uncertain binding mode predictions into Bayesian
+  integrative modeling.
+- Most of the commonly-used restraints and optimizers now have JAX
+  implementations. Similar JAX restraints are fused into a single evaluation
+  for improved performance. Most JAX restraints and optimizers support
+  periodic boundary conditions using the IMP::jax::Space class.
+- PMI sampling runs can now be restarted if interrupted. See
+  IMP::pmi::macros::ReplicaExchange::set_restart.
+- The IMP::em2d module no longer requires the large OpenCV library. Instead,
+  it requires just libtiff, libjpeg, and FFTW. Image data are now stored as
+  Eigen arrays rather than OpenCV matrices, so C++ code that passes `cv::Mat`
+  to the IMP::em2d API needs to be updated (Python code is unaffected).
+- The IMP::cnmultifit module no longer requires the closed source libTAU
+  library; it uses its own open implementation of symmetric docking instead.
+- The new IMP::isd::ExactCrossLinkMSRestraint has the same interface as
+  IMP::isd::CrossLinkMSRestraint but uses an exact forward model rather than
+  an approximation. PMI crosslink restraints take a new `exact_forward_model` 
+  parameter which will use the old class if set False (the default for now)
+  or the new class if set True.
+- IMP::atom::ResidueRangePDBSelector allows for selecting a range of residue
+  numbers when reading a PDB file.
+- IMP Python extensions can now be built using the Python limited API using
+  the `IMP_PY_LIMITED_API` CMake option.
+- The minimum supported CMake version is now 3.20.
+- The Windows .exe installer now supports Python 3.10 through 3.15, and is
+  built using the Python limited API so it is substantially smaller than in
+  previous IMP versions.
+- IMP::SingletonDerivativeModifier (and the similar classes for pairs, triplets
+  and quads) has been removed. Use IMP::SingletonModifier instead.
+- PMI functions for handling v1 stat files in the IMP::pmi::output::Output class
+  (init_stat(), write_stat(), write_stats()) have been removed. Use the
+  equivalent v2 functions instead (init_stat2(), write_stat2(), write_stats2()).
+- The following IMP::em2d functions, which take or produce FFTs in OpenCV
+  format, are now deprecated and will be removed in a future release:
+  IMP::em2d::get_fft_using_optimal_size(),
+  IMP::em2d::get_correlation2d_no_preprocessing(),
+  IMP::em2d::get_complete_alignment_no_preprocessing(),
+  IMP::em2d::get_rotational_alignment_no_preprocessing(),
+  IMP::em2d::get_translational_alignment_no_preprocessing(),
+  IMP::em2d::get_complete_alignment_with_centers_no_preprocessing(). Each has a
+  replacement that works with FFTW-format FFTs.
+- The following IMP::em2d functions, which are not used anywhere in IMP, are
+  now deprecated and will be removed in a future release:
+  IMP::em2d::apply_circular_mask(), IMP::em2d::do_dilate_and_shrink_warp(),
+  IMP::em2d::do_histogram_stretching(),
+  IMP::em2d::do_morphologic_contrast_enhancement(),
+  IMP::em2d::get_autocorrelation2d_no_preprocessing(), IMP::em2d::get_domes(),
+  IMP::em2d::get_morphologic_gradient(), IMP::em2d::get_overlap_percentage(),
+  IMP::em2d::get_spectrum() and IMP::em2d::print_vector().
+- Bugfix: the models created by PMI now use substantially less memory,
+  as temporary storage used to read in starting models is now freed.
+- Bugfix: IMP::core::Gaussian covariance now changes correctly if the
+  particle's orientation changes. This may affect scores of EM restraints.
+- Bugfix: the IMP::isd::GaussianEMRestraint score no longer explodes to
+  infinity if there is no overlap between model and map (it is capped to a
+  large value instead).
+
 # 2.25.0 - 2026-08-05 # {#changelog_2_25_0}
 - The IMP::em2d module has dropped support for building with OpenCV 2, but
   now supports OpenCV 5.
@@ -623,7 +682,7 @@ ChangeLog {#changelog}
   - [Modeling of the yeast and human TFIIH complex](https://salilab.org/tfiih/)
   - [Modeling of complexes between the 26S proteasome and proteasome interacting proteins](https://salilab.org/26S-PIPs)
   - [Human Complement modeling](https://salilab.org/Complement)
-  - [Modeling of a region of the fly genome](https://integrativemodeling.org/systems/22) using IMP and [TADbit](http://sgt.cnag.cat/3dg/tadbit/)
+  - [Modeling of a region of the fly genome](https://integrativemodeling.org/systems/22) using IMP and [TADbit](https://3dgenomes.github.io/TADbit/)
 - Memory and CPU performance improvements across the code, particularly
   in IMP::pmi.
 - Preview of mmCIF support for deposition of integrative models in

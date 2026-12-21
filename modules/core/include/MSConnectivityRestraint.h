@@ -5,7 +5,7 @@
  *  Restrict max distance between at least one pair of particles of any
  *  two distinct types. It also handles multiple copies of the same particles.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -57,7 +57,7 @@ class IMPCOREEXPORT MSConnectivityRestraint : public Restraint {
   double eps_;
 
  public:
-  //! Use the given PairScore
+  //! Use the given PairScore.
   /** If sc is nullptr, a ListSingletonContainer is created internally.
     eps is set to 0.1 by default.
    */
@@ -80,14 +80,14 @@ class IMPCOREEXPORT MSConnectivityRestraint : public Restraint {
   // void set_particles(const Particles &ps);
   /*@}*/
 
-  //! Return the set of pairs which are connected by the restraint
+  //! Return the set of pairs which are connected by the restraint.
   /** This set of pairs reflects the current configuration at the time of
     the get_connected_pairs() call, not the set at the time of the last
     evaluate() call.
    */
   ParticlePairsTemp get_connected_pairs() const;
 
-  //! Return the pair score used for scoring
+  //! Return the pair score used for scoring.
   PairScore *get_pair_score() const { return ps_; }
 
   Restraints do_create_current_decomposition() const override;
@@ -205,7 +205,7 @@ class IMPCOREEXPORT MSConnectivityRestraint : public Restraint {
       bool is_leaf() const { return get_number_of_children() == 0; }
       unsigned int get_parent(unsigned int idx) const { return parents_[idx]; }
       unsigned int get_child(unsigned int idx) const { return children_[idx]; }
-      typedef Vector<std::pair<unsigned int, int> > Label;
+      typedef Vector<std::pair<unsigned int, int>> Label;
       const Label &get_label() const { return label_; }
 
       Vector<unsigned int> parents_;

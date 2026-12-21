@@ -1,8 +1,8 @@
 /**
  *  \file IMP/cnmultifit/MolCnSymmAxisDetector.h
- *  \brief molecule symmetry detector
+ *  \brief molecule symmetry detector.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -20,7 +20,7 @@
 
 IMPCNMULTIFIT_BEGIN_NAMESPACE
 
-//! molecule symmetry detector
+//! molecule symmetry detector.
 class IMPCNMULTIFITEXPORT MolCnSymmAxisDetector {
  public:
   MolCnSymmAxisDetector(int symm_deg, const atom::Hierarchies& mhs);
@@ -32,7 +32,7 @@ class IMPCNMULTIFITEXPORT MolCnSymmAxisDetector {
     out << "symm axis:" << get_symmetry_axis_index() << std::endl;
     pca_.show(out);
   }
-  //! calculate the symmetry score around an axis
+  //! calculate the symmetry score around an axis.
   float calc_symm_score(int symm_axis_ind) const;
 
  protected:

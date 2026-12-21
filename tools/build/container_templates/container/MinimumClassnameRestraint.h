@@ -1,8 +1,8 @@
 /**
  *  \file IMP/container/MinimumClassnameRestraint.h
- *  \brief Score based on the minimum score over a set of Classnames
+ *  \brief Score based on the minimum score over a set of Classnames.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCONTAINER_MINIMUM_CLASSNAME_RESTRAINT_H
@@ -15,7 +15,7 @@
 
 IMPCONTAINER_BEGIN_NAMESPACE
 
-//! Score based on the min or max ClassnameScore over a set
+//! Score based on the min or max ClassnameScore over a set.
 /** The score is evaluated for each of the VALUETYPE in the container
     and the value of the min or max n scores is used. That is,
     if n is 1, the value of the restraint is the value of the min or max

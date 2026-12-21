@@ -46,13 +46,13 @@ class SphereD : public GeometricPrimitiveD<D> {
     return radius_;
   }
   const VectorD<D> &get_center() const { return center_; }
-  //! Return true if this sphere contains the other one
+  //! Return true if this sphere contains the other one.
   bool get_contains(const SphereD<D> &o) const {
     double d = (get_center() - o.get_center()).get_magnitude();
     return (d + o.get_radius() < get_radius());
   }
 
-  //! Return true if the point is in or on the surface of the sphere
+  //! Return true if the point is in or on the surface of the sphere.
   bool get_contains(const VectorD<D> &p) const {
     return ((p - center_).get_squared_magnitude() <= get_squared(radius_));
   }
@@ -111,7 +111,7 @@ inline SphereD<-1> get_unit_sphere_kd(unsigned int d) {
   return SphereD<-1>(get_zero_vector_kd(d), 1.0);
 }
 
-//! Return the distance between the two spheres if they are disjoint
+//! Return the distance between the two spheres if they are disjoint.
 /** If they intersect, the distances are not meaningful.
     \see SphereD
 */
@@ -121,7 +121,7 @@ inline double get_distance(const SphereD<D> &a, const SphereD<D> &b) {
   return d - a.get_radius() - b.get_radius();
 }
 
-//! Return the power distance between the two spheres
+//! Return the power distance between the two spheres.
 /** The power distance is the square of the distance between the centers
     minus the sum of the square of the radii.
     \see SphereD
@@ -132,7 +132,7 @@ inline double get_power_distance(const SphereD<D> &a, const SphereD<D> &b) {
   return d - square(a.get_radius()) - square(b.get_radius());
 }
 
-//! Return true if the two balls bounded by the two spheres intersect
+//! Return true if the two balls bounded by the two spheres intersect.
 /** \see SphereD
  */
 template <int D>
@@ -163,7 +163,7 @@ inline std::ostream &operator<<(std::ostream &out, const SphereSpacesIO<D> &s) {
 }
 }
 
-//! Use this before outputting to a stream with spaces delimiting
+//! Use this before outputting to a stream with spaces delimiting.
 /** std::cout << spaces_io(s);
     produces "1.0 2.0 3.0 4.0" where the radius is 4.0
     \see SphereD
@@ -175,16 +175,16 @@ inline internal::SphereSpacesIO<D> spaces_io(const SphereD<D> &v) {
 #endif
 
 #ifdef IMP_DOXYGEN
-//! Compute the bounding box of any geometric object
+//! Compute the bounding box of any geometric object.
 template <class Geometry>
 BoundingBoxD<3> get_bounding_box(const Geometry &);
-//! Compute the surface area of any volumetric object
+//! Compute the surface area of any volumetric object.
 template <class Geometry>
 double get_surface_area(const Geometry &);
-//! Compute the volume of any volumetric object
+//! Compute the volume of any volumetric object.
 template <class Geometry>
 double get_volume(const Geometry &);
-//! Compute the area of any surface object
+//! Compute the area of any surface object.
 template <class Geometry>
 double get_area(const Geometry &);
 

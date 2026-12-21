@@ -2,7 +2,7 @@
  * \file internal/Projection.h
  * brief basic projection class
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -33,7 +33,7 @@ struct ProjectionInfo {
 class IMPEM2DEXPORT Projection : public Image2D<> {
  public:
 
-  //! Constructor
+  //! Constructor.
   /**
      \param[in] particles Particles to project, should have XYZ and mass
      \param[in] scale Image scale - pixel size
@@ -43,7 +43,7 @@ class IMPEM2DEXPORT Projection : public Image2D<> {
              const std::vector<double>& mass,
              double scale, double resolution, int axis_size = 0);
 
-  //! Constructor
+  //! Constructor.
   /**
      \param[in] particles All particles in the image
      \param[in] ligand_particles Ligand only particles

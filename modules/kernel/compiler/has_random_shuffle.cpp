@@ -1,8 +1,8 @@
 /**
- *  \file nothing.cpp
- *  \brief nothing
+ *  \file has_random_shuffle.cpp
+ *  \brief Check if std::random_shuffle is available.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

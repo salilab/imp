@@ -2,7 +2,7 @@
  *  \file IMP/core/AngleTripletScore.h
  *  \brief A Score on the angle between three particles.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_ANGLE_TRIPLET_SCORE_H
@@ -32,7 +32,7 @@ class IMPCOREEXPORT AngleTripletScore : public TripletScore {
   IMP_OBJECT_SERIALIZE_DECL(AngleTripletScore);
 
  public:
-  //! Score the angle (in radians) using f
+  //! Score the angle (in radians) using f.
   AngleTripletScore(UnaryFunction *f);
   AngleTripletScore() {}
   virtual double evaluate_index(Model *m,

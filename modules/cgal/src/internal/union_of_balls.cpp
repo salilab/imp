@@ -1,38 +1,24 @@
 /**
  *  \file internal/union_of_balls.cpp
  *  \brief computation of molecular volumetrics :
- *   surface and area of an union of balls
+ *   surface and area of an union of balls.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <IMP/cgal/internal/union_of_balls.h>
 
 IMP_CLANG_PRAGMA(+diagnostic ignored "-Wconversion")
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
-#include <CGAL/Triangulation_vertex_base_3.h>
-#include <CGAL/Alpha_shape_vertex_base_3.h>
-#include <CGAL/Triangulation_cell_base_3.h>
-#include <CGAL/Alpha_shape_cell_base_3.h>
-//#include <CGAL/Triangulation_data_structure_3.h>
-#if CGAL_VERSION_NR <= 1030701000
-#include <CGAL/Weighted_alpha_shape_euclidean_traits_3.h>
-#endif
 #include <CGAL/Regular_triangulation_3.h>
 #include <CGAL/version.h>
-
-#if CGAL_VERSION_NR > 1030701000
 #include <CGAL/Fixed_alpha_shape_3.h>
 #include <CGAL/Fixed_alpha_shape_vertex_base_3.h>
 #include <CGAL/Fixed_alpha_shape_cell_base_3.h>
+#if CGAL_VERSION_NR > 1040911000
+#include <CGAL/Regular_triangulation_vertex_base_3.h>
+#include <CGAL/Regular_triangulation_cell_base_3.h>
 #endif
-
-/* To access specialized predicates for orthocenter localization
- uncomment one of the following :*/
-//#include <CGAL/Regular_triangulation_euclidean_traits_3.h>
-//#include <CGAL/Regular_triangulation_filtered_traits_3.h>
-
-#include <CGAL/Alpha_shape_3.h>
 
 IMPCGAL_BEGIN_INTERNAL_NAMESPACE
 
@@ -44,7 +30,6 @@ typedef Kernel::Vector_3 Vector;
 typedef Kernel::Line_3 Line;
 typedef Kernel::Triangle_3 Triangle3;
 
-// typedef CGAL::Regular_triangulation_euclidean_traits_3<Kernel> Gt;
 #if CGAL_VERSION_NR > 1040911000
 typedef Kernel Gt;
 typedef CGAL::Regular_triangulation_vertex_base_3<Kernel> Vbb;
@@ -54,25 +39,14 @@ typedef CGAL::Fixed_alpha_shape_cell_base_3<Kernel,Fbb> Fb;
 typedef CGAL::Triangulation_data_structure_3<Vb, Fb> TDS;
 typedef CGAL::Regular_triangulation_3<Kernel, TDS> Triangulation;
 typedef CGAL::Fixed_alpha_shape_3<Triangulation> Alpha_shape;
-#elif CGAL_VERSION_NR > 1030701000
+#else
+// CGAL 4.6 to 4.10 need the regular triangulation traits class
 typedef CGAL::Regular_triangulation_euclidean_traits_3<Kernel> Gt;
 typedef CGAL::Fixed_alpha_shape_vertex_base_3<Gt> Vb;
 typedef CGAL::Fixed_alpha_shape_cell_base_3<Gt> Fb;
 typedef CGAL::Triangulation_data_structure_3<Vb, Fb> TDS;
 typedef CGAL::Regular_triangulation_3<Gt, TDS> Triangulation;
 typedef CGAL::Fixed_alpha_shape_3<Triangulation> Alpha_shape;
-#else
-typedef CGAL::Weighted_alpha_shape_euclidean_traits_3<Kernel> Gt;
-typedef CGAL::Triangulation_vertex_base_3<Gt> Vf;
-typedef CGAL::Alpha_shape_vertex_base_3<Gt, Vf> Vb;
-
-typedef CGAL::Triangulation_cell_base_3<Gt> Df;
-typedef CGAL::Alpha_shape_cell_base_3<Gt, Df> Fb;
-typedef CGAL::Triangulation_data_structure_3<Vb, Fb> Tds;
-typedef CGAL::Regular_triangulation_3<Gt, Tds> Triangulation;
-
-typedef CGAL::Alpha_shape_3<Triangulation> Alpha_shape;
-
 #endif
 
 #if CGAL_VERSION_NR > 1040911000
@@ -112,7 +86,7 @@ double safe_sqrt(double v) {
 /*! This class mainly stores geometric functions for the computation
  * of volumetrics on balls and lines it is parameterized with Gt, a
  * Geometrical traits arguments that will most of the time be
- * something like CGAL::Weighted_alpha_shape_euclidean_traits_3<Kernel>
+ * something like CGAL::Exact_predicates_inexact_constructions_kernel
  *
  * \todo should singleton this class, what about static members ?
  * \todo should const every functions
@@ -153,13 +127,13 @@ class SpacefillingVolumetric {
   // float const PI=3.1415926
   double PI;
   // float const PI=acos(-1.0)
-  //! the opposite of Pi
+  //! the opposite of Pi.
   //#define OP_PI=0.318309892
   double OP_PI;
   //#define OP_PI (1./acos(-1.0))
-  //! the opposite of 2Pi
+  //! the opposite of 2Pi.
   double OP_2PI;
-  //! length of a vector
+  //! length of a vector.
   //@}
   // end name *
 
@@ -194,12 +168,12 @@ class SpacefillingVolumetric {
   */
   //@{
   double vector_length(Vector const &);
-  //! squared length of a vector
+  //! squared length of a vector.
   double vector_squared_length(Vector const &);
-  //! normalized vector
+  //! normalized vector.
   Vector normalize(Vector const &);
 
-  //! normalized cross product
+  //! normalized cross product.
   Vector normalized_cross_product(Vector const &, Vector const &);
   //@}
 
@@ -255,33 +229,33 @@ class SpacefillingVolumetric {
   *
   */
   //\@{
-  //! ball volume
+  //! ball volume.
   double ball_V(Wpoint const &v);
-  //! ball area
+  //! ball area.
   double ball_A(Wpoint const &v);
-  //! ball radius
+  //! ball radius.
   double ball_R(Wpoint const &v);
-  //! squared ball radius
+  //! squared ball radius.
   double ball_R2(Wpoint const &v);
-  //! volume of the intersection of two balls
+  //! volume of the intersection of two balls.
   double ballInter2_V(Wpoint const &, Wpoint const &);
-  //! area of the intersection of two balls
+  //! area of the intersection of two balls.
   double ballInter2_A(Wpoint const &, Wpoint const &);
-  //! length of the intersection of two balls
+  //! length of the intersection of two balls.
   double ballInter2_L(Wpoint const &, Wpoint const &);
-  //! volume of the intersection of three balls
+  //! volume of the intersection of three balls.
   double ballInter3_V(Wpoint const &, Wpoint const &, Wpoint const &);
-  //! area of the intersection of three balls
+  //! area of the intersection of three balls.
   double ballInter3_A(Wpoint const &, Wpoint const &, Wpoint const &);
-  //! length of the intersection of three balls
+  //! length of the intersection of three balls.
   double ballInter3_L(Wpoint const &, Wpoint const &, Wpoint const &);
-  //! volume of the intersection of four balls
+  //! volume of the intersection of four balls.
   double ballInter4_V(Wpoint const &, Wpoint const &, Wpoint const &,
                       Wpoint const &);
-  //! area of the intersection of four balls
+  //! area of the intersection of four balls.
   double ballInter4_A(Wpoint const &, Wpoint const &, Wpoint const &,
                       Wpoint const &);
-  //! length of the intersection of four balls
+  //! length of the intersection of four balls.
   double ballInter4_L(Wpoint const &, Wpoint const &, Wpoint const &,
                       Wpoint const &);
   //! volume of the intersection of four balls less the subsequent half
@@ -303,28 +277,28 @@ class SpacefillingVolumetric {
   * - a pawn is the intersectino with three balls
   */
   //\@{
-  //! volume of a sector
+  //! volume of a sector.
   double sector_V(Wpoint const &, Wpoint const &, Wpoint const &,
                   Wpoint const &);
-  //! area of a sector
+  //! area of a sector.
   double sector_A(Wpoint const &, Wpoint const &, Wpoint const &,
                   Wpoint const &);
-  //! volume of a wedge
+  //! volume of a wedge.
   double wedge_V(Wpoint const &, Wpoint const &, Wpoint const &,
                  Wpoint const &);
-  //! area of a wedge
+  //! area of a wedge.
   double wedge_A(Wpoint const &, Wpoint const &, Wpoint const &,
                  Wpoint const &);
-  //! length of a wedge
+  //! length of a wedge.
   double wedge_L(Wpoint const &, Wpoint const &, Wpoint const &,
                  Wpoint const &);
-  //! volume of a pawn
+  //! volume of a pawn.
   double pawn_V(Wpoint const &, Wpoint const &, Wpoint const &);
-  //! area of a pawn
+  //! area of a pawn.
   double pawn_A(Wpoint const &, Wpoint const &, Wpoint const &);
-  //! length of a pawn
+  //! length of a pawn.
   double pawn_L(Wpoint const &, Wpoint const &, Wpoint const &);
-  //! tetrahedron volume
+  //! tetrahedron volume.
   double tetra_V(Wpoint const &, Wpoint const &, Wpoint const &,
                  Wpoint const &);
   //\@}
@@ -344,20 +318,20 @@ class SpacefillingVolumetric {
   * intersection of the three balls
   */
   //\@{
-  //! volume of a cap
+  //! volume of a cap.
   double cap_V(Wpoint const &, Wpoint const &);
-  //! area of a cap
+  //! area of a cap.
   double cap_A(Wpoint const &, Wpoint const &);
-  //! height of a cap
+  //! height of a cap.
   double cap_H(Wpoint const &, Wpoint const &);
-  //! volume intersection of two caps
+  //! volume intersection of two caps.
   double capInter2_V(Wpoint const &, Wpoint const &, Wpoint const &);
-  //! area intersection of two caps
+  //! area intersection of two caps.
   double capInter2_A(Wpoint const &, Wpoint const &, Wpoint const &);
-  //! volume intersection of three caps
+  //! volume intersection of three caps.
   double capInter3_V(Wpoint const &, Wpoint const &, Wpoint const &,
                      Wpoint const &);
-  //! area intersection of three caps
+  //! area intersection of three caps.
   double capInter3_A(Wpoint const &, Wpoint const &, Wpoint const &,
                      Wpoint const &);
   //! volume of the intersection of three caps less the subsequent three half
@@ -388,27 +362,27 @@ class SpacefillingVolumetric {
   * balls
   */
   //\@{
-  //! disk area
+  //! disk area.
   double disk_A(Wpoint const &, Wpoint const &);
-  //! disk length
+  //! disk length.
   double disk_L(Wpoint const &, Wpoint const &);
-  //! disk radius
+  //! disk radius.
   double disk_R(Wpoint const &, Wpoint const &);
-  //! segment area
+  //! segment area.
   double segment_A(Wpoint const &, Wpoint const &, Wpoint const &);
-  //! segment angle
+  //! segment angle.
   double segment_a(Wpoint const &, Wpoint const &, Wpoint const &);
-  //! segment length
+  //! segment length.
   double segment_L(Wpoint const &, Wpoint const &, Wpoint const &);
-  //! segment height
+  //! segment height.
   double segment_H(Wpoint const &, Wpoint const &, Wpoint const &);
-  //! area of the intersection of two segments
+  //! area of the intersection of two segments.
   double segmentInter2_A(Wpoint const &, Wpoint const &, Wpoint const &,
                          Wpoint const &);
-  //! angle of the arc of the intersection of two segments
+  //! angle of the arc of the intersection of two segments.
   double segmentInter2_a(Wpoint const &, Wpoint const &, Wpoint const &,
                          Wpoint const &);
-  //! length of the arc of the intersection of two segments
+  //! length of the arc of the intersection of two segments.
   double segmentInter2_L(Wpoint const &, Wpoint const &, Wpoint const &,
                          Wpoint const &);
   //\@}
@@ -454,16 +428,15 @@ class SpacefillingVolumetric {
   * \ref pageRefTopoflip .
   */
   //\@{
-  //! orthogonal center of 4 balls
+  //! orthogonal center of 4 balls.
   Point orthoCenter(Wpoint const &, Wpoint const &, Wpoint const &,
                     Wpoint const &);
-  //! orthogonal center of 3 balls
+  //! orthogonal center of 3 balls.
   Point orthoCenter(Wpoint const &, Wpoint const &, Wpoint const &);
-  //! orthogonal center of 2 balls
+  //! orthogonal center of 2 balls.
   Point orthoCenter(Wpoint const &, Wpoint const &);
   //! dual point of an oriented triangle (surface intersection point of the
-  // three
-  //! spheres)
+  //! three spheres).
   Point triangleDual(Wpoint const &, Wpoint const &, Wpoint const &);
   //\@}
 
@@ -471,17 +444,17 @@ class SpacefillingVolumetric {
   * computations related with 3D vectors
   */
   //\@{
-  //! solid angle
+  //! solid angle.
   double solid_angle(Point const &, Point const &, Point const &,
                      Point const &);
-  //! solid angle
+  //! solid angle.
   double dihedral_angle(Point const &, Point const &, Point const &,
                         Point const &);
-  //! cross product
+  //! cross product.
   Vector cross_prod(Vector const &, Vector const &);
-  //! dot product
+  //! dot product.
   double dot_prod(Vector const &, Vector const &);
-  //! tells if i sees (j,k,l) in counter clock wise order
+  //! tells if i sees (j,k,l) in counter clock wise order.
   bool ccw_orientation(Point const &, Point const &, Point const &,
                        Point const &);
   //\@}
@@ -493,23 +466,23 @@ class SpacefillingVolumetric {
   *
   */
   //\@{
-  //! Computes the area of a triangle
+  //! Computes the area of a triangle.
   double triangle_A(Point const &i, Point const &j, Point const &k);
-  //! Computes the area of a triangle from the size of it's edges (Heron
+  //! Computes the area of a triangle from the size of it's edges (Heron.
   // formula)
   double triangle_A(double i, double j, double k);
-  //! Computes the squared area of a triangle from the size of it's edges
+  //! Computes the squared area of a triangle from the size of it's edges.
   double squared_triangle_A(double i, double j, double k);
-  //! Computes the unsigned angles of a triangle from it's corners
+  //! Computes the unsigned angles of a triangle from it's corners.
   void triangle_a(Point const &i, Point const &j, Point const &k, double &I,
                   double &J, double &K);
-  //! computes the area of a sector
+  //! computes the area of a sector.
   double sector_A(Wpoint const &p, double a);
-  //! length of a sector
+  //! length of a sector.
   double sector_L(Wpoint const &p, double a);
-  //! computes half the area of the intersection of two disks
+  //! computes half the area of the intersection of two disks.
   double halfDiskInter2_A(Wpoint const &i, Wpoint const &j);
-  //! computes half the area and length of the intersection of two disks
+  //! computes half the area and length of the intersection of two disks.
   void halfDiskInter2_A(Wpoint const &i, Wpoint const &j, double &A, double &L);
   //! Computes the area of the part of a triangle that is not in any spheres
   //! composing the triangle
@@ -1018,7 +991,7 @@ inline double SpacefillingVolumetric<Gt>::capInter3and2_V(Wpoint const &i,
  * \param kk a third sphere
  * \param ll a fourth sphere
  * \param surf the external surface of the element from which we want to compute
- * the volume (capInter3and2_A)
+ * the volume (capInter3and2_A).
  * When this has been computed before it is no use to compute it again.
  * \return the volume of the intersection of the three caps less the volumes of
  * the three intersections of two caps:
@@ -1570,7 +1543,7 @@ inline double SpacefillingVolumetric<Gt>::sector_L(Wpoint const &p, double a) {
  * \param[in] j a second disk
  * \return half the area of the intersection of two coplanar disks issued from i
  * and j,
- * returns 0 when the spheres do not intersect.
+ * returns 0 when the spheres do not intersect
  *
  * let a plane cross the two spheres i and j in their centers, we compute half
  * the area of these two delineated disks.
@@ -1626,7 +1599,7 @@ inline double SpacefillingVolumetric<Gt>::halfDiskInter2_A(Wpoint const &i,
  * \param[in] j a second disk
  * \param[out] A
  * \param[out] L
- * returns 0 for both A and L when the spheres do not intersect.
+ * returns 0 for both A and L when the spheres do not intersect
  *
  * let a plane cross the two spheres i and j in their centers, we compute half
  * the area of these two delineated disks.
@@ -1765,21 +1738,12 @@ std::pair<double, double> computeVolumetrics(Alpha_shape const &A) {
   // VERTICES (BALLS)
   {
     std::list<Vertex_handle> vertices;
-#if CGAL_VERSION_NR > 1030701000
     A.get_alpha_shape_vertices(std::back_inserter(vertices),
                                Alpha_shape::INTERIOR);
     A.get_alpha_shape_vertices(std::back_inserter(vertices),
                                Alpha_shape::REGULAR);
     A.get_alpha_shape_vertices(std::back_inserter(vertices),
                                Alpha_shape::SINGULAR);
-#else
-    A.get_alpha_shape_vertices(std::back_inserter(vertices),
-                               Alpha_shape::INTERIOR, 0);
-    A.get_alpha_shape_vertices(std::back_inserter(vertices),
-                               Alpha_shape::REGULAR, 0);
-    A.get_alpha_shape_vertices(std::back_inserter(vertices),
-                               Alpha_shape::SINGULAR, 0);
-#endif
     for (Vertex_handle &cit : vertices) {
       tmpV += spacefill.ball_V(cit->point());
       tmpA += spacefill.ball_A(cit->point());
@@ -1793,17 +1757,9 @@ std::pair<double, double> computeVolumetrics(Alpha_shape const &A) {
   // EDGES
   {
     std::list<Edge> edges;
-#if CGAL_VERSION_NR > 1030701000
     A.get_alpha_shape_edges(std::back_inserter(edges), Alpha_shape::INTERIOR);
     A.get_alpha_shape_edges(std::back_inserter(edges), Alpha_shape::REGULAR);
     A.get_alpha_shape_edges(std::back_inserter(edges), Alpha_shape::SINGULAR);
-#else
-    A.get_alpha_shape_edges(std::back_inserter(edges), Alpha_shape::INTERIOR,
-                            0);
-    A.get_alpha_shape_edges(std::back_inserter(edges), Alpha_shape::REGULAR, 0);
-    A.get_alpha_shape_edges(std::back_inserter(edges), Alpha_shape::SINGULAR,
-                            0);
-#endif
     for (Edge &cit : edges) {
       tmpV -= spacefill.ballInter2_V(cit.first->vertex(cit.second)->point(),
                                      cit.first->vertex(cit.third)->point());
@@ -1836,12 +1792,7 @@ std::pair<double, double> computeVolumetrics(Alpha_shape const &A) {
 // cit->first->vertex((cit->second+2)&3)->point(),
 // cit->first->vertex((cit->second+3)&3)->point());
 // }
-#if CGAL_VERSION_NR > 1030701000
     A.get_alpha_shape_facets(std::back_inserter(facets), Alpha_shape::SINGULAR);
-#else
-    A.get_alpha_shape_facets(std::back_inserter(facets), Alpha_shape::SINGULAR,
-                             0);
-#endif
     for (Facet &cit : facets) {
       tmpV += spacefill.ballInter3_V(
           cit.first->vertex((cit.second + 1) & 3)->point(),
@@ -1853,13 +1804,7 @@ std::pair<double, double> computeVolumetrics(Alpha_shape const &A) {
           cit.first->vertex((cit.second + 3) & 3)->point());
     }
     facets.clear();
-#if CGAL_VERSION_NR > 1030701000
     A.get_alpha_shape_facets(std::back_inserter(facets), Alpha_shape::REGULAR);
-
-#else
-    A.get_alpha_shape_facets(std::back_inserter(facets), Alpha_shape::REGULAR,
-                             0);
-#endif
     for (std::list<Facet>::iterator cit = facets.begin(); cit != facets.end();
          ++cit) {
       tmpV += 0.5 * spacefill.ballInter3_V(
@@ -1880,12 +1825,7 @@ std::pair<double, double> computeVolumetrics(Alpha_shape const &A) {
   // TETRAHEDRA
   {
     std::list<Cell_handle> cells;
-#if CGAL_VERSION_NR > 1030701000
     A.get_alpha_shape_cells(std::back_inserter(cells), Alpha_shape::INTERIOR);
-#else
-    A.get_alpha_shape_cells(std::back_inserter(cells), Alpha_shape::INTERIOR,
-                            0);
-#endif
     for (Cell_handle &cit : cells) {
       // tmpA-=
       // ballInter4_A((*cit)->vertex(0)->point(),(*cit)->vertex(1)->point(),
@@ -1931,24 +1871,22 @@ std::pair<double, double> get_surface_area_and_volume(
     }
     bb += 1;
     T.insert(Wpoint(
-        Point(bb.get_corner(0)[0], bb.get_corner(0)[1], bb.get_corner(0)[2]),
+        Point(bb.get_corner_0()[0], bb.get_corner_0()[1], bb.get_corner_0()[2]),
         0));
     if (T.dimension() < 3) {
       T.insert(Wpoint(
-          Point(bb.get_corner(0)[0], bb.get_corner(1)[1], bb.get_corner(0)[2]),
+          Point(bb.get_corner_0()[0], bb.get_corner_1()[1],
+                bb.get_corner_0()[2]),
           0));
     }
     if (T.dimension() < 3) {
       T.insert(Wpoint(
-          Point(bb.get_corner(0)[0], bb.get_corner(0)[1], bb.get_corner(1)[2]),
+          Point(bb.get_corner_0()[0], bb.get_corner_0()[1],
+                bb.get_corner_1()[2]),
           0));
     }
   }
-#if CGAL_VERSION_NR > 1030701000
   Alpha_shape A(T, 0);
-#else
-  Alpha_shape A(T, 0, Alpha_shape::GENERAL);
-#endif
   std::pair<double, double> dp = computeVolumetrics(A);
   return std::make_pair(dp.second, dp.first);
 }

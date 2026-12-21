@@ -39,7 +39,7 @@ class IMPALGEBRAEXPORT Torus3D : public GeometricPrimitiveD<3> {
      d = The shortest distance from any point on s to any point on the torus.
      If s penetrates the torus, the opposite of the maximal penetration
      depth is returned.
-     v = the normalized derivative vector of d
+     v = the normalized derivative vector of d.
   */
   inline std::pair<double, algebra::Vector3D>
     get_torus_distance(Sphere3D) const;

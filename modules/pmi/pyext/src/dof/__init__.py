@@ -92,7 +92,7 @@ class DegreesOfFreedom:
     def create_rigid_body(self, rigid_parts, nonrigid_parts=None,
                           max_trans=4.0, max_rot=0.5, nonrigid_max_trans=4.0,
                           resolution='all', name=None):
-        """Create rigid body constraint and mover
+        """Create rigid body constraint and mover.
         @param rigid_parts Can be one of the following inputs:
                IMP Hierarchy, PMI System/State/Molecule/TempResidue, a list/set
                (of list/set) of them or a RigidBody object.
@@ -237,7 +237,7 @@ class DegreesOfFreedom:
            @param max_rot Maximum super rigid body rotation
            @param chain_min_length Create a CHAIN of super rigid bodies -
                   must provide list; this parameter is the minimum
-                  chain length.
+                  chain length
            @param chain_max_length Maximum chain length
            @param resolution Only used if you pass PMI objects. Probably you
                   want 'all'.
@@ -326,7 +326,7 @@ class DegreesOfFreedom:
 
     def create_flexible_beads(self, flex_parts, max_trans=3.0,
                               resolution='all'):
-        """Create a chain of flexible beads
+        """Create a chain of flexible beads.
 
            @param flex_parts Can be one of the following inputs:
                   IMP Hierarchy, PMI System/State/Molecule/TempResidue,
@@ -368,7 +368,7 @@ class DegreesOfFreedom:
         We will add an easier interface to add all of them from a PMI restraint
         @param nuisance_p The Nuisance particle (an ISD::Scale)
         @param step_size The maximum step size for Monte Carlo
-        @param name The name of the mover, useful for better output reading.
+        @param name The name of the mover, useful for better output reading
         """
         mv = IMP.core.NormalMover([nuisance_p],
                                   IMP.FloatKeys([IMP.FloatKey("nuisance")]),
@@ -416,7 +416,7 @@ class DegreesOfFreedom:
         @param resolution Only used if you pass PMI objects.
                If you have a multires system, assuming each are rigid
                bodies you probably only need one resolution.
-        @param type of symmetry. Implemented = AXIAL, RIGID_BODY
+        @param type of symmetry. Implemented = AXIAL, RIGID_BODY.
         """
 
         # get all RBs and particles
@@ -506,7 +506,7 @@ class DegreesOfFreedom:
             print("optimize_flexible_beads: no particle to optimize")
 
     def get_movers(self):
-        """Returns Enabled movers"""
+        """Returns Enabled movers."""
         if self.disabled_movers:
             filtered_mover_list = []
             for mv in self.movers:
@@ -517,15 +517,16 @@ class DegreesOfFreedom:
             return self.movers
 
     def get_floppy_body_movers(self):
-        """Return all movers corresponding to individual beads"""
+        """Return all movers corresponding to individual beads."""
         return self.fb_movers
 
     def get_rigid_bodies(self):
-        """Return list of rigid body objects"""
+        """Return list of rigid body objects."""
         return self.rigid_bodies
 
     def get_flexible_beads(self):
-        "Return all flexible beads, including nonrigid members of rigid bodies"
+        """Return all flexible beads, including nonrigid members of rigid
+           bodies."""
         return self.flexible_beads
 
     def disable_movers(self, objects, mover_types=None):
@@ -541,7 +542,7 @@ class DegreesOfFreedom:
             rigid body, or the floppy bodies.
             An empty mover_types list is interpreted as all possible movers.
         It returns the list of fixed xyz particles (ie, floppy bodies/beads)
-        and rigid bodies whose movers were disabled
+        and rigid bodies whose movers were disabled.
         """
         hierarchies = IMP.pmi.tools.input_adaptor(objects,
                                                   pmi_resolution='all',
@@ -574,11 +575,12 @@ class DegreesOfFreedom:
         return list(fixed_xyz), list(fixed_rb)
 
     def enable_all_movers(self):
-        """Re-enable all movers: previously fixed particles will be released"""
+        """Re-enable all movers.
+           Previously fixed particles will be released."""
         self.disabled_movers = []
 
     def get_nuisances_from_restraint(self, r):
-        """Extract the nuisances from get_particles_to_sample()"""
+        """Extract the nuisances from get_particles_to_sample()."""
         try:
             pslist = r.get_particles_to_sample()
         except AttributeError:

@@ -2,7 +2,7 @@
  * \file IMP/atom/charmm_topology.h
  * \brief Classes for handling CHARMM-style topology.
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -17,6 +17,7 @@
 
 #include <string>
 #include <vector>
+#include <map>
 
 IMPATOM_BEGIN_NAMESPACE
 
@@ -247,7 +248,7 @@ class CHARMMInternalCoordinate : public CHARMMConnection<4> {
 };
 IMP_VALUES(CHARMMInternalCoordinate, CHARMMInternalCoordinates);
 
-//! Base class for all CHARMM residue-based topology
+//! Base class for all CHARMM residue-based topology.
 class IMPATOMEXPORT CHARMMResidueTopologyBase : public IMP::Object {
   std::string type_;
 
@@ -332,7 +333,7 @@ class IMPATOMEXPORT CHARMMResidueTopologyBase : public IMP::Object {
 
 IMP_OBJECTS(CHARMMResidueTopologyBase, CHARMMResidueTopologyBases);
 
-//! The ideal topology of a single residue
+//! The ideal topology of a single residue.
 /** These residue topologies can be constructed manually (by adding
     CHARMMAtomTopology objects with add_atom()). However, they are more
     commonly populated automatically by reading a CHARMM topology file
@@ -354,7 +355,7 @@ class IMPATOMEXPORT CHARMMIdealResidueTopology
   CHARMMIdealResidueTopology(ResidueType type)
       : CHARMMResidueTopologyBase(type.get_string()) {}
 
-  //! Remove the named atom
+  //! Remove the named atom.
   /** Any bonds/angles that involve this atom are also removed.
    */
   void remove_atom(std::string name);
@@ -386,6 +387,7 @@ class CHARMMResidueTopology;
  */
 class IMPATOMEXPORT CHARMMPatch : public CHARMMResidueTopologyBase {
   Vector<std::string> deleted_atoms_;
+  std::map<std::string, Element> atom_elements_;
 
  public:
   //! Construct a new, empty patch residue.
@@ -403,6 +405,23 @@ class IMPATOMEXPORT CHARMMPatch : public CHARMMResidueTopologyBase {
 
   std::string get_removed_atom(unsigned int i) const {
     return deleted_atoms_[i];
+  }
+
+  //! Set the element of the named atom in the patch.
+  /** When the patch is applied, an AtomType is created (if needed) for
+      each atom added to a residue, using this element.
+   */
+  void set_atom_element(std::string name, Element e) {
+    atom_elements_[name] = e;
+  }
+
+  //! Get the element of the named atom in the patch.
+  /** \return UNKNOWN_ELEMENT if no element was set for this atom
+   */
+  Element get_atom_element(std::string name) const {
+    std::map<std::string, Element>::const_iterator it =
+        atom_elements_.find(name);
+    return it == atom_elements_.end() ? UNKNOWN_ELEMENT : it->second;
   }
 
   //! Apply the patch to the residue, modifying its topology accordingly.

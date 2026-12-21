@@ -1,8 +1,8 @@
 /**
  *  \file IMP/core/MoveStatisticsScoreState.h
- *  \brief Write geometry to a file during optimization
+ *  \brief Keep track of statistics about how particles move.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_MOVE_STATISTICS_SCORE_STATE_H

@@ -163,7 +163,7 @@ class sfo_common:
             ff_temp=300.0, disulfides=None, representation='custom'):
         """creates a CHARMM protein representation.
         creates the charmm force field, bonded and nonbonded.
-        - initpdb: initial structure in pdb format
+        - initpdb: initial structure in PDB format
         - top is a CHARMM top.lib, read if representation=='custom' (default)
         - par is a CHARMM par.lib
         - selector is an instance of
@@ -928,7 +928,7 @@ class sfo_common:
             mv.set_nsteps(mdsteps)
 
     def get_pdb(self, prot):
-        """returns a string corresponding to the pdb structure of hierarchy
+        """returns a string corresponding to the PDB structure of hierarchy
         prot.
         """
         output = StringIO()

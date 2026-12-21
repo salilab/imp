@@ -1,8 +1,8 @@
 /**
  *  \file IMP/container/AllPairContainer.h
- *  \brief Return all pairs from a SingletonContainer
+ *  \brief Return all pairs from a SingletonContainer.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCONTAINER_ALL_PAIR_CONTAINER_H
@@ -17,7 +17,7 @@
 #include <IMP/pair_macros.h>
 IMPCONTAINER_BEGIN_NAMESPACE
 
-//! Return all unordered pairs of particles taken from the SingletonContainer
+//! Return all unordered pairs of particles taken from the SingletonContainer.
 /*  \see AllBipartitePairContainer, ClosePairContainer,
     CloseBipartitePairContainer for variants on the functionality provided.
  */
@@ -40,7 +40,7 @@ class IMPCONTAINEREXPORT AllPairContainer : public PairContainer {
       }
     }
   }
-  //! Get the individual particles from the passed SingletonContainer
+  //! Get the individual particles from the passed SingletonContainer.
   AllPairContainer(SingletonContainerAdaptor c,
                    std::string name = "AllPairContainer%1%");
   virtual ParticleIndexPairs get_indexes() const override;

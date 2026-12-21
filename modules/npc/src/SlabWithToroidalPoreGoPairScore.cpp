@@ -1,8 +1,8 @@
 /**
  *  \file SlabWithToroidalPoreGoPairScore.cpp
- *  \brief A Harmonic Score on the z distance above a surface with a spherical indent
+ *  \brief A go-like score for a slab with a toroidal pore.
  *
- *  Copyright 2007-2018 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <IMP/npc/SlabWithToroidalPoreGoPairScore.h>

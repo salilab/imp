@@ -1,7 +1,7 @@
 /**
  *  \file IMP/core/HarmonicLowerBound.h    \brief Harmonic lower bound function.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_HARMONIC_LOWER_BOUND_H
@@ -14,7 +14,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Lower bound harmonic function (non-zero when feature < mean)
+//! Lower bound harmonic function (non-zero when feature < mean).
 /** \see Harmonic
     \see HarmonicUpperBound
     \see TruncatedHarmonicLowerBound

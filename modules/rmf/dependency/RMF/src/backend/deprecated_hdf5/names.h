@@ -1,6 +1,6 @@
 /**
- *  \file RMF/names.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file backend/deprecated_hdf5/names.h
+ *  \brief Names of the data sets used in the deprecated HDF5 backend.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *
@@ -28,15 +28,15 @@ RMF_ENABLE_WARNINGS namespace RMF {
   }
 #endif
 
-  //! Get the name of the data set storing the data about each node
+  //! Get the name of the data set storing the data about each node.
   inline String get_node_data_data_set_name() { return "node_data"; }
-  //! Get the name of the data set storing the name for each node
+  //! Get the name of the data set storing the name for each node.
   inline String get_node_name_data_set_name() { return "node_name"; }
-  //! Get the name of the data set storing the data about each frame
+  //! Get the name of the data set storing the data about each frame.
   inline String get_frame_name_data_set_name() { return "frame_name"; }
-  //! Get the name of the data set for storing bonds
+  //! Get the name of the data set for storing bonds.
   inline String get_bond_data_data_set_name() { return "bond_data"; }
-  //! Get the name of the data set for storing bonds
+  //! Get the name of the data set for storing bonds.
   inline String get_set_data_data_set_name(int arity) {
     RMF_INTERNAL_CHECK(arity > 0, "Bad arity");
     std::ostringstream oss;
@@ -44,14 +44,14 @@ RMF_ENABLE_WARNINGS namespace RMF {
     oss << "data_" << arity;
     return oss.str();
   }
-  //! Get the name of the data set for storing category names
+  //! Get the name of the data set for storing category names.
   inline String get_category_name_data_set_name() {
     std::ostringstream oss;
     using std::operator<<;
     oss << "category_names_" << 1;
     return oss.str();
   }
-  //! Get the name of the attribute which lists all the keys of the category
+  //! Get the name of the attribute which lists all the keys of the category.
   inline String get_key_list_data_set_name(std::string category_name,
                                            String type_name, bool per_frame) {
     std::ostringstream oss;
@@ -60,7 +60,7 @@ RMF_ENABLE_WARNINGS namespace RMF {
     oss << get_per_frame_name(per_frame) << "_list";
     return oss.str();
   }
-  //! Get the name of the data set for storing a particular type of data
+  //! Get the name of the data set for storing a particular type of data.
   inline String get_data_data_set_name(std::string category_name, int arity,
                                        String type_name, bool per_frame) {
     RMF_INTERNAL_CHECK(arity > 0, "Bad arity");
@@ -72,7 +72,7 @@ RMF_ENABLE_WARNINGS namespace RMF {
     oss << "_storage";
     return oss.str();
   }
-  //! Get the name of the lock attribute
+  //! Get the name of the lock attribute.
   inline std::string get_lock_attribute_name() { return std::string("lock"); }
   /** @} */
   }

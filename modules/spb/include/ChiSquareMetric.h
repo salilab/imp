@@ -1,8 +1,8 @@
 /**
  *  \file IMP/spb/ChiSquareMetric.h
- *  \brief Contact Map Metric
+ *  \brief Chi-square metric.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPSPB_CHI_SQUARE_METRIC_H

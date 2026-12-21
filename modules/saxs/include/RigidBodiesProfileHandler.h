@@ -1,9 +1,9 @@
 /**
  * \file IMP/saxs/RigidBodiesProfileHandler.h
- * \brief
+ * \brief Handle the SAXS profile for a set of particles and rigid bodies.
  *
  * \authors Dina Schneidman
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -23,7 +23,7 @@
 
 IMPSAXS_BEGIN_NAMESPACE
 
-//! Handle the profile for a set of particles, which may include rigid bodies
+//! Handle the profile for a set of particles, which may include rigid bodies.
 class IMPSAXSEXPORT RigidBodiesProfileHandler : public Object {
  public:
   RigidBodiesProfileHandler(const Particles& particles,

@@ -1,7 +1,7 @@
 /**
  *  \file IMP/atom/Representation.h     \brief A decorator for Representations.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -87,7 +87,7 @@ class IMPATOMEXPORT Representation : public Hierarchy {
    */
   void remove_representation(ParticleIndexAdaptor rep);
 
-  //! If you've changed the parent, update all the resolutions
+  //! If you've changed the parent, update all the resolutions.
   void update_parents();
 };
 
@@ -103,10 +103,10 @@ inline double get_resolution(Hierarchy h) {
   return get_resolution(h.get_model(), h.get_particle_index());
 }
 
-//! Return the Representation object containing this hierarchy
+//! Return the Representation object containing this hierarchy.
 IMPATOMEXPORT Representation get_representation(Hierarchy h, bool nothrow = false);
 
-//! Traverse through the tree and show atom info, including representations
+//! Traverse through the tree and show atom info, including representations.
 IMPATOMEXPORT void show_with_representations(Hierarchy h,
                                              std::ostream& out = std::cout);
 

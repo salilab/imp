@@ -7,7 +7,7 @@
  * "License"); you may not use this file except in compliance
  * with the License.  You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -20,23 +20,24 @@
 #include "avro/Encoder.hh"
 #include "avro/Decoder.hh"
 
-int main() {
-  std::shared_ptr<internal_avro::OutputStream> out =
-      internal_avro::memoryOutputStream();
-  internal_avro::EncoderPtr e = internal_avro::binaryEncoder();
-  e->init(*out);
-  c::cpx c1;
-  c1.re = 1.0;
-  c1.im = 2.13;
-  internal_avro::encode(*e, c1);
 
-  std::shared_ptr<internal_avro::InputStream> in =
-      internal_avro::memoryInputStream(*out);
-  internal_avro::DecoderPtr d = internal_avro::binaryDecoder();
-  d->init(*in);
+int
+main()
+{
+    std::unique_ptr<internal_avro::OutputStream> out = internal_avro::memoryOutputStream();
+    internal_avro::EncoderPtr e = internal_avro::binaryEncoder();
+    e->init(*out);
+    c::cpx c1;
+    c1.re = 1.0;
+    c1.im = 2.13;
+    internal_avro::encode(*e, c1);
 
-  c::cpx c2;
-  internal_avro::decode(*d, c2);
-  std::cout << '(' << c2.re << ", " << c2.im << ')' << std::endl;
-  return 0;
+    std::unique_ptr<internal_avro::InputStream> in = internal_avro::memoryInputStream(*out);
+    internal_avro::DecoderPtr d = internal_avro::binaryDecoder();
+    d->init(*in);
+
+    c::cpx c2;
+    internal_avro::decode(*d, c2);
+    std::cout << '(' << c2.re << ", " << c2.im << ')' << std::endl;
+    return 0;
 }

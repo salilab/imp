@@ -1,8 +1,8 @@
 /**
  *  \file IMP/container/ConsecutivePairContainer.h
- *  \brief Return all pairs from a SingletonContainer
+ *  \brief Return all consecutive pairs of particles from a list.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCONTAINER_CONSECUTIVE_PAIR_CONTAINER_H
@@ -19,7 +19,7 @@
 
 IMPCONTAINER_BEGIN_NAMESPACE
 
-//! A container which contains all consecutive particle pairs from an input list
+//! A container which contains all consecutive particle pairs from an input list.
 /** If it is assumed that each particle is in at most one such container,
     then ExclusiveConsecutivePairContainer should be used instead,
     since it is faster when doing certain computations.
@@ -48,7 +48,7 @@ class IMPCONTAINEREXPORT ConsecutivePairContainer : public PairContainer {
   virtual std::size_t do_get_contents_hash() const override { return 0; }
 
  public:
-  //! apply to each item in container
+  //! apply to each item in container.
   template <class F>
   void apply_generic(F *f) const {
     for (unsigned int i = 1; i < ps_.size(); ++i) {
@@ -144,7 +144,7 @@ class IMPCONTAINEREXPORT ExclusiveConsecutivePairContainer
 
 
  public:
-  //! apply to each item in container
+  //! apply to each item in container.
   template <class F>
   void apply_generic(F *f) const {
     for (unsigned int i = 1; i < ps_.size(); ++i) {

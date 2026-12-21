@@ -2,7 +2,7 @@
  *  \file IMP/SetCheckState.h
  *  \brief Checking and error reporting support.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -17,15 +17,13 @@
 IMPKERNEL_BEGIN_NAMESPACE
 class Object;
 
-//! A class to change and restore check state
+//! A class to change and restore check state.
 /**
    To use, create an instance of this class with the check level you
    want. When it goes out of scope, it will restore the old level.
 
    \note This will not keep objects alive; make sure there is also some
    other ref-counted pointer to them.
-
-   \ingroup checking
  */
 class IMPKERNELEXPORT SetCheckState : public RAII {
   CheckLevel level_;
@@ -39,13 +37,14 @@ class IMPKERNELEXPORT SetCheckState : public RAII {
                                                        level_ = DEFAULT_CHECK;
                                                        obj_ = nullptr;
                                                      },
-  { do_set(o, l); }, { do_reset(); }, do_show(out););
+  { do_set(o, l); }, { if (level_ != DEFAULT_CHECK) do_reset(); },
+  do_show(out););
 
-  //! Construct it with the desired level and target
+  //! Construct it with the desired level and target.
   SetCheckState(CheckLevel l) {
     obj_ = nullptr;
     level_ = DEFAULT_CHECK;
-    set(l);
+    if (l != DEFAULT_CHECK) set(l);
   }
   void set(CheckLevel l);
 };

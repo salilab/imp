@@ -1,7 +1,7 @@
 /**
  *  \file MultivariateFNormalSufficient.cpp
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <IMP/isd/MultivariateFNormalSufficient.h>
@@ -500,7 +500,7 @@ void MultivariateFNormalSufficient::set_P(const Eigen::MatrixXd& P) {
 
 Eigen::MatrixXd MultivariateFNormalSufficient::get_PW() const {
   if (!flag_PW_) {
-    ////PW
+    ////PW.
     timer_.start(SOLVE);
     Eigen::MatrixXd PW(M_, M_);
     if (N_ == 1) {
@@ -567,7 +567,7 @@ void MultivariateFNormalSufficient::set_PW(const Eigen::MatrixXd& PW) {
 
 Eigen::VectorXd MultivariateFNormalSufficient::get_Peps() const {
   if (!flag_Peps_) {
-    ////Peps
+    ////Peps.
     timer_.start(SOLVE);
     IMP_LOG_TERSE("MVN:   solving for P*epsilon" << std::endl);
     const_cast<MultivariateFNormalSufficient*>(this)

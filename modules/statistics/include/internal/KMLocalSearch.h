@@ -1,8 +1,8 @@
 /**
  *  \file KMLocalSearch.h   \brief Generic algorithm from k-means
- *                                 clustering by local search
+ *                                 clustering by local search.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -20,7 +20,7 @@ IMPSTATISTICS_BEGIN_INTERNAL_NAMESPACE
 
 #ifndef IMP_DOXYGEN
 
-//! KMLocalSearch
+//! KMLocalSearch.
 /** A generic algorithm for k-means clustering by local search.
 The generic algorithm begins by generating an initial solution "curr" and
 saving it in "best".  The value of "curr" reflects the current solution and
@@ -58,9 +58,9 @@ class IMPSTATISTICSEXPORT KMLocalSearch {
   KMLocalSearch(KMFilterCenters *sol, KMTerminationCondition *term);
 
   virtual ~KMLocalSearch() {}
-  //! Execute the k-mean clustering
+  //! Execute the k-mean clustering.
   virtual void execute();
-  //!Return total number of stages
+  //!Return total number of stages.
   int get_total_number_of_stages() const { return stage_num_; }
   const KMFilterCentersResults &get_best() const { return best_; }
 
@@ -71,11 +71,11 @@ class IMPSTATISTICSEXPORT KMLocalSearch {
   // apply stage
   virtual void preform_stage() {}
   virtual void begin_stage() {}
-  //! End of stage processing
+  //! End of stage processing.
   virtual void end_stage();
   virtual bool is_run_done() { return is_done(); }
   virtual void end_run() {}
-  //! Test acceptance
+  //! Test acceptance.
   virtual void try_acceptance();
   virtual void log_stage(std::ostream &out = std::cout);
 

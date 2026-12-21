@@ -89,6 +89,36 @@ class Tests(IMP.test.TestCase):
             os.unlink('test_pdb_writing.'+str(i)+'.cif')
         os.unlink('test_pdb_writing.cif')
 
+    def test_best_scoring_replica_exchange(self):
+        """Test best-scoring file writing in replica exchange mode"""
+        mdl, root_hier = self._make_test_model()
+        output = IMP.pmi.output.Output(atomistic=True)
+        with IMP.test.temporary_working_directory():
+            output.init_pdb_best_scoring("test_pdb_writing", root_hier, 3,
+                                         replica_exchange=True, mmcif=True,
+                                         best_score_file='best.scores')
+            # Non-finite scores should not break reading of the scores file
+            for score in (float('inf'), 1.0 / 3.0, -42., float('inf'), 5.):
+                output.write_pdb_best_scoring(score)
+            with open('best.scores') as fh:
+                contents = fh.read()
+            self.assertEqual(contents, "-42.0\n0.3333333333333333\n5.0\n")
+            self.assertEqual(output.best_score_list, [-42., 1.0 / 3.0, 5.])
+            for i in range(3):
+                self.assertTrue(os.path.exists(
+                    'test_pdb_writing.%d.cif' % i))
+
+            # inf should be retained if there are no better scores
+            output.init_pdb_best_scoring("test_pdb_writing", root_hier, 3,
+                                         replica_exchange=True, mmcif=True,
+                                         best_score_file='best.scores')
+            for score in (float('inf'), 1.0):
+                output.write_pdb_best_scoring(score)
+            with open('best.scores') as fh:
+                contents = fh.read()
+            self.assertEqual(contents, "1.0\ninf\n")
+            self.assertEqual(output.best_score_list, [1.0, float('inf')])
+
     def test_pdb_pmi2(self):
         """Test PDB writing in PMI2"""
         mdl, root_hier = self._make_test_model()

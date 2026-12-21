@@ -7,7 +7,7 @@
  * "License"); you may not use this file except in compliance
  * with the License.  You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -17,7 +17,9 @@
  */
 
 #ifndef avro_BufferStreambuf_hh__
-#define avro_BufferStreambuf_HH__
+#define avro_BufferStreambuf_hh__
+
+#include <utility>
 
 #include "Buffer.hh"
 
@@ -41,31 +43,34 @@ namespace internal_avro {
 
 class AVRO_DECL ostreambuf : public std::streambuf {
 
- public:
-  /// Default constructor creates a new OutputBuffer.
-  ostreambuf() : std::streambuf(), buffer_() {}
+public:
+    /// Default constructor creates a new OutputBuffer.
+    ostreambuf() : std::streambuf(),
+                   buffer_() {}
 
-  /// Construct using an existing OutputBuffer.
-  explicit ostreambuf(OutputBuffer &buffer)
-      : std::streambuf(), buffer_(buffer) {}
+    /// Construct using an existing OutputBuffer.
+    explicit ostreambuf(OutputBuffer &buffer) : std::streambuf(),
+                                                buffer_(buffer) {}
 
-  /// Return the buffer.
-  const OutputBuffer &getBuffer() const { return buffer_; }
+    /// Return the buffer.
+    const OutputBuffer &getBuffer() const {
+        return buffer_;
+    }
 
- protected:
-  /// Write a single character to the stream.
-  virtual int_type overflow(int_type c) {
-    buffer_.writeTo(static_cast<OutputBuffer::data_type>(c));
-    return c;
-  }
+protected:
+    /// Write a single character to the stream.
+    int_type overflow(int_type c) override {
+        buffer_.writeTo(static_cast<OutputBuffer::data_type>(c));
+        return c;
+    }
 
-  /// Write a block of characters to the stream.
-  virtual std::streamsize xsputn(const char_type *s, std::streamsize n) {
-    return buffer_.writeTo(s, static_cast<size_t>(n));
-  }
+    /// Write a block of characters to the stream.
+    std::streamsize xsputn(const char_type *s, std::streamsize n) override {
+        return buffer_.writeTo(s, static_cast<size_t>(n));
+    }
 
- private:
-  OutputBuffer buffer_;
+private:
+    OutputBuffer buffer_;
 };
 
 /**
@@ -83,149 +88,151 @@ class AVRO_DECL ostreambuf : public std::streambuf {
 
 class AVRO_DECL istreambuf : public std::streambuf {
 
- public:
-  /// Default constructor requires an InputBuffer to read from.
-  explicit istreambuf(const InputBuffer &buffer)
-      : std::streambuf(), buffer_(buffer), basePos_(0), iter_(buffer_.begin()) {
-    setBuffer();
-  }
-
-  /// Default constructor converts an OutputBuffer to an InputBuffer
-  explicit istreambuf(const OutputBuffer &buffer)
-      : std::streambuf(),
-        buffer_(buffer, InputBuffer::ShallowCopy()),
-        basePos_(0),
-        iter_(buffer_.begin()) {
-    setBuffer();
-  }
-
-  /// Return the buffer.
-  const InputBuffer &getBuffer() const { return buffer_; }
-
- protected:
-  /// The current chunk of data is exhausted, read the next chunk.
-  virtual int_type underflow() {
-    if (iter_ != buffer_.end()) {
-      basePos_ += (egptr() - eback());
-      ++iter_;
+public:
+    /// Default constructor requires an InputBuffer to read from.
+    explicit istreambuf(InputBuffer buffer) : std::streambuf(),
+                                              buffer_(std::move(buffer)),
+                                              basePos_(0),
+                                              iter_(buffer_.begin()) {
+        setBuffer();
     }
-    return setBuffer();
-  }
 
-  /// Get a block of data from the stream.  Overrides default behavior
-  /// to ignore eof characters that may reside in the stream.
-  virtual std::streamsize xsgetn(char_type *c, std::streamsize len) {
-    std::streamsize bytesCopied = 0;
+    /// Default constructor converts an OutputBuffer to an InputBuffer
+    explicit istreambuf(const OutputBuffer &buffer) : std::streambuf(),
+                                                      buffer_(buffer, InputBuffer::ShallowCopy()),
+                                                      basePos_(0),
+                                                      iter_(buffer_.begin()) {
+        setBuffer();
+    }
 
-    while (bytesCopied < len) {
+    /// Return the buffer.
+    const InputBuffer &getBuffer() const {
+        return buffer_;
+    }
 
-      size_t inBuffer = egptr() - gptr();
-
-      if (inBuffer) {
-        size_t remaining = static_cast<size_t>(len - bytesCopied);
-        size_t toCopy = std::min(inBuffer, remaining);
-        memcpy(c, gptr(), toCopy);
-        c += toCopy;
-        bytesCopied += toCopy;
-        gbump(toCopy);
-      }
-
-      if (bytesCopied < len) {
-        underflow();
-        if (iter_ == buffer_.end()) {
-          break;
+protected:
+    /// The current chunk of data is exhausted, read the next chunk.
+    int_type underflow() override {
+        if (iter_ != buffer_.end()) {
+            basePos_ += (egptr() - eback());
+            ++iter_;
         }
-      }
+        return setBuffer();
     }
 
-    return bytesCopied;
-  }
+    /// Get a block of data from the stream.  Overrides default behavior
+    /// to ignore eof characters that may reside in the stream.
+    std::streamsize xsgetn(char_type *c, std::streamsize len) override {
+        std::streamsize bytesCopied = 0;
 
-  /// Special seek override to navigate InputBuffer chunks.
-  virtual pos_type seekoff(off_type off, std::ios::seekdir dir,
-                           std::ios_base::openmode) {
+        while (bytesCopied < len) {
 
-    off_type curpos = basePos_ + (gptr() - eback());
-    off_type newpos = off;
+            size_t inBuffer = egptr() - gptr();
 
-    if (dir == std::ios::cur) {
-      newpos += curpos;
-    } else if (dir == std::ios::end) {
-      newpos += buffer_.size();
+            if (inBuffer) {
+                auto remaining = static_cast<size_t>(len - bytesCopied);
+                size_t toCopy = std::min(inBuffer, remaining);
+                memcpy(c, gptr(), toCopy);
+                c += toCopy;
+                bytesCopied += toCopy;
+                gbump(toCopy);
+            }
+
+            if (bytesCopied < len) {
+                underflow();
+                if (iter_ == buffer_.end()) {
+                    break;
+                }
+            }
+        }
+
+        return bytesCopied;
     }
-    // short circuit for tell()
-    if (newpos == curpos) {
-      return curpos;
-    }
 
-    off_type endpos = basePos_ + (egptr() - eback());
+    /// Special seek override to navigate InputBuffer chunks.
+    pos_type seekoff(off_type off, std::ios::seekdir dir, std::ios_base::openmode) override {
 
-    // if the position is after our current buffer make
-    // sure it's not past the end of the buffer
-    if ((newpos > endpos) && (newpos > static_cast<off_type>(buffer_.size()))) {
-      return pos_type(-1);
-    }
+        off_type curpos = basePos_ + (gptr() - eback());
+        off_type newpos = off;
+
+        if (dir == std::ios::cur) {
+            newpos += curpos;
+        } else if (dir == std::ios::end) {
+            newpos += buffer_.size();
+        }
+        // short circuit for tell()
+        if (newpos == curpos) {
+            return curpos;
+        }
+
+        off_type endpos = basePos_ + (egptr() - eback());
+
+        // if the position is after our current buffer make
+        // sure it's not past the end of the buffer
+        if ((newpos > endpos) && (newpos > static_cast<off_type>(buffer_.size()))) {
+            return {-1};
+        }
         // if the new position is before our current iterator
         // reset the iterator to the beginning
         else if (newpos < basePos_) {
-      iter_ = buffer_.begin();
-      basePos_ = 0;
-      setBuffer();
-      endpos = (egptr() - eback());
+            iter_ = buffer_.begin();
+            basePos_ = 0;
+            setBuffer();
+            endpos = (egptr() - eback());
+        }
+
+        // now if the new position is after the end of the buffer
+        // increase the buffer until it is not
+        while (newpos > endpos) {
+            istreambuf::underflow();
+            endpos = basePos_ + (egptr() - eback());
+        }
+
+        setg(eback(), eback() + (newpos - basePos_), egptr());
+        return newpos;
     }
 
-    // now if the new position is after the end of the buffer
-    // increase the buffer until it is not
-    while (newpos > endpos) {
-      istreambuf::underflow();
-      endpos = basePos_ + (egptr() - eback());
+    /// Calls seekoff for implemention.
+    pos_type seekpos(pos_type pos, std::ios_base::openmode) override {
+        return istreambuf::seekoff(pos, std::ios::beg, std::ios_base::openmode(0));
     }
 
-    setg(eback(), eback() + (newpos - basePos_), egptr());
-    return newpos;
-  }
+    /// Shows the number of bytes buffered in the current chunk, or next chunk if
+    /// current is exhausted.
+    std::streamsize showmanyc() override {
 
-  /// Calls seekoff for implemention.
-  virtual pos_type seekpos(pos_type pos, std::ios_base::openmode) {
-    return istreambuf::seekoff(pos, std::ios::beg, std::ios_base::openmode(0));
-  }
+        // this function only gets called when the current buffer has been
+        // completely read, verify this is the case, and if so, underflow to
+        // fetch the next buffer
 
-  /// Shows the number of bytes buffered in the current chunk, or next chunk if
-  /// current is exhausted.
-  virtual std::streamsize showmanyc() {
-
-    // this function only gets called when the current buffer has been
-    // completely read, verify this is the case, and if so, underflow to
-    // fetch the next buffer
-
-    if (egptr() - gptr() == 0) {
-      istreambuf::underflow();
+        if (egptr() - gptr() == 0) {
+            istreambuf::underflow();
+        }
+        return egptr() - gptr();
     }
-    return egptr() - gptr();
-  }
 
- private:
-  /// Setup the streambuf buffer pointers after updating
-  /// the value of the iterator.  Returns the first character
-  /// in the new buffer, or eof if there is no buffer.
-  int_type setBuffer() {
-    int_type ret = traits_type::eof();
+private:
+    /// Setup the streambuf buffer pointers after updating
+    /// the value of the iterator.  Returns the first character
+    /// in the new buffer, or eof if there is no buffer.
+    int_type setBuffer() {
+        int_type ret = traits_type::eof();
 
-    if (iter_ != buffer_.end()) {
-      char *loc = const_cast<char *>(iter_->data());
-      setg(loc, loc, loc + iter_->size());
-      ret = std::char_traits<char>::to_int_type(*gptr());
-    } else {
-      setg(0, 0, 0);
+        if (iter_ != buffer_.end()) {
+            char *loc = const_cast<char *>(iter_->data());
+            setg(loc, loc, loc + iter_->size());
+            ret = std::char_traits<char>::to_int_type(*gptr());
+        } else {
+            setg(nullptr, nullptr, nullptr);
+        }
+        return ret;
     }
-    return ret;
-  }
 
-  const InputBuffer buffer_;
-  off_type basePos_;
-  InputBuffer::const_iterator iter_;
+    const InputBuffer buffer_;
+    off_type basePos_;
+    InputBuffer::const_iterator iter_;
 };
 
-}  // namespace
+} // namespace internal_avro
 
 #endif

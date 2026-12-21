@@ -2,7 +2,7 @@
  *  \file IMP/atom/BondEndpointsRefiner.h
  *  \brief Return the endpoints of a bond.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPATOM_BOND_ENDPOINTS_REFINER_H
@@ -19,7 +19,7 @@ IMPATOM_BEGIN_NAMESPACE
  */
 class IMPATOMEXPORT BondEndpointsRefiner : public Refiner {
  public:
-  //! no arguments
+  //! no arguments.
   BondEndpointsRefiner();
 
   virtual bool get_can_refine(Particle *) const override;

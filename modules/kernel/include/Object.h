@@ -2,7 +2,7 @@
  *  \file IMP/Object.h
  *  \brief A shared base class to help in debugging and things.
  *
- *  Copyright 2007-2025 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -110,7 +110,9 @@ using Pointer::release() to safely return the new object without freeing it.
 */
 class IMPKERNELEXPORT Object : public NonCopyable {
   std::string name_;
+#if IMP_KERNEL_HAS_LOG4CXX
   boost::scoped_array<char> quoted_name_;
+#endif
 
   static unsigned int live_objects_;
   mutable int count_;
@@ -170,7 +172,7 @@ class IMPKERNELEXPORT Object : public NonCopyable {
   static std::map<std::string, LoadFunc> &get_input_serializers();
 
  protected:
-  //! Construct an object with the given name
+  //! Construct an object with the given name.
   /** An instance of "%1%" in the string will be replaced by a unique
       index.
    */
@@ -181,7 +183,7 @@ class IMPKERNELEXPORT Object : public NonCopyable {
   // needed for Python to make sure all wrapper objects are equivalent
   IMP_HASHABLE_INLINE(Object, return boost::hash_value(this););
 
-  //! Set the logging level used in this object
+  //! Set the logging level used in this object.
   /** Each object can be assigned a different log level in order to,
       for example, suppress messages for verbose and uninteresting
       objects. If set to DEFAULT, the global level as returned by
@@ -202,7 +204,7 @@ class IMPKERNELEXPORT Object : public NonCopyable {
   LogLevel get_log_level() const;
   CheckLevel get_check_level() const;
 
-  //! Get information about the module and version of the object
+  //! Get information about the module and version of the object.
   virtual VersionInfo get_version_info() const {
     return VersionInfo("none", "none");
   }
@@ -214,6 +216,7 @@ class IMPKERNELEXPORT Object : public NonCopyable {
        the address of the object instead since objects cannot be copied.
        @{
    */
+  //! Get the (not necessarily unique) name of this object.
   const std::string& get_name() const { return name_; }
   void set_name(std::string name);
   virtual std::string get_type_name() const { return "unknown object type"; }
@@ -229,7 +232,7 @@ class IMPKERNELEXPORT Object : public NonCopyable {
   IMP_SHOWABLE(Object);
 
 #ifndef IMP_DOXYGEN
-  //! Return a string version of the object, can be used in the debugger
+  //! Return a string version of the object, can be used in the debugger.
   std::string get_string() const {
     std::ostringstream oss;
     show(oss);
@@ -240,22 +243,24 @@ class IMPKERNELEXPORT Object : public NonCopyable {
   void ref() const { ++count_; }
   void unref() const;
   void release() const;
+#if IMP_KERNEL_HAS_LOG4CXX
   const char* get_quoted_name_c_string() const { return quoted_name_.get(); }
+#endif
 
   /** \see IMP_OBJECT_SERIALIZE_DECL */
   static bool register_serialize(const std::type_info &t, std::string name,
                                  SaveFunc save_func, LoadFunc load_func);
 
-  //! Save the most-derived Object subclass to the given binary archive
+  //! Save the most-derived Object subclass to the given binary archive.
   void poly_serialize(cereal::BinaryOutputArchive &ar);
 
-  //! Create most-derived Object subclass from the given binary archive
+  //! Create most-derived Object subclass from the given binary archive.
   static Object *poly_unserialize(cereal::BinaryInputArchive &ar);
 #endif
 
   void _on_destruction();
 
-  //! Return whether the object already been freed
+  //! Return whether the object already been freed.
   bool get_is_valid() const;
 
   unsigned int get_ref_count() const { return count_; }

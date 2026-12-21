@@ -20,8 +20,10 @@ class TransformFunct:
         self.q = q_base
 
     def __call__(self, v):
-        self.q[self.qi] = v
-        uv = self.q.get_unit_vector()
+        # Perturb a copy, so that the base quaternion is unchanged
+        q = IMP.algebra.Vector4D(self.q)
+        q[self.qi] = v
+        uv = q.get_unit_vector()
         r = IMP.algebra.Rotation3D(uv[0], uv[1], uv[2], uv[3])
         rx = r.get_rotated(self.x)
         return rx[self.xi]
@@ -41,8 +43,10 @@ class TransformFunct2:
         self.q = q_base
 
     def __call__(self, v):
-        self.q[self.qi] = v
-        uv = self.q.get_unit_vector()
+        # Perturb a copy, so that the base quaternion is unchanged
+        q = IMP.algebra.Vector4D(self.q)
+        q[self.qi] = v
+        uv = q.get_unit_vector()
         q = IMP.algebra.Rotation3D(uv[0], uv[1], uv[2], uv[3])
         qp = (q * self.p).get_quaternion()
         return qp[self.pi]
@@ -63,8 +67,10 @@ class TransformFunct3:
         self.q = q_base
 
     def __call__(self, v):
-        self.p[self.qi] = v
-        uv = self.p.get_unit_vector()
+        # Perturb a copy, so that the base quaternion is unchanged
+        p = IMP.algebra.Vector4D(self.p)
+        p[self.qi] = v
+        uv = p.get_unit_vector()
         p = IMP.algebra.Rotation3D(uv[0], uv[1], uv[2], uv[3])
         qp = (self.q * p).get_quaternion()
         return qp[self.pi]
@@ -76,6 +82,20 @@ class TransformFunct3:
             self.q, p, True)[self.pi][self.qi]
 
 
+def _get_random_rotation_pair():
+    """Get a pair of random rotations q, p suitable for checking derivatives
+       of the composed rotation q*p.
+       Rotation3D canonicalizes its quaternion (so that the first component
+       is non-negative); if the first component of the composed quaternion
+       is close to zero, finite differences cross this discontinuity
+       and so the numerical derivative is meaningless. Avoid this case."""
+    while True:
+        q = IMP.algebra.get_random_rotation_3d()
+        p = IMP.algebra.get_random_rotation_3d()
+        if abs((q * p).get_quaternion()[0]) > 0.1:
+            return q, p
+
+
 class Tests(IMP.test.TestCase):
 
     """Test rotations"""
@@ -85,6 +105,17 @@ class Tests(IMP.test.TestCase):
         center = IMP.algebra.get_identity_rotation_3d()
         r = IMP.algebra.get_random_rotation_3d(center, 0.1)
         self.assertLess(IMP.algebra.get_distance(center, r), 0.1)
+
+    def test_get_random_radius(self):
+        """Check get_random_rotation_3d() samples the whole radius"""
+        center = IMP.algebra.get_random_rotation_3d()
+        ds = [IMP.algebra.get_distance(
+                  center, IMP.algebra.get_random_rotation_3d(center, 0.5))
+              for _ in range(50)]
+        self.assertLess(max(ds), 0.5)
+        # About 60% of samples should be further than 0.25 away; if
+        # the radius were wrongly squared, none would be
+        self.assertGreater(max(ds), 0.25)
 
     def test_axis_rotation(self):
         """Check random rotations about axis"""
@@ -150,7 +181,6 @@ class Tests(IMP.test.TestCase):
         self.assertAlmostEqual(vti[1], v[1], delta=.1)
         self.assertAlmostEqual(vti[2], v[2], delta=.1)
 
-    @IMP.test.unstable
     def test_deriv(self):
         """Check the quaternion derivatives"""
         r = IMP.algebra.get_random_rotation_3d()
@@ -169,8 +199,7 @@ class Tests(IMP.test.TestCase):
 
     def test_deriv_quaternion_product_first(self):
         """Check the derivative of composed quaternion wrt first quaternion."""
-        q = IMP.algebra.get_random_rotation_3d()
-        p = IMP.algebra.get_random_rotation_3d()
+        q, p = _get_random_rotation_pair()
         for qi in range(0, 4):
             for pi in range(0, 4):
                 print("qi=" + str(qi) + " and pi= " + str(pi))
@@ -184,8 +213,7 @@ class Tests(IMP.test.TestCase):
 
     def test_deriv_quaternion_product_second(self):
         """Check the derivative of composed quaternion wrt second quaternion."""
-        q = IMP.algebra.get_random_rotation_3d()
-        p = IMP.algebra.get_random_rotation_3d()
+        q, p = _get_random_rotation_pair()
         for qi in range(0, 4):
             for pi in range(0, 4):
                 print("qi=" + str(qi) + " and pi= " + str(pi))
@@ -276,7 +304,7 @@ class Tests(IMP.test.TestCase):
     def test_jax_get_rotation_about_normalized_axis(self):
         """Check JAX get_rotation_about_normalized_axis()"""
         import jax.numpy as jnp
-        from IMP.algebra._jax_util import get_rotation_about_normalized_axis
+        from IMP.algebra.jax import get_rotation_about_normalized_axis
         r0 = IMP.algebra.get_random_rotation_3d()
         aa = IMP.algebra.get_axis_and_angle(r0)
         axis = aa[0]

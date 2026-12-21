@@ -1,8 +1,8 @@
 /**
  *  \file IMP/saxs/RadiusOfGyrationRestraint.h
- *  \brief Calculate score based on fit to SAXS profile.
+ *  \brief Calculate score based on radius of gyration, taken from SAXS profile.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -19,18 +19,15 @@
 
 IMPSAXS_BEGIN_NAMESPACE
 
-//! Calculate score based on radius of gyration, taken from saxs profile
-/** \ingroup exp_restraint
-
- */
+//! Calculate score based on radius of gyration, taken from saxs profile.
 class IMPSAXSEXPORT RadiusOfGyrationRestraint : public Restraint {
  public:
-  //! Constructor
+  //! Constructor.
   /**
      \param[in] particles The particles participating in the fitting score
      \param[in] exp_profile  The experimental profile used in the fitting score
      \param[in] end_q_rg The range of profile used for approximation:
-      i.e. q*rg < end_q_rg. Use 1.3 for globular proteins, 0.8 for elongated
+      i.e. q*rg < end_q_rg. Use 1.3 for globular proteins, 0.8 for elongated.
   */
   RadiusOfGyrationRestraint(const Particles& particles,
                             const Profile* exp_profile,

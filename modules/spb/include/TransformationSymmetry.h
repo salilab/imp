@@ -1,8 +1,8 @@
 /**
  *  \file IMP/spb/TransformationSymmetry.h
- *  \brief Implement various types of symmetry
+ *  \brief Set coordinates of a particle to transformed reference coordinates.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -19,7 +19,7 @@
 
 IMPSPB_BEGIN_NAMESPACE
 
-//! Set the coordinates of a particle to be a transformed version of a reference
+//! Set the coordinates of a particle to be a transformed version of a reference.
 /** The passed particles must be Reference particles and XYZ particles and
     can be RigidBody particles iff the reference particle is a rigid body.
     \see TransformationAndReflectionSymmetry
@@ -34,7 +34,7 @@ class IMPSPBEXPORT TransformationSymmetry : public SingletonModifier {
   algebra::Transformation3D get_transformation() const;
 
  public:
-  //! Create with both reflection and translation
+  //! Create with both reflection and translation.
   TransformationSymmetry(algebra::Transformation3D t, Particle *px,
                          Particle *py, Particle *pz);
 

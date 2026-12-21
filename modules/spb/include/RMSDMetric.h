@@ -1,8 +1,8 @@
 /**
  *  \file IMP/spb/RMSDMetric.h
- *  \brief Distance RMSD Metric
+ *  \brief RMSD metric.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPSPB_RMSD_METRIC_H

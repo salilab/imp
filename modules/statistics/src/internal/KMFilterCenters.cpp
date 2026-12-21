@@ -1,8 +1,8 @@
 /**
  * \file KMFilterCenters.cpp
- * \brief Provides efficient algorithm for compuing distortions
+ * \brief Provides efficient algorithm for compuing distortions.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

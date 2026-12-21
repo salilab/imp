@@ -2,7 +2,7 @@
  *  \file IMP/display/primitive_geometries.h
  *  \brief Implement geometry for the basic shapes from IMP.algebra.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPDISPLAY_PRIMITIVE_GEOMETRIES_H
@@ -65,7 +65,7 @@ IMP_DISPLAY_GEOMETRY_DECOMPOSABLE_DECL(ReferenceFrameGeometry,
                                        ReferenceFrameGeometries,
                                        algebra::ReferenceFrame3D);
 
-//! A text label for a ball in space
+//! A text label for a ball in space.
 /** You can use the offset if the thing being labeled has a radius.
  */
 class IMPDISPLAYEXPORT LabelGeometry : public Geometry {
@@ -81,7 +81,7 @@ class IMPDISPLAYEXPORT LabelGeometry : public Geometry {
   IMP_OBJECT_METHODS(LabelGeometry);
 };
 
-//! Display a surface mesh
+//! Display a surface mesh.
 /** Faces are delimited by -1s in the list of indices.
 */
 class IMPDISPLAYEXPORT SurfaceMeshGeometry : public Geometry {
@@ -101,7 +101,7 @@ class IMPDISPLAYEXPORT SurfaceMeshGeometry : public Geometry {
 };
 
 #ifdef IMP_DISPLAY_USE_IMP_CGAL
-//! Display a plane as truncated to a bounding box
+//! Display a plane as truncated to a bounding box.
 /** This requires CGAL.
  */
 class IMPDISPLAYEXPORT PlaneGeometry : public Geometry {
@@ -114,7 +114,7 @@ class IMPDISPLAYEXPORT PlaneGeometry : public Geometry {
   IMP_OBJECT_METHODS(PlaneGeometry);
 };
 
-//! Display an isosurface of a density map
+//! Display an isosurface of a density map.
 /** This requires CGAL.
  */
 class IsosurfaceGeometry : public SurfaceMeshGeometry {
@@ -134,7 +134,7 @@ class IsosurfaceGeometry : public SurfaceMeshGeometry {
 #endif
 };
 
-//! Display an isosurface of a density map
+//! Display an isosurface of a density map.
 /** This requires CGAL.
  */
 class IMPDISPLAYEXPORT SkinSurfaceGeometry : public SurfaceMeshGeometry {

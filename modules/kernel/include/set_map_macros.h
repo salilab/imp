@@ -2,7 +2,7 @@
  *  \file IMP/set_map_macros.h
  *  \brief Macros to choose the best set or map for different purposes.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -10,29 +10,29 @@
 #define IMPKERNEL_SET_MAP_MACROS_H
 
 #ifdef IMP_DOXYGEN
-//! Macro to support platform independent declaration of a small ordered set
+//! Macro to support platform independent declaration of a small ordered set.
 /** Declare a small, ordered set like IMP_KERNEL_SMALL_ORDERED_SET<item>. */
 #define IMP_KERNEL_SMALL_ORDERED_SET boost::container::flat_set
-//! Macro to support platform independent declaration of a small ordered map
+//! Macro to support platform independent declaration of a small ordered map.
 /** Declare a small, ordered set like IMP_KERNEL_SMALL_ORDERED_MAP<key, value>. */
 #define IMP_KERNEL_SMALL_ORDERED_MAP boost::container::flat_map
-//! Macro to support platform independent declaration of a small unordered set
+//! Macro to support platform independent declaration of a small unordered set.
 /** Declare a small, ordered set like IMP_KERNEL_SMALL_UNORDERED_SET<item>. */
 #define IMP_KERNEL_SMALL_UNORDERED_SET boost::container::flat_set
-//! Macro to support platform independent declaration of a small unordered map
+//! Macro to support platform independent declaration of a small unordered map.
 /** Declare a small, ordered set like IMP_KERNEL_SMALL_UNORDERED_MAP<key, value>.
  */
 #define IMP_KERNEL_SMALL_UNORDERED_MAP boost::container::flat_map
-//! Macro to support platform independent declaration of a large ordered set
+//! Macro to support platform independent declaration of a large ordered set.
 /** Declare a small, ordered set like IMP_KERNEL_LARGE_ORDERED_SET<item>. */
 #define IMP_KERNEL_LARGE_ORDERED_SET std::set
-//! Macro to support platform independent declaration of a large ordered map
+//! Macro to support platform independent declaration of a large ordered map.
 /** Declare a small, ordered set like IMP_KERNEL_LARGE_ORDERED_MAP<key, value>. */
 #define IMP_KERNEL_LARGE_ORDERED_MAP std::map
-//! Macro to support platform independent declaration of a large unordered set
+//! Macro to support platform independent declaration of a large unordered set.
 /** Declare a small, ordered set like IMP_KERNEL_LARGE_UNORDERED_SET<item>. */
 #define IMP_KERNEL_LARGE_UNORDERED_SET boost::unordered_set
-//! Macro to support platform independent declaration of a large unordered map
+//! Macro to support platform independent declaration of a large unordered map.
 /** Declare a small, ordered set like IMP_KERNEL_LARGE_UNORDERED_MAP<key, value>.
  */
 #define IMP_KERNEL_LARGE_UNORDERED_MAP boost::unordered_map

@@ -123,7 +123,7 @@ class Tests(IMP.test.TestCase):
         return m, r, f
 
     def test_0(self):
-        """Test writing restraints rmf"""
+        """Test writing restraints RMF"""
         RMF.set_log_level("Off")
         for suffix in IMP.rmf.suffixes:
             name = self.get_tmp_file_name("restr" + suffix)
@@ -134,7 +134,7 @@ class Tests(IMP.test.TestCase):
 
     def test_1(self):
         for suffix in IMP.rmf.suffixes:
-            """Test writing restraints to rmf with no particles"""
+            """Test writing restraints to RMF with no particles"""
             nm = self.get_tmp_file_name("restrnp" + suffix)
             print(nm)
             f = RMF.create_rmf_file(nm)
@@ -380,6 +380,7 @@ class Tests(IMP.test.TestCase):
             IMP.rmf.load_frame(rmf, RMF.FrameID(1))
             self.assertAlmostEqual(IMP.isd.Scale(m, ind3).get_scale(), 0.5,
                                    delta=1e-6)
+
 
 if __name__ == '__main__':
     IMP.test.main()

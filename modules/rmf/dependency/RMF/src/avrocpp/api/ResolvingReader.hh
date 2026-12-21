@@ -7,7 +7,7 @@
  * "License"); you may not use this file except in compliance
  * with the License.  You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -19,31 +19,31 @@
 #ifndef avro_ResolvingReader_hh__
 #define avro_ResolvingReader_hh__
 
-#include <stdint.h>
 #include <boost/noncopyable.hpp>
+#include <stdint.h>
 
 #include "Config.hh"
-#include "ResolverSchema.hh"
 #include "Reader.hh"
+#include "ResolverSchema.hh"
 
 namespace internal_avro {
 
 class AVRO_DECL ResolvingReader : private boost::noncopyable {
 
- public:
-  ResolvingReader(const ResolverSchema &schema, const InputBuffer &in)
-      : reader_(in), schema_(schema) {}
+public:
+    ResolvingReader(const ResolverSchema &schema, const InputBuffer &in) : reader_(in),
+                                                                           schema_(schema) {}
 
-  template <typename T>
-  void parse(T &object) {
-    schema_.parse(reader_, reinterpret_cast<uint8_t *>(&object));
-  }
+    template<typename T>
+    void parse(T &object) {
+        schema_.parse(reader_, reinterpret_cast<uint8_t *>(&object));
+    }
 
- private:
-  Reader reader_;
-  ResolverSchema schema_;
+private:
+    Reader reader_;
+    ResolverSchema schema_;
 };
 
-}  // namespace internal_avro
+} // namespace internal_avro
 
 #endif

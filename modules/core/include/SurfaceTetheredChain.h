@@ -1,8 +1,8 @@
 /**
  *  \file IMP/core/SurfaceTetheredChain.h
- *  \brief Score on surface-to-end distance of chain tethered to impenetrable surface
+ *  \brief Score on surface-to-end distance of chain tethered to impenetrable surface.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_SURFACE_TETHERED_CHAIN_H
@@ -14,7 +14,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Score on surface-to-end distance of chain tethered to impenetrable surface
+//! Score on surface-to-end distance of chain tethered to impenetrable surface.
 /** When a flexible linker is represented by the freely jointed chain model with
     one end tethered to an impenetrable surface, the distance \f$ z \f$ of the
     free end from the surface follows the distribution

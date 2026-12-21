@@ -1,7 +1,7 @@
 /**
  *  \file IMP/em2d/Image.h
- *  \brief IMP images for Electron Microscopy using openCV matrices
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  \brief IMP images for Electron Microscopy
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 
 #ifndef IMPEM2D_IMAGE_H
@@ -10,7 +10,7 @@
 #include <IMP/em2d/em2d_config.h>
 #include "IMP/em2d/PolarResamplingParameters.h"
 #include "IMP/em2d/ImageReaderWriter.h"
-#include "IMP/em2d/opencv_interface.h"
+#include "IMP/em2d/Matrix.h"
 #include "IMP/em2d/image_processing.h"
 #include "IMP/em2d/FFToperations.h"
 #include "IMP/em/ImageHeader.h"
@@ -23,7 +23,7 @@
 
 IMPEM2D_BEGIN_NAMESPACE
 
-//! 2D Electron Microscopy images in IMP
+//! 2D Electron Microscopy images in IMP.
 class IMPEM2DEXPORT Image : public IMP::Object {
  public:
   Image();
@@ -48,13 +48,13 @@ class IMPEM2DEXPORT Image : public IMP::Object {
    * Access to the matrix of data
    * @return A reference to the matrix of data
    */
-  cv::Mat &get_data() { return data_; }
+  DoubleMatrix &get_data() { return data_; }
 
   /**
    * Sets the entire data of the matrix
-   * @param mat CV matrix containing the data for an image
+   * @param mat matrix containing the data for an image
    */
-  void set_data(const cv::Mat &mat);
+  void set_data(const DoubleMatrix &mat);
 
   /**
    * Sets the image to zero
@@ -66,10 +66,7 @@ class IMPEM2DEXPORT Image : public IMP::Object {
    * @param val Value to use
    * xxx
    */
-  void set_value(double val) {
-    cv::Scalar s(val, 0, 0, 0);
-    data_ = s;
-  }
+  void set_value(double val) { data_.setConstant(val); }
 
   /**
    * Sets the value for a pixel
@@ -77,7 +74,7 @@ class IMPEM2DEXPORT Image : public IMP::Object {
    * @param j column
    * @param val value
    */
-  void set_value(int i, int j, double val) { data_.at<double>(i, j) = val; }
+  void set_value(int i, int j, double val) { data_(i, j) = val; }
 
   /**
    * Recover the value of a pixel
@@ -85,7 +82,7 @@ class IMPEM2DEXPORT Image : public IMP::Object {
    * @param j column
    * @return the value
    */
-  double operator()(int i, int j) const { return data_.at<double>(i, j); }
+  double operator()(int i, int j) const { return data_(i, j); }
 
   /**
    * Access to the image header
@@ -150,7 +147,7 @@ class IMPEM2DEXPORT Image : public IMP::Object {
     header_.show(out);
   }
 
-  //! Define the basic things needed by any Object
+  //! Define the basic things needed by any Object.
   //  IMP_OBJECT_METHODS(Image)
   IMP_OBJECT_METHODS(Image);
 
@@ -177,17 +174,16 @@ class IMPEM2DEXPORT Image : public IMP::Object {
   void set_size_data(int rows, int cols);
   void set_defaults();
 
-  //! Name of the image. Frequently it will be the name of the file
+  //! Name of the image. Frequently it will be the name of the file.
   String name_;
-  //! Matrix with the data for the image
-  //  cv::Mat data_;
-  cv::Mat data_;
-  //! Header for the image with all the pertinent information
+  //! Matrix with the data for the image.
+  DoubleMatrix data_;
+  //! Header for the image with all the pertinent information.
   em::ImageHeader header_;
 
 };  // Image
 
-//! A vector of reference counted pointers to EM images of type double
+//! A vector of reference counted pointers to EM images of type double.
 IMP_OBJECTS(Image, Images);
 
 //! Reads images from files (For compatibility with SPIDER format,
@@ -209,12 +205,12 @@ IMPEM2DEXPORT Images
 IMPEM2DEXPORT void save_images(Images images, const Strings &names,
                                const ImageReaderWriter *rw);
 
-//! Cross correlation between two images
+//! Cross correlation between two images.
 /**
  * Get the cross correlation coefficient between 2 images
  * @param im1 First image
  * @param im2 Second image
- * @return The value of the coefficient. Ranges from 0 to 1
+ * @return The value of the coefficient. Ranges from 0 to 1.
  */
 IMPEM2DEXPORT double get_cross_correlation_coefficient(Image *im1, Image *im2);
 
@@ -261,7 +257,7 @@ inline Floats get_histogram(Image *img, int bins) {
  * @param input Input image
  * @param filtered The image containing the result
  * @param kernelsize The size of the kernel to use. The matrix used as kernel
- * will have the same number of rows and columns
+ * will have the same number of rows and columns.
  *
  */ inline void apply_variance_filter(Image *input, Image *filtered,
                                       int kernelsize) {
@@ -327,7 +323,7 @@ IMPEM2DEXPORT void do_resample_polar(
     Image *im1, Image *im2, const PolarResamplingParameters &polar_params);
 
 /** Crops an image.
- * @param[in] img Image to crop. It is modified in place
+ * @param[in] img Image to crop. It is modified in place.
  * @param[in] center The pixel used as the center for cropping
  * @param[in] size The size of the new image
  */
@@ -336,7 +332,7 @@ IMPEM2DEXPORT void crop(Image *img, const IntPair &center, int size);
 /**
  * Fills the values that are outside a circle centered at the center of the
  * image with the mean of the values inside the circle the matrix center
- * @param[in] img Image. It is modified in situ
+ * @param[in] img Image. It is modified in situ.
  * @param[in] radius of the circle
 */
 IMPEM2DEXPORT void apply_mean_outside_mask(Image *img, double radius);

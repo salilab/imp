@@ -30,8 +30,6 @@ include_directories(SYSTEM ${PYTHON_INCLUDE_DIRS})
 set(swig_path %(swigpath)s)
 list(APPEND swig_path ${IMP_SWIG_PATH})
 
-file(STRINGS "${CMAKE_BINARY_DIR}/src/%(name)s_swig.deps" swigdeps)
-
 set(wrap_py "${CMAKE_BINARY_DIR}/lib/%(subdir)s/__init__.py")
 set(wrap_py_orig "${CMAKE_BINARY_DIR}/src/%(name)s_swig/%(pymod)s.py")
 set(source "${CMAKE_BINARY_DIR}/src/%(name)s_swig/wrap.cpp"
@@ -44,13 +42,80 @@ endforeach(path)
 foreach(path ${swig_path})
   list(APPEND PATH_ARGS "--swigpath=${path}")
 endforeach(path)
+
+# DEPFILE is supported by Ninja and Makefile generators in CMake 3.20,
+# and by all generators in 3.21.
+if(CMAKE_GENERATOR MATCHES "Ninja|Makefiles"
+   OR NOT CMAKE_VERSION VERSION_LESS 3.21)
+  set(use_depfile TRUE)
+else()
+  set(use_depfile FALSE)
+endif()
+
+# Generate the top-level SWIG interface file for this module. It depends
+# only on the build_info files of this module and those it depends on,
+# which setup_swig_wrappers.py lists in a depfile.
+set(swig_interface "${CMAKE_BINARY_DIR}/swig/IMP_%(name)s.i")
+if(use_depfile)
+  set(swigi_depfile "${CMAKE_BINARY_DIR}/src/%(name)s_swig/IMP_%(name)s.i.d")
+  set(swigi_depfile_arg "--depfile=${swigi_depfile}")
+  set(swigi_depfile_option DEPFILE "${swigi_depfile}")
+else()
+  set(swigi_depfile_arg )
+  set(swigi_depfile_option )
+endif()
+add_custom_command(OUTPUT ${swig_interface}
+   COMMAND ${CMAKE_COMMAND} -E make_directory
+           "${CMAKE_BINARY_DIR}/src/%(name)s_swig"
+   COMMAND ${PYTHON_EXECUTABLE}
+           "%(tools_dir)sbuild/setup_swig_wrappers.py"
+           %(build_dir)s--module=%(name)s
+           "--datapath=${IMP_DATAPATH}"
+           "--source=${CMAKE_SOURCE_DIR}"
+           "--py_limited_api=${IMP_PY_LIMITED_API}"
+           ${swigi_depfile_arg}
+   DEPENDS "%(tools_dir)sbuild/setup_swig_wrappers.py"
+           "${CMAKE_BINARY_DIR}/build_info/IMP.%(name)s"
+   ${swigi_depfile_option}
+   WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+   COMMENT "Generating SWIG interface for %(name)s")
+add_custom_target(IMP.%(name)s-swig-interface DEPENDS ${swig_interface})
+set_property(TARGET "IMP.%(name)s-swig-interface" PROPERTY FOLDER "IMP.%(name)s")
+# The interface may not exist yet when CMake is run, so it won't be found
+# by any glob of the swig directory; install it explicitly
+install(FILES ${swig_interface} DESTINATION ${CMAKE_INSTALL_SWIGDIR})
+
+# Have SWIG write out the headers and interface files the wrapper depends on
+# as it runs, so that the build tool can track them. This includes the
+# top-level interface file, so we don't list it in DEPENDS (the python
+# target depends on the interface target, which ensures that it is built
+# first). If we did list it, CMake would associate the command that
+# generates the interface with the python target as well as the interface
+# target, and so the interface would no longer be the unique output of a
+# single target (newer CMake warns about this, since the interface is
+# installed and so install rules need to know which target builds it).
+if(use_depfile)
+  set(swig_depfile "${CMAKE_BINARY_DIR}/src/%(name)s_swig/wrap.d")
+  set(swig_depfile_arg "--depfile=${swig_depfile}")
+  set(swig_depfile_option DEPFILE "${swig_depfile}")
+  set(swig_interface_depends )
+else()
+  set(swig_depfile_arg )
+  set(swig_depfile_option )
+  set(swig_interface_depends ${swig_interface})
+endif()
+
 add_custom_command(OUTPUT ${source} ${wrap_py} ${wrap_py_orig}
    COMMAND  ${PYTHON_EXECUTABLE}
             "%(tools_dir)sbuild/make_swig_wrapper.py"%(extra_include)s%(extra_swig)s
             "--swig=${SWIG_EXECUTABLE}"
             "--module=%(name)s"
             ${PATH_ARGS}
-   DEPENDS ${swigdeps} ${IMP_%(name)s_PYTHON_EXTRA_DEPENDENCIES}
+            ${swig_depfile_arg}
+   DEPENDS ${swig_interface_depends}
+           "%(tools_dir)sbuild/make_swig_wrapper.py"
+           ${IMP_%(name)s_PYTHON_EXTRA_DEPENDENCIES}
+   ${swig_depfile_option}
    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
    COMMENT "Running SWIG on %(name)s")
 
@@ -62,6 +127,16 @@ endif(APPLE)
 
 set_target_properties(IMP.%(name)s-python PROPERTIES PREFIX ""
                       OUTPUT_NAME _IMP_%(name)s)
+
+# SWIG needs the interface files for this module and every module it
+# depends on (these are generated in other directories, so we need
+# target-level dependencies here)
+add_dependencies(IMP.%(name)s-python IMP.%(name)s-swig-interface)
+foreach(dep %(dep_modules)s)
+  if(TARGET IMP.${dep}-swig-interface)
+    add_dependencies(IMP.%(name)s-python IMP.${dep}-swig-interface)
+  endif()
+endforeach()
 set_property(TARGET "IMP.%(name)s-python" PROPERTY FOLDER "IMP.%(name)s")
 
 
@@ -69,8 +144,14 @@ if(WIN32 AND NOT CYGWIN)
   set_target_properties(IMP.%(name)s-python PROPERTIES SUFFIX ".pyd")
 endif()
 
-if(IMP_USE_PYTHON_SOABI AND NOT WIN32 AND DEFINED PYTHON_SOABI AND NOT PYTHON_SOABI STREQUAL "")
-  set_target_properties(IMP.%(name)s-python PROPERTIES SUFFIX ".${PYTHON_SOABI}.so")
+if(IMP_PY_LIMITED_API)
+  if(NOT WIN32 OR CYGWIN)
+    set_target_properties(IMP.%(name)s-python PROPERTIES SUFFIX ".abi3.so")
+  endif()
+else()
+  if(IMP_USE_PYTHON_SOABI AND NOT WIN32 AND DEFINED PYTHON_SOABI AND NOT PYTHON_SOABI STREQUAL "")
+    set_target_properties(IMP.%(name)s-python PROPERTIES SUFFIX ".${PYTHON_SOABI}.so")
+  endif()
 endif()
 
 target_link_libraries(IMP.%(name)s-python

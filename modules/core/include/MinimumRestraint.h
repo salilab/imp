@@ -2,7 +2,7 @@
  *  \file IMP/core/MinimumRestraint.h
  *  \brief Score based on the k minimum restraints.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -17,7 +17,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Score based on the minimum scoring members of a set of restraints
+//! Score based on the minimum scoring members of a set of restraints.
 /**
  */
 class IMPCOREEXPORT MinimumRestraint : public Restraint {

@@ -1,6 +1,6 @@
 /**
  *  \file RMF/BufferConstHandle.h
- *  \brief Declare RMF::BufferConstHandle.
+ *  \brief Manage a shared buffer for loading an RMF.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *
@@ -19,7 +19,7 @@
 RMF_ENABLE_WARNINGS
 
 namespace RMF {
-//! Manage a shared buffer for loading a RMF.
+//! Manage a shared buffer for loading an RMF.
 
 /** Buffers are pickleable in python and can be created from a wide range
     of sources.
@@ -51,7 +51,7 @@ class BufferConstHandle {
       : data_(r) {}
   const std::vector<char> &get_buffer() const { return *data_; }
 #ifndef SWIG
-  //! get the buffer encoded in a string
+  //! Get the buffer encoded in a string.
   std::string get_string() const {
     return std::string(data_->begin(), data_->end());
   }

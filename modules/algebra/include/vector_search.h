@@ -1,7 +1,7 @@
 /**
  *  \file IMP/algebra/vector_search.h   \brief Functions to search over vectors.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -26,6 +26,7 @@
 #endif
 #include "internal/linear_knn.h"
 #include <fstream>
+#include <algorithm>
 
 #ifdef IMP_ALGEBRA_USE_ANN
 #define IMP_KNN_DATA internal::ANNData
@@ -73,13 +74,13 @@ class NearestNeighborD : public IMP::Object {
       : Object("NearestNeighbor%1%"), data_(b, e), eps_(epsilon) {
     instantiate(b, e);
   }
-  NearestNeighborD(const Vector<VectorD<D> > &vs, double epsilon = 0)
+  NearestNeighborD(const Vector<VectorD<D>> &vs, double epsilon = 0)
       : Object("NearestNeighbor%1%"),
         data_(vs.begin(), vs.end()),
         eps_(epsilon) {
     instantiate(vs.begin(), vs.end());
   }
-  //! Log the points and queries to a file for performance studies
+  //! Log the points and queries to a file for performance studies.
   void set_query_log(std::string fname) {
     IMP_INTERNAL_CHECK_VARIABLE(fname);
     IMP_OBJECT_LOG;
@@ -119,7 +120,7 @@ class NearestNeighborD : public IMP::Object {
     return ret[1];
   }
   //! Search using the ith point in the input set.
-  /** \return the k nearest neighbors. */
+  /** \return the k nearest neighbors */
   Ints get_nearest_neighbors(unsigned int i, unsigned int k) const {
     IMP_OBJECT_LOG;
     set_was_used(true);
@@ -130,7 +131,17 @@ class NearestNeighborD : public IMP::Object {
 #endif
     Ints ret(k + 1);
     data_.fill_nearest_neighbors(data_.get_point(i), k + 1, eps_, ret);
-    return Ints(++ret.begin(), ret.end());
+    // Fewer than k+1 neighbors are found if there are not enough points
+    ret.resize(std::min(k + 1, data_.get_number_of_points()));
+    // Point i is usually first, but need not be if other points coincide
+    // with it; if it was not found at all, drop the farthest neighbor
+    Ints::iterator it = std::find(ret.begin(), ret.end(), static_cast<int>(i));
+    if (it != ret.end()) {
+      ret.erase(it);
+    } else if (ret.size() > k) {
+      ret.pop_back();
+    }
+    return ret;
   }
   Ints get_nearest_neighbors(const algebra::VectorD<D> &v,
                              unsigned int k) const {
@@ -141,9 +152,11 @@ class NearestNeighborD : public IMP::Object {
       query_log_ << v << " " << k << std::endl;
     }
 #endif
-    Ints ret(k + 1);
+    Ints ret(k);
     data_.fill_nearest_neighbors(v, k, eps_, ret);
-    return Ints(++ret.begin(), ret.end());
+    // v need not be one of the points, so keep all neighbors found
+    ret.resize(std::min(k, data_.get_number_of_points()));
+    return ret;
   }
   //! Find all points within the provided distance.
   Ints get_in_ball(unsigned int i, double distance) const {
@@ -151,7 +164,10 @@ class NearestNeighborD : public IMP::Object {
     set_was_used(true);
     Ints ret;
     data_.fill_nearest_neighbors(data_.get_point(i), distance, eps_, ret);
-    return Ints(++ret.begin(), ret.end());
+    // Results are not sorted by distance, so remove point i wherever it is
+    ret.erase(std::remove(ret.begin(), ret.end(), static_cast<int>(i)),
+              ret.end());
+    return ret;
   }
   //! Find all points within the provided distance.
   Ints get_in_ball(const VectorD<D> &pt, double distance) const {
@@ -183,8 +199,8 @@ typedef NearestNeighborD<-1> NearestNeighborKD;
     Later this can support balls by copying points multiple times.
  */
 class IMPALGEBRAEXPORT DynamicNearestNeighbor3D : public Object {
-  typedef GridD<3, SparseGridStorageD<3, Ints, UnboundedGridRangeD<3> >, Ints,
-                DefaultEmbeddingD<3> > Grid;
+  typedef GridD<3, SparseGridStorageD<3, Ints, UnboundedGridRangeD<3>>, Ints,
+                DefaultEmbeddingD<3>> Grid;
   Grid grid_;
   typedef Grid::Index Index;
   typedef Grid::ExtendedIndex EIndex;

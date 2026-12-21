@@ -2,7 +2,7 @@
  *  \file IMP/core/MonteCarloMover.h
  *  \brief The base class for movers for Monte Carlo optimization.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -57,7 +57,7 @@ class IMPCOREEXPORT MonteCarloMover : public ModelObject {
   MonteCarloMover(Model *m, std::string name);
   MonteCarloMover();
 
-  //! Propose a modification
+  //! Propose a modification.
   /** The method should return the list of all particles that were
       actually moved and the ratio between the backward move probability
       and the forward move probability (for Metropolis-Hastings moves).
@@ -75,7 +75,7 @@ class IMPCOREEXPORT MonteCarloMover : public ModelObject {
     return do_propose();
   }
 
-  //! Roll back any changes made to the Particles
+  //! Roll back any changes made to the Particles.
   void reject() {
     IMP_OBJECT_LOG;
     ++num_rejected_;
@@ -83,7 +83,7 @@ class IMPCOREEXPORT MonteCarloMover : public ModelObject {
     do_reject();
   }
 
-  //! Accept/commit any changes made to the Particles
+  //! Accept/commit any changes made to the Particles.
   void accept() {
     IMP_OBJECT_LOG;
     has_move_ = false;
@@ -108,11 +108,11 @@ class IMPCOREEXPORT MonteCarloMover : public ModelObject {
   }
   /** @} */
  protected:
-  //! Implement propose_move()
+  //! Implement propose_move().
   virtual MonteCarloMoverResult do_propose() = 0;
-  //! Implement reset_proposed_move()
+  //! Implement reset_proposed_move().
   virtual void do_reject() = 0;
-  //! Implement accept_proposed_move(); default implementation is empty
+  //! Implement accept_proposed_move(); default implementation is empty.
   virtual void do_accept() {}
 
   virtual ModelObjectsTemp do_get_outputs() const override {

@@ -2,7 +2,7 @@
  *  \file IMP/RestraintSet.h
  *  \brief Used to hold a set of related restraints.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -20,7 +20,7 @@
 
 IMPKERNEL_BEGIN_NAMESPACE
 
-//! Object used to hold a set of restraints
+//! Object used to hold a set of restraints.
 /** RestraintSets allow one to define a tree of restraints
     and to weight various restraints. Upon evaluation,
     all of the restraints in RestraintSets that have been
@@ -53,15 +53,15 @@ class IMPKERNELEXPORT RestraintSet : public Restraint {
   IMP_OBJECT_SERIALIZE_DECL(RestraintSet);
 
  public:
-  //! Create an empty set that is registered with the model
+  //! Create an empty set that is registered with the model.
   RestraintSet(Model *m, double weight,
                const std::string &name = "RestraintSet %1%");
-  //! Create an empty set that is registered with the model
+  //! Create an empty set that is registered with the model.
   RestraintSet(Model *m, const std::string &name = "RestraintSet %1%");
-  //! Create a set that is registered with the model
+  //! Create a set that is registered with the model.
   RestraintSet(const RestraintsTemp &rs, double weight,
                const std::string &name = "RestraintSet %1%");
-  RestraintSet() {}
+  RestraintSet() { is_aggregate_ = true; }
 
   double unprotected_evaluate(DerivativeAccumulator *da) const override;
 
@@ -79,7 +79,7 @@ class IMPKERNELEXPORT RestraintSet : public Restraint {
 
   //! Divide the list of contained restraints into non-sets and sets.
   /** \return a list of all contained Restraints that are not also
-              RestraintSets, and another list of contained RestraintSets.
+              RestraintSets, and another list of contained RestraintSets
    */
   std::pair<RestraintsTemp, RestraintSetsTemp> get_non_sets_and_sets() const;
 
@@ -100,6 +100,14 @@ class IMPKERNELEXPORT RestraintSet : public Restraint {
                   ScoreAccumulator sa,
                   const ParticleIndexes &moved_pis,
                   const ParticleIndexes &reset_pis) const override;
+
+ public:
+  void clear_moved_cache() override {
+    Restraint::clear_moved_cache();
+    for (auto it = restraints_begin(); it != restraints_end(); ++it) {
+      (*it)->clear_moved_cache();
+    }
+  }
 #endif
 };
 

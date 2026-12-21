@@ -1,6 +1,6 @@
 /**
- *  \file RMF/Category.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file NodeConstHandle.cpp
+ *  \brief Implementation of read-only access to a node in the hierarchy.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

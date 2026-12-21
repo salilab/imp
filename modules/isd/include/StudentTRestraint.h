@@ -1,8 +1,8 @@
 /**
  *  \file IMP/isd/StudentTRestraint.h
- *  \brief A Student-t distribution restraint
+ *  \brief A Student-t distribution restraint.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -16,7 +16,7 @@
 
 IMPISD_BEGIN_NAMESPACE
 
-//! A Student-t distribution restraint
+//! A Student-t distribution restraint.
 /** It restraints 1 to 3 particles, with the mean \f$\mu\f$, standard deviation
     \f$\sigma\f$ and degrees of freedom \f$\nu\f$ able to be constants or
     Nuisance particles.
@@ -70,7 +70,7 @@ class IMPISDEXPORT StudentTRestraint : public Restraint {
     StudentTRestraint(Model *m, double x, ParticleIndexAdaptor mu, double sigma,
                       double nu);
 
-    //! Get probability (-log score)
+    //! Get probability (-log score).
     double get_probability() const { return exp(-unprotected_evaluate(nullptr)); }
 
     virtual double unprotected_evaluate(IMP::DerivativeAccumulator *accum)

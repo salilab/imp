@@ -1,6 +1,6 @@
 /**
  *  \file IMP/algebra/Segment3D.h
- *  \brief Simple implementation of segments in 3D
+ *  \brief Simple implementation of segments in 3D.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
@@ -17,7 +17,7 @@
 #include "constants.h"
 
 IMPALGEBRA_BEGIN_NAMESPACE
-//! Simple implementation of segments in 3D
+//! Simple implementation of segments in 3D.
 /** A line segment is defined by a start and end point (as Vector3D).
     \geometry
  */
@@ -25,7 +25,7 @@ class IMPALGEBRAEXPORT Segment3D : public GeometricPrimitiveD<3> {
  public:
   Segment3D() {}
   Segment3D(const Vector3D &start, const Vector3D &end);
-  //! Get the start (i==0) or end (i==1) point of the segment
+  //! Get the start (i==0) or end (i==1) point of the segment.
   const Vector3D &get_point(unsigned int i) const {
     IMP_INTERNAL_CHECK(i < 2, "Invalid point index");
     return p_[i];
@@ -63,11 +63,11 @@ IMP_LINEAR_GEOMETRY_METHODS(Segment3D, segment_3d,
 IMPALGEBRAEXPORT double get_relative_projection_on_segment(
     const Segment3D &s, const algebra::Vector3D &p);
 
-//! Get the distance between a segment and a point
+//! Get the distance between a segment and a point.
 /** \see Segment3D */
 IMPALGEBRAEXPORT double get_distance(const Segment3D &s, const Vector3D &p);
 
-//! Get the distance between two segments
+//! Get the distance between two segments.
 /** \see Segment3D */
 IMPALGEBRAEXPORT double get_distance(const Segment3D &a, const Segment3D &b);
 

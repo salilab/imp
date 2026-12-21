@@ -132,6 +132,27 @@ class Tests(IMP.test.TestCase):
         jax_score = r._evaluate_jax()
         self.assertAlmostEqual(imp_score, jax_score, delta=0.01)
 
+    def test_range_indexes_filter(self):
+        """Test filtered range indexes respect pair filters"""
+        m = IMP.Model()
+        ps0 = IMP.get_indexes(self.create_particles_in_box(m, 3))
+        ps1 = IMP.get_indexes(self.create_particles_in_box(m, 3))
+        for p in itertools.chain(ps0, ps1):
+            IMP.core.XYZR.setup_particle(m, p, 1.0)
+        pc0 = IMP.container.ListSingletonContainer(m, ps0)
+        pc1 = IMP.container.ListSingletonContainer(m, ps1)
+        cpss = IMP.container.CloseBipartitePairContainer(pc0, pc1, 4.0, 1.0)
+        self.assertEqual(len(cpss.get_range_indexes()), 9)
+        self.assertEqual(len(cpss.get_filtered_range_indexes()), 9)
+        lpc = IMP.container.ListPairContainer(m)
+        lpc.add([(ps0[0], ps1[0]), (ps0[1], ps1[2])])
+        cpss.add_pair_filter(IMP.container.InContainerPairFilter(lpc))
+        self.assertEqual(len(cpss.get_range_indexes()), 9)
+        rng = [tuple(p) for p in cpss.get_filtered_range_indexes()]
+        self.assertEqual(len(rng), 7)
+        self.assertNotIn((ps0[0], ps1[0]), rng)
+        self.assertNotIn((ps0[1], ps1[2]), rng)
+
 
 if __name__ == '__main__':
     IMP.test.main()

@@ -1,8 +1,8 @@
 /**
  *  \file isd/GaussianEMRestraint.cpp
- *  \brief Restrain two sets of Gaussians (model and GMM derived from EM map)
+ *  \brief Restrain two sets of Gaussians (model and GMM derived from EM map).
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -13,6 +13,8 @@
 #include <IMP/algebra/BoundingBoxD.h>
 #include <IMP/algebra/vector_generators.h>
 #include <IMP/isd/em_utilities.h>
+#include <algorithm>
+#include <limits>
 
 IMPISD_BEGIN_NAMESPACE
 
@@ -68,6 +70,12 @@ GaussianEMRestraint::GaussianEMRestraint(
   slope_(slope),
   update_model_(update_model),
   local_(local){
+    // We maintain our own close pairs containers, which might get updated
+    // during a Monte Carlo move. To keep the same scores between full scoring
+    // and move-aware scoring, force a rescore (rather than using old cached
+    // values) when an MC move is rejected:
+    is_custom_reset_ = true;
+
     msize_=model_ps.size();
     dsize_=density_ps.size();
 
@@ -210,14 +218,27 @@ double GaussianEMRestraint::unprotected_evaluate(DerivativeAccumulator *accum)
 
   /* distance calculation */
   cross_correlation_ = 2*md_score.sum/(mm_score.sum+dd_score);
-  double log_score=-std::log(cross_correlation_) + slope_score;
+  // If there is no overlap at all between model and data (e.g. the model
+  // lies entirely outside of the density cutoff) the cross correlation is
+  // zero and -log would be infinite; clamp it to the smallest positive
+  // double instead so that samplers can still compare (and move out of)
+  // such configurations
+  const double min_cc = std::numeric_limits<double>::min();
+  bool clamped = !(cross_correlation_ > min_cc);
+  double log_score = -std::log(std::max(cross_correlation_, min_cc))
+                     + slope_score;
 
   /* energy calculation */
 
   if (accum){
     for (ParticleIndexes::const_iterator it=model_ps_.begin();
          it!=model_ps_.end();++it){
-      if (IMP::isinf(log_score) || log_score==0.0) {
+      if (clamped) {
+        // Only the slope term contributes
+        algebra::Vector3D d(slope_md[*it].sum[0], slope_md[*it].sum[1],
+                            slope_md[*it].sum[2]);
+        core::XYZ(get_model(),*it).add_to_derivatives(d, *accum);
+      } else if (IMP::isinf(log_score) || log_score==0.0) {
         core::XYZ(get_model(),*it).add_to_derivatives(algebra::Vector3D(0,0,0),
                                                       *accum);
       }

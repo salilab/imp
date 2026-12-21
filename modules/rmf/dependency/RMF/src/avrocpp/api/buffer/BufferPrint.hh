@@ -7,7 +7,7 @@
  * "License"); you may not use this file except in compliance
  * with the License.  You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -19,10 +19,10 @@
 #ifndef avro_BufferPrint_hh__
 #define avro_BufferPrint_hh__
 
-#include <ctype.h>
-#include <iostream>
-#include <iomanip>
 #include "BufferReader.hh"
+#include <cctype>
+#include <iomanip>
+#include <iostream>
 
 /**
  * \file BufferPrint.hh
@@ -42,72 +42,71 @@ namespace detail {
  *
  **/
 
-inline void hexPrint(std::ostream& os, BufferReader& reader) {
-  std::ios_base::fmtflags savedFlags = os.flags();
+inline void
+hexPrint(std::ostream &os, BufferReader &reader) {
+    std::ios_base::fmtflags savedFlags = os.flags();
 
-  char sixteenBytes[16];
-  int offset = 0;
+    char sixteenBytes[16];
+    int offset = 0;
 
-  os << std::setfill('0');
-  os << std::hex;
+    os << std::setfill('0');
+    os << std::hex;
 
-  while (reader.bytesRemaining()) {
+    while (reader.bytesRemaining()) {
 
-    os << std::setw(8) << offset << "  ";
+        os << std::setw(8) << offset << "  ";
 
-    size_t inBuffer = reader.read(sixteenBytes, sizeof(sixteenBytes));
-    offset += inBuffer;
+        size_t inBuffer = reader.read(sixteenBytes, sizeof(sixteenBytes));
+        offset += inBuffer;
 
-    // traverse 8 bytes or inBuffer, whatever is less
-    size_t cnt = std::min(inBuffer, static_cast<size_t>(8));
+        // traverse 8 bytes or inBuffer, whatever is less
+        size_t cnt = std::min(inBuffer, static_cast<size_t>(8));
 
-    size_t i = 0;
-    for (; i < cnt; ++i) {
-      os << std::setw(2);
-      os << (static_cast<int>(sixteenBytes[i]) & 0xff) << ' ';
+        size_t i = 0;
+        for (; i < cnt; ++i) {
+            os << std::setw(2);
+            os << (static_cast<int>(sixteenBytes[i]) & 0xff) << ' ';
+        }
+        for (; i < 8; ++i) {
+            os << "   ";
+        }
+        os << ' ';
+
+        // traverse 16 bytes or inBuffer, whatever is less
+        cnt = std::min(inBuffer, static_cast<size_t>(16));
+
+        for (; i < cnt; ++i) {
+            os << std::setw(2);
+            os << (static_cast<int>(sixteenBytes[i]) & 0xff) << ' ';
+        }
+        for (; i < 16; ++i) {
+            os << "   ";
+        }
+        os << " |";
+        for (i = 0; i < inBuffer; ++i) {
+            os.put(isprint(sixteenBytes[i] & 0xff) ? sixteenBytes[i] : '.');
+        }
+        os << "|\n";
     }
-    for (; i < 8; ++i) {
-      os << "   ";
-    }
-    os << ' ';
 
-    // traverse 16 bytes or inBuffer, whatever is less
-    cnt = std::min(inBuffer, static_cast<size_t>(16));
-
-    for (; i < cnt; ++i) {
-      os << std::setw(2);
-      os << (static_cast<int>(sixteenBytes[i]) & 0xff) << ' ';
-    }
-    for (; i < 16; ++i) {
-      os << "   ";
-    }
-    os << " |";
-    for (i = 0; i < inBuffer; ++i) {
-      os.put(isprint(sixteenBytes[i] & 0xff) ? sixteenBytes[i] : '.');
-    }
-    os << "|\n";
-  }
-
-  // restore flags
-  os.flags(savedFlags);
+    // restore flags
+    os.flags(savedFlags);
 }
 
-}  // namespace detail
+} // namespace detail
 
-}  // namespace
+} // namespace internal_avro
 
-inline std::ostream& operator<<(std::ostream& os,
-                                const internal_avro::OutputBuffer& buffer) {
-  internal_avro::BufferReader reader(buffer);
-  internal_avro::detail::hexPrint(os, reader);
-  return os;
+inline std::ostream &operator<<(std::ostream &os, const internal_avro::OutputBuffer &buffer) {
+    internal_avro::BufferReader reader(buffer);
+    internal_avro::detail::hexPrint(os, reader);
+    return os;
 }
 
-inline std::ostream& operator<<(std::ostream& os,
-                                const internal_avro::InputBuffer& buffer) {
-  internal_avro::BufferReader reader(buffer);
-  internal_avro::detail::hexPrint(os, reader);
-  return os;
+inline std::ostream &operator<<(std::ostream &os, const internal_avro::InputBuffer &buffer) {
+    internal_avro::BufferReader reader(buffer);
+    internal_avro::detail::hexPrint(os, reader);
+    return os;
 }
 
 #endif

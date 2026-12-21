@@ -1,6 +1,6 @@
 /**
  *  \file RMF/HDF5/File.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \brief A handle to a writable HDF5 file, and functions to create and open HDF5 files.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *
@@ -25,9 +25,9 @@ RMF_ENABLE_WARNINGS namespace RMF {
       of the features of C++.
 
       The main classes provide access too:
-      - HDF5 files through RMF::File and RMF::HDF5::ConstFile
-      - HDF5 groups through RMF::Group and RMF::HDF5::ConstGroup
-      - HDF5 data sets through RMF::DataSetD and RMF::HDF5::ConstDataSetD
+      - HDF5 files through RMF::HDF5::File and RMF::HDF5::ConstFile
+      - HDF5 groups through RMF::HDF5::Group and RMF::HDF5::ConstGroup
+      - HDF5 data sets through RMF::HDF5::DataSetD and RMF::HDF5::ConstDataSetD
 
       The \c Const variants are for read only files.
 
@@ -36,7 +36,7 @@ RMF_ENABLE_WARNINGS namespace RMF {
       and a few other types. Attributes on data sets of groups of those types
       can also be manipulated.
 
-      The top level classes are, in turn, derived from RMF::Object,
+      The top level classes are, in turn, derived from RMF::HDF5::Object,
       RMF::HDF5::ConstAttributes and RMF::HDF5::MutableAttributes which provide
       access to general HDF5 per-object and attribute functionality (all objects
       in HDF5 can have arbitrary small pieces of data attached to them via
@@ -44,7 +44,7 @@ RMF_ENABLE_WARNINGS namespace RMF {
 
       Not all of the functionality of the HDF5 \c C library is covered in C++.
       You can get the corresponding native handle from most objects with methods
-      like RMF::File::get_handle() and use that for other operations if needed.
+      like RMF::HDF5::File::get_handle() and use that for other operations if needed.
       Or submit a patch to the library.
   */
   namespace HDF5 {

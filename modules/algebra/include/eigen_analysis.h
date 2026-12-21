@@ -1,6 +1,6 @@
 /**
  *  \file IMP/algebra/eigen_analysis.h
- *  \brief Principal component analysis of a set of points
+ *  \brief Principal component analysis of a set of points.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
@@ -24,10 +24,10 @@ template <int D>
 class PrincipalComponentAnalysisD : public GeometricPrimitiveD<D> {
  public:
   PrincipalComponentAnalysisD() {}
-  PrincipalComponentAnalysisD(const Vector<VectorD<D> > &pcs,
+  PrincipalComponentAnalysisD(const Vector<VectorD<D>> &pcs,
                               VectorD<D> values, VectorD<D> centroid)
       : eigen_vecs_(pcs), eigen_values_(values), centroid_(centroid) {}
-  Vector<VectorD<D> > get_principal_components() const {
+  Vector<VectorD<D>> get_principal_components() const {
     IMP_USAGE_CHECK(!eigen_vecs_.empty(), "The PCA was not initialized");
     return eigen_vecs_;
   }
@@ -62,7 +62,7 @@ class PrincipalComponentAnalysisD : public GeometricPrimitiveD<D> {
       return -1;
     }
   }
-  Vector<VectorD<D> > eigen_vecs_;
+  Vector<VectorD<D>> eigen_vecs_;
   VectorD<D> eigen_values_;
   VectorD<D> centroid_;
 
@@ -81,19 +81,19 @@ typedef PrincipalComponentAnalysisD<4> PrincipalComponentAnalysis4D;
 typedef PrincipalComponentAnalysisD<5> PrincipalComponentAnalysis5D;
 typedef PrincipalComponentAnalysisD<6> PrincipalComponentAnalysis6D;
 typedef PrincipalComponentAnalysisD<-1> PrincipalComponentAnalysisKD;
-typedef Vector<PrincipalComponentAnalysisD<1> >
+typedef Vector<PrincipalComponentAnalysisD<1>>
     PrincipalComponentAnalysis1Ds;
-typedef Vector<PrincipalComponentAnalysisD<2> >
+typedef Vector<PrincipalComponentAnalysisD<2>>
     PrincipalComponentAnalysis2Ds;
-typedef Vector<PrincipalComponentAnalysisD<3> >
+typedef Vector<PrincipalComponentAnalysisD<3>>
     PrincipalComponentAnalysis3Ds;
-typedef Vector<PrincipalComponentAnalysisD<4> >
+typedef Vector<PrincipalComponentAnalysisD<4>>
     PrincipalComponentAnalysis4Ds;
-typedef Vector<PrincipalComponentAnalysisD<5> >
+typedef Vector<PrincipalComponentAnalysisD<5>>
     PrincipalComponentAnalysis5Ds;
-typedef Vector<PrincipalComponentAnalysisD<6> >
+typedef Vector<PrincipalComponentAnalysisD<6>>
     PrincipalComponentAnalysis6Ds;
-typedef Vector<PrincipalComponentAnalysisD<-1> >
+typedef Vector<PrincipalComponentAnalysisD<-1>>
     PrincipalComponentAnalysisKDs;
 
 template <int D>
@@ -108,12 +108,12 @@ inline void PrincipalComponentAnalysisD<D>::show(std::ostream &out) const {
 
 #endif
 
-//! Perform principal components analysis on a set of vectors
+//! Perform principal components analysis on a set of vectors.
 /** \see PrincipalComponentAnalysis
  */
 template <int D>
 PrincipalComponentAnalysisD<D> get_principal_components(
-    const Vector<VectorD<D> > &ps) {
+    const Vector<VectorD<D>> &ps) {
   IMP_USAGE_CHECK(!ps.empty(), "Need some vectors to get components.");
   unsigned int dim = ps[0].get_dimension();
   VectorD<D> m =
@@ -132,7 +132,7 @@ PrincipalComponentAnalysisD<D> get_principal_components(
 
   IMP_LOG_VERBOSE("V is " << V << std::endl);
   VectorD<D> values = ps[0];
-  Vector<VectorD<D> > vectors(dim, values);
+  Vector<VectorD<D>> vectors(dim, values);
   for (unsigned int i = 0; i < dim; ++i) {
     values[i] = SV[i];
     for (unsigned int j = 0; j < dim; ++j) {
@@ -144,7 +144,7 @@ PrincipalComponentAnalysisD<D> get_principal_components(
   return PrincipalComponentAnalysisD<D>(vectors, values, m);
 }
 
-//! Get all alignments of the first principal component system to the second one
+//! Get all alignments of the first principal component system to the second.
 IMPALGEBRAEXPORT Transformation3Ds get_alignments_from_first_to_second(
     const PrincipalComponentAnalysisD<3> &pca1,
     const PrincipalComponentAnalysisD<3> &pca2);

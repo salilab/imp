@@ -51,9 +51,9 @@ Various aspects of %IMP build behavior can be controlled via variables. These ca
 - `IMP_MAX_CHECKS`: One of `NONE`, `USAGE`, `INTERNAL` to control what check levels will be supported. The default is `USAGE` for release builds and `INTERNAL` for debug builds (setting this to `INTERNAL` will impact performance; `NONE` is not recommended as all sanity checks will be skipped).
 - `IMP_MAX_LOG`: One of `SILENT`, `PROGRESS`, `TERSE`, `VERBOSE` to control what log levels are supported.
 - `IMP_PER_CPP_COMPILATION`: A colon-separated list of modules to build one .cpp at a time, or `ALL` to do this for all modules.
-- `IMP_CUDA`: A colon-separated list of modules to build with CUDA (GPU) support, or `ALL` to do this for all modules. This is experimental and is currently in development. See [here](@ref gpu) for more details.
 - `IMP_USE_SYSTEM_RMF`: Set to `on` to build %IMP using an external (system) copy of the RMF library, instead of that bundled with IMP itself.
 - `IMP_USE_SYSTEM_IHM`: Set to `on` to build %IMP using an external (system) copy of the python-ihm library, instead of that bundled with IMP itself.
+- `IMP_PY_LIMITED_API`: Set to a Python version (e.g. `3.10`) to build %IMP Python extensions using the [Python limited API](https://docs.python.org/3/c-api/stable.html) so that they work with that Python version or any later version (by default, extensions work only with the same version of Python that %IMP was built with). The `RMF_PY_LIMITED_API` and `IHM_PY_LIMITED_API` flags work similarly for bundled RMF and python-ihm.
 
 There also are a [variety of standard cmake options](https://gitlab.kitware.com/cmake/community/wikis/doc/cmake/Useful-Variables)
 which control the build. For example:
@@ -69,25 +69,6 @@ which control the build. For example:
   non-standard location.
 
 # Workarounds for common CMake issues {#cmake_issues}
-
-## Python binary/header mismatch {#cmake_python}
-
-In order to build %IMP Python extensions, CMake needs to find the Python header
-and library files that match the `python3` or `python` binary. If using a
-recent version of CMake (3.14 or later) it should have no issues in doing so.
-However, old versions of CMake might get confused if you have multiple versions
-of Python installed (for example on a Mac with [Homebrew](https://brew.sh/)),
-and find the headers for one version and the binary for another. This can
-be worked around by explicitly telling CMake where your Python library and
-headers are by setting the `PYTHON_LIBRARY` and `PYTHON_INCLUDE_DIR` CMake
-variables.
-
-For example, on a Mac with Homebrew, where `python` is Homebrew's
-`/usr/local/bin/python`, old versions of CMake will often find Apple's Python
-headers. This can be resolved (if you cannot upgrade CMake to 3.14 or later)
-by telling CMake where the Homebrew Python headers and library
-are, by adding to your CMake invocation something like
-`-DPYTHON_LIBRARY=/usr/local/opt/python@3/Frameworks/Python.framework/Versions/Current/lib/libpython3.12.dylib -DPYTHON_INCLUDE_DIR=/usr/local/opt/python@3/Frameworks/Python.framework/Versions/Current/Headers`
 
 ## Wrong version of Python found {#cmake_pyver}
 

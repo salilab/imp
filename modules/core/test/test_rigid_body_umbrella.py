@@ -1,7 +1,6 @@
 import IMP.test
 import IMP.core
-
-from numpy import *
+from numpy import allclose, asarray, zeros, linspace, array, random
 
 
 class RigidBodyTunnelerTest(IMP.test.TestCase):
@@ -89,6 +88,7 @@ class RigidBodyTunnelerTest(IMP.test.TestCase):
         self.rbu.set_x0(1., x1, x2)
         observed = asarray(self.rbu.get_x0())
         self.assertTrue(allclose(observed, x2))
+
 
 if __name__ == '__main__':
     IMP.test.main()

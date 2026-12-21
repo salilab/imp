@@ -33,7 +33,6 @@ CREATE_EXCEPTION_CLASS(VAR, CNAME)
 #else
 do {
   PyObject *base_tuple = PyTuple_Pack(2, imp_exception, PyExc_##PYNAME);
-  /* PyErr_NewException only takes a tuple in Python 2.5 or later. */
   VAR = PyErr_NewException((char *)"_IMP_kernel.CNAME", base_tuple, NULL);
   Py_INCREF(VAR);
   Py_DECREF(base_tuple);
@@ -95,8 +94,8 @@ static PyObject *imp_exception, *imp_internal_exception, *imp_model_exception,
 #include <boost/version.hpp>
 #if !defined(BOOST_FILESYSTEM_VERSION)
 #define BOOST_FILESYSTEM_VERSION 3
-#include <boost/filesystem.hpp>
 #endif
+#include <boost/filesystem.hpp>
 
   /* Code to convert C++ exceptions into scripting language errors. Saves
      having lots of catch statements in every single wrapper. */

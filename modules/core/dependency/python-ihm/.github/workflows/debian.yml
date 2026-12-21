@@ -1,0 +1,73 @@
+name: debian
+
+# Build Debian source packages for each Ubuntu LTS release whenever a
+# release is made on GitHub (or on demand). A single .orig.tar.gz is made
+# first and shared by all releases (as Launchpad requires). The source
+# packages are unsigned and are made available as workflow artifacts;
+# sign them with debsign before uploading to a PPA.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  orig:
+    name: Build orig tarball
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.orig.outputs.version }}
+    steps:
+    - uses: actions/checkout@v7
+    - name: Build orig tarball
+      id: orig
+      run: |
+        VERSION=$(grep __version__ ihm/__init__.py | cut -d\' -f2)
+        mkdir dist
+        git archive --format=tar.gz --prefix="python-ihm-${VERSION}/" \
+            -o "dist/python-ihm_${VERSION}.orig.tar.gz" HEAD
+        echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+    - uses: actions/upload-artifact@v7
+      with:
+        name: orig
+        path: dist/*.orig.tar.gz
+
+  source:
+    name: Build source package on Ubuntu ${{ matrix.ubuntu }}
+    needs: orig
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ['22.04', '24.04', '26.04']
+    runs-on: ubuntu-latest
+    container: ubuntu:${{ matrix.ubuntu }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+    - name: Install dependencies
+      run: |
+        apt-get update
+        apt-get install -y --no-install-recommends dpkg-dev build-essential \
+            lsb-release debhelper dh-python swig python3-dev python3-setuptools
+    - uses: actions/download-artifact@v8
+      with:
+        name: orig
+        path: build
+    - name: Build source package
+      id: build
+      run: |
+        VERSION=${{ needs.orig.outputs.version }}
+        cd build
+        # Build from the orig tarball itself, so the tree exactly matches it
+        tar -xzf "python-ihm_${VERSION}.orig.tar.gz"
+        (cd "python-ihm-${VERSION}/util/debian" && ./make-package.sh -us -uc)
+        mkdir ../out
+        mv *.dsc *.debian.tar.* *_source.changes *_source.buildinfo ../out/
+        echo "codename=$(lsb_release -c -s)" >> "$GITHUB_OUTPUT"
+    - uses: actions/upload-artifact@v7
+      with:
+        name: debian-${{ steps.build.outputs.codename }}
+        path: out/*

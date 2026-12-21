@@ -23,31 +23,69 @@ class JAXWarning(UserWarning):
         return JAXRestraintInfo(m=self.get_model(), score_func=score_func,
                                 weight=self.get_weight(), keys=keys)
 
-    def _get_jax(self):
+    @classmethod
+    def _wrap_jax_multiple(cls, restraint, score_func, keys=None):
+        """Create the return value for _get_jax_multiple.
+           This is similar to _wrap_jax but is used to handle the JAX scoring
+           function for multiple restraints at once. It is designed to be
+           called from the _get_jax_multiple class method (if implemented).
+           _get_jax_multiple is called (typically by RestraintSet) once for
+           each type of restraint, and is given a list of all restraints.
+           It should return a list of JAX functions that score some of the
+           restraints using _wrap_jax_multiple (or None), and a list of the
+           remaining unhandled restraints.
+
+           @param restraint Any one of the restraints that is being scored.
+           @param score_func A function implemented using JAX that takes
+                  a single argument (the current JAX Model) and returns
+                  an array of scores (one per restraint). Note that this array
+                  should be weighted by the restraint weights; that is not
+                  done in this method.
+           @param keys As for _wrap_jax().
+        """
+        from IMP._jax_util import JAXRestraintInfo
+        return JAXRestraintInfo(m=restraint.get_model(), score_func=score_func,
+                                weight=1.0, keys=keys)
+
+    def _get_jax(self, space):
         """Return a JAX implementation of this Restraint.
            Implement this method in a Restraint subclass to provide
            an equivalent function using [JAX](https://docs.jax.dev/)
            that scores the current JAX Model. See also _wrap_jax.
+
+           @param space The space in which the restraint is evaluated
+                  (e.g. a periodic box). See IMP._jax_util.Space.
         """
         raise NotImplementedError(
             f"No JAX implementation for {self} ({type(self)})")
 
-    def _evaluate_jax(self):
+    def _evaluate_jax(self, space=None):
         """Similar to evaluate(False), but using JAX.
            This is intended to be useful for testing purposes. It will likely
            not be particularly fast as it will copy the IMP Model and
-           jax.jit-compile the scoring function each time."""
+           jax.jit-compile the scoring function each time.
+
+           @param space The space in which the restraint is evaluated
+                  (e.g. a periodic box). See IMP._jax_util.Space. If not
+                  specified, an unbounded (free) space is used.
+        """
         import jax
-        ji = self._get_jax()
+        import IMP.jax
+        ji = self._get_jax(space=space or IMP.jax.FreeSpace)
         jm = ji.get_jax_model()
-        j = jax.jit(ji.score_func)
+        axes = jm.get_vmap_axes()
+        if axes is None:
+            j = jax.jit(ji.score_func)
+        else:
+            # Extend restraint to work on multiple attribute sets if necessary
+            j = jax.jit(jax.vmap(ji.score_func, in_axes=(axes,)))
         return j(jm)
   %}
 }
 
 %extend IMP::internal::_ConstRestraint {
   %pythoncode %{
-    def _get_jax(self):
+    def _get_jax(self, space):
         value = self.get_value()
         # We always return `value` regardless of the JAX Model
         return self._wrap_jax(lambda jm: value)
@@ -71,7 +109,7 @@ class JAXWarning(UserWarning):
         from IMP._jax_util import JAXScoreInfo
         return JAXScoreInfo(m, score_func=score_func, keys=keys)
 
-    def _get_jax(self, m, indexes):
+    def _get_jax(self, m, indexes, space):
         """Return a JAX implementation of this PairScore.
            Implement this method in a PairScore subclass to provide
            an equivalent function using [JAX](https://docs.jax.dev/)
@@ -80,6 +118,8 @@ class JAXWarning(UserWarning):
 
            @param m The IMP.Model that the score will act on.
            @param indexes The ParticlePairIndexes that the score will act on.
+           @param space The space in which the score is evaluated
+                  (e.g. a periodic box). See IMP._jax_util.Space.
         """
         raise NotImplementedError(
             f"No JAX implementation for {self} ({type(self)})")
@@ -93,7 +133,7 @@ class JAXWarning(UserWarning):
         from IMP._jax_util import JAXScoreInfo
         return JAXScoreInfo(m, score_func=score_func, keys=keys)
 
-    def _get_jax(self, m, indexes):
+    def _get_jax(self, m, indexes, space):
         """See IMP::PairScore::_get_jax"""
         raise NotImplementedError(
             f"No JAX implementation for {self} ({type(self)})")
@@ -102,7 +142,7 @@ class JAXWarning(UserWarning):
 
 %extend IMP::internal::_ConstSingletonScore {
   %pythoncode %{
-    def _get_jax(self, m, indexes):
+    def _get_jax(self, m, indexes, space):
         value = self.get_value()
         # We always return `value` regardless of the JAX Model or indexes
         return self._wrap_jax(m, lambda jm: value)
@@ -111,7 +151,7 @@ class JAXWarning(UserWarning):
 
 %extend IMP::internal::_ConstPairScore {
   %pythoncode %{
-    def _get_jax(self, m, indexes):
+    def _get_jax(self, m, indexes, space):
         value = self.get_value()
         # We always return `value` regardless of the JAX Model or indexes
         return self._wrap_jax(m, lambda jm: value)
@@ -133,23 +173,36 @@ class JAXWarning(UserWarning):
 
 %extend IMP::ScoringFunction {
   %pythoncode %{
-    def _get_jax(self):
+    def _get_jax(self, space=None):
+        import IMP.jax
+        space = space or IMP.jax.FreeSpace
         r = self.get_single_restraint()
         if r is None:
             raise NotImplementedError(
                 f"No JAX implementation for {self} ({type(self)})")
         else:
-            return r.get_derived_object()._get_jax()
+            return r.get_derived_object()._get_jax(space)
 
-    def _evaluate_jax(self):
+    def _evaluate_jax(self, space=None):
         """Similar to evaluate(False), but using JAX.
            This is intended to be useful for testing purposes. It will likely
            not be particularly fast as it will copy the IMP Model and
-           jax.jit-compile the scoring function each time."""
+           jax.jit-compile the scoring function each time.
+
+           @param space The space in which the scoring function is evaluated
+                  (e.g. a periodic box). See IMP._jax_util.Space. If not
+                  specified, an unbounded (free) space is used.
+        """
         import jax
-        ji = self._get_jax()
+        ji = self._get_jax(space)
         jm = ji.get_jax_model()
-        j = jax.jit(ji.score_func)
+        axes = jm.get_vmap_axes()
+        if axes is None:
+            j = jax.jit(ji.score_func)
+        else:
+            # Extend scoring function to work on multiple attribute
+            # sets if necessary
+            j = jax.jit(jax.vmap(ji.score_func, in_axes=(axes,)))
         return j(jm)
   %}
 }
@@ -199,13 +252,19 @@ class JAXWarning(UserWarning):
 
 %extend IMP::RestraintSet {
   %pythoncode %{
-    def _get_jax(self):
-        jis = [r.get_derived_object()._get_jax() for r in self.restraints]
-        funcs = [j.score_func for j in jis]
-        keys = frozenset(x for j in jis for x in j._keys)
+    def _get_jax(self, space):
+        import jax.numpy as jnp
+        import IMP._jax_util
+        restraints = [r.get_derived_object() for r in self.restraints]
+        multi_funcs, funcs, keys = IMP._jax_util.get_restraints_jax_funcs_keys(
+            restraints, space)
         def jax_sf(jm):
-            if funcs:
-                return sum(f(jm) for f in funcs)
+            if funcs or multi_funcs:
+                rets = [f(jm) for f in multi_funcs]
+                if funcs:
+                    rets.append(jnp.stack([f(jm) for f in funcs], axis=-1))
+                scores = jnp.concatenate(rets, axis=-1)
+                return jnp.sum(scores, axis=-1)
             else:
                 # sum([]) returns int, but we must return float
                 return 0.
@@ -238,8 +297,11 @@ class JAXWarning(UserWarning):
            an equivalent function using [JAX](https://docs.jax.dev/)
            that modifies the JAX Model. See also _wrap_jax.
         """
-        raise NotImplementedError(
-            f"No JAX implementation for {self} ({type(self)})")
+        if self.get_is_ignored_by_jax():
+            return self._wrap_jax(lambda jm: jm)
+        else:
+            raise NotImplementedError(
+                f"No JAX implementation for {self} ({type(self)})")
   %}
 }
 
@@ -275,9 +337,10 @@ class JAXWarning(UserWarning):
 
 %extend IMP::internal::GenericRestraintsScoringFunction<::IMP::Restraints> {
   %pythoncode %{
-    def _get_jax(self):
-        import IMP._jax_util
-        jis = [r.get_derived_object()._get_jax() for r in self.restraints]
+    def _get_jax(self, space=None):
+        import IMP.jax
+        space = space or IMP.jax.FreeSpace
+        jis = [r.get_derived_object()._get_jax(space) for r in self.restraints]
         funcs = [j.score_func for j in jis]
         keys = frozenset(x for j in jis for x in j._keys)
         def jax_sf(jm):

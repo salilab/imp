@@ -3,7 +3,7 @@
  *  \brief A simple quadric repulsive term between two atoms. Restraint is zero
  *  when the distance equals the sum of the radii plus the shift.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPISD_REPULSIVE_DISTANCE_PAIR_SCORE_H
@@ -17,7 +17,7 @@
 
 IMPISD_BEGIN_NAMESPACE
 
-//! A repulsive potential on the distance between two atoms
+//! A repulsive potential on the distance between two atoms.
 /** \see XYZR
     \see SphereDistancePairScore
     \see DistancePairScore

@@ -2,11 +2,12 @@
  *  \file DensityMap.cpp
  *  \brief Class for handling density maps.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
 #include <IMP/em/DensityMap.h>
+#include <IMP/em/internal/map_overlap.h>
 #include <IMP/em/MRCReaderWriter.h>
 #include <IMP/em/XplorReaderWriter.h>
 #include <IMP/em/EMReaderWriter.h>
@@ -46,14 +47,14 @@ DensityMap *create_density_map(const algebra::BoundingBox3D &bb,
   unsigned int n[3];
   float hspace = spacing / 2.0;
   algebra::Vector3D offset(hspace, hspace, hspace);
-  algebra::Vector3D wid = bb.get_corner(1) - bb.get_corner(0);
+  algebra::Vector3D wid = bb.get_corner_1() - bb.get_corner_0();
   for (unsigned int i = 0; i < 3; ++i) {
     // Account for machine rounding - don't round 40.0000001 up to 41
     // (this would cause a "voxels don't match" check to fail later)
     n[i] = static_cast<int>(std::ceil(wid[i] / spacing - 1e-6));
   }
   ret->set_void_map(n[0], n[1], n[2]);
-  ret->set_origin(bb.get_corner(0) + offset);
+  ret->set_origin(bb.get_corner_0() + offset);
   ret->update_voxel_size(spacing);
   ret->get_header_writable()->compute_xyz_top();
   ret->set_name("created density map");
@@ -90,12 +91,17 @@ DensityMap::DensityMap(const DensityHeader &header, std::string name)
 }
 
 void DensityMap::set_void_map(int nx, int ny, int nz) {
-  long nvox = nx * ny * nz;
+  long nvox = static_cast<long>(nx) * ny * nz;
   data_.reset(new double[nvox]);
   for (long i = 0; i < nvox; i++) {
     data_[i] = 0.0;
   }
   header_.update_map_dimensions(nx, ny, nz);
+  // Cached voxel locations and statistics are no longer valid
+  reset_all_voxel2loc();
+  calc_all_voxel2loc();
+  rms_calculated_ = false;
+  normalized_ = false;
 }
 
 namespace {
@@ -235,7 +241,7 @@ DensityMap *read_map(std::string filename, MapReaderWriter *reader) {
   m->calc_all_voxel2loc();
   m->header_.compute_xyz_top();
   if (m->header_.get_spacing() == 1.0) {
-    IMP_WARN("The pixel size is set to the default value 1.0."
+    IMP_WARN("The pixel size is set to the default value 1.0. "
              << "Please make sure that this is indeed the pixel size of the map"
              << std::endl);
   }
@@ -578,19 +584,19 @@ void DensityMap::add(const DensityMap *other) {
   int y_top_ind = header_.get_ny();
   int z_top_ind = header_.get_nz();
   /* Convert coordinates from edges of voxels to centers */
-  x_orig_ind = get_dim_index_by_location(bb.get_corner(0)[0] + hspace, 0);
-  y_orig_ind = get_dim_index_by_location(bb.get_corner(0)[1] + hspace, 1);
-  z_orig_ind = get_dim_index_by_location(bb.get_corner(0)[2] + hspace, 2);
-  x_top_ind = get_dim_index_by_location(bb.get_corner(1)[0] + hspace, 0);
-  y_top_ind = get_dim_index_by_location(bb.get_corner(1)[1] + hspace, 1);
-  z_top_ind = get_dim_index_by_location(bb.get_corner(1)[2] + hspace, 2);
+  x_orig_ind = get_dim_index_by_location(bb.get_corner_0()[0] + hspace, 0);
+  y_orig_ind = get_dim_index_by_location(bb.get_corner_0()[1] + hspace, 1);
+  z_orig_ind = get_dim_index_by_location(bb.get_corner_0()[2] + hspace, 2);
+  x_top_ind = get_dim_index_by_location(bb.get_corner_1()[0] + hspace, 0);
+  y_top_ind = get_dim_index_by_location(bb.get_corner_1()[1] + hspace, 1);
+  z_top_ind = get_dim_index_by_location(bb.get_corner_1()[2] + hspace, 2);
 
   int ox_orig_ind, oy_orig_ind, oz_orig_ind;
-  ox_orig_ind = other->get_dim_index_by_location(bb.get_corner(0)[0] + hspace,
+  ox_orig_ind = other->get_dim_index_by_location(bb.get_corner_0()[0] + hspace,
                                                  0);
-  oy_orig_ind = other->get_dim_index_by_location(bb.get_corner(0)[1] + hspace,
+  oy_orig_ind = other->get_dim_index_by_location(bb.get_corner_0()[1] + hspace,
                                                  1);
-  oz_orig_ind = other->get_dim_index_by_location(bb.get_corner(0)[2] + hspace,
+  oz_orig_ind = other->get_dim_index_by_location(bb.get_corner_0()[2] + hspace,
                                                  2);
 
   long my_znxny, other_znxny, my_znxny_ynx, other_znxny_ynx;
@@ -626,7 +632,9 @@ void DensityMap::pick_max(const DensityMap *other) {
                   "The voxel sizes of the two maps differ ( "
                       << header_.get_spacing()
                       << " != " << other->header_.get_spacing());
-  // TODO - add dimension test
+  // protect against reading out of bounds
+  IMP_USAGE_CHECK(same_dimensions(other),
+                  "pick_max requires maps of the same dimensions");
   long size = header_.get_number_of_voxels();
   double *other_data = other->get_data();
   for (long i = 0; i < size; i++) {
@@ -1004,7 +1012,8 @@ int DensityMap::upper_voxel_shift(double loc, double kdist, double orig,
 }
 
 float DensityMap::get_maximum_value_in_xy_plane(int z_ind) {
-  IMP_USAGE_CHECK(z_ind < header_.get_nz(), "Z index is out of range\n");
+  IMP_USAGE_CHECK(z_ind >= 0 && z_ind < header_.get_nz(),
+                  "Z index is out of range\n");
   float max_val = -INT_MAX;
   int temp_ind;
   int z_val = z_ind * header_.get_ny() * header_.get_nx();
@@ -1020,7 +1029,8 @@ float DensityMap::get_maximum_value_in_xy_plane(int z_ind) {
 }
 
 float DensityMap::get_maximum_value_in_xz_plane(int y_ind) {
-  IMP_USAGE_CHECK(y_ind < header_.get_ny(), "Y index is out of range\n");
+  IMP_USAGE_CHECK(y_ind >= 0 && y_ind < header_.get_ny(),
+                  "Y index is out of range\n");
   float max_val = -INT_MAX;
   int temp_ind;
   int y_val = y_ind * header_.get_nx();
@@ -1036,7 +1046,8 @@ float DensityMap::get_maximum_value_in_xz_plane(int y_ind) {
 }
 
 float DensityMap::get_maximum_value_in_yz_plane(int x_ind) {
-  IMP_USAGE_CHECK(x_ind < header_.get_ny(), "X index is out of range\n");
+  IMP_USAGE_CHECK(x_ind >= 0 && x_ind < header_.get_nx(),
+                  "X index is out of range\n");
   float max_val = -INT_MAX;
   int temp_ind;
   for (int iz = 0; iz < header_.get_nz(); iz++) {
@@ -1055,8 +1066,8 @@ DensityMap *DensityMap::get_cropped(const algebra::BoundingBox3D &bb) {
   algebra::Vector3D ll, ur;
   float hspace = header_.get_spacing() / 2.0;
   algebra::Vector3D offset(hspace, hspace, hspace);
-  ll = bb.get_corner(0);
-  ur = bb.get_corner(1);
+  ll = bb.get_corner_0();
+  ur = bb.get_corner_1();
   if (!is_part_of_volume(ll + offset)) {
     ll = get_origin() - offset;
   }
@@ -1078,14 +1089,14 @@ DensityMap *DensityMap::get_cropped(const algebra::BoundingBox3D &bb) {
   // the bounding box in the original map, converted to voxel centers
   int z_start, y_start, x_start;
   int z_end, y_end, x_end;
-  x_start = get_dim_index_by_location(snapped_bb.get_corner(0)[0] + hspace, 0);
-  y_start = get_dim_index_by_location(snapped_bb.get_corner(0)[1] + hspace, 1);
-  z_start = get_dim_index_by_location(snapped_bb.get_corner(0)[2] + hspace, 2);
+  x_start = get_dim_index_by_location(snapped_bb.get_corner_0()[0] + hspace, 0);
+  y_start = get_dim_index_by_location(snapped_bb.get_corner_0()[1] + hspace, 1);
+  z_start = get_dim_index_by_location(snapped_bb.get_corner_0()[2] + hspace, 2);
   IMP_INTERNAL_CHECK(x_start >= 0 && y_start >= 0 && z_start >= 0,
                      "Crop origin outside density");
-  x_end = get_dim_index_by_location(snapped_bb.get_corner(1)[0] + hspace, 0);
-  y_end = get_dim_index_by_location(snapped_bb.get_corner(1)[1] + hspace, 1);
-  z_end = get_dim_index_by_location(snapped_bb.get_corner(1)[2] + hspace, 2);
+  x_end = get_dim_index_by_location(snapped_bb.get_corner_1()[0] + hspace, 0);
+  y_end = get_dim_index_by_location(snapped_bb.get_corner_1()[1] + hspace, 1);
+  z_end = get_dim_index_by_location(snapped_bb.get_corner_1()[2] + hspace, 2);
   c_nx = c_header->get_nx();
   c_ny = c_header->get_ny();
   for (int iz = z_start; iz < z_end; iz++) {  // z slowest
@@ -1285,34 +1296,23 @@ DensityMap *get_threshold_map(const DensityMap *orig_map, float threshold) {
 }
 
 double convolute(const DensityMap *m1, const DensityMap *m2) {
-  const DensityHeader *h1 = m1->get_header();
-  const DensityHeader *h2 = m2->get_header();
-  double *d1 = m1->get_data();
-  double *d2 = m2->get_data();
-  float voxel_size = m1->get_spacing();
-  int ivoxx_shift =
-      (int)floor((h2->get_xorigin() - h1->get_xorigin()) / voxel_size);
-  int ivoxy_shift =
-      (int)floor((h2->get_yorigin() - h1->get_yorigin()) / voxel_size);
-  int ivoxz_shift =
-      (int)floor((h2->get_zorigin() - h1->get_zorigin()) / voxel_size);
-  long j;  // m1 index
-  long i;  // m2 index
-  long nvox = m1->get_number_of_voxels();
-  // calculate the shift in index of the origin of m2 in m1
-  // ( j can be negative)
-  j = ivoxz_shift * h1->get_nx() * h1->get_ny() + ivoxy_shift * h1->get_nx() +
-      ivoxx_shift;
+  IMP_USAGE_CHECK(m1->same_voxel_size(m2),
+                  "The voxel sizes of the two maps differ ( "
+                      << m1->get_spacing() << " != " << m2->get_spacing());
+  const double *d1 = m1->get_data();
+  const double *d2 = m2->get_data();
   double conv = 0.;
-  for (i = 0; i < nvox; i++) {
-    if (j + i >= 0 && j + i < nvox) {
-      conv += d1[j + i] * d2[i];
-    }
-  }
+  // Only consider voxels of m2 that lie within m1
+  internal::for_each_overlapping_voxel(
+      m1->get_header(), m2->get_header(),
+      [&](long i1, long i2) { conv += d1[i1] * d2[i2]; });
   return conv;
 }
 
 DensityMap *multiply(const DensityMap *m1, const DensityMap *m2) {
+  // protect against reading out of bounds
+  IMP_USAGE_CHECK(m1->same_dimensions(m2),
+                  "multiply requires maps of the same dimensions");
   const DensityHeader *header = m1->get_header();
   Pointer<DensityMap> m_map(
       create_density_map(header->get_nx(), header->get_ny(), header->get_nz(),
@@ -1363,7 +1363,7 @@ DensityMap *get_segment_by_masking(DensityMap *map_to_segment, DensityMap *mask,
             << std::endl;
   return ret.release();
 }
-//! Get a segment of the map covered by the input points
+//! Get a segment of the map covered by the input points.
 DensityMap *get_segment(DensityMap *map_to_segment, algebra::Vector3Ds vecs,
                         float radius) {
   IMP_NEW(DensityMap, ret, (*(map_to_segment->get_header())));
@@ -1399,29 +1399,33 @@ DensityMap *get_segment(DensityMap *map_to_segment, algebra::Vector3Ds vecs,
 }
 void DensityMap::convolute_kernel(DensityMap *other, double *kernel,
                                   int dim_len) {
+  // protect against reading out of bounds
+  IMP_USAGE_CHECK(same_dimensions(other),
+                  "convolute_kernel requires maps of the same dimensions");
   reset_data(0.);
   double *other_data = other->get_data();
   // todo - add a test that length is even
-  IMP_USAGE_CHECK((dim_len * dim_len * dim_len) >= 1,
-                  "The input length is wrong\n");
-  unsigned int margin = (dim_len - 1) / 2;
+  IMP_USAGE_CHECK(dim_len >= 1, "The input length is wrong\n");
+  // Use signed arithmetic so that maps smaller than the kernel are handled
+  // (previously nz - margin could wrap around to a huge unsigned value)
+  int margin = (dim_len - 1) / 2;
   // smooth the density using the kernel
   float val;
-  int kernel_ind, ny, nx;
+  long kernel_ind, ny, nx;
   long map_ind;
   nx = header_.get_nx();
   ny = header_.get_ny();
-  for (unsigned int iz = margin; iz < header_.get_nz() - margin; iz++) {
-    for (unsigned int iy = margin; iy < header_.get_ny() - margin; iy++) {
-      for (unsigned int ix = margin; ix < header_.get_nx() - margin; ix++) {
+  for (int iz = margin; iz < header_.get_nz() - margin; iz++) {
+    for (int iy = margin; iy < header_.get_ny() - margin; iy++) {
+      for (int ix = margin; ix < header_.get_nx() - margin; ix++) {
         map_ind = iz * ny * nx + iy * nx + ix;
         val = other_data[map_ind];
         if (val > EPS) {  // smooth this value
-          for (int iz2 = -margin; iz2 <= static_cast<int>(margin); iz2++) {
-            for (int iy2 = -margin; iy2 <= static_cast<int>(margin); iy2++) {
-              kernel_ind =
-                  (iz2 + margin) * dim_len * dim_len + (iy2 + margin) * dim_len;
-              for (int ix2 = -margin; ix2 <= static_cast<int>(margin); ix2++) {
+          for (int iz2 = -margin; iz2 <= margin; iz2++) {
+            for (int iy2 = -margin; iy2 <= margin; iy2++) {
+              kernel_ind = static_cast<long>(iz2 + margin) * dim_len * dim_len
+                           + static_cast<long>(iy2 + margin) * dim_len;
+              for (int ix2 = -margin; ix2 <= margin; ix2++) {
                 data_[(iz + iz2) * ny * nx + (iy + iy2) * nx + ix + ix2] +=
                     val * kernel[kernel_ind + ix2 + margin];
               }
@@ -1432,6 +1436,13 @@ void DensityMap::convolute_kernel(DensityMap *other, double *kernel,
     }
   }  // for iz,iy,ix
 }
+
+namespace {
+// Clamp a fractional voxel index to [0, n-1]
+double clamp_index(double ind, int n) {
+  return std::max(0., std::min(ind, static_cast<double>(n - 1)));
+}
+}  // namespace
 
 DensityMap *interpolate_map(DensityMap *in_map, double new_spacing) {
   const DensityHeader *in_header = in_map->get_header();
@@ -1485,10 +1496,11 @@ DensityMap *interpolate_map(DensityMap *in_map, double new_spacing) {
         ret_y_pos = orig_shift[1] + iy * new_spacing;
         ret_z_pos = orig_shift[2] + iz * new_spacing;
 
-        // index of ret location in the in_map
-        in_x_ind = (ret_x_pos / in_spacing);
-        in_y_ind = (ret_y_pos / in_spacing);
-        in_z_ind = (ret_z_pos / in_spacing);
+        // index of ret location in the in_map; clamp to the map, since
+        // rounding error can put the first or last point just outside
+        in_x_ind = clamp_index(ret_x_pos / in_spacing, in_nx);
+        in_y_ind = clamp_index(ret_y_pos / in_spacing, in_ny);
+        in_z_ind = clamp_index(ret_z_pos / in_spacing, in_nz);
         x0 = floor(in_x_ind);
         x1 = ceil(in_x_ind);
         y0 = floor(in_y_ind);
@@ -1535,7 +1547,7 @@ algebra::GridD<3, algebra::DenseGridStorageD<3, float>, float> get_grid(
       for (unsigned int k = 0; k < ret.get_number_of_voxels(2); ++k) {
         G::ExtendedIndex ei(i, j, k);
         G::Index gi = ret.get_index(ei);
-        long vi = in->get_voxel_by_location(i, j, k);
+        long vi = in->xyz_ind2voxel(i, j, k);
         ret[gi] = in->get_value(vi);
       }
     }
@@ -1545,12 +1557,12 @@ algebra::GridD<3, algebra::DenseGridStorageD<3, float>, float> get_grid(
 
 DensityMap *create_density_map(algebra::DenseGrid3D<float> &grid) {
   return create_density_map<algebra::DenseGridStorageD<3, float>, float,
-                            algebra::DefaultEmbeddingD<3> >(grid);
+                            algebra::DefaultEmbeddingD<3>>(grid);
 }
 
 DensityMap *create_density_map(algebra::DenseGrid3D<double> &grid) {
   return create_density_map<algebra::DenseGridStorageD<3, double>, double,
-                            algebra::DefaultEmbeddingD<3> >(grid);
+                            algebra::DefaultEmbeddingD<3>>(grid);
 }
 
 DensityMap *get_binarized_interior(DensityMap *dmap) {

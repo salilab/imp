@@ -1,12 +1,12 @@
 /**
- *  \file isd/ResidueProteinProximityRestraint.h
+ *  \file ResidueProteinProximityRestraint.cpp
  *  \brief Restrain a selection of particles (eg. a residue or
  *  segment) to be within a certain distance of a second
  *  selection of particles (eg. a protein).
  *  Use to model data from mutagenesis experiments that disrupt
  *  protein-protein interactions.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -77,24 +77,24 @@ double ResidueProteinProximityRestraint::evaluate_for_contributions(Ints c)
 
   double score_tot = 0.0;
   double score = 0.0;
-  //! Loop over the contributions and score things
+  //! Loop over the contributions and score things.
   for (int n : c){
 
-    //! Get COM
+    //! Get COM.
     algebra::Vector3D centroid1 = core::get_centroid(coms1_[n]);
     algebra::Vector3D centroid2 = core::get_centroid(coms2_[n]);
     double dist = IMP::algebra::get_distance(centroid1, centroid2);
 
-    //! Compute distances. Loop elements of close pair
+    //! Compute distances. Loop elements of close pair.
     Vector<double> dists_;
     IMP_CONTAINER_FOREACH(PairContainer, contribs_[n], {
-	//! Distances
+        //! Distances.
 	core::XYZ d0(get_model(), std::get<0>(_1));
 	core::XYZ d1(get_model(), std::get<1>(_1));
 	double dist = get_distance(d0,d1);
 	dists_.push_back(dist);
 	
-	//! Get particles indexes
+        //! Get particles indexes.
 	// ParticleIndex pi1 = get_model()->get_particle(_1[0])->get_index();
 	// ParticleIndex pi2 = get_model()->get_particle(_1[1])->get_index();
       });

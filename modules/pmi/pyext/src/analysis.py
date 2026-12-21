@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 """@namespace IMP.pmi.analysis
-   Tools for clustering and cluster analysis
+   Tools for clustering and cluster analysis.
 """
 import IMP
 import IMP.algebra
@@ -19,7 +19,7 @@ import numpy as np
 
 
 class Alignment:
-    """Performs alignment and RMSD calculation for two sets of coordinates
+    """Performs alignment and RMSD calculation for two sets of coordinates.
 
     The class also takes into account non-equal stoichiometry of the proteins.
     If this is the case, the protein names of proteins in multiple copies
@@ -249,7 +249,7 @@ class Clustering:
         return self.raw_distance_matrix
 
     def do_cluster(self, number_of_clusters, seed=None):
-        """Run K-means clustering
+        """Run K-means clustering.
         @param number_of_clusters Num means
         @param seed the random seed
         """
@@ -492,7 +492,7 @@ class RMSD:
         self.label = label
 
     def get_moldict_coorddict(self, hier, molnames):
-        """return data structure for the RMSD calculation"""
+        """Return data structure for the RMSD calculation."""
         moldict = {}
         mol_coords = {}
         mol_XYZs = {}
@@ -576,7 +576,7 @@ class RMSD:
         return total_rmsd, best_assignments
 
     def get_output(self):
-        """Returns output for IMP.pmi.output.Output object"""
+        """Returns output for IMP.pmi.output.Output object."""
         total_rmsd, best_assignments = self.get_rmsd_and_assigments()
 
         assignments_out = []
@@ -609,7 +609,7 @@ class Precision:
                   part of the hier name)
            @param selection_dictionary Dictionary where keys are names for
                   selections and values are selection tuples for scoring
-                  precision. "All" is automatically made as well
+                  precision. "All" is automatically made as well.
         """
         try:
             from mpi4py import MPI
@@ -643,7 +643,7 @@ class Precision:
             raise KeyError("Currently only allow resolution 1 or 10")
 
     def _get_structure(self, rmf_frame_index, rmf_name):
-        """Read an RMF file and return the particles"""
+        """Read an RMF file and return the particles."""
         rh = RMF.open_rmf_file_read_only(rmf_name)
         if not self.prots:
             print("getting coordinates for frame %i rmf file %s"
@@ -739,7 +739,7 @@ class Precision:
     def add_structures(self,
                        rmf_name_frame_tuples,
                        structure_set_name):
-        """Read a list of RMFs, supports parallel
+        """Read a list of RMFs, supports parallel.
         @param rmf_name_frame_tuples list of (rmf_file_name,frame_number)
         @param structure_set_name Name this set of structures
                (e.g. "cluster.1")
@@ -823,7 +823,7 @@ class Precision:
 
     def _get_distance(self, structure_set_name1, structure_set_name2,
                       selection_name, index1, index2):
-        """Compute distance between structures with various metrics"""
+        """Compute distance between structures with various metrics."""
         c1 = self.structures_dictionary[
             structure_set_name1][selection_name][index1]
         c2 = self.structures_dictionary[
@@ -1060,7 +1060,7 @@ class Precision:
 
     def get_rmsd_wrt_reference_structure_with_alignment(
             self, structure_set_name, alignment_selection_key):
-        """First align then calculate RMSD
+        """First align then calculate RMSD.
         @param structure_set_name: the name of the structure set
         @param alignment_selection_key: the key containing the selection tuples
                needed to make the alignment stored in self.selection_dictionary
@@ -1166,7 +1166,7 @@ class GetModelDensity:
                           e.g. {'kin28':[['kin28',1,-1]],
                                'density_name_1' :[('ccl1')],
                                'density_name_2' :[(1,142,'tfb3d1'),
-                                                  (143,700,'tfb3d2')],
+                                                  (143,700,'tfb3d2')],...}
            @param resolution The MRC resolution of the output map (in
                   Angstrom unit)
            @param voxel The voxel size for the output map (lower is slower)
@@ -1185,7 +1185,7 @@ class GetModelDensity:
 
     def add_subunits_density(self, hierarchy):
         """Add a frame to the densities.
-        @param hierarchy The hierarchy to add.
+        @param hierarchy The hierarchy to add
         """
         self.count_models += 1.0
 
@@ -1248,7 +1248,7 @@ class GetModelDensity:
         return list(self.densities.keys())
 
     def get_density(self, name):
-        """Get the current density for some component name"""
+        """Get the current density for some component name."""
         if name not in self.densities:
             return None
         else:
@@ -1621,7 +1621,7 @@ def get_particles_at_resolution_ten(prot):
 
 
 class CrossLinkTable:
-    """Visualization of cross-links"""
+    """Visualization of cross-links."""
     def __init__(self):
         self.crosslinks = []
         self.external_csv_data = None

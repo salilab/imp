@@ -2,7 +2,7 @@
  *  \file IMP/cnmultifit/symmetric_multifit.h
  *  \brief Build cyclic symmetric complexes.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -18,10 +18,10 @@ IMPCNMULTIFIT_BEGIN_NAMESPACE
 /** Given a parameter file, this function does all the work to build a number
     of fits of the monomer into a density map of the symmetric complex.
 
-    \param param_filename Name of a parameter file.
+    \param param_filename Name of a parameter file
     \param chimera_filename If not empty, the name of a file that will be
                             generated containing Chimera-compatible fit
-                            information.
+                            information
  */
 void IMPCNMULTIFITEXPORT
     do_all_fitting(const std::string param_filename,

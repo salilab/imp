@@ -34,6 +34,14 @@ class Tests(IMP.test.TestCase):
                     print(ij, j, IMP.algebra.get_distance(vecs[i], j))
                     self.assertIn(ij, n1)
 
+    def test_same_voxel(self):
+        """Check dynamic nearest neighbor query within a single voxel"""
+        V = IMP.algebra.Vector3D
+        nn = IMP.algebra.DynamicNearestNeighbor3D(
+            [V(.4, .4, .4), V(.5, .4, .4)], 1.0)
+        self.assertEqual(list(nn.get_in_ball(0, 0.2)), [1])
+        self.assertEqual(list(nn.get_in_ball(1, 0.2)), [0])
+
 
 if __name__ == '__main__':
     IMP.test.main()

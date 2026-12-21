@@ -1,9 +1,8 @@
 /**
- *  \file spb/ EM2DRestraint.cpp
- *  \brief
- *  Put description here
+ *  \file EM2DRestraint.cpp
+ *  \brief A restraint for using EM2D cross-correlation in a Bayesian way.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <IMP/algebra/Vector3D.h>

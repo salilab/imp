@@ -18,7 +18,7 @@
 
 IMPEXAMPLE_BEGIN_NAMESPACE
 
-//! An example singleton modifier
+//! An example singleton modifier.
 /** A simple singleton modifier which ensures the x,y,z coordinates
     stay in a box by wrapping them.
 

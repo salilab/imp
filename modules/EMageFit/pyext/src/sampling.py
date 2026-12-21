@@ -23,7 +23,7 @@ log = logging.getLogger("sampling")
 def create_sampling_grid_3d(diameter, n_axis_points):
     """
         Creates a grid of positions (Vector3Ds), centered at 0.
-        @param diameter The shape of the grid is a sphere with this diameter.
+        @param diameter The shape of the grid is a sphere with this diameter
         @param n_axis_points Number of points used along an axis for the grid.
         The axis X Y and Z will contain n_axis_points, equispaced.
         The other regions of space will contain only the points allowed by

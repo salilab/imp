@@ -211,7 +211,7 @@ class IMPKMEANSEXPORT KMfilterCenters : public KMcenters {
 
   /**
      print centers to log
-     @param ll log level (e.g. IMP::PROGRESS)
+     @param ll log level (e.g. IMP::PROGRESS).
   */
   void log(LogLevel ll);
 };

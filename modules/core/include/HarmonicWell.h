@@ -1,7 +1,8 @@
 /**
- *  \file IMP/core/HarmonicWell.h    \brief Harmonic function.
+ *  \file IMP/core/HarmonicWell.h
+ *  \brief A well with harmonic barriers.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_HARMONIC_WELL_H
@@ -13,7 +14,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! A well with harmonic barriers
+//! A well with harmonic barriers.
 /** The well is defined by a center, a width and a k. The score is
     0 if the feature is within the width/2.0. Outside of the width
     the score is a harmonic.
@@ -41,7 +42,7 @@ class HarmonicWell : public UnaryFunction {
   }
 
  public:
-  //! Initialize with the lower and upper bounds and the spring constant
+  //! Initialize with the lower and upper bounds and the spring constant.
   HarmonicWell(const FloatRange& well, double k)
       : lb_(well.first), ub_(well.second), k_(k) {
     IMP_USAGE_CHECK(well.first <= well.second,
@@ -49,10 +50,10 @@ class HarmonicWell : public UnaryFunction {
     IMP_USAGE_CHECK(k >= 0, "The k should be non-negative");
   }
 
-  //! Return the lower and upper bounds
+  //! Return the lower and upper bounds.
   FloatRange get_well() const { return FloatRange(lb_, ub_); }
 
-  //! Return the spring constant
+  //! Return the spring constant.
   double get_k() const { return k_; }
 
   virtual DerivativePair evaluate_with_derivative(

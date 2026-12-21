@@ -257,7 +257,7 @@ def fit_gmm_to_points(points,
     parsimony and the goodness of the fit.
     if no particles are provided, they will be created
 
-    points:            list of coordinates (python)
+    points:            list of coordinates (Python)
     n_components:      number of gaussians to create
     mdl:               IMP Model
     ps:                list of particles to be decorated. if empty, will add
@@ -366,7 +366,7 @@ def fit_dirichlet_gmm_to_points(
     """fit a GMM to some points. Will return core::Gaussians.
     if no particles are provided, they will be created
 
-    points:            list of coordinates (python)
+    points:            list of coordinates (Python)
     n_components:      number of gaussians to create
     mdl:               IMP Model
     ps:                list of particles to be decorated. if empty, will add

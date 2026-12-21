@@ -18,8 +18,9 @@ and all return values should be checked by such code.
 
 The second is logging macros such as:
 
-- IMP_LOG() which allows controlled display of messages about what the
-  code is doing. See [logging](../ref/log_8h.html) for more information.
+- IMP_LOG_TERSE() and IMP_LOG_VERBOSE() which allow controlled display of
+  messages about what the code is doing.
+  See [logging](../ref/log_8h.html) for more information.
 
 Finally, each module has a set of unit tests. The
 tests are located in the `modules/modulename/test` directory.

@@ -1,7 +1,7 @@
 /**
  *  \file RegistrationResult.cpp
  *  \brief Registration results class
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 
 #include "IMP/em2d/RegistrationResult.h"
@@ -38,7 +38,7 @@ RegistrationResults get_evenly_distributed_registration_results(
   return results;
 }
 
-//! Writes an info line to with the contents of a result line
+//! Writes an info line to with the contents of a result line.
 void RegistrationResult::write_comment_line(std::ostream &out) const {
   char c = '|';
   out << "# image_number" << c << "projection_number" << c << "Phi" << c
@@ -144,7 +144,7 @@ void RegistrationResult::read(const String &line) {
   R_ = algebra::get_rotation_from_vector4d(quaternion);
 }
 
-//! Reads a set of registration results
+//! Reads a set of registration results.
 RegistrationResults read_registration_results(const String &filename) {
   std::ifstream in(filename.c_str(), std::ios::in | std::ios::binary);
   unsigned int n_records = 0;
@@ -210,7 +210,7 @@ void RegistrationResult::show(std::ostream &out) const {
       << " CCC = " << get_ccc() << " Quaternion " << quaternion;
 }
 
-//! Writes a result line to a file
+//! Writes a result line to a file.
 void RegistrationResult::write(std::ostream &out) const {
   algebra::VectorD<4> quaternion = R_.get_quaternion();
   char c = '|';

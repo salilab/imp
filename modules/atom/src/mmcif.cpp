@@ -1,8 +1,8 @@
 /**
  *  \file mmcif.cpp
- *  \brief Functions to read PDBs in mmCIF format
+ *  \brief Functions to read PDBs in mmCIF format.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -95,7 +95,8 @@ public:
         cp_(nullptr), rp_(nullptr), root_p_(nullptr),
         hiers_(hiers) {
     pdb_record_.set_keywords(group_, element_, atom_name_, alt_loc_id_,
-                             residue_name_, auth_chain_, chain_, auth_seq_id_);
+                             residue_name_, auth_chain_, chain_, seq_id_,
+                             auth_seq_id_);
     curr_chain_ = "";
     curr_seq_id_ = 0;
     curr_auth_seq_id_ = 0;
@@ -243,11 +244,13 @@ ssize_t read_callback(char *buffer, size_t buffer_len,
 {
   std::istream *in = (std::istream *)data;
   in->read(buffer, buffer_len);
-  if (in) {
-    return in->gcount();
-  } else {
+  // A short read at the end of the file sets both eofbit and failbit,
+  // but is not an error
+  if (in->bad() || (in->fail() && !in->eof())) {
     ihm_error_set(err, IHM_ERROR_IO, "IHM IO error");
     return -1;
+  } else {
+    return in->gcount();
   }
 }
 

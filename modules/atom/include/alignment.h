@@ -1,8 +1,8 @@
 /**
  *  \file IMP/atom/alignment.h
- *  \brief Alignment of structures
+ *  \brief Alignment of structures.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -15,7 +15,7 @@
 
 IMPATOM_BEGIN_NAMESPACE
 
-//! Get the transformation to align two selections
+//! Get the transformation to align two selections.
 IMPATOMEXPORT algebra::Transformation3D
     get_transformation_aligning_first_to_second(const Selection &s1,
                                                 const Selection &s2);

@@ -1,8 +1,8 @@
 /**
  *  \file IMP/kinematics/DihedralMover.h
- *  \brief A modifier which perturbs a point with a normal distribution.
+ *  \brief Modify a set of joints using a normal distribution.
  *
- *  Copyright 2007-2017 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -15,7 +15,7 @@
 
 IMPKINEMATICS_BEGIN_NAMESPACE
 
-//! Modify a set of joints using a normal distribution
+//! Modify a set of joints using a normal distribution.
 /** The normal distribution has a zero mean and the given standard deviation.
     \see MonteCarlo
  */

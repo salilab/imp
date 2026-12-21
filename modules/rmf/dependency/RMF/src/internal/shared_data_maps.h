@@ -1,6 +1,6 @@
 /**
- *  \file RMF/internal/SharedData.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file internal/shared_data_maps.h
+ *  \brief Helpers to map keys and access values between SharedData objects.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

@@ -1,7 +1,6 @@
 /**
  *  \file Configuration.cpp
- *  \brief Storage of a model, its restraints,
- *                         constraints and particles.
+ *  \brief Store a single configuration of the model.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -124,13 +123,11 @@ Configuration::Configuration(Model *m, Configuration *base,
   }
 
 #define IMP_CONFIG_COPY_BACK(name, Name, TablePre, Equal) \
-  static_cast<internal::TablePre##AttributeTable &>(*model_) = ncthis->name##_
+  static_cast<internal::TablePre##AttributeTable &>(*model_) = name##_
 
 void Configuration::load_configuration() const {
   IMP_OBJECT_LOG;
   set_was_used(true);
-  // workaround for weird mac os and boost 1.48 bug
-  Configuration *ncthis = const_cast<Configuration *>(this);
   if (!base_) {
     IMP_CONFIG_FOREACH(IMP_CONFIG_COPY_BACK);
   } else {
@@ -150,6 +147,20 @@ void Configuration::swap_configuration() {
   set_was_used(true);
   using std::swap;
   IMP_CONFIG_FOREACH(IMP_CONFIG_SWAP);
+}
+
+uint32_t Configuration::get_model_id() const {
+  return model_->get_unique_id();
+}
+
+void Configuration::set_model_from_id(uint32_t model_id) {
+  Model *m = Model::get_by_unique_id(model_id);
+  if (!m) {
+    IMP_THROW("Cannot unserialize Configuration as it refers to a "
+              "Model that does not exist", ValueException);
+  } else {
+    model_ = m;
+  }
 }
 
 IMPKERNEL_END_NAMESPACE

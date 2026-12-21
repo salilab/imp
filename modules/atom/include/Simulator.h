@@ -2,7 +2,7 @@
  *  \file IMP/atom/Simulator.h
  *  \brief Base class for "simulators", such as molecular dynamics.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -15,6 +15,8 @@
 #include <IMP/Optimizer.h>
 #include <IMP/internal/units.h>
 #include <IMP/algebra/Vector3D.h>
+#include <cereal/access.hpp>
+#include <cereal/types/base_class.hpp>
 
 IMPATOM_BEGIN_NAMESPACE
 
@@ -48,7 +50,9 @@ class IMPATOMEXPORT Simulator : public Optimizer {
   Simulator(Model *m, std::string name = "Simulator %1%",
             double wave_factor = 1.0);
 
-  //! Simulate for a given time in fs
+  Simulator() {}
+
+  //! Simulate for a given time in fs.
   /**
      simulate for at least the passed time, by calling do_simulate()
      with optimizing states turned on
@@ -75,10 +79,10 @@ class IMPATOMEXPORT Simulator : public Optimizer {
   double simulate_wave(double time_in_fs, double max_time_step_factor = 10.0,
                        double base = 1.5);
 
-  //! Return the simulator temperature in kelvin
+  //! Return the simulator temperature in kelvin.
   double get_temperature() const { return temperature_; }
 
-  //! Set the temperature of the simulator to d in kelvin units
+  //! Set the temperature of the simulator to d in kelvin units.
   /**
      Sets the temperature of the simulator. Note that some simulators
      (e.g. BrownianDynamics) may rely on other temperature-dependent
@@ -99,7 +103,7 @@ class IMPATOMEXPORT Simulator : public Optimizer {
   */
   void set_maximum_time_step(double ts) { max_time_step_ = ts; }
 
-  //! Get the maximum allowed time step in fs
+  //! Get the maximum allowed time step in fs.
   double get_maximum_time_step() const { return max_time_step_; }
 
   //! Get the time of the last simulated time step (or the maximal time step
@@ -177,10 +181,10 @@ class IMPATOMEXPORT Simulator : public Optimizer {
 */
   virtual void setup(const ParticleIndexes &) {};
 
-  //! Perform a single time step
+  //! Perform a single time step.
   /** \param[in] sc the particles that should be moved
       \param[in] dt maximum time step value
-      \return the amount that time should be advanced.
+      \return the amount that time should be advanced
   */
   virtual double do_step(const ParticleIndexes &sc, double dt) = 0;
 
@@ -213,6 +217,13 @@ class IMPATOMEXPORT Simulator : public Optimizer {
   double current_time_;
   double last_time_step_;
   double wave_factor_;  // if >1.0, use simulate_wave() from do_optimize()
+
+  friend class cereal::access;
+  template<class Archive> void serialize(Archive &ar) {
+    ar(cereal::base_class<Optimizer>(this), temperature_, max_time_step_,
+       current_time_, last_time_step_, wave_factor_,
+       mutable_access_particles());
+  }
 };
 
 IMP_OBJECTS(Simulator, Simulators);

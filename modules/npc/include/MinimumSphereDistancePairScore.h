@@ -1,8 +1,8 @@
 /**
  *  \file IMP/npc/MinimumSphereDistancePairScore.h
- *  \brief Apply a UnaryFunction to the minimum transformed distance
+ *  \brief Apply a UnaryFunction to the minimum transformed distance.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPNPC_MINIMUM_SPHERE_DISTANCE_PAIR_SCORE_H
@@ -18,7 +18,7 @@
 
 IMPNPC_BEGIN_NAMESPACE
 
-//! Apply a UnaryFunction to the minimum transformed sphere-sphere distance
+//! Apply a UnaryFunction to the minimum transformed sphere-sphere distance.
 /** This is like a SphereDistancePairScore in that it calculates the
     inter-surface distance between two XYZR Particles (spheres) and then
     scores it with a provided UnaryFunction. However, it also considers

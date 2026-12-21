@@ -1,8 +1,8 @@
 /**
- * \file RRT 
- * \brief implementation of Randomly-Exploring Random Trees
+ * \file RRT.cpp
+ * \brief implementation of Randomly-Exploring Random Trees.
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <IMP/kinematics/RRT.h>

@@ -10,7 +10,7 @@ def cmp(x, y):
 class Tests(IMP.test.TestCase):
 
     def test_log_targets(self):
-        """Test comparisons in python"""
+        """Test comparisons in Python"""
         V = IMP._TestValue
         b = V(random.randint(0, 100))
         c = V(b.get())

@@ -1,7 +1,8 @@
 /**
- *  \file IMP/algebra/grid_ranges.h   \brief A class to represent a voxel grid.
+ *  \file IMP/algebra/grid_ranges.h
+ *  \brief The ranges of indexes covered by grids.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -56,7 +57,7 @@ class UnboundedGridRangeD {
 #ifndef IMP_DOXYGEN
   typedef internal::GridIndexIterator<
       ExtendedGridIndexD<D>,
-      internal::AllItHelp<ExtendedGridIndexD<D>, ExtendedGridIndexD<D> > >
+      internal::AllItHelp<ExtendedGridIndexD<D>, ExtendedGridIndexD<D>>>
       ExtendedIndexIterator;
 #else
   class ExtendedIndexIterator;
@@ -72,9 +73,9 @@ class UnboundedGridRangeD {
     return ExtendedIndexIterator();
   }
 #endif
-  Vector<ExtendedGridIndexD<D> > get_extended_indexes(
+  Vector<ExtendedGridIndexD<D>> get_extended_indexes(
       const ExtendedGridIndexD<D>& lb, const ExtendedGridIndexD<D>& ub) const {
-    return Vector<ExtendedGridIndexD<D> >(extended_indexes_begin(lb, ub),
+    return Vector<ExtendedGridIndexD<D>>(extended_indexes_begin(lb, ub),
                                                 extended_indexes_end(lb, ub));
   }
 };
@@ -125,7 +126,7 @@ class BoundedGridRangeD {
   explicit BoundedGridRangeD(const Ints& counts) {
     set_number_of_voxels(counts);
   }
-  //! Return the number of voxels in a certain direction
+  //! Return the number of voxels in a certain direction.
   unsigned int get_number_of_voxels(unsigned int i) const {
     IMP_INTERNAL_CHECK(D == -1 || i < static_cast<unsigned int>(D),
                        "Only D: " << i);
@@ -138,7 +139,7 @@ class BoundedGridRangeD {
     }
     return ret;
   }
-  //! Get the past-end voxel
+  //! Get the past-end voxel.
   ExtendedGridIndexD<D> get_end_index() const { return d_; }
 
   IMP_SHOWABLE_INLINE(BoundedGridRangeD, out << "BoundedStorageD" << D);
@@ -153,7 +154,7 @@ class BoundedGridRangeD {
 #else
   typedef internal::GridIndexIterator<
       ExtendedGridIndexD<D>,
-      internal::AllItHelp<ExtendedGridIndexD<D>, GridIndexD<D> > >
+      internal::AllItHelp<ExtendedGridIndexD<D>, GridIndexD<D>>>
       AllIndexIterator;
 #endif
   AllIndexIterator all_indexes_begin() const {
@@ -164,8 +165,8 @@ class BoundedGridRangeD {
   }
   AllIndexIterator all_indexes_end() const { return indexes_end(d_, d_); }
 #endif
-  Vector<GridIndexD<D> > get_all_indexes() const {
-    Vector<GridIndexD<D> > ret(all_indexes_begin(), all_indexes_end());
+  Vector<GridIndexD<D>> get_all_indexes() const {
+    Vector<GridIndexD<D>> ret(all_indexes_begin(), all_indexes_end());
     return ret;
   }
 /** @} */
@@ -190,11 +191,11 @@ class BoundedGridRangeD {
 #ifndef IMP_DOXYGEN
   typedef internal::GridIndexIterator<
       ExtendedGridIndexD<D>,
-      internal::AllItHelp<ExtendedGridIndexD<D>, GridIndexD<D> > >
+      internal::AllItHelp<ExtendedGridIndexD<D>, GridIndexD<D>>>
       IndexIterator;
   typedef internal::GridIndexIterator<
       ExtendedGridIndexD<D>,
-      internal::AllItHelp<ExtendedGridIndexD<D>, ExtendedGridIndexD<D> > >
+      internal::AllItHelp<ExtendedGridIndexD<D>, ExtendedGridIndexD<D>>>
       ExtendedIndexIterator;
 #else
   class IndexIterator;
@@ -203,8 +204,8 @@ class BoundedGridRangeD {
   IndexIterator indexes_begin(const ExtendedGridIndexD<D>& lb,
                               const ExtendedGridIndexD<D>& ub) const {
     ExtendedGridIndexD<D> eub = ub.get_uniform_offset(1);
-    std::pair<ExtendedGridIndexD<D>, ExtendedGridIndexD<D> > bp =
-        internal::intersect<ExtendedGridIndexD<D> >(lb, eub, d_);
+    std::pair<ExtendedGridIndexD<D>, ExtendedGridIndexD<D>> bp =
+        internal::intersect<ExtendedGridIndexD<D>>(lb, eub, d_);
     if (bp.first == bp.second) {
       return IndexIterator();
     } else {
@@ -230,26 +231,26 @@ class BoundedGridRangeD {
   }
 #endif
 
-  Vector<GridIndexD<D> > get_indexes(
+  Vector<GridIndexD<D>> get_indexes(
       const ExtendedGridIndexD<D>& lb, const ExtendedGridIndexD<D>& ub) const {
-    return Vector<GridIndexD<D> >(indexes_begin(lb, ub),
+    return Vector<GridIndexD<D>>(indexes_begin(lb, ub),
                                         indexes_end(lb, ub));
   }
-  Vector<ExtendedGridIndexD<D> > get_extended_indexes(
+  Vector<ExtendedGridIndexD<D>> get_extended_indexes(
       const ExtendedGridIndexD<D>& lb, const ExtendedGridIndexD<D>& ub) const {
-    return Vector<ExtendedGridIndexD<D> >(extended_indexes_begin(lb, ub),
+    return Vector<ExtendedGridIndexD<D>>(extended_indexes_begin(lb, ub),
                                                 extended_indexes_end(lb, ub));
   }
   /* @} */
 
-  //! Convert a ExtendedIndex into a real Index if possible
+  //! Convert a ExtendedIndex into a real Index if possible.
   /** The passed index must be part of the grid
    */
   GridIndexD<D> get_index(const ExtendedGridIndexD<D>& v) const {
     IMP_USAGE_CHECK(get_has_index(v), "Passed index not in grid " << v);
     return GridIndexD<D>(v.begin(), v.end());
   }
-  //! Return true if the ExtendedIndex is also a normal index value
+  //! Return true if the ExtendedIndex is also a normal index value.
   bool get_has_index(const ExtendedGridIndexD<D>& v) const {
     for (unsigned int i = 0; i < d_.get_dimension(); ++i) {
       if (v[i] < 0 || v[i] >= static_cast<int>(get_number_of_voxels(i))) {
@@ -258,7 +259,7 @@ class BoundedGridRangeD {
     }
     return true;
   }
-  //! Return the ExtendedGridIndexD of all zeros
+  //! Return the ExtendedGridIndexD of all zeros.
   ExtendedGridIndexD<D> get_minimum_extended_index() const {
     ExtendedGridIndexD<D> ret(d_);
     for (unsigned int i = 0; i < ret.get_dimension(); ++i) {
@@ -266,7 +267,7 @@ class BoundedGridRangeD {
     }
     return ret;
   }
-  //! Return the index of the maximal cell
+  //! Return the index of the maximal cell.
   ExtendedGridIndexD<D> get_maximum_extended_index() const {
     ExtendedGridIndexD<D> ret = d_;
     for (unsigned int i = 0; i < ret.get_dimension(); ++i) {

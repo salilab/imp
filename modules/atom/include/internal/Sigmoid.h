@@ -1,7 +1,7 @@
 /**
  *  \file Sigmoid.h    \brief Sigmoid function.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPATOM_INTERNAL_SIGMOID_H
@@ -13,7 +13,7 @@
 
 IMPATOM_BEGIN_INTERNAL_NAMESPACE
 
-//! Sigmoid function
+//! Sigmoid function.
 class Sigmoid : public UnaryFunction {
   Float E0_;
   Float Zmid_;

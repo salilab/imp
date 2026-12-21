@@ -1,8 +1,8 @@
 /**
  *  \file IMP/compiler_macros.h
- *  \brief Various compiler workarounds
+ *  \brief Various compiler workarounds.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKERNEL_COMPILER_MACROS_H
@@ -37,22 +37,22 @@
 #endif
 
 #else
-//! Use this to label a function with no side effects
+//! Use this to label a function with no side effects.
 /** \advancedmethod */
 #define IMP_NO_SIDEEFFECTS
-//! Use this to make the compiler (possibly) warn if the result is not used
+//! Use this to make the compiler (possibly) warn if the result is not used.
 /** \advancedmethod */
 #define IMP_WARN_UNUSED_RESULT
-//! Label a function that is never called
+//! Label a function that is never called.
 /** \advancedmethod */
 #define IMP_UNUSED_FUNCTION
-//! restrict means that a variable is not aliased with this function
+//! restrict means that a variable is not aliased with this function.
 #define IMP_RESTRICT
 #endif
 
 
 #ifdef IMP_DOXYGEN
-//! Have the compiler report an error if anything overrides this method
+//! Have the compiler report an error if anything overrides this method.
 #define IMP_SWIG_FINAL
 #else
 #if defined(IMP_SWIG_WRAPPER) || defined(SWIG)
@@ -207,17 +207,17 @@
 #endif // ifdef __GNUC__
 
 #if defined(_MSC_VER)
-//! platform independent C open() method
+//! platform independent C open() method.
 #define IMP_C_OPEN _open
 #define IMP_C_CLOSE _close
-  //! platform independent C flag for open() method
+  //! platform independent C flag for open() method.
 #define IMP_C_OPEN_FLAG(x) _##x
 #define IMP_C_OPEN_BINARY _O_BINARY
 #else
-//! platform independent C open() method
+//! platform independent C open() method.
 #define IMP_C_OPEN open
 #define IMP_C_CLOSE close
-//! platform independent C flag for open() method
+//! platform independent C flag for open() method.
 #define IMP_C_OPEN_FLAG(x) x
 #define IMP_C_OPEN_BINARY 0
 #endif

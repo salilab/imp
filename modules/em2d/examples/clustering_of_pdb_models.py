@@ -19,11 +19,11 @@ import csv
 IMP.setup_from_argv(sys.argv, "clustering of PDB models")
 
 """
-    Clustering of pdb models.
-    This script clusters pdb models of an structure, chosen from a
+    Clustering of PDB models.
+    This script clusters PDB models of an structure, chosen from a
     selection file.
-    - It is assumed that all the pdb files belong to the same structure
-    and that the order of the atoms in the pdb files is the same in all files
+    - It is assumed that all the PDB files belong to the same structure
+    and that the order of the atoms in the PDB files is the same in all files
     - After the clustering procedure, a linkage matrix is generated.
 
 

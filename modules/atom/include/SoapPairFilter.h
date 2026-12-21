@@ -1,8 +1,8 @@
 /**
  *  \file IMP/atom/SoapPairFilter.h
- *  \brief PairFilter for SOAP
+ *  \brief PairFilter for SOAP.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

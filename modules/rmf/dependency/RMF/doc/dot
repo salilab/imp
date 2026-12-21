@@ -11,29 +11,33 @@ labelre = re.compile(r'\s*Node(\d+)\s+\[label="[^"]*internal[^"]*"')
 stripre = re.compile(r'(\s*Node\d+\s+\[label=")[^"]*include/(.*)$')
 linkre = re.compile(r'\s*Node(\d+)\s+\->Node(\d+)\s+')
 
-# Get a dict of all nodes that correspond to internal headers
-nodes_to_remove = {}
-with open(sys.argv[1]) as fh:
-    file_contents = fh.readlines()
-for line in file_contents:
-    m = labelre.match(line)
-    if m:
-        nodes_to_remove[m.group(1)] = None
-
-# Rewrite the .dot file
-with open(sys.argv[1], 'w') as fh:
+def rewrite(fname):
+    # Get a dict of all nodes that correspond to internal headers
+    nodes_to_remove = {}
+    with open(fname) as fh:
+        file_contents = fh.readlines()
     for line in file_contents:
-        # Remove any nodes corresponding to internal headers,
-        # and links between them
         m = labelre.match(line)
-        if m and m.group(1) in nodes_to_remove:
-            continue
-        m = linkre.match(line)
-        if m and (m.group(1) in nodes_to_remove
-                  or m.group(2) in nodes_to_remove):
-            continue
-        # Strip out full paths (sometimes doxygen lets these slip through)
-        fh.write(stripre.sub(r'\1\2', line))
+        if m:
+            nodes_to_remove[m.group(1)] = None
+
+    with open(fname, 'w') as fh:
+        for line in file_contents:
+            # Remove any nodes corresponding to internal headers,
+            # and links between them
+            m = labelre.match(line)
+            if m and m.group(1) in nodes_to_remove:
+                continue
+            m = linkre.match(line)
+            if m and (m.group(1) in nodes_to_remove
+                      or m.group(2) in nodes_to_remove):
+                continue
+            # Strip out full paths (sometimes doxygen lets these slip through)
+            fh.write(stripre.sub(r'\1\2', line))
+
+for fname in sys.argv[1:]:
+    if fname.endswith('.dot'):
+        rewrite(fname)
 
 # Now pass control to the real 'dot' binary
 sys.argv[0] = 'dot'

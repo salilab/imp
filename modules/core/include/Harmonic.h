@@ -1,7 +1,7 @@
 /**
  *  \file IMP/core/Harmonic.h    \brief Harmonic function.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_HARMONIC_H
@@ -16,7 +16,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! %Harmonic function (symmetric about the mean)
+//! %Harmonic function (symmetric about the mean).
 /** This is a simple score modeling an harmonic oscillator. The score is
     0.5 * k * x * x, where k is the 'force constant' and x is the distance
     from the mean.
@@ -42,16 +42,16 @@ class Harmonic : public UnaryFunction {
 
   IMP_OBJECT_METHODS(Harmonic);
 
-  //! Return the mean of this function
+  //! Return the mean of this function.
   Float get_mean() const { return mean_; }
 
-  //! Return the spring constant
+  //! Return the spring constant.
   Float get_k() const { return k_; }
 
-  //! Set the mean of this function
+  //! Set the mean of this function.
   void set_mean(Float mean) { mean_ = mean; }
 
-  //! Set the spring constant
+  //! Set the spring constant.
   void set_k(Float k) { k_ = k; }
 
   //! Return the k to use for a given %Gaussian standard deviation.

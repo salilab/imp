@@ -33,7 +33,7 @@
    whether it's signed or not. So we override the default here and force the
    hash value into a signed type, so it will always fit into a Python 'int'. */
 %typemap(out) std::size_t __hash__ {
-  $result = PyInt_FromLong(static_cast<long>($1));
+  $result = PyLong_FromLong(static_cast<long>($1));
 }
 
 /* Add additional IMP_CONTAINER methods for scripting languages */
@@ -766,16 +766,11 @@ IMP_SWIG_SHOWABLE_VALUE(Namespace, Name);
 %extend Namespace::Name {
   /* Get contents as a binary blob (for serialization) */
   PyObject *_get_as_binary() const {
-    std::ostringstream oss;
+    PyBytesOutputBuffer buf;
+    std::ostream oss(&buf);
     cereal::BinaryOutputArchive ba(oss);
     ba(*self);
-    std::string s = oss.str();
-    PyObject *p = PyBytes_FromStringAndSize(s.data(), s.size());
-    if (p) {
-      return p;
-    } else {
-      throw IMP::IndexException("PyBytes_FromStringAndSize failed");
-    }
+    return buf.get_bytes();
   }
 
   /* Set contents from a binary blob (for unserialization) */
@@ -785,8 +780,8 @@ IMP_SWIG_SHOWABLE_VALUE(Namespace, Name);
     if (PyBytes_AsStringAndSize(p, &buf, &len) < 0) {
       throw IMP::IndexException("PyBytes_AsStringAndSize failed");
     }
-    std::string s(buf, len);
-    std::istringstream iss(s);
+    PyBytesInputBuffer inbuf(buf, len);
+    std::istream iss(&inbuf);
     cereal::BinaryInputArchive ba(iss);
     ba(*self);
   }
@@ -817,16 +812,11 @@ IMP_SWIG_SHOWABLE_VALUE(Namespace, Name);
 %extend Namespace::Name {
   /* Get contents as a binary blob (for serialization) */
   PyObject *_get_as_binary() const {
-    std::ostringstream oss;
+    PyBytesOutputBuffer buf;
+    std::ostream oss(&buf);
     cereal::BinaryOutputArchive ba(oss);
     ba(*self);
-    std::string s = oss.str();
-    PyObject *p = PyBytes_FromStringAndSize(s.data(), s.size());
-    if (p) {
-      return p;
-    } else {
-      throw IMP::IndexException("PyBytes_FromStringAndSize failed");
-    }
+    return buf.get_bytes();
   }
 
   /* Set contents from a binary blob (for unserialization) */
@@ -836,8 +826,8 @@ IMP_SWIG_SHOWABLE_VALUE(Namespace, Name);
     if (PyBytes_AsStringAndSize(p, &buf, &len) < 0) {
       throw IMP::IndexException("PyBytes_AsStringAndSize failed");
     }
-    std::string s(buf, len);
-    std::istringstream iss(s);
+    PyBytesInputBuffer inbuf(buf, len);
+    std::istream iss(&inbuf);
     cereal::BinaryInputArchive ba(iss);
     ba(*self);
   }
@@ -985,6 +975,21 @@ IMP_SWIG_OBJECT_SERIALIZE_PICKLE(Namespace, CppName)
 
 
 
+/* Allow RAII classes to be used in Python 'with' statements. For template
+   classes, Name must be that of the C++ template, not of a typedef for
+   an instance of it, as otherwise SWIG will ignore the %extend. */
+%define IMP_SWIG_RAII_CONTEXT_MANAGER(Namespace, Name)
+%extend Namespace::Name {
+  %pythoncode %{
+    def __enter__(self):
+        return self
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.reset()
+        return False
+  %}
+ }
+%enddef
+
 %define IMP_SWIG_RAII_INSTANCE(Namespace, Name, NiceName)
   %typemap(in) Namespace::Name* {
   static_assert($argnum==1, "wrong number of args"); // RAII object Namespace::Name cannot be passed as an argument
@@ -1003,15 +1008,6 @@ try {
  }
 %typemap(out) Namespace::Name {
  }
-%extend Namespace::Name {
-  %pythoncode %{
-    def __enter__(self):
-        return self
-    def __exit__(self, exc_type, exc_val, exc_tb):
-        self.reset()
-        return False
-  %}
- }
 %pythoncode %{
   _raii_types.append(#Name)
 %}
@@ -1020,10 +1016,12 @@ try {
 
 %define IMP_SWIG_RAII(Namespace, Name)
 IMP_SWIG_RAII_INSTANCE(Namespace, Name, Name)
+IMP_SWIG_RAII_CONTEXT_MANAGER(Namespace, Name)
 IMP_SWIG_SHOWABLE_VALUE(Namespace, Name);
 %enddef
 
 %define IMP_SWIG_RAII_TEMPLATE(Namespace, Name)
+IMP_SWIG_RAII_CONTEXT_MANAGER(Namespace, Name)
 IMP_SWIG_SHOWABLE_VALUE(Namespace, Name);
 %enddef
 
@@ -1153,14 +1151,8 @@ IMP_SWIG_SEQUENCE_TYPEMAP_IMPL(Namespace::Namebase##D<5>, IMP::Vector<Namespace:
 IMP_SWIG_SEQUENCE_TYPEMAP_IMPL(Namespace::Namebase##D<6>, IMP::Vector<Namespace::Namebase##D< 6 > >,);
 IMP_SWIG_SEQUENCE_TYPEMAP_IMPL(Namespace::Namebase##D<6>, IMP::Vector<Namespace::Namebase##D< 6 > >,const&);
 IMP_SWIG_VALUE_TEMPLATE(Namespace, Namebase##D);
-%feature("python:maybecall", "0") Namespace::Namebase##D::__cmp__;
 %feature("python:maybecall", "0") Namespace::Namebase##D::__eq__;
 %extend Namespace::Namebase##D {
-  int __cmp__(const Namebase##D<D> &) const {
-    IMP_UNUSED(self);
-    IMP_THROW("Geometric primitives cannot be compared",
-              IMP::ValueException);
-  }
   bool __eq__(const Namebase##D<D> &) const {
     IMP_UNUSED(self);
     IMP_THROW("Geometric primitives cannot be compared",

@@ -30,7 +30,7 @@ class SAXSRestraint(IMP.pmi.restraints.RestraintBase):
         @param input_objects A list of hierarchies or PMI objects that the
                SAXS restraint will be applied to. This hierarchy must be
                atomic unless ff_type=IMP.saxs.RESIDUES is used.
-        @param saxs_datafile the SAXS .dat file.
+        @param saxs_datafile the SAXS .dat file
         @param weight Restraint score coefficient
         @param ff_type the form factor to use, of the following types:
                    - IMP.saxs.HEAVY_ATOMS: use form factors with implicit
@@ -40,7 +40,7 @@ class SAXSRestraint(IMP.pmi.restraints.RestraintBase):
                    - IMP.saxs.CA_ATOMS: use residue based form factors
                      centered at CA atoms
                    - IMP.saxs.RESIDUES: use residue based form factors
-                     using per-residue beads
+                     using per-residue beads.
         @param label Label for the restraint in outputs
         @param maxq Maximum q value that the restraint will be evaluated at.
                If set to 'standard' (the default), the following values will
@@ -49,7 +49,7 @@ class SAXSRestraint(IMP.pmi.restraints.RestraintBase):
                representations, so could be improved):
                    - For ff_type = ALL_ATOMS: 0.5
                    - HEAVY_ATOMS: 0.4
-                   - CA_ATOMS and RESIDUES: 0.15
+                   - CA_ATOMS and RESIDUES: 0.15.
         """
         # Get all hierarchies.
         hiers = IMP.pmi.tools.input_adaptor(input_objects,
@@ -179,14 +179,14 @@ class SAXSISDRestraint(IMP.pmi.restraints.RestraintBase):
         pw.set_weights_are_optimized(True)
 
     def optimize_sigma(self):
-        """Set sigma to the value that maximizes its conditional likelihood"""
+        """Set sigma to the value that maximizes its conditional likelihood."""
         self.model.update()
         sigma2hat = self.saxs.get_sigmasq_scale_parameter() \
             / (self.saxs.get_sigmasq_shape_parameter() + 1)
         IMP.isd.Scale(self.sigma).set_scale(math.sqrt(sigma2hat))
 
     def optimize_gamma(self):
-        """Set gamma to the value that maximizes its conditional likelihood"""
+        """Set gamma to the value that maximizes its conditional likelihood."""
         self.model.update()
         gammahat = math.exp(self.saxs.get_loggamma_variance_parameter() *
                             self.saxs.get_loggamma_jOg_parameter())
@@ -265,7 +265,7 @@ class SAXSISDRestraint(IMP.pmi.restraints.RestraintBase):
 
     @staticmethod
     def _logspace(a, b, num=100):
-        """Mimic numpy's logspace function"""
+        """Mimic numpy's logspace function."""
         for i in range(num):
             val = a + float(b - a) / float(num - 1) * i
             yield 10 ** val

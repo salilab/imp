@@ -2,7 +2,7 @@
  *  \file IMP/domino/utility.h
  *  \brief Functions for helping optimize and understand DOMINO-based sampling.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPDOMINO_UTILITY_H
@@ -98,12 +98,12 @@ IMPDOMINOEXPORT ParticlePairsTemp get_possible_interactions(
     const ParticlesTemp &ps, double max_distance,
     ParticleStatesTable *pst);
 
-//! Return an embedding for an assignment
+//! Return an embedding for an assignment.
 IMPDOMINOEXPORT algebra::VectorKD get_embedding(const Subset &s,
                                                 const Assignment &a,
                                                 ParticleStatesTable *pst);
 
-//! Return the nearest assignment from an embedding
+//! Return the nearest assignment from an embedding.
 IMPDOMINOEXPORT Assignment
     get_nearest_assignment(const Subset &s, const algebra::VectorKD &embedding,
                            ParticleStatesTable *pst);

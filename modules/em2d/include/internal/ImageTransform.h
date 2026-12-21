@@ -1,9 +1,9 @@
 /**
  *  \file IMP/em2d/internal/ImageTransform.h
- *  \brief stores image transformation
+ *  \brief stores image transformation.
  *
  *  \authors Dina Schneidman
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

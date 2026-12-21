@@ -1,8 +1,8 @@
 /**
  *  \file IMP/algebra/grid_embeddings.h
- *  \brief A class to represent a voxel grid.
+ *  \brief Embeddings that map grid indexes to points in space.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -62,12 +62,12 @@ class DefaultEmbeddingD {
   void initialize_from_box(Ints ns, const BoundingBoxD<D> &bb) {
     Floats nuc(bb.get_dimension());
     for (unsigned int i = 0; i < bb.get_dimension(); ++i) {
-      double side = bb.get_corner(1)[i] - bb.get_corner(0)[i];
+      double side = bb.get_corner_1()[i] - bb.get_corner_0()[i];
       IMP_USAGE_CHECK(side > 0, "Can't have flat grid");
       nuc[i] = side / ns[i];
     }
     set_unit_cell(VectorD<D>(nuc.begin(), nuc.end()));
-    set_origin(bb.get_corner(0));
+    set_origin(bb.get_corner_0());
   }
 
  public:
@@ -88,7 +88,7 @@ class DefaultEmbeddingD {
     inverse_unit_cell_ = VectorD<D>(iuc.begin(), iuc.end());
   }
 #ifndef IMP_DOXYGEN
-  //! Return the vector (1/u[0], 1/u[1], 1/u[2])
+  //! Return the vector (1/u[0], 1/u[1], 1/u[2]).
   const VectorD<D> &get_inverse_unit_cell() const { return inverse_unit_cell_; }
 #endif
   //! Return the unit cell, relative to the origin.
@@ -98,7 +98,7 @@ class DefaultEmbeddingD {
       \endcode
   */
   const VectorD<D> &get_unit_cell() const { return unit_cell_; }
-  //! Return the index that would contain the voxel if the grid extended there
+  //! Return the index that would contain the voxel if the grid extended there.
   /** For example vectors below the "lower left" corner of the grid have
       indexes with all negative components. This operation will always
       succeed.
@@ -221,12 +221,12 @@ class LogEmbeddingD {
   void initialize_from_box(Ints ns, const BoundingBoxD<D> &bb) {
     Floats nuc(bb.get_dimension());
     for (unsigned int i = 0; i < bb.get_dimension(); ++i) {
-      double side = bb.get_corner(1)[i] - bb.get_corner(0)[i];
+      double side = bb.get_corner_1()[i] - bb.get_corner_0()[i];
       IMP_USAGE_CHECK(side > 0, "Can't have flat grid");
       nuc[i] = side / ns[i];
     }
     set_unit_cell(VectorD<D>(nuc.begin(), nuc.end()));
-    set_origin(bb.get_corner(0));
+    set_origin(bb.get_corner_0());
   }
 
  public:
@@ -245,25 +245,26 @@ class LogEmbeddingD {
                    dimension i.
       @param counts counts[i] is the number of discrete points in dimension i
       @param bound_centers if true, then the bounding box tightly bounds
-             the centers of the voxels, not their extents.
+             the centers of the voxels, not their extents
   */
   LogEmbeddingD(const BoundingBoxD<D> &bb, const VectorD<D> &bases,
                 const Ints &counts, bool bound_centers = false) {
-    set_origin(bb.get_corner(0));
-    VectorD<D> cell = bb.get_corner(0);
+    set_origin(bb.get_corner_0());
+    VectorD<D> cell = bb.get_corner_0();
     for (unsigned int i = 0; i < bases.get_dimension(); ++i) {
       IMP_ALWAYS_CHECK(bases[i] > 0,
                        "LogEmbedding base #" << i << " cannot be negative",
                        IMP::ValueException);
       // cell[i](1-base[i]^counts[i])/(1-base[i])=width[i]
       if (bases[i] != 1) {
-        cell[i] = (bb.get_corner(1)[i] - bb.get_corner(0)[i]) * (bases[i] - 1) /
+        cell[i] = (bb.get_corner_1()[i]
+                   - bb.get_corner_0()[i]) * (bases[i] - 1) /
                   (std::pow(bases[i], counts[i]) - 1.0);
       } else {
-        cell[i] = (bb.get_corner(1)[i] - bb.get_corner(0)[i]) / counts[i];
+        cell[i] = (bb.get_corner_1()[i] - bb.get_corner_0()[i]) / counts[i];
       }
       IMP_INTERNAL_CHECK(
-          .9 * cell[i] < bb.get_corner(1)[i] - bb.get_corner(0)[i],
+          .9 * cell[i] < bb.get_corner_1()[i] - bb.get_corner_0()[i],
           "Too large a cell side");
       IMP_INTERNAL_CHECK(cell[i] > 0, "Non-positive cell side");
     }
@@ -278,13 +279,13 @@ class LogEmbeddingD {
       VectorD<D> orig = uc;
       for (unsigned int i = 0; i < uc.get_dimension(); ++i) {
         uc[i] =
-            (bb.get_corner(1)[i] - bb.get_corner(0)[i]) / extents[i] * uc[i];
+            (bb.get_corner_1()[i] - bb.get_corner_0()[i]) / extents[i] * uc[i];
         if (base_[i] == 1) {
-          orig[i] = bb.get_corner(0)[i] - .5 * uc[i];
+          orig[i] = bb.get_corner_0()[i] - .5 * uc[i];
         } else {
           /*orig[i]+ uc[i]*(1.0-std::pow(base_[i], index[i]))
             /(1.0-base_[i])==bb[i]*/
-          orig[i] = bb.get_corner(0)[i] -
+          orig[i] = bb.get_corner_0()[i] -
                     uc[i] * (1.0 - std::pow(bases[i], .5)) / (1.0 - bases[i]);
         }
       }
@@ -311,7 +312,7 @@ class LogEmbeddingD {
       \endcode
   */
   const VectorD<D> &get_unit_cell() const { return unit_cell_; }
-  //! Return the index that would contain the voxel if the grid extended there
+  //! Return the index that would contain the voxel if the grid extended there.
   /** For example vectors below the "lower left" corner of the grid have
       indexes with all negative components. This operation will always
       succeed.
@@ -320,11 +321,30 @@ class LogEmbeddingD {
     ExtendedGridIndexD<D> ret(typename ExtendedGridIndexD<D>::Uninitialized(),
                               origin_.get_dimension());
     for (unsigned int i = 0; i < get_dimension(); ++i) {
-      double d = o[i] - origin_[i];
-      // cache everything
-      double fi = d / unit_cell_[i];
-      double li = std::log(fi) / std::log(base_[i]);
-      ret.access_data().get_data()[i] = static_cast<int>(std::floor(li));
+      double fi = (o[i] - origin_[i]) / unit_cell_[i];
+      double li;
+      if (base_[i] == 1) {
+        li = fi;
+      } else {
+        // Invert get_coordinates(), where fi = (b^index - 1) / (b - 1)
+        double arg = 1.0 + fi * (base_[i] - 1.0);
+        if (arg > 0) {
+          li = std::log(arg) / std::log(base_[i]);
+        } else {
+          // Beyond the asymptote of the axis: index is -inf for b > 1,
+          // +inf for b < 1
+          li = (base_[i] > 1 ? -1. : 1.)
+               * std::numeric_limits<double>::infinity();
+        }
+      }
+      // Clamp to the range of int, as casting out-of-range values is UB
+      li = std::floor(li);
+      if (li < std::numeric_limits<int>::min()) {
+        li = std::numeric_limits<int>::min();
+      } else if (li > std::numeric_limits<int>::max()) {
+        li = std::numeric_limits<int>::max();
+      }
+      ret.access_data().get_data()[i] = static_cast<int>(li);
     }
     return ret;
   }

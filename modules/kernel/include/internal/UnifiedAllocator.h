@@ -1,8 +1,8 @@
 /**
- *  \file IMP/kernel/internal/UnifiedAllocator.h
- *  \brief Allocator that uses CUDA unified memory
+ *  \file IMP/internal/UnifiedAllocator.h
+ *  \brief Allocator that uses CUDA unified memory.
  *
- *  Copyright 2007-2024 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -13,7 +13,7 @@
 
 IMPKERNEL_BEGIN_INTERNAL_NAMESPACE
 
-//! Use CUDA unified memory to back STL containers
+//! Use CUDA unified memory to back STL containers.
 /** Can be used as the second argument to many containers
     (e.g. std::vector) to ensure that the memory they use is accessible
     from both the CPU and the GPU. */

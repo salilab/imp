@@ -1,6 +1,6 @@
 /**
  *  \file RMF/HDF5/Group.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \brief Read and write access to an HDF5 group.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *
@@ -114,9 +114,9 @@ class RMFEXPORT Group : public MutableAttributes<ConstGroup> {
 
   Group get_child_group(unsigned int i) const;
 
-  //! get child group with given name without checks
-  //! - verify group exists using get_has_child()
-  //! and that it's a group using get_child_is_group()
+  //! Get the child group with the given name, without checks.
+  /** Verify that the group exists using get_has_child()
+      and that it's a group using get_child_is_group(). */
   Group get_child_group(std::string name) const;
 };
 

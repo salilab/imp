@@ -157,7 +157,7 @@ inline std::istream &operator>>(std::istream &in, VectorD<D> &v) {
 
 #endif
 
-//! lexicographic comparison of two vectors
+//! lexicographic comparison of two vectors.
 /** Note that this is not very reliable and probably should not be used.
     \see VectorD
  */
@@ -180,7 +180,7 @@ inline VectorD<D> operator*(double s, VectorD<D> o) {
   return o *= s;
 }
 
-//! Compute the squared distance between two vectors
+//! Compute the squared distance between two vectors.
 /** \see VectorD
  */
 template <int D>
@@ -188,7 +188,7 @@ inline double get_squared_distance(const VectorD<D> &v1, const VectorD<D> &v2) {
   return (v1 - v2).get_squared_magnitude();
 }
 
-//! Compute the distance between two vectors
+//! Compute the distance between two vectors.
 /** \see VectorD
  */
 template <int D>
@@ -196,7 +196,7 @@ inline double get_distance(const VectorD<D> &v1, const VectorD<D> &v2) {
   return std::sqrt(get_squared_distance(v1, v2));
 }
 
-//! Return the basis vector for the given coordinate
+//! Return the basis vector for the given coordinate.
 /** Return the unit vector pointing in the direction of the requested
     coordinate. That is
     \code
@@ -217,7 +217,7 @@ inline VectorD<D> get_basis_vector_d(unsigned int coordinate) {
   return VectorD<D>(vs, vs + D);
 }
 
-//! Return the basis vector for the given coordinate
+//! Return the basis vector for the given coordinate.
 template <int D>
 inline VectorD<D> get_basis_vector_kd(int Di, unsigned int coordinate) {
   IMP_USAGE_CHECK(D == Di, "D must be equal");
@@ -225,7 +225,7 @@ inline VectorD<D> get_basis_vector_kd(int Di, unsigned int coordinate) {
   return get_basis_vector_d<D>(coordinate);
 }
 
-//! Return a dynamically sized basis vector
+//! Return a dynamically sized basis vector.
 template <>
 inline VectorD<-1> get_basis_vector_kd(int D, unsigned int coordinate) {
   IMP_USAGE_CHECK(D > 0, "D must be positive");
@@ -241,12 +241,12 @@ inline VectorD<-1> get_basis_vector_kd(int D, unsigned int coordinate) {
   return VectorD<-1>(vs.get(), vs.get() + D);
 }
 
-//! Return a dynamically sized basis vector
+//! Return a dynamically sized basis vector.
 inline VectorD<-1> get_basis_vector_kd(int D, unsigned int coordinate) {
   return get_basis_vector_kd<-1>(D, coordinate);
 }
 
-//! Return a vector of zeros
+//! Return a vector of zeros.
 template <int D>
 inline VectorD<D> get_zero_vector_d() {
   IMP_USAGE_CHECK(D > 0, "D must be positive");
@@ -257,7 +257,7 @@ inline VectorD<D> get_zero_vector_d() {
   return ret;
 }
 
-//! Return a dynamically sized vector of zeros
+//! Return a dynamically sized vector of zeros.
 template <int D>
 inline VectorD<D> get_zero_vector_kd(int Di) {
   IMP_USAGE_CHECK(D == Di, "D must be equal");
@@ -265,7 +265,7 @@ inline VectorD<D> get_zero_vector_kd(int Di) {
   return get_zero_vector_d<D>();
 }
 
-//! Return a dynamically sized vector of zeros
+//! Return a dynamically sized vector of zeros.
 template<>
 inline VectorD<-1> get_zero_vector_kd(int D) {
   IMP_USAGE_CHECK(D > 0, "D must be positive");
@@ -273,12 +273,12 @@ inline VectorD<-1> get_zero_vector_kd(int D) {
   return VectorD<-1>(vs.begin(), vs.end());
 }
 
-//! Return a dynamically sized vector of zeros
+//! Return a dynamically sized vector of zeros.
 inline VectorD<-1> get_zero_vector_kd(int D) {
   return get_zero_vector_kd<-1>(D);
 }
 
-//! Return a vector of ones (or another constant)
+//! Return a vector of ones (or another constant).
 template <int D>
 inline VectorD<D> get_ones_vector_d(double v = 1) {
   IMP_USAGE_CHECK(D > 0, "D must be positive");
@@ -289,7 +289,7 @@ inline VectorD<D> get_ones_vector_d(double v = 1) {
   return ret;
 }
 
-//! Return a vector of ones (or another constant)
+//! Return a vector of ones (or another constant).
 /** Di must equal D. */
 template <int D>
 inline VectorD<D> get_ones_vector_kd(unsigned int Di, double v = 1) {
@@ -298,7 +298,7 @@ inline VectorD<D> get_ones_vector_kd(unsigned int Di, double v = 1) {
   return get_ones_vector_d<D>(v);
 }
 
-//! Return a vector of ones (or another constant)
+//! Return a vector of ones (or another constant).
 template <>
 inline VectorD<-1> get_ones_vector_kd(unsigned int D, double v) {
   IMP_USAGE_CHECK(D > 0, "D must be positive");
@@ -309,7 +309,7 @@ inline VectorD<-1> get_ones_vector_kd(unsigned int D, double v) {
   return VectorD<-1>(vv.get(), vv.get() + D);
 }
 
-//! Return a dynamically sized vector of zeros
+//! Return a dynamically sized vector of zeros.
 inline VectorD<-1> get_ones_vector_kd(unsigned int D, double v = 1) {
   return get_ones_vector_kd<-1>(D, v);
 }
@@ -373,7 +373,7 @@ inline std::ostream &operator<<(std::ostream &out, const CommasIO<D> &s) {
   return out;
 }
 
-//! Use this before outputting to delimited vector entries with a space
+//! Use this before outputting to delimited vector entries with a space.
 /** std::cout << spaces_io(v);
     produces "1.0 2.0 3.0"
     \see VectorD
@@ -383,7 +383,7 @@ inline SpacesIO<D> spaces_io(const VectorD<D> &v) {
   return SpacesIO<D>(v);
 }
 
-//! Use this before outputting to delimited vector entries with a comma
+//! Use this before outputting to delimited vector entries with a comma.
 /** std::cout << commas_io(v);
     produces "1.0, 2.0, 3.0"
     \see VectorD
@@ -395,34 +395,34 @@ inline CommasIO<D> commas_io(const VectorD<D> &v) {
 #endif  // doxygen
 
 #endif  // swig
-/** 1D vector typedef for swig */
+/** 1D vector typedef for SWIG */
 typedef VectorD<1> Vector1D;
-/** 1D vectors typedef for swig */
-typedef Vector<VectorD<1> > Vector1Ds;
-/** 2D vector typedef for swig */
+/** 1D vectors typedef for SWIG */
+typedef Vector<VectorD<1>> Vector1Ds;
+/** 2D vector typedef for SWIG */
 typedef VectorD<2> Vector2D;
-/** 2D vectors typedef for swig */
-typedef Vector<VectorD<2> > Vector2Ds;
-/** 3D vector typedef for swig */
+/** 2D vectors typedef for SWIG */
+typedef Vector<VectorD<2>> Vector2Ds;
+/** 3D vector typedef for SWIG */
 typedef VectorD<3> Vector3D;
-/** 3D vectors typedef for swig */
-typedef Vector<VectorD<3> > Vector3Ds;
-/** 4D vector typedef for swig */
+/** 3D vectors typedef for SWIG */
+typedef Vector<VectorD<3>> Vector3Ds;
+/** 4D vector typedef for SWIG */
 typedef VectorD<4> Vector4D;
-/** 4D vectors typedef for swig */
-typedef Vector<VectorD<4> > Vector4Ds;
-/** 5D vector typedef for swig */
+/** 4D vectors typedef for SWIG */
+typedef Vector<VectorD<4>> Vector4Ds;
+/** 5D vector typedef for SWIG */
 typedef VectorD<5> Vector5D;
-/** 5D vectors typedef for swig */
-typedef Vector<VectorD<5> > Vector5Ds;
-/** 6D vector typedef for swig */
+/** 5D vectors typedef for SWIG */
+typedef Vector<VectorD<5>> Vector5Ds;
+/** 6D vector typedef for SWIG */
 typedef VectorD<6> Vector6D;
-/** 6D vector typedef for swig */
-typedef Vector<VectorD<6> > Vector6Ds;
-/** KD vector typedef for swig */
+/** 6D vector typedef for SWIG */
+typedef Vector<VectorD<6>> Vector6Ds;
+/** KD vector typedef for SWIG */
 typedef VectorD<-1> VectorKD;
-/** KD vectors typedef for swig */
-typedef Vector<VectorD<-1> > VectorKDs;
+/** KD vectors typedef for SWIG */
+typedef Vector<VectorD<-1>> VectorKDs;
 
 #ifndef SWIG
 /** \see VectorD \genericgeometry */

@@ -1,8 +1,8 @@
 /**
  *  \file IMP/atom/Domain.h
- *  \brief A decorator for associating an atom::Hierarchy piece with a domain
+ *  \brief A decorator for associating an atom::Hierarchy piece with a domain.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPATOM_DOMAIN_H
@@ -14,7 +14,7 @@
 
 IMPATOM_BEGIN_NAMESPACE
 
-//! A decorator to associate a particle with a part of a protein
+//! A decorator to associate a particle with a part of a protein.
 /** The decorator stores the indexes of the first and last residues
     in this domain.
  */

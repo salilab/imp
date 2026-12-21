@@ -1,6 +1,6 @@
 /** testing of the Eigen CG. tests return true when they succeed.
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPISD_INTERNAL_CG_EIGEN_H
@@ -25,7 +25,7 @@ class ConjugateGradientEigen : public Object {
   unsigned M_, N_, nsteps_, vec_steps_;
 
  public:
-  //! Conjugate gradient algorithm for Eigen dense matrices
+  //! Conjugate gradient algorithm for Eigen dense matrices.
   ConjugateGradientEigen()
       : Object("cgEigen"),
         has_A_(false),
@@ -35,7 +35,7 @@ class ConjugateGradientEigen : public Object {
         success_(false) {}
 
   /* \param[in] A the spd matrix for which the system AX=B
-   *               is to be solved.
+   *               is to be solved
    */
   void set_A(const Eigen::MatrixXd& A) {
     unsigned M = A.rows();
@@ -83,11 +83,11 @@ class ConjugateGradientEigen : public Object {
     }
   }
 
-  //! CG optimization
+  //! CG optimization.
   /*
-   * \param[in] precond a preconditionner matrix.
+   * \param[in] precond a preconditionner matrix
    * \param[in] the maximum number of steps which will be performed
-   * returns: the X matrix.
+   * returns: the X matrix
    */
   Eigen::MatrixXd optimize(const Eigen::MatrixXd& precond,
                            unsigned max_steps_per_column) {

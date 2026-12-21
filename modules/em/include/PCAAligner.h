@@ -1,8 +1,8 @@
 /**
  * \file IMP/em/PCAAligner.h
- * \brief Fast alignment of points to a density map using principal components
+ * \brief Fast alignment of points to a density map using principal components.
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -16,7 +16,7 @@
 
 IMPEM_BEGIN_NAMESPACE
 
-//! Fast alignment of points to a density map using principal components
+//! Fast alignment of points to a density map using principal components.
 /** Fast alignment of a set of points to a density map using principal
     components of the map and the points.
 
@@ -27,7 +27,7 @@ IMPEM_BEGIN_NAMESPACE
  */
 class IMPEMEXPORT PCAAligner : public IMP::Object {
  public:
-  //! Constructor
+  //! Constructor.
   /** \param map input density map
       \param density_threshold a threshold that determines
                                which map voxels to use in the fit

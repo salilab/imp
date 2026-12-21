@@ -2,7 +2,7 @@
  *  \file CnSymmAxisDetector.cpp
  *  \brief Detect cn symmetry in proteins and density maps.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -26,7 +26,7 @@ public:
     freq_.insert(freq_.end(), num_bins, 0);
   }
 
-  //! Increase the count for the bin that holds a
+  //! Increase the count for the bin that holds a.
   // value that is in range for this histogram.
   void add(double x) {
     IMP_INTERNAL_CHECK(!(x < start_ || x > end_),
@@ -42,7 +42,7 @@ public:
     return std::accumulate(freq_.begin(), freq_.end(), 0);
   }
 
-  //! Get the lowest value for which X% of the histogram data is lower
+  //! Get the lowest value for which X% of the histogram data is lower.
   double get_top(double percentage) const {
     IMP_INTERNAL_CHECK(!((percentage < 0.) || (percentage > 1.)),
                        "The input number is not a percentage\n");

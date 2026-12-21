@@ -1,8 +1,8 @@
 /**
  *  \file IMP/atom/mol2.h
- *  \brief Functions to read mol2s
+ *  \brief Functions to read mol2s.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -20,7 +20,7 @@
 
 IMPATOM_BEGIN_NAMESPACE
 
-//! A base class for choosing which Mol2 atoms to read
+//! A base class for choosing which Mol2 atoms to read.
 /**
  */
 class IMPATOMEXPORT Mol2Selector : public IMP::Object {
@@ -30,7 +30,7 @@ class IMPATOMEXPORT Mol2Selector : public IMP::Object {
   virtual ~Mol2Selector();
 };
 
-//! Read all atoms
+//! Read all atoms.
 class AllMol2Selector : public Mol2Selector {
  public:
   bool get_is_selected(const std::string& mol2_line) const override {
@@ -38,7 +38,7 @@ class AllMol2Selector : public Mol2Selector {
   }
 };
 
-//! Defines a selector that will pick only non-hydrogen atoms
+//! Defines a selector that will pick only non-hydrogen atoms.
 class IMPATOMEXPORT NonHydrogenMol2Selector : public Mol2Selector {
  public:
   bool get_is_selected(const std::string& mol2_line) const override {
@@ -61,7 +61,7 @@ IMPATOMEXPORT Hierarchy read_mol2(TextInput mol2_file,
                                   Model* model,
                                   Mol2Selector* mol2sel = nullptr);
 
-//! Write a ligand hierarchy as a mol2 file
+//! Write a ligand hierarchy as a mol2 file.
 /** For now, this has to be a hierarchy created by read_mol2()
  */
 IMPATOMEXPORT void write_mol2(Hierarchy rhd, TextOutput file_name);

@@ -233,7 +233,7 @@ class SGEQsubWorkerArray(WorkerArray):
     def __init__(self, numworker, options):
         """Constructor.
            @param numworker The number of workers, which corresponds to the
-                  number of tasks in the SGE job.
+                  number of tasks in the SGE job
            @param options  A string of SGE options that are passed on the
                   'qsub' command line. This is added to standard_options.
         """
@@ -426,7 +426,7 @@ class Manager:
                   once per worker. The return values from this method
                   are passed to the task object when it runs on
                   the worker.
-           @return A new Context object.
+           @return A new Context object
         """
         return Context(self, startup)
 

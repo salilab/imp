@@ -36,10 +36,10 @@ In order to build %IMP from source, you will need:
 
 - A C++ compiler that supports the C++11 standard, such as gcc, clang,
   or Microsoft Visual Studio 2017 or later.
-- [CMake](https://cmake.org) (3.14 or later)
+- [CMake](https://cmake.org) (3.20 or later)
 - [Boost](https://www.boost.org) (1.53 or later; Boost.Iostreams must be built
   with its [zlib filter enabled](https://www.boost.org/doc/libs/1_67_0/libs/iostreams/doc/installation.html))
-- [Eigen](https://eigen.tuxfamily.org/) (3.0 or later)
+- [Eigen](https://eigen.tuxfamily.org/) (3.3 or later)
 - [HDF5](https://www.hdfgroup.org/solutions/hdf5/) (1.8 or later)
 - [cereal](https://uscilab.github.io/cereal/)
 - [Python](https://www.python.org) (3.7 or later, or 3.6 with the [dataclasses](https://pypi.org/project/dataclasses/) Python backport)
@@ -51,23 +51,26 @@ will not build, and some will not function optimally.
 - The [NumPy](https://numpy.org/) library is strongly recommended; if %IMP
   is built with NumPy, many operations that transfer data between C++ and Python
   become more efficient.
-- [Doxygen](https://www.doxygen.nl/) (only exactly version 1.8.6 is supported)
+- [Doxygen](https://www.doxygen.nl/) (1.18.0 or later)
   and [Graphviz](https://www.graphviz.org/): required for building
   documentation.
 - [Modeller](\ref modeller): needed to use the IMP.modeller module.
-- [CGAL](\ref CGAL): enables faster geometric operations, such as
+- [CGAL](\ref CGAL) (4.6 or later): enables faster geometric operations, such as
   nonbonded lists.
 - [Google perf tools](\ref perf): needed only for profiling %IMP code.
 - [ANN](\ref ANN): certain data structures will be faster if it is available.
 - [GSL](\ref GSL) (1.13 or later): needed to use the IMP.gsl module.
-- [OpenCV](\ref OpenCV) (3.0 or later): needed to use the IMP.em2d module or the
-  [idock](@ref idock_pcsk9) and [emagefit](@ref emagefit_3sfd) command
-  line tools.
-- [FFTW](http://www.fftw.org): needed to use the IMP.em2d or IMP.multifit
-  modules or the [multifit](@ref multifit_3sfd) command line tool.
-- [libTAU](https://integrativemodeling.org/libTAU.html): needed to use the
-  IMP.cnmultifit module or the [cnmultifit](@ref cnmultifit_groel) command
-  line tool.
+- [FFTW](http://www.fftw.org): needed to use the IMP.em2d, IMP.multifit or
+  IMP.cnmultifit modules or the [multifit](@ref multifit_3sfd) or
+  [cnmultifit](@ref cnmultifit_groel) command line tools.
+- [libtiff](https://libtiff.gitlab.io/libtiff/) and
+  [libjpeg](https://libjpeg-turbo.org/): needed (together with FFTW) to use
+  the IMP.em2d module or the [idock](@ref idock_pcsk9) and
+  [emagefit](@ref emagefit_3sfd) command line tools.
+- [libTAU](https://integrativemodeling.org/libTAU.html): if available,
+  the IMP.cnmultifit module and [cnmultifit](@ref cnmultifit_groel) command
+  line tool use it to dock subunits into cyclic assemblies; otherwise, they
+  use their own implementation.
 - [Protobuf](https://github.com/google/protobuf): needed to use the
   IMP.npctransport module.
 - An [MPI](@ref IMP::mpi) library is needed to use the IMP.mpi module.
@@ -100,7 +103,7 @@ All of the prerequisites should be available as pre-built packages for
 your Linux distribution of choice. For example, on a Fedora system the
 following should install most of the prerequisites:
 
-        sudo dnf install boost-devel gperftools-devel CGAL-devel graphviz gsl-devel cmake hdf5-devel swig fftw-devel opencv-devel python3-numpy
+        sudo dnf install boost-devel gperftools-devel CGAL-devel graphviz gsl-devel cmake hdf5-devel swig fftw-devel libtiff-devel libjpeg-turbo-devel python3-numpy
 
 ### Getting prerequisites on a Mac {#installation_prereqs_mac}
 
@@ -119,17 +122,17 @@ such as
   do
 
         brew tap salilab/salilab
-        brew install boost gmp google-perftools cgal graphviz gsl cmake hdf5 swig fftw mpfr opencv libtau eigen
+        brew install boost gmp google-perftools cgal graphviz gsl cmake hdf5 swig fftw mpfr libtiff jpeg-turbo libtau eigen
 
   to install everything %IMP finds useful (or that you will want for installing various useful Python libs that %IMP finds useful). On older Macs, you may also need to `brew install git` if you want to use git (newer Macs include git).
 - [Macports](https://www.macports.org/) If you use MacPorts, you must verify `/opt/local/bin` is in your path (this may be taken care of by MacPorts automatically, and can be done manually either by modifying your shell's config file or by making an `environment.plist` file), and then do
 
-        sudo port install boost cgal cmake fftw gmp gperftools graphviz gsl eigen hdf5 mpfr ninja opencv protobuf-cpp swig swig-python  
+        sudo port install boost cgal cmake fftw gmp gperftools graphviz gsl eigen hdf5 mpfr ninja tiff libjpeg-turbo protobuf-cpp swig swig-python  
   (as in brew, some of these packages may be optional)
 
 - [Conda](https://docs.conda.io/en/latest/) Once you installed conda (typically via the Miniconda or Anaconda distributions), do 
 
-        conda create -n IMP_BUILD -c conda-forge python cxx-compiler c-compiler llvm-openmp swig cmake ninja numpy rmf ihm boost-cpp hdf5 libopencv eigen fftw gsl libcblas  cgal-cpp gmp mpfr mpich numpy cereal
+        conda create -n IMP_BUILD -c conda-forge python cxx-compiler c-compiler llvm-openmp swig cmake ninja numpy rmf ihm boost-cpp hdf5 libtiff libjpeg-turbo eigen fftw gsl libcblas  cgal-cpp gmp mpfr mpich numpy cereal
         conda activate IMP_BUILD
         conda install -c anaconda protobuf libprotobuf
 

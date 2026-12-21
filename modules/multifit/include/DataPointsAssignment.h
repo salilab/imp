@@ -1,8 +1,8 @@
 /**
  *  \file IMP/multifit/DataPointsAssignment.h
- *  \brief Tools for data points assignment, after anchor point segmentation
+ *  \brief Tools for data points assignment, after anchor point segmentation.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -88,7 +88,7 @@ void write_segments_as_pdb(const DataPointsAssignment &dpa,
 
 void write_segment_as_pdb(const DataPointsAssignment &dpa, int segment_id,
                           const std::string &filename);
-//! Write segments in MRC format
+//! Write segments in MRC format.
 /**
 \note segments are written as filename_0.mrc
 \note an additional file filename.cmd is generated for easy

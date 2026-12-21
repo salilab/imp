@@ -1,6 +1,6 @@
 /**
- *  \file RMF/internal/SharedData.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file backend/avro/factory.cpp
+ *  \brief Factories to create and read files and buffers in the Avro2 format.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

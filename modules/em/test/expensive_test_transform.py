@@ -48,8 +48,12 @@ class Tests(IMP.test.TestCase):
 
     def test_transformed_into(self):
         """Check functionality of the get_transformed_into function"""
+        # The transformed map has the same extent as the original, so the box
+        # must be large enough that the center of the blob (~3.7 from the
+        # origin) stays well inside the map for any rotation. Otherwise,
+        # density is lost at the edge and is not recovered on transforming back
         bb = IMP.algebra.BoundingBox3D(IMP.algebra.Vector3D(-8, -9, -7),
-                                       IMP.algebra.Vector3D(4, 5, 6))
+                                       IMP.algebra.Vector3D(8, 9, 7))
 
         from_m = IMP.em.DensityMap(IMP.em.create_density_header(bb, 1))
 

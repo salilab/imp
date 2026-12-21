@@ -2,7 +2,7 @@
  *  \file IMP/algebra/vector_generators.h
  *  \brief Functions to generate vectors.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -31,7 +31,7 @@ IMPALGEBRA_BEGIN_NAMESPACE
     @{
  */
 
-//! Generate a random vector in a box with uniform density
+//! Generate a random vector in a box with uniform density.
 /** \see BoundingBoxD
     \see VectorD
  */
@@ -40,7 +40,7 @@ inline VectorD<D> get_random_vector_in(const BoundingBoxD<D> &bb) {
   return internal::get_random_vector_in(bb);
 }
 
-//! Generate a random vector on a box with uniform density
+//! Generate a random vector on a box with uniform density.
 /** \see BoundingBoxD
     \see VectorD
  */
@@ -49,7 +49,7 @@ inline VectorD<D> get_random_vector_on(const BoundingBoxD<D> &bb) {
   return internal::RandomVectorOnBB<D>::get(bb);
 }
 
-//! Generate a random vector in a sphere with uniform density
+//! Generate a random vector in a sphere with uniform density.
 /** \see VectorD
     \see SphereD
  */
@@ -80,7 +80,7 @@ inline VectorD<D> get_random_vector_in(const SphereD<D> &s) {
 IMPALGEBRAEXPORT VectorD<2> get_random_vector_in(const SphereD<2> &s);
 #endif
 
-//! Generate a random vector in a cylinder with uniform density
+//! Generate a random vector in a cylinder with uniform density.
 /** \see VectorD
     \see Cylinder3D
  */
@@ -92,7 +92,7 @@ inline VectorD<3> get_random_vector_on_unit_sphere() {
   return internal::get_random_vector_on_unit_sphere();
 }
 
-//! Generate a random vector on a sphere with uniform density
+//! Generate a random vector on a sphere with uniform density.
 /** \see VectorD
     \see SphereD
  */
@@ -101,7 +101,7 @@ inline VectorD<D> get_random_vector_on(const SphereD<D> &s) {
   return internal::get_random_vector_on(s);
 }
 
-//! Generate a set of vectors which covers a sphere uniformly
+//! Generate a set of vectors which covers a sphere uniformly.
 /** The function is currently pretty slow, especially in non-optimized
     builds. Complain if this bugs you. We might be able to do better,
     at least in 3D.
@@ -113,31 +113,31 @@ inline VectorD<D> get_random_vector_on(const SphereD<D> &s) {
     \see SphereD
     */
 template <int D>
-inline Vector<VectorD<D> > get_uniform_surface_cover(const SphereD<D> &s,
+inline Vector<VectorD<D>> get_uniform_surface_cover(const SphereD<D> &s,
                                                            unsigned int n) {
   return internal::uniform_cover_sphere(n, s.get_center(), s.get_radius(),
                                         true);
 }
 
-//! Generate a set of 3d points that uniformly cover a cylinder
+//! Generate a set of 3d points that uniformly cover a cylinder.
 /** \see VectorD
     \see Cylinder3D
 */
 IMPALGEBRAEXPORT Vector3Ds
     get_uniform_surface_cover(const Cylinder3D &cyl, int number_of_points);
 
-//! Generate a set of 3D points that uniformly cover a hemisphere
+//! Generate a set of 3D points that uniformly cover a hemisphere.
 /** The points all lie on the upper hemisphere, eg, all their
     z coordinates are greater than those of the center of the sphere.
  */
 template <int D>
-inline Vector<VectorD<D> > get_uniform_upper_hemisphere_cover(
+inline Vector<VectorD<D>> get_uniform_upper_hemisphere_cover(
     const SphereD<D> &s, unsigned int n) {
   return internal::uniform_cover_sphere(n, s.get_center(), s.get_radius(),
                                         false);
 }
 
-//! Generate a random vector on a unit simplex with uniform density
+//! Generate a random vector on a unit simplex with uniform density.
 /** \see VectorD
     \see UnitSimplexD
  */
@@ -146,7 +146,7 @@ inline VectorD<D> get_random_vector_on(const UnitSimplexD<D> &s) {
   return internal::get_random_vector_on(s);
 }
 
-//! Generate a grid of 3d points on a cylinder surface
+//! Generate a grid of 3d points on a cylinder surface.
 /** \see Vector3D
     \see Cylinder3D
 */
@@ -154,7 +154,7 @@ IMPALGEBRAEXPORT Vector3Ds
     get_grid_surface_cover(const Cylinder3D &cyl, int number_of_cycles,
                            int number_of_points_on_cycle);
 
-//! Generate a set of 3d points that uniformly cover a patch of a sphere
+//! Generate a set of 3d points that uniformly cover a patch of a sphere.
 /**
    \note the implementation can be improved
    \see SpherePatch3D
@@ -176,26 +176,26 @@ IMPALGEBRAEXPORT Vector3Ds
     list of centers of the cubes.
  */
 template <int D>
-Vector<VectorD<D> > get_grid_interior_cover_by_spacing(
+Vector<VectorD<D>> get_grid_interior_cover_by_spacing(
     const BoundingBoxD<D> &bb, double s) {
   const unsigned int dim = bb.get_dimension();
   Ints ns(dim);
-  algebra::VectorD<D> start(bb.get_corner(0));
-  algebra::VectorD<D> spacing(bb.get_corner(0));
+  algebra::VectorD<D> start(bb.get_corner_0());
+  algebra::VectorD<D> spacing(bb.get_corner_0());
   for (unsigned int i = 0; i < dim; ++i) {
-    double w = bb.get_corner(1)[i] - bb.get_corner(0)[i];
+    double w = bb.get_corner_1()[i] - bb.get_corner_0()[i];
     if (w < s) {
-      start[i] = bb.get_corner(0)[i] + w * .5;
+      start[i] = bb.get_corner_0()[i] + w * .5;
       spacing[i] = 1;
       ns[i] = 1;
     } else {
       ns[i] = static_cast<int>(std::floor(w / s));
       spacing[i] = w / ns[i];
-      start[i] = bb.get_corner(0)[i] + spacing[i] * .5;
+      start[i] = bb.get_corner_0()[i] + spacing[i] * .5;
     }
   }
-  Ints cur(D, 0);
-  Vector<VectorD<D> > ret;
+  Ints cur(dim, 0);
+  Vector<VectorD<D>> ret;
   do {
     ret.push_back(start + get_elementwise_product(cur, spacing));
     unsigned int i;
@@ -212,7 +212,7 @@ Vector<VectorD<D> > get_grid_interior_cover_by_spacing(
   return ret;
 }
 
-//! Generate a random chain with no collisions
+//! Generate a random chain with no collisions.
 /** This function generates a random chain, starting at (0,0,0)
     with n particles each with radius r. Consecutive particles are
     approximately distance 2r apart and no pair of particles is closer

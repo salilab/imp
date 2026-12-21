@@ -1,7 +1,7 @@
 /**
  *  \file  create_single_particle_images.cpp
  *  \brief Generation of projections from models or density maps or pure noisy images
- *  Copyright 2007-2022 IMP Inventors. All rights reserved. 
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 
 
@@ -12,7 +12,7 @@
 #include <IMP/em2d/filenames_manipulation.h>
 #include <IMP/em2d/internal/Image2D.h>
 
-#include <IMP/em2d/opencv_interface.h>
+#include <IMP/em2d/Matrix.h>
 #include <IMP/em2d/Image.h>
 #include <IMP/em2d/image_processing.h>
 
@@ -106,8 +106,8 @@ namespace {
     //Create an image file for each projection
     for(int projnum=0; projnum < NoP; projnum++){
       
-      double MaxValue, MinValue;
-      cv::minMaxLoc(projections[projnum]->get_data(), &MinValue, &MaxValue);
+      IMP::FloatRange range = projections[projnum]->get_min_and_max_values();
+      double MinValue = range.first, MaxValue = range.second;
       std::stringstream stream;
       stream << rootname << "-" << projnum << ".pgm";
       const std::string filename0 = stream.str();
@@ -120,7 +120,7 @@ namespace {
       
       for(int jj = 0; jj < rows; jj++){
 	for(int kk = 0; kk < cols; kk++){
-	  double pixel = projections[projnum]->get_data().at<double>(jj,kk);
+	  double pixel = projections[projnum]->get_data()(jj,kk);
 	  std::fprintf(fp, "%i ", (int) ((pixel-MinValue)*(255.0)/(MaxValue-MinValue)+0));
 	  //std::cerr << ((pixel-MinValue)*(255.0)/(MaxValue-MinValue)+0) << std::endl;
 	  if(kk > 0 && kk % 12 == 0)  std::fprintf(fp, "\n");
@@ -165,13 +165,13 @@ namespace {
     IMP::em2d::ProjectingOptions opts = IMP::em2d::ProjectingOptions(apix, resolution);
     IMP::em2d::Images projections = IMP::em2d::get_projections(ps, results, rows, cols, opts);
 
-    ///Allocate input and output arrays memory
+    ///Allocate input and output arrays memory.
     double *fftin = (double*)fftw_malloc(sizeof(double)*pwidth*pheight);
     fftw_complex *fftou = (fftw_complex*)fftw_malloc(sizeof(fftw_complex)
                                                      *pwidth*(pheight/2+1));
     double *fftre = (double*)fftw_malloc(sizeof(double)*pwidth*pheight);
 
-    ///Create plan for fftw
+    ///Create plan for fftw.
     fftw_plan p = fftw_plan_dft_r2c_2d(pheight, pwidth, fftin, fftou,
                                        FFTW_MEASURE);
     fftw_plan q = fftw_plan_dft_c2r_2d(pheight, pwidth, fftou, fftre,
@@ -180,16 +180,16 @@ namespace {
     //Create an image file for each projection
     for(int projnum=0; projnum < NoP; projnum++){
       
-      ///Create RNG; stddev here is 
+      /// Create RNG.
       boost::normal_distribution<double> mrng(0.0,stddev*rows*sqrt(2.));
       boost::variate_generator<IMP::RandomNumberGenerator &,
-                               boost::normal_distribution<double> >
+                               boost::normal_distribution<double>>
                           sampler(IMP::random_number_generator, mrng);
 
 
       for(int jj = 0; jj < pheight; jj++){
         for(int kk = 0; kk < pwidth; kk++){
-	  fftin[kk+pwidth*jj] = projections[projnum]->get_data().at<double>(jj,kk);
+	  fftin[kk+pwidth*jj] = projections[projnum]->get_data()(jj,kk);
 	}
       }
       fftw_execute(p);
@@ -258,7 +258,7 @@ namespace {
     int diffw = (int) (pwidth - cols)/2.0;
     int diffh = (int) (pheight - rows)/2.0;
     
-    ///Allocate input and output arrays memory
+    ///Allocate input and output arrays memory.
     double *fftin = (double*)fftw_malloc(sizeof(double)*pwidth*pheight);
     fftw_complex *fftou = (fftw_complex*)fftw_malloc(sizeof(fftw_complex)
                                                      *pwidth*(pheight/2+1));
@@ -266,7 +266,7 @@ namespace {
     
     boost::normal_distribution<double> mrng(0.0,stddev);
     boost::variate_generator<IMP::RandomNumberGenerator &,
-                             boost::normal_distribution<double> >
+                             boost::normal_distribution<double>>
                         sampler(IMP::random_number_generator, mrng);
     
     for(int projnum=0; projnum < NoP; projnum++){

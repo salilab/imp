@@ -1,8 +1,8 @@
 /**
  *  \file IMP/statistics/embeddings.h
- *  \brief Cluster sets of points.
+ *  \brief Embeddings of configurations of particles.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -18,7 +18,7 @@
 
 IMPSTATISTICS_BEGIN_NAMESPACE
 
-//! Embed a configuration using the XYZ coordinates of a set of particles
+//! Embed a configuration using the XYZ coordinates of a set of particles.
 /** The point for each configuration of the model is a concatenation of
     the Cartesian coordinates of the particles contained in the passed
     SingletonContainer.
@@ -75,7 +75,7 @@ class IMPSTATISTICSEXPORT ParticleEmbedding : public Embedding {
   IMP_OBJECT_METHODS(ParticleEmbedding);
 };
 
-//! Simply return the coordinates of a VectorD
+//! Simply return the coordinates of a VectorD.
 class IMPSTATISTICSEXPORT VectorDEmbedding : public Embedding {
   Vector<algebra::VectorKD> vectors_;
 

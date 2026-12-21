@@ -1,7 +1,8 @@
 /**
- *  \file ModelObject.cpp  \brief Single variable function.
+ *  \file model_object_helpers.cpp
+ *  \brief Classes used in the construction of ModelObjects.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <IMP/model_object_helpers.h>

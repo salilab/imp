@@ -7,7 +7,7 @@ import RMF
 class Tests(IMP.test.TestCase):
 
     def test_0(self):
-        """Test writing restraint sets to rmf"""
+        """Test writing restraint sets to RMF"""
         for suffix in IMP.rmf.suffixes:
             fn = self.get_tmp_file_name("restsets" + suffix)
             f = RMF.create_rmf_file(fn)
@@ -76,6 +76,7 @@ class Tests(IMP.test.TestCase):
             self.assertEqual(rsnrs1.get_name(), rs1.get_name())
             rb1 = rsnrs0.get_restraints()[0]
             self.assertEqual(rb0, rb1)
+
 
 if __name__ == '__main__':
     IMP.test.main()

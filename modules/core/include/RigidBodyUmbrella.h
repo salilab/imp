@@ -1,8 +1,8 @@
 /**
  *  \file IMP/core/RigidBodyUmbrella.h
- *  \brief Distance restraint between two particles.
+ *  \brief Umbrella-like restraint for rigid bodies.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -21,7 +21,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Umbrella-like restraint for rigid bodies
+//! Umbrella-like restraint for rigid bodies.
 /**
  * Let \f$x\f$ be the reduced coordinates (ie centroid+rotation) of some rigid
  * body, relative to a reference rigid body. Let \f$x_0\f$ be the center of the
@@ -38,7 +38,7 @@ IMPCORE_BEGIN_NAMESPACE
 class IMPCOREEXPORT RigidBodyUmbrella : public Restraint {
  public:
   //! Create the restraint by specifying \f$x_0\f$ directly.
-  /** \param[in] m Model containing the ParticleIndexes.
+  /** \param[in] m Model containing the ParticleIndexes
       \param[in] pi rigid body particle index to restrain
       \param[in] ref rigid body particle index of reference
       \param[in] x0 \f$x_0\f$ the restraint center
@@ -57,7 +57,7 @@ class IMPCOREEXPORT RigidBodyUmbrella : public Restraint {
    * \f$\lambda\in [0,1]\f$ such that the restraint center is at
    * \f[ x_0 = (1-\lambda) x_1 + \lambda x_2 \f]
    *
-   * \param[in] m Model containing the ParticleIndexes.
+   * \param[in] m Model containing the ParticleIndexes
    * \param[in] pi rigid body particle index to restrain
    * \param[in] ref rigid body particle index of reference
    * \param[in] lambda \f$\lambda\f$ the restraint center

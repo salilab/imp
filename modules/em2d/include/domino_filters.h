@@ -1,8 +1,8 @@
 /**
  *  \file IMP/em2d/domino_filters.h
- *  \brief SubsetFilter for checking overlap between projections and images
+ *  \brief SubsetFilter for checking overlap between projections and images.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -21,7 +21,7 @@
 
 IMPEM2D_BEGIN_NAMESPACE
 
-//! SubsetFilter for checking overlap between projections and images
+//! SubsetFilter for checking overlap between projections and images.
 class IMPEM2DEXPORT DistanceFilter : public domino::SubsetFilter {
 
  protected:
@@ -33,7 +33,7 @@ class IMPEM2DEXPORT DistanceFilter : public domino::SubsetFilter {
  public:
   /*! Filter action on the distance between two particles. To be used with
       DOMINO
-    \param[in] subset_to_act_on A subset that is going to be filtered.
+    \param[in] subset_to_act_on A subset that is going to be filtered
     \param[in] subset_to_restrain A subset of 2 particles that need to be
                within a given distance
     \param[in] ps_table table containing the states for subset_to_act_on and

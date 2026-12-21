@@ -1,9 +1,9 @@
 /**
  *  \file IMP/em2d/domino_particle_states.h
  *  \brief Particles states for a rigid body that is going to be
- *projected
+ *projected.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -36,11 +36,11 @@ class IMPEM2DEXPORT GridStates : public domino::ParticleStates {
  public:
   /**
     \param[in] positions Set of positions that the set of particles
-               can have in the grid (points of the grid).
+               can have in the grid (points of the grid)
     \param[in] orientations Orientations of the particles in in the grid
     \param[in] name
     Note: The number of states considered is positions * orientations, as
-          each position can have all orientations.
+          each position can have all orientations
     \
   */
   GridStates(const algebra::Vector3Ds &positions,
@@ -52,10 +52,10 @@ class IMPEM2DEXPORT GridStates : public domino::ParticleStates {
     number_of_states_ = positions_.size() * orientations_.size();
   };
 
-  //! Returns the position corresponding to the state i
+  //! Returns the position corresponding to the state i.
   algebra::Vector3D get_position(unsigned int i) const;
 
-  //! Returns the orientation corresponding to the state i
+  //! Returns the orientation corresponding to the state i.
   algebra::Rotation3D get_orientation(unsigned int i) const;
 
   virtual unsigned int get_number_of_particle_states() const override;
@@ -78,7 +78,7 @@ class IMPEM2DEXPORT ProjectionStates : public GridStates {
  public:
   /**
     \param[in] positions Set of positions that the set of particles
-               can have in the grid (points of the grid).
+               can have in the grid (points of the grid)
     \param[in] orientations Orientations of the particles in in the grid
     \param[in] projections of the particles in the given orientations.
                There must be correspondence between the orientations and the

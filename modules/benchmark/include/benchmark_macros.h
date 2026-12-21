@@ -2,7 +2,7 @@
  *  \file IMP/benchmark/benchmark_macros.h
  *  \brief Various general useful macros for IMP.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -91,7 +91,7 @@
   IMP_BENCHMARK_CPU_PROFILING_END IMP_BENCHMARK_HEAP_CHECKING_END \
       IMP_BENCHMARK_HEAP_PROFILING_END
 
-//! Time the given command and assign the time of one iteration to the variable
+//! Time the given command and assign the time of one iteration to the variable.
 /** The units for the time are in seconds. \see IMP_TIME_N */
 #define IMP_TIME(block, timev)                                           \
   IMP_BENCHMARK_RUN {                                                    \
@@ -114,7 +114,7 @@
     timev = -1;                                                          \
   }
 
-//! Time the given command and assign the time of one iteration to the variable
+//! Time the given command and assign the time of one iteration to the variable.
 /** The units for the time are in seconds. \see IMP_TIME_N */
 #define IMP_WALLTIME(block, timev)                                        \
   IMP_BENCHMARK_RUN {                                                     \
@@ -140,7 +140,7 @@
     timev = -1;                                                           \
   }
 
-//! Time the given command and assign the time of one iteration to the variable
+//! Time the given command and assign the time of one iteration to the variable.
 /** The units for the time are in seconds. The bit of code is run
     exactly N times. \see IMP_TIME */
 #define IMP_TIME_N(block, timev, N)                                \

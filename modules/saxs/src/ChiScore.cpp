@@ -1,7 +1,7 @@
 /**
- *  \file ChiScore.cpp   \brief Basic SAXS scoring
+ *  \file ChiScore.cpp   \brief Basic SAXS scoring.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

@@ -1,8 +1,8 @@
 /**
  *  \file IMP/statistics/VQClustering.h
- *  \brief Vector quantization clustering. Based on Wriggers et at, JMB 1998
+ *  \brief Vector quantization clustering. Based on Wriggers et at, JMB 1998.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

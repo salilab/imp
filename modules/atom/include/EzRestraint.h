@@ -1,8 +1,8 @@
 /**
  *  \file IMP/atom/EzRestraint.h
- *  \brief Ez potential. A statistical scoring function for atom proteins
+ *  \brief Ez potential. A statistical scoring function for atom proteins.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPATOM_EZ_RESTRAINT_H
@@ -17,7 +17,7 @@
 
 IMPATOM_BEGIN_NAMESPACE
 
-//! Ez Potential restraint
+//! Ez Potential restraint.
 /** Ez, a Depth-dependent Potential for Assessing the Energies of
     Insertion of Amino Acid Side-chains into Membranes.
     Senes et al. J. Mol. Biol. (2007) 366, 436–448

@@ -1,6 +1,6 @@
 /**
- *  \file compatibility/hash.h
- *  \brief Make sure that we avoid errors in specialization of boost hash
+ *  \file backend/deprecated_avro/avro_schema_io.h
+ *  \brief Functions to read and write Avro data and schemas.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  */

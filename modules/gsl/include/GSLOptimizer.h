@@ -1,8 +1,8 @@
 /**
  *  \file IMP/gsl/GSLOptimizer.h
- *  \brief A base class for GSL-based optimizers
+ *  \brief A base class for GSL-based optimizers.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPGSL_GSL_OPTIMIZER_H
@@ -15,7 +15,7 @@
 
 IMPGSL_BEGIN_NAMESPACE
 
-//! A base class for GSL-based optimizers
+//! A base class for GSL-based optimizers.
 /** This class is a base class for the various GSL-based optimizers. It exposes
     very little user functionality.
  */
@@ -33,7 +33,7 @@ class IMPGSLEXPORT GSLOptimizer : public AttributeOptimizer {
   using Optimizer::optimize;
 #endif
 
-  //! Stop the optimization if the score falls below this value
+  //! Stop the optimization if the score falls below this value.
   void set_stop_score(double d) { stop_score_ = d; }
 #if !defined(IMP_DOXYGEN) && !defined(SWIG)
   gsl_vector *get_state() const;

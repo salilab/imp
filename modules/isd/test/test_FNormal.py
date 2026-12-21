@@ -1,5 +1,5 @@
 # general imports
-from numpy import *
+from math import pi, sqrt, log, exp
 from random import uniform
 
 
@@ -87,6 +87,7 @@ class Tests(IMP.test.TestCase):
                                    randno[1] / (sqrt(2 * pi) * randno[3])
                                    * exp(-(randno[0] - randno[2]) ** 2 / (2 * randno[3] ** 2)),
                                    delta=0.001)
+
 
 if __name__ == '__main__':
     IMP.test.main()

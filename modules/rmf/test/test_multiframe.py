@@ -8,7 +8,7 @@ class Tests(IMP.test.TestCase):
     def _show(self, g):
         for i in range(0, g.get_number_of_children()):
             print(i, g.get_child_name(i), g.get_child_is_group(i))
-    """Test the python code"""
+    """Test the Python code"""
 
     def test_large(self):
         """Test multi frame files"""
@@ -42,6 +42,7 @@ class Tests(IMP.test.TestCase):
                 IMP.rmf.load_frame(f, RMF.FrameID(i))
                 d = IMP.core.XYZR(h)
                 self.assertEqual(d.get_x(), i)
+
 
 if __name__ == '__main__':
     IMP.test.main()

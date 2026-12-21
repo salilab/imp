@@ -125,12 +125,12 @@ class IMPKERNELEXPORT ScoringFunction : public ModelObject {
 
       \see IMP::core::MonteCarlo::set_score_moved
 
-      \param derivatives Whether to calculate first derivatives.
+      \param derivatives Whether to calculate first derivatives
       \param moved_pis Particles that have moved since the last
-             scoring function evaluation.
+             scoring function evaluation
       \param reset_pis Particles that have moved, but back to the
              positions they had at the last-but-one evaluation
-             (e.g. due to a rejected Monte Carlo move).
+             (e.g. due to a rejected Monte Carlo move)
 
       \see evaluate()
    */
@@ -145,16 +145,21 @@ class IMPKERNELEXPORT ScoringFunction : public ModelObject {
              bool derivatives, const ParticleIndexes &moved_pis,
              const ParticleIndexes &reset_pis);
 
+  //! Clear any caches used by evaluate_moved.
+  /** Typically this only clears Restraint information, as changes to
+      ScoreStates are handled automatically by the dependencies trigger. */
+  virtual void clear_moved_cache() = 0;
+
   /** Return true if the last evaluate satisfied all the restraint
       thresholds.*/
   bool get_had_good_score() const { return es_.good; }
 
-  //! returns the score that was calculated in the last evaluate call
+  //! returns the score that was calculated in the last evaluate call.
   double get_last_score() const { return es_.score; }
   //! Return a set of restraints equivalent to this scoring function.
   virtual Restraints create_restraints() const = 0;
 
-  //! Return the single restraint used by this scoring function, if possible
+  //! Return the single restraint used by this scoring function, if possible.
   /** If this scoring function wraps multiple restraints, nullptr is returned
       instead. */
   virtual Restraint *get_single_restraint() const { return nullptr; }
@@ -209,7 +214,7 @@ class IMPKERNELEXPORT ScoringFunctionAdaptor :
   ScoringFunctionAdaptor(Restraint *sf) : P(get(sf)) {}
 };
 
-//! Print the hierarchy of restraints
+//! Print the hierarchy of restraints.
 /** The maximum accepted score (Restraint::get_maximum_score())
     and the weight (Restraint::get_weight()) are printed for each restraint.*/
 IMPKERNELEXPORT void show_restraint_hierarchy(ScoringFunctionAdaptor rs,

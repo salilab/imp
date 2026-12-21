@@ -2,7 +2,7 @@
  *  \file IMP/misc/WormLikeChain.h
  *  \brief Worm-like-chain score for polymer chains.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPMISC_WORM_LIKE_CHAIN_H
@@ -15,7 +15,7 @@
 
 IMPMISC_BEGIN_NAMESPACE
 
-//! Worm-like-chain energy for polymer chains
+//! Worm-like-chain energy for polymer chains.
 /** This function implements one polymer force/extension curve. It
     is a physical energy and all the inputs are in angstroms
     and the outputs in kcal/mol (/angstrom).
@@ -26,7 +26,7 @@ IMPMISC_BEGIN_NAMESPACE
  */
 class WormLikeChain : public UnaryFunction {
  public:
-  //! Define the energy term
+  //! Define the energy term.
   /** \param[in] l_max maximum length of the chain in angstroms
       \param[in] lp persistence length in angstroms
    */

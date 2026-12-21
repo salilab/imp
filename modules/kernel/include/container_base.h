@@ -2,7 +2,7 @@
  *  \file IMP/container_base.h
  *  \brief Abstract base class for containers of particles.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -24,7 +24,7 @@ IMPKERNEL_BEGIN_NAMESPACE
 class Particle;
 class Model;
 
-//! Abstract class for containers of particles
+//! Abstract class for containers of particles.
 /** Containers store sets of tuples of particles. The degree of the tuple
     (i.e. whether each tuple contains one, two, three or four
     particles) is constant for each container. That is, a
@@ -66,7 +66,7 @@ class IMPKERNELEXPORT Container : public ModelObject {
   virtual std::size_t do_get_contents_hash() const = 0;
 
  public:
-  //! Get contained particles
+  //! Get contained particles.
   /** Get a list of all particles contained in this one,
       given that the input containers are up to date.
   */
@@ -77,7 +77,7 @@ class IMPKERNELEXPORT Container : public ModelObject {
       against the version next time to detect if it is different. */
   std::size_t get_contents_hash() const { return do_get_contents_hash(); }
 
-  //! containers don't have outputs
+  //! containers don't have outputs.
   ModelObjectsTemp do_get_outputs() const override {
     return ModelObjectsTemp();
   }

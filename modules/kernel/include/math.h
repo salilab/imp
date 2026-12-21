@@ -1,8 +1,8 @@
 /**
  *  \file IMP/math.h
- *  \brief Helper functions to check for NaN or infinity
+ *  \brief Helper functions to check for NaN or infinity.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKERNEL_BASE_MATH_H
@@ -16,7 +16,7 @@
 #endif
 
 IMPKERNEL_BEGIN_NAMESPACE
-//! Return true if a number is NaN
+//! Return true if a number is NaN.
 /** With certain compiler settings the compiler can optimize
  out a!=a (and certain Intel chips had issues with it too).
  */
@@ -30,7 +30,7 @@ inline bool isnan(const T& a) {
 #endif
 }
 
-//! Return true if a number is infinite
+//! Return true if a number is infinite.
 template <class T>
 inline bool isinf(const T& a) {
 #if defined(_GLIBCXX_USE_C99_MATH)

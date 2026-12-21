@@ -34,7 +34,7 @@ class Plane3D : public GeometricPrimitiveD<3> {
   }
   Vector3D get_point_on_plane() const { return normal_ * distance_; }
   const Vector3D &get_normal() const { return normal_; }
-  //! Project the point onto the plane
+  //! Project the point onto the plane.
   Vector3D get_projected(const Vector3D &p) const {
     return p - normal_ * (normal_ * p - distance_);
   }
@@ -50,7 +50,7 @@ class Plane3D : public GeometricPrimitiveD<3> {
   IMP_SHOWABLE_INLINE(Plane3D,
   { out << "(" << distance_ << ": " << spaces_io(normal_) << ")"; });
 
-  //! Return the plane with the opposite normal
+  //! Return the plane with the opposite normal.
   Plane3D get_opposite() const { return Plane3D(-distance_, -normal_); }
   double get_distance_from_origin() const { return distance_; }
 
@@ -66,13 +66,13 @@ private:
 
 };
 
-//! Return the distance between a plane and a point in 3D
+//! Return the distance between a plane and a point in 3D.
 /** \see Plane3D */
 inline double get_distance(const Plane3D &pln, const Vector3D &p) {
   return (pln.get_projected(p) - p).get_magnitude();
 }
 
-//! Return the point reflected about the plane
+//! Return the point reflected about the plane.
 inline Vector3D get_reflected(const Plane3D &pln, const Vector3D &p) {
   Vector3D proj = pln.get_projected(p);
   return p + 2 * (proj - p);

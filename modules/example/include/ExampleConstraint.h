@@ -1,6 +1,6 @@
 /**
  *  \file IMP/example/ExampleConstraint.h
- *  \brief A restraint on a list of particle pairs.
+ *  \brief A trivial constraint that increments a counter.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -18,7 +18,7 @@
 
 IMPEXAMPLE_BEGIN_NAMESPACE
 
-//! A trivial constraint that just increments a counter
+//! A trivial constraint that just increments a counter.
 /**
 */
 class IMPEXAMPLEEXPORT ExampleConstraint : public Constraint {

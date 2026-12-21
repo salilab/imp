@@ -2,7 +2,7 @@
  *  \file IMP/isd/LogWrapper.h
  *  \brief Calculate the -Log of a list of restraints.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -34,11 +34,11 @@ class IMPISDEXPORT LogWrapper : public RestraintSet {
   void show_it(std::ostream &out) const;
 
    public:
-    //! Create an empty set that is registered with the model
+    //! Create an empty set that is registered with the model.
     LogWrapper(Model *m, double weight, const std::string &name = "LogWrapper %1%");
-    //! Create an empty set that is registered with the model
+    //! Create an empty set that is registered with the model.
     LogWrapper(Model *m, const std::string &name = "LogWrapper %1%");
-    //! Create a set that is registered with the model
+    //! Create a set that is registered with the model.
     LogWrapper(const RestraintsTemp &rs, double weight,
                const std::string &name = "LogWrapper %1%");
     LogWrapper() {}

@@ -93,8 +93,12 @@ using ::IMP::hash_value;
 
 #endif // !defined(SWIG) && !defined(IMP_DOXYGEN)
 """ % data
+        data["kernel_include"] = "#include <IMP/kernel_config.h>"
     else:
         data["showable"] = ""
+        # kernel_config.h must not include itself; this confuses recent
+        # doxygen, which then does not see any of the macros it defines
+        data["kernel_include"] = ""
     cppdefines = []
     if args.defines != "":
         for define in tools.split(args.defines):
@@ -149,7 +153,9 @@ class ModuleDoxFileGenerator(tools.FileGenerator):
         template = template.replace(
             "@LAYOUT_FILE@",
             "%s/doc/doxygen/module_layout.xml" % args.source)
-        template = template.replace("@MAINPAGE@", "README.md")
+        # README.md is already included in the module overview (.dox) file
+        template = template.replace("@MAINPAGE@", "")
+        template = template.replace("@HTML_EXTRA_FILES@", "")
         template = template.replace("@INCLUDE_PATH@", "include")
         template = template.replace("@FILE_PATTERNS@",
                                     "*.cpp *.h *.py *.md *.dox")
@@ -289,7 +295,7 @@ def link_py_apps(module):
     # rewrite Python shebang to use current version of Python (2 or 3)
     for source_bin in bins:
         contents = """#!%s
-fname = '%s'
+fname = %r
 with open(fname) as fh:
     exec(compile(fh.read(), fname, 'exec'))
 """ % (sys.executable, source_bin)
@@ -392,6 +398,31 @@ in Markdown.
     return links
 
 
+# Match Markdown code (which should be left alone) or GitHub-style math.
+# As on GitHub, the $ delimiters of inline math must be adjacent to the
+# formula, so that other uses of $ (e.g. shell variables) are not matched.
+markdown_math_re = re.compile(
+    r"""(?P<code>^[ ]*(?P<fence>```+|~~~+).*?^[ ]*(?P=fence)
+               | (?P<tick>(?<!`)`+(?!`))(?:(?!\n\s*\n).)+?
+                 (?<!`)(?P=tick)(?!`))
+      | \$\$(?P<display>.+?)\$\$
+      | (?<![\\$])\$(?P<inline>(?![\s$])(?:(?!\n\s*\n)[^$])*?(?<![\s\\]))
+        \$(?![\d$])""", re.DOTALL | re.MULTILINE | re.VERBOSE)
+
+
+def convert_markdown_math(md):
+    """Convert GitHub-style math ($x$ or $$x$$) in Markdown to the
+       equivalent doxygen commands, since doxygen does not support it."""
+    def convert(m):
+        if m.group('code'):
+            return m.group('code')
+        elif m.group('display'):
+            return r'\f[' + m.group('display') + r'\f]'
+        else:
+            return r'\f$' + m.group('inline') + r'\f$'
+    return markdown_math_re.sub(convert, md)
+
+
 def make_overview(module, cmdline_tools):
     cmdline_links = find_cmdline_links(module.name, module.path, cmdline_tools)
     pickle.dump(cmdline_links,
@@ -404,6 +435,7 @@ def make_overview(module, cmdline_tools):
     # Markdown closes this comment (and thus truncates the page). This fixes
     # truncation of the help page for IMP.sampcon.
     rmd = rmd.replace('*/', r'*\/')
+    rmd = convert_markdown_math(rmd)
     tools.rewrite(
         os.path.join("doxygen", "generated", "IMP_%s.dox" % module.name),
         """/** \\namespace %s

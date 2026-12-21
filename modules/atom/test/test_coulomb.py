@@ -95,7 +95,6 @@ class Tests(IMP.test.TestCase):
             c.set_relative_dielectric(eps)
             ji = sf._get_jax()
             j = jax.jit(ji.score_func)
-            X = ji.get_jax_model()
             for q0 in (2.0, -1.0, 0.0):
                 d0.set_charge(q0)
                 for q1 in (2.0, -1.0, 0.0):
@@ -103,7 +102,51 @@ class Tests(IMP.test.TestCase):
                     for dist in (0.5, 1.0, 2.0, 3.0):
                         place_xyzs(d0, d1, box, dist)
                         score = sf.evaluate(False)
+                        X = ji.get_jax_model()
                         self.assertAlmostEqual(score, j(X), delta=1e-2)
+
+    @IMP.test.skipIf(jax is None, "No JAX support")
+    def test_jax_multi_attrset(self):
+        """Check JAX CoulombPairScore, multiple attrsets"""
+        m, sf, d0, d1, c = make_test_pair_score()
+        IMP.core.XYZ(d0).set_coordinates((0., 0., 0.))
+        IMP.core.XYZ(d1).set_coordinates((8., 0., 0.))
+        c.set_relative_dielectric(1.0)
+        d0.set_charge(2.0)
+        d1.set_charge(2.0)
+        imp_score1 = sf.evaluate(False)
+
+        # Second attrset
+        m.set_number_of_sphere_attribute_sets(2)
+        m.set_active_sphere_attribute_set(1)
+        IMP.core.XYZR.setup_particle(d0)
+        IMP.core.XYZR.setup_particle(
+            d1, IMP.algebra.Sphere3D((6., 0., 0.), 1.0))
+        imp_score2 = sf.evaluate(False)
+
+        jax_score = sf._evaluate_jax()
+        self.assertEqual(jax_score.shape, (2,))
+        self.assertAlmostEqual(jax_score[0], imp_score1, delta=1e-4)
+        self.assertAlmostEqual(jax_score[1], imp_score2, delta=1e-4)
+
+    @IMP.test.skipIf(jax is None, "No JAX support")
+    def test_jax_periodic(self):
+        """Check JAX implementation of CoulombPairScore with PBC"""
+        import IMP.jax
+        import jax.numpy as jnp
+        space = IMP.jax.PeriodicSpace([4., 4., 4.])
+        m, sf, d0, d1, c = make_test_pair_score()
+        c.set_relative_dielectric(1.0)
+        d0.set_charge(1.0)
+        d1.set_charge(1.0)
+        d0.set_coordinates(IMP.algebra.Vector3D(0,0,0))
+        d1.set_coordinates(IMP.algebra.Vector3D(9,0,0))
+        ji = c._get_jax(
+            m, jnp.array([[d0.get_particle_index(), d1.get_particle_index()]]),
+            space=space)
+        j = jax.jit(ji.score_func)
+        X = ji.get_jax_model()
+        self.assertAlmostEqual(j(X), 331.8469, delta=1e-3)
 
     def test_derivatives(self):
         """Check derivatives of CoulombPairScore"""

@@ -57,10 +57,23 @@ class GenericHandler:
         self.data.append(d)
 
 
+class EncodeAsUint32:
+    """Request that a value be encoded by BinaryCIF as 32-bit unsigned"""
+    def __init__(self, val):
+        self.val = val
+
+
 def _encode_int(rows):
     d = {'data': struct.pack('%db' % len(rows), *rows),
          'encoding': [{'kind': 'ByteArray',
                        'type': ihm.format_bcif._Uint8}]}
+    return d, None
+
+
+def _encode_uint32(rows):
+    d = {'data': struct.pack('<%di' % len(rows), *rows),
+         'encoding': [{'kind': 'ByteArray',
+                       'type': ihm.format_bcif._Uint32}]}
     return d, None
 
 
@@ -120,6 +133,8 @@ class Category:
     def _encode_rows(self, rows):
         if len(rows) and isinstance(rows[0], int):
             return _encode_int(rows)
+        elif len(rows) and isinstance(rows[0], EncodeAsUint32):
+            return _encode_uint32([r.val for r in rows])
         elif len(rows) and isinstance(rows[0], float):
             return _encode_float(rows)
         else:
@@ -287,12 +302,12 @@ class Tests(unittest.TestCase):
                 return {'data': self.raw_data,
                         'encoding': enc}, None
 
-        def get_decoded(data_type, raw_data, enc=None):
-            cat = MyCategory('_exptl', {'method': []}, raw_data, data_type,
+        def get_decoded(data_type, raw_data, enc=None, key='method'):
+            cat = MyCategory('_exptl', {key: []}, raw_data, data_type,
                              enc=enc)
             h = GenericHandler()
             self._read_bcif([Block([cat])], {'_exptl': h})
-            return [x['method'] for x in h.data]
+            return [x[key] for x in h.data]
 
         # type 3 (signed int)
         data = get_decoded(ihm.format_bcif._Int32, b'\x00\x01\x01\x05')
@@ -345,10 +360,39 @@ class Tests(unittest.TestCase):
         self.assertIsInstance(data[0], str)
         self.assertAlmostEqual(float(data[0]), 42.0, delta=0.1)
 
-        # unsupported type (32-bit unsigned int)
-        self.assertRaises(_format.FileFormatError,
-                          get_decoded, ihm.format_bcif._Uint32,
-                          struct.pack('<I', 5))
+        # type 6 (32-bit unsigned int)
+        data = get_decoded(ihm.format_bcif._Uint32,
+                           struct.pack('<3I', 5, 2**31, 2**32 - 1))
+        self.assertEqual(data, ['5', '2147483648', '4294967295'])
+
+        # 32-bit unsigned int can be coerced to int or float; the
+        # full range of values can be represented
+        data = get_decoded(ihm.format_bcif._Uint32,
+                           struct.pack('<5I', 0, 5, 2**31 - 1, 2**31,
+                                       2**32 - 1), key='intkey1')
+        self.assertEqual(data, [0, 5, 2**31 - 1, 2**31, 2**32 - 1])
+        data = get_decoded(ihm.format_bcif._Uint32,
+                           struct.pack('<2I', 5, 2**32 - 1), key='floatkey1')
+        self.assertEqual(data, [5.0, 4294967295.0])
+
+        # Full range of 32-bit signed int can be coerced to int
+        data = get_decoded(ihm.format_bcif._Int32,
+                           struct.pack('<3i', -2**31, 0, 2**31 - 1),
+                           key='intkey1')
+        self.assertEqual(data, [-2**31, 0, 2**31 - 1])
+
+        # 64-bit floats are truncated to int, if in range
+        vals = [-2.**63, -42.7, 42.7, 2.**32, 2.**62, 2.**63 - 1024.]
+        data = get_decoded(ihm.format_bcif._Float64,
+                           struct.pack('<6d', *vals), key='intkey1')
+        self.assertEqual(data, [int(v) for v in vals])
+        # Floats out of int64 range, inf and NaN cannot be coerced to int
+        for val in (2.**63, -2.**63 - 2048., 1e30, -1e30, float('inf'),
+                    float('-inf'), float('nan')):
+            with self.assertRaises(ValueError) as cm:
+                get_decoded(ihm.format_bcif._Float64, struct.pack('<d', val),
+                            key='intkey1')
+            self.assertIn('out of range for an integer', str(cm.exception))
 
     def test_integer_packing_decoder_signed(self):
         """Test IntegerPacking decoder with signed data"""
@@ -471,6 +515,27 @@ class Tests(unittest.TestCase):
         self.assertRaises(ValueError, self._read_bcif,
                           [Block([cat])], {'_foo': h})
 
+        # Can coerce a string to int if it fits in 64 bits
+        cat = Category('_foo', {'intkey1': ["9223372036854775807",
+                                            "-9223372036854775808",
+                                            "4294967296"]})
+        h = GenericHandler()
+        self._read_bcif([Block([cat])], {'_foo': h})
+        self.assertEqual(h.data, [{'intkey1': 2**63 - 1},
+                                  {'intkey1': -2**63},
+                                  {'intkey1': 2**32}])
+
+    @unittest.skipIf(_format is None, "No C tokenizer")
+    def test_int_keys_string_out_of_range(self):
+        """Check that intlike strings outside of int64 range are rejected"""
+        for val in ("9223372036854775808", "-9223372036854775809"):
+            cat = Category('_foo', {'intkey1': [val]})
+            h = GenericHandler()
+            with self.assertRaises(ValueError) as cm:
+                self._read_bcif([Block([cat])], {'_foo': h})
+            self.assertIn("Integer '%s' is out of range" % val,
+                          str(cm.exception))
+
     def test_float_keys(self):
         """Check handling of floating-point keywords"""
         cat = Category('_foo', {'floatkey1': [42.340]})
@@ -517,25 +582,17 @@ class Tests(unittest.TestCase):
                                   {'boolkey1': False},
                                   {'boolkey1': 'OM'}])
 
-        # Float will be mapped to omitted (None, or handler.omitted)
-        cat = Category('_foo', {'boolkey1': [42.34]})
-        h = GenericHandler()
-        self._read_bcif([Block([cat])], {'_foo': h})
-        self.assertEqual(h.data, [{}])
-        h = GenericHandler()
-        h.omitted = 'OM'
-        self._read_bcif([Block([cat])], {'_foo': h})
-        self.assertEqual(h.data, [{'boolkey1': 'OM'}])
-
-        # Int will be mapped to omitted (None)
-        cat = Category('_foo', {'boolkey1': [42]})
-        h = GenericHandler()
-        self._read_bcif([Block([cat])], {'_foo': h})
-        self.assertEqual(h.data, [{}])
-        h = GenericHandler()
-        h.omitted = 'OM'
-        self._read_bcif([Block([cat])], {'_foo': h})
-        self.assertEqual(h.data, [{'boolkey1': 'OM'}])
+        # Float, Int and UInt32 will be mapped to omitted
+        # (None, or handler.omitted)
+        for val in (42.34, 42, EncodeAsUint32(42)):
+            cat = Category('_foo', {'boolkey1': [val]})
+            h = GenericHandler()
+            self._read_bcif([Block([cat])], {'_foo': h})
+            self.assertEqual(h.data, [{}])
+            h = GenericHandler()
+            h.omitted = 'OM'
+            self._read_bcif([Block([cat])], {'_foo': h})
+            self.assertEqual(h.data, [{'boolkey1': 'OM'}])
 
     def test_omitted_unknown(self):
         """Test handling of omitted/unknown data"""
@@ -572,6 +629,12 @@ class Tests(unittest.TestCase):
         self._read_bcif_raw(d, {})
         # Skipped object of bad type
         d = {'unknown-keyword': BAD_MSGPACK_TYPE}
+        self.assertRaises(_format.FileFormatError, self._read_bcif_raw, d, {})
+        # Skipped object of list type
+        d = {'unknown-keyword': []}
+        self.assertRaises(_format.FileFormatError, self._read_bcif_raw, d, {})
+        # Skipped object of map type
+        d = {'unknown-keyword': {}}
         self.assertRaises(_format.FileFormatError, self._read_bcif_raw, d, {})
 
     @unittest.skipIf(_format is None, "No C tokenizer")
@@ -652,6 +715,26 @@ class Tests(unittest.TestCase):
         h = GenericHandler()
         self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
                           d, {'_foo': h})
+        # Columns with no name should be ignored (even if they have a
+        # different size to other columns), and not reported as unknown
+        named = {'name': 'bar',
+                 'data': {'data': b'\x00\x00\x00\x00',
+                          'encoding': [{'kind': 'ByteArray',
+                                        'type': ihm.format_bcif._Int32}]}}
+        unnamed = {'data': {'data': b'\x05\x06',
+                            'encoding': [{'kind': 'ByteArray',
+                                          'type': ihm.format_bcif._Uint8}]}}
+        for cols in ([named, unnamed], [unnamed, named], [unnamed]):
+            d = {'dataBlocks': [{'categories': [{'name': '_foo',
+                                                 'columns': cols}]}]}
+            h = GenericHandler()
+            unknown = []
+            r = ihm.format_bcif.BinaryCifReader(
+                _python_to_msgpack(d), {'_foo': h},
+                unknown_keyword_handler=lambda *args: unknown.append(args))
+            r.read_file()
+            self.assertEqual(h.data, [{'bar': '0'}] if named in cols else [])
+            self.assertEqual(unknown, [])
 
         # Skipped unknown key contains invalid data
         d = make_bcif({'name': 'bar',
@@ -696,6 +779,31 @@ class Tests(unittest.TestCase):
         d = make_bcif(None)
         h = GenericHandler()
         self._read_bcif_raw(d, {'_foo': h})
+
+        # Mask encoded as RunLength of unsigned 32-bit ints
+        d = make_bcif({'data': struct.pack('<2I', 2, 1),
+                       'encoding': [{'kind': 'RunLength'},
+                                    {'kind': 'ByteArray',
+                                     'type': ihm.format_bcif._Uint32}]})
+        h = GenericHandler()
+        self._read_bcif_raw(d, {'_foo': h})
+        self.assertEqual(h.data, [{'bar': '?'}])
+
+        # Mask must not be smaller than the data
+        d = make_bcif({'data': b'',
+                       'encoding': [{'kind': 'ByteArray',
+                                     'type': ihm.format_bcif._Uint8}]})
+        h = GenericHandler()
+        self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
+                          d, {'_foo': h})
+
+        # Mask can be larger than the data; extra elements are ignored
+        d = make_bcif({'data': b'\x02\x00\x01',
+                       'encoding': [{'kind': 'ByteArray',
+                                     'type': ihm.format_bcif._Uint8}]})
+        h = GenericHandler()
+        self._read_bcif_raw(d, {'_foo': h})
+        self.assertEqual(h.data, [{'bar': '?'}])
 
         # Error trying to read mask map (or nil)
         d = make_bcif(BAD_MSGPACK_TYPE)
@@ -886,13 +994,30 @@ class Tests(unittest.TestCase):
                 (b'\x00\x01', ihm.format_bcif._Int8),
                 (b'\x00\x00\x01\x00', ihm.format_bcif._Uint16),
                 (b'\x00\x00\x01\x00', ihm.format_bcif._Int16),
-                (b'\x00\x00\x00\x00\x01\x00\x00\x00', ihm.format_bcif._Int32)):
+                (struct.pack('<2i', 0, 1), ihm.format_bcif._Int32),
+                (struct.pack('<2I', 0, 1), ihm.format_bcif._Uint32)):
             d = make_bcif(data=data, data_type=data_type,
                           offsets=b'\x00\x01\x03',
                           offsets_type=ihm.format_bcif._Uint8)
             h = GenericHandler()
             self._read_bcif_raw(d, {'_foo': h})
             self.assertEqual(h.data, [{'bar': 'a'}, {'bar': 'AB'}])
+
+        # Offsets can also be unsigned 32-bit ints
+        d = make_bcif(data=b'\x00\x01', data_type=ihm.format_bcif._Uint8,
+                      offsets=struct.pack('<3I', 0, 1, 3),
+                      offsets_type=ihm.format_bcif._Uint32)
+        h = GenericHandler()
+        self._read_bcif_raw(d, {'_foo': h})
+        self.assertEqual(h.data, [{'bar': 'a'}, {'bar': 'AB'}])
+
+        # Unsigned 32-bit offsets too large for a signed int are out of range
+        d = make_bcif(data=b'\x00\x01', data_type=ihm.format_bcif._Uint8,
+                      offsets=struct.pack('<3I', 0, 1, 0xFFFFFFFF),
+                      offsets_type=ihm.format_bcif._Uint32)
+        h = GenericHandler()
+        self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
+                          d, {'_foo': h})
 
         # StringArray decoding can't be used for offset or data
         d = make_bcif(data=b'\x00\x01', data_type=ihm.format_bcif._Uint8,
@@ -927,14 +1052,72 @@ class Tests(unittest.TestCase):
         self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
                           d, {'_foo': h})
 
-        # Out-of-range indices return empty strings
-        for data in (struct.pack('b', 40), struct.pack('b', -32)):
-            d = make_bcif(data=data, data_type=ihm.format_bcif._Int8,
+        # Offsets must be non-decreasing (no negative-length strings)
+        d = make_bcif(data=b'\x00\x01', data_type=ihm.format_bcif._Uint8,
+                      offsets=b'\x00\x03\x01',
+                      offsets_type=ihm.format_bcif._Uint8)
+        h = GenericHandler()
+        self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
+                          d, {'_foo': h})
+
+        # Offsets cannot be empty
+        d = make_bcif(data=b'\x00\x01', data_type=ihm.format_bcif._Uint8,
+                      offsets=b'', offsets_type=ihm.format_bcif._Uint8)
+        h = GenericHandler()
+        self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
+                          d, {'_foo': h})
+
+        # String data must be present
+        d = make_bcif(data=b'\x00\x01', data_type=ihm.format_bcif._Uint8,
+                      offsets=b'\x00\x01\x03',
+                      offsets_type=ihm.format_bcif._Uint8)
+        enc = d['dataBlocks'][0]['categories'][0]['columns'][0]['data']
+        del enc['encoding'][0]['stringData']
+        h = GenericHandler()
+        self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
+                          d, {'_foo': h})
+
+        # Out-of-range indices return empty strings (3 offsets delimit
+        # only 2 strings, so index 2 is out of range)
+        for data, data_type in (
+                (struct.pack('b', 40), ihm.format_bcif._Int8),
+                (struct.pack('b', -32), ihm.format_bcif._Int8),
+                (struct.pack('b', 2), ihm.format_bcif._Int8),
+                (struct.pack('<I', 2), ihm.format_bcif._Uint32),
+                (struct.pack('<I', 0xFFFFFFFF), ihm.format_bcif._Uint32)):
+            d = make_bcif(data=data, data_type=data_type,
                           offsets=b'\x00\x01\x03',
                           offsets_type=ihm.format_bcif._Uint8)
             h = GenericHandler()
             self._read_bcif_raw(d, {'_foo': h})
             self.assertEqual(h.data, [{'bar': ''}])
+
+    @unittest.skipIf(_format is None, "No C tokenizer")
+    def test_string_array_dictionary_c(self):
+        """Test reuse of strings from a BinaryCIF StringArray dictionary"""
+        def make_category(string_data, indices):
+            uint8 = {'kind': 'ByteArray', 'type': ihm.format_bcif._Uint8}
+            c = {'name': 'bar',
+                 'data': {'data': bytes(indices),
+                          'encoding':
+                          [{'kind': 'StringArray', 'stringData': string_data,
+                            'dataEncoding': [uint8],
+                            'offsetEncoding': [uint8],
+                            'offsets': b'\x00\x01\x03'}]}}
+            return {'name': '_foo', 'columns': [c]}
+
+        # Two categories with different dictionaries, so strings from the
+        # first must not be reused for the second
+        d = {'dataBlocks': [{'categories': [make_category('aAB', [1, 0, 1]),
+                                            make_category('xYZ', [1, 0, 1])]}]}
+        h = GenericHandler()
+        self._read_bcif_raw(d, {'_foo': h})
+        self.assertEqual(h.data, [{'bar': 'AB'}, {'bar': 'a'}, {'bar': 'AB'},
+                                  {'bar': 'YZ'}, {'bar': 'x'}, {'bar': 'YZ'}])
+        # The same dictionary entry should be the same Python object, even
+        # if not in successive rows
+        self.assertIs(h.data[0]['bar'], h.data[2]['bar'])
+        self.assertIs(h.data[3]['bar'], h.data[5]['bar'])
 
     @unittest.skipIf(_format is None, "No C tokenizer")
     def test_fixed_point_encoding_c(self):
@@ -1025,6 +1208,22 @@ class Tests(unittest.TestCase):
         self._read_bcif_raw(d, {'_foo': h})
         self.assertEqual(h.data, [{'bar': '5'}] * 3)
 
+        # Test normal usage with unsigned 32-bit integer data
+        d = make_bcif(data=struct.pack('<2I', 5, 3),
+                      data_type=ihm.format_bcif._Uint32)
+        h = GenericHandler()
+        self._read_bcif_raw(d, {'_foo': h})
+        self.assertEqual(h.data, [{'bar': '5'}] * 3)
+
+        # Unsigned 32-bit values too large for a signed int should be
+        # handled correctly
+        d = make_bcif(data=struct.pack('<4I', 0xFFFFFFFF, 2, 2**31, 1),
+                      data_type=ihm.format_bcif._Uint32)
+        h = GenericHandler()
+        self._read_bcif_raw(d, {'_foo': h})
+        self.assertEqual(h.data, [{'bar': '4294967295'}] * 2
+                         + [{'bar': '2147483648'}])
+
         # Data size should be even
         d = make_bcif(data=struct.pack('<3H', 5, 3, 8),
                       data_type=ihm.format_bcif._Uint16)
@@ -1052,6 +1251,14 @@ class Tests(unittest.TestCase):
         h = GenericHandler()
         self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
                           d, {'_foo': h})
+
+        # Very large unsigned counts should be rejected
+        for count in (int(1e8), 0xFFFFFFFF):
+            d = make_bcif(data=struct.pack('<2I', 5, count),
+                          data_type=ihm.format_bcif._Uint32)
+            h = GenericHandler()
+            self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
+                              d, {'_foo': h})
 
     @unittest.skipIf(_format is None, "No C tokenizer")
     def test_delta_encoding_c(self):
@@ -1099,6 +1306,21 @@ class Tests(unittest.TestCase):
         h = GenericHandler()
         self._read_bcif_raw(d, {'_foo': h})
         self.assertEqual(h.data, [{'bar': '55'}, {'bar': '75'}])
+
+        # Test normal usage, 32-bit unsigned int
+        d = make_bcif(data=struct.pack('<2I', 5, 20),
+                      data_type=ihm.format_bcif._Uint32, origin=50)
+        h = GenericHandler()
+        self._read_bcif_raw(d, {'_foo': h})
+        self.assertEqual(h.data, [{'bar': '55'}, {'bar': '75'}])
+
+        # 32-bit unsigned int, with values too large for a signed int
+        d = make_bcif(data=struct.pack('<2I', 2**31, 2**31 - 100),
+                      data_type=ihm.format_bcif._Uint32, origin=10)
+        h = GenericHandler()
+        self._read_bcif_raw(d, {'_foo': h})
+        self.assertEqual(h.data, [{'bar': '2147483658'},
+                                  {'bar': '4294967206'}])
 
         # Bad input type
         d = make_bcif(data=struct.pack('<f', 42.0),
@@ -1317,6 +1539,16 @@ class Tests(unittest.TestCase):
         self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
                           d, {'_foo': h})
 
+        # Zero-length columns must also match the size of other columns
+        # (check both orders, since columns are processed in reverse order)
+        for data1, data2 in ((b'', struct.pack('2b', 8, 4)),
+                             (struct.pack('2b', 8, 4), b'')):
+            d = make_bcif(data1=data1, data2=data2,
+                          data_type=ihm.format_bcif._Int8)
+            h = GenericHandler()
+            self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
+                              d, {'_foo': h})
+
     @unittest.skipIf(_format is None, "No C tokenizer")
     def test_read_error(self):
         """Test handling of errors from filelike read()"""
@@ -1453,6 +1685,30 @@ class Tests(unittest.TestCase):
         self._read_bcif([Block([cat])], {'_foo': h})
         self.assertEqual(h.data, [{'var1': 'test1'}])
 
+    def test_column_no_name(self):
+        """Check that columns with no name are ignored"""
+        named = {'name': 'bar',
+                 'data': {'data': b'\x00\x00\x00\x00',
+                          'encoding': [{'kind': 'ByteArray',
+                                        'type': ihm.format_bcif._Int32}]},
+                 'mask': None}
+        unnamed = {'data': {'data': b'\x05\x06',
+                            'encoding': [{'kind': 'ByteArray',
+                                          'type': ihm.format_bcif._Uint8}]},
+                   'mask': None}
+        for cols in ([named, unnamed], [unnamed, named], [unnamed]):
+            d = {'dataBlocks': [{'categories': [{'name': '_foo',
+                                                 'columns': cols}]}]}
+            h = GenericHandler()
+            unknown = []
+            sys.modules['msgpack'] = MockMsgPack
+            r = ihm.format_bcif.BinaryCifReader(
+                _python_to_msgpack(d), {'_foo': h},
+                unknown_keyword_handler=lambda *args: unknown.append(args))
+            r.read_file()
+            self.assertEqual(h.data, [{'bar': '0'}] if named in cols else [])
+            self.assertEqual(unknown, [])
+
     def test_unknown_keywords_handled(self):
         """Check that unknown keywords are handled if requested"""
         class KeyHandler:
@@ -1518,6 +1774,11 @@ class Tests(unittest.TestCase):
         # type 3 (signed int)
         data, encd = d([-83951872])
         self.assertEqual(data, b'\x00\xff\xfe\xfa')
+        self.assertEqual(encd, {'kind': 'ByteArray',
+                                'type': ihm.format_bcif._Int32})
+        # signed int is also used for values less than 2^31
+        data, encd = d([83951872])
+        self.assertEqual(data, b'\x00\x01\x01\x05')
         self.assertEqual(encd, {'kind': 'ByteArray',
                                 'type': ihm.format_bcif._Int32})
 

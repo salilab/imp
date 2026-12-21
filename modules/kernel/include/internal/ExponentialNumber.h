@@ -1,8 +1,8 @@
 /**
- *  \file ExponentialNumber.h
+ *  \file IMP/internal/ExponentialNumber.h
  *  \brief Classes to add compile time exponents to numbers.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -72,12 +72,12 @@ class ExponentialNumber {
     return *this;
   }
 
-  //! Compute the value with the exponent
+  //! Compute the value with the exponent.
   double get_normalized_value() const {
     double ret = v_;
     return ret * std::pow(10.0, EXP);
   }
-  //! Get the stored value ignoring the exponent
+  //! Get the stored value ignoring the exponent.
   double get_value() const { return v_; }
   template <int OEXP>
   ExponentialNumber<EXP> operator+(ExponentialNumber<OEXP> o) const {

@@ -2,7 +2,7 @@
  * \file IMP/atom/CADihedralRestraint.h
  * \brief Dihedral restraint between five residues in CA-only representation.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -18,7 +18,7 @@
 
 IMPATOM_BEGIN_NAMESPACE
 
-//! Dihedral restraint between five residues in CA-only representation
+//! Dihedral restraint between five residues in CA-only representation.
 /** This restraint is designed to be used in conjunction with a CA-only
     representation; each restraint is applied to five CA atoms that
     correspond to five residues that are adjacent in sequence.

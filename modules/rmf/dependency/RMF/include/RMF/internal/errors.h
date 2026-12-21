@@ -1,6 +1,6 @@
 /**
- *  \file RMF/operations.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file RMF/internal/errors.h
+ *  \brief Error information types and helpers for raising errors.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

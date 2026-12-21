@@ -2,7 +2,7 @@
  * \file IMP/atom/charmm_segment_topology.h
  * \brief Classes for handling CHARMM-style topology of segments.
  *
- * Copyright 2007-2022 IMP Inventors. All rights reserved.
+ * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -213,7 +213,7 @@ private:
       StereochemistryPairFilter to exclude bonded particles from nonbonded
       interactions, or to a BondSingletonScore to score each bond.
 
-      \return a list of the generated Bond decorators.
+      \return a list of the generated Bond decorators
    */
   Particles add_bonds(Hierarchy hierarchy) const;
 
@@ -224,7 +224,7 @@ private:
       graph (see CHARMMParameters::create_dihedrals()) rather than using
       this function.
 
-      \return a list of the generated Dihedral decorators.
+      \return a list of the generated Dihedral decorators
 
       \see add_bonds().
    */
@@ -236,7 +236,13 @@ private:
       The list of newly-created Dihedral particles can be passed to a
       ImproperSingletonScore to score each improper dihedral.
 
-      \return a list of the generated Dihedral decorators.
+      \note A negative CHARMM force constant gives a negative stiffness.
+            However, ImproperSingletonScore passes stiffness * difference
+            to its UnaryFunction, so a function such as core::Harmonic that
+            is even in its argument gives the same score as for a positive
+            stiffness of the same magnitude, not the inverted well of CHARMM.
+
+      \return a list of the generated Dihedral decorators
 
       \see add_bonds().
    */

@@ -1,8 +1,8 @@
 /**
  *  \file IMP/domino/subset_graphs.h
- *  \brief A Bayesian inference-based sampler.
+ *  \brief Graphs on subsets of particles.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -32,7 +32,7 @@ IMP_GRAPH(InteractionGraph, undirected, Particle *,
           Pointer<Object>,
           out << vertex->get_name() << "\n[" << vertex->get_index() << "]");
 
-//! Gets all of the Subsets of a SubsetGraph
+//! Gets all of the Subsets of a SubsetGraph.
 IMPDOMINOEXPORT Subsets get_subsets(const SubsetGraph &g);
 
 /** Compute the exact

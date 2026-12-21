@@ -1,8 +1,8 @@
 /**
  *  \file IMP/spb/KinkPairScore.h
- *  \brief A Score on the crossing angle between two rigid bodies
+ *  \brief Score on the kink angle between two helices.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPSPB_KINK_PAIR_SCORE_H
@@ -17,7 +17,7 @@
 
 IMPSPB_BEGIN_NAMESPACE
 
-//! Score on the crossing angles between two helices
+//! Score on the crossing angles between two helices.
 class IMPSPBEXPORT KinkPairScore : public PairScore {
   IMP::PointerMember<UnaryFunction> f_;
 

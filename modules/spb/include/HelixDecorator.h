@@ -2,7 +2,7 @@
  *  \file IMP/spb/HelixDecorator.h
  *  \brief Add helix parameters to a particle.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -32,12 +32,12 @@ class IMPSPBEXPORT HelixDecorator : public Decorator {
     return boundaries;
   }
 
-  //! Get the beginning
+  //! Get the beginning.
   Float get_begin() const {
     return get_particle()->get_value(get_helix_key(0));
   }
 
-  //! Get the end
+  //! Get the end.
   Float get_end() const { return get_particle()->get_value(get_helix_key(1)); }
 
   static bool get_is_setup(IMP::Model *m, IMP::ParticleIndex id) {
@@ -50,10 +50,10 @@ class IMPSPBEXPORT HelixDecorator : public Decorator {
     return m->get_particle(id)->has_attribute(get_helix_key(1));
   }
 
-  //! set begin
+  //! set begin.
   void set_begin(Float v) { get_particle()->set_value(get_helix_key(0), v); }
 
-  //! set end
+  //! set end.
   void set_end(Float v) { get_particle()->set_value(get_helix_key(1), v); }
 };
 

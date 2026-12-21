@@ -1,9 +1,9 @@
 /**
  *  \file IMP/kinematics/KinematicNode.h
- *  \brief functionality for defining nodes on a kinematic chain
+ *  \brief functionality for defining nodes on a kinematic chain.
  *  \authors Dina Schneidman, Barak Raveh
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPKINEMATICS_KINEMATIC_NODE_H
@@ -22,7 +22,7 @@ class KinematicForest;
 // TODO: check for cycles
 // TODO: privatize most methods INCLUDING constructor
 
-//! A rigid body that is connected by a joint to other rigid bodies
+//! A rigid body that is connected by a joint to other rigid bodies.
 class IMPKINEMATICSEXPORT KinematicNode : public IMP::core::RigidBody {
   friend class KinematicForest;
 
@@ -39,17 +39,17 @@ class IMPKINEMATICSEXPORT KinematicNode : public IMP::core::RigidBody {
   IMP_DECORATOR_SETUP_3(KinematicNode, KinematicForest*, owner, Joint*,
                         in_joint, Joints, out_joints);
 
-  //! Return true if the particle is a kinematic node
+  //! Return true if the particle is a kinematic node.
   inline static bool get_is_setup(Model* m, ParticleIndex pi);
 
  private:
-  //! returns the kinematic forest associated with this node
+  //! returns the kinematic forest associated with this node.
   KinematicForest* get_owner();
 
-  //! return nullptr if does not have incoming joint
+  //! return nullptr if does not have incoming joint.
   inline Joint* get_in_joint();
 
-  //! returns list of outcoming joints
+  //! returns list of outcoming joints.
   inline JointsTemp get_out_joints();
 
   void set_out_joints(Joints in);
@@ -80,7 +80,7 @@ bool KinematicNode::get_is_setup(Model* m, ParticleIndex pi) {
   return m->get_has_attribute(get_owner_key(), pi);
 }
 
-//! return nullptr if does not have incoming joint
+//! return nullptr if does not have incoming joint.
 Joint* KinematicNode::get_in_joint() {
   if (!get_model()->get_has_attribute(get_in_joint_key(),
                                       get_particle_index())) {

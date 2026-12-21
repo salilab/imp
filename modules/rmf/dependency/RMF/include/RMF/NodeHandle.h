@@ -1,6 +1,6 @@
 /**
  *  \file RMF/NodeHandle.h
- *  \brief Declaration of NodeHandle.
+ *  \brief A handle for accessing and modifying a node in the hierarchy.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *
@@ -45,7 +45,7 @@ namespace RMF {
 
 class NodeHandle;
 
-//! Pass a list of them
+//! Pass a list of them.
 typedef std::vector<NodeHandle> NodeHandles;
 
 class FileHandle;
@@ -96,7 +96,7 @@ class RMFEXPORT NodeHandle : public NodeConstHandle {
       @{
    */
 
-  /** \brief  set the value of the attribute k for this node on the
+  /** \brief Set the value of the attribute k for this node on the
       current frame.
   */
   template <class Tag>
@@ -115,8 +115,7 @@ class RMFEXPORT NodeHandle : public NodeConstHandle {
   void set_value(ID<Tag> k, typename Tag::ArgumentType v) const {
     set_value_impl(k, v);
   }
-  /** \brief  set the value of the attribute k for all frames.
-   *
+  /** \brief Set the value of the attribute k for all frames.
   */
   template <class Tag>
   void set_static_value(ID<Tag> k, typename Tag::ArgumentType v) const {

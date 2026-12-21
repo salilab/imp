@@ -1,8 +1,8 @@
 /**
  *  \file BoxedMover.cpp
- *  \brief A mover that keeps a particle in a box
+ *  \brief A mover that keeps a particle in a box.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <IMP/algebra/Vector3D.h>

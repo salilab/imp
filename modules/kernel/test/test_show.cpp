@@ -1,8 +1,8 @@
 /**
- *  \file test_cache.cpp
- *  \brief A nullptr-initialized pointer to an \imp Object.
+ *  \file test_show.cpp
+ *  \brief Test output of Showable objects.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <IMP/Showable.h>

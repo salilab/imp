@@ -1,8 +1,8 @@
 /**
  *  \file IMP/threads.h
- *  \brief Control for using multiple threads in IMP
+ *  \brief Control for using multiple threads in IMP.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

@@ -31,16 +31,16 @@ def composition_likelihood_function(mean, std, prots, node):
 
     @param mean: dictionary of dictionaries where the first key is the protein,
            the second key is the time, and the expected mean copy number
-           from experiment is returned.
+           from experiment is returned
     @param std: dictionary of dictionaries where the first key is the protein,
            the second key is the time, and the expected standard deviation
-           of protein copy number from experiment is returned.
+           of protein copy number from experiment is returned
     @param prots: list of proteins or subcomplexes which will be scored
            according to this likelihood function
     @param node: the graphNode object for which the likelihood will be
-           calculated.
+           calculated
     @return w: float, the weight of the graphNode according to the composition
-            likelihood function.
+            likelihood function
     """
     # get time
     t = node.get_time()
@@ -145,7 +145,7 @@ def calc_likelihood_state(exp_comp_map, t, state):
             This array should list the proteins in the same order as
             the exp_comp_map.
     @return weight: float, the weight of the graphNode according to the
-            composition likelihood function.
+            composition likelihood function
     """
     import pandas as pd
     # Data is stored as a dictionary of dictionaries. The first dictionary

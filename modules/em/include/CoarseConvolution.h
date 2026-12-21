@@ -1,8 +1,8 @@
 /**
  *  \file IMP/em/CoarseConvolution.h
- *  \brief Convolutes two grids
+ *  \brief Convolutes two grids.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -18,14 +18,14 @@
 
 IMPEM_BEGIN_NAMESPACE
 
-//! Convolutes two grids
+//! Convolutes two grids.
 /** The pixels involved are derived from the positions of N particles.
  */
 class IMPEMEXPORT CoarseConvolution {
 
  public:
 #if 0
-  //! Evaluates the convolution between two density grids
+  //! Evaluates the convolution between two density grids.
   /**
       f*g(n)=f(m)g(n-m); m runs between -inf to inf
       \param[in] f A DensityMap. note:
@@ -68,7 +68,7 @@ class IMPEMEXPORT CoarseConvolution {
       \param[in] recalc_ccnormfac Ignored. The purpose is to determines whether
                  the model_map should be
                  normalized prior to the correlation calculation. false is
-                 faster, but potentially inaccurate
+                 faster, but potentially inaccurate.
       \return the convolution value between two density maps
 
       \note recalc_ccnormfac is ignored.

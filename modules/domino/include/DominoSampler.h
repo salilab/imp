@@ -2,7 +2,7 @@
  *  \file IMP/domino/DominoSampler.h
  *  \brief Sample best solutions using Domino.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -23,7 +23,7 @@ IMPDOMINO_BEGIN_NAMESPACE
 class SubsetGraph;
 #endif
 
-//! Sample best solutions using Domino
+//! Sample best solutions using Domino.
 /** Note that if there are many solutions, the ConfigurationSet returned
     by get_sample() might be huge (in terms of memory usage) and slow to
     generate. The Assignments returned by get_sample_assignments() can be
@@ -52,7 +52,7 @@ class IMPDOMINOEXPORT DominoSampler : public DiscreteSampler {
       the module for a general description.
       @{
   */
-  //! Specify the merge tree directly
+  //! Specify the merge tree directly.
   void set_merge_tree(const MergeTree &mt);
   /** @} */
 
@@ -66,10 +66,10 @@ class IMPDOMINOEXPORT DominoSampler : public DiscreteSampler {
       for statistics about particular nodes in the merge tree.
       @{
   */
-  //! Get the number of states found for the merge at that vertex of the tree
+  //! Get the number of states found for the merge at that vertex of the tree.
   unsigned int get_number_of_assignments_for_vertex(unsigned int tree_vertex)
       const;
-  //! Return a few subset states from that merge
+  //! Return a few subset states from that merge.
   Assignments get_sample_assignments_for_vertex(unsigned int tree_vertex) const;
   /** @} */
 
@@ -87,11 +87,11 @@ class IMPDOMINOEXPORT DominoSampler : public DiscreteSampler {
       load_merged_assignments() instead.
       @{
   */
-  //! Fill in assignments for a leaf
+  //! Fill in assignments for a leaf.
   Assignments get_vertex_assignments(unsigned int node_index,
                                      unsigned int max_states =
                                          std::numeric_limits<int>::max()) const;
-  //! Fill in assignments for an internal node
+  //! Fill in assignments for an internal node.
   /** The passed assignments, the ordering for the children is
       the node index for the children.
   */
@@ -101,11 +101,11 @@ class IMPDOMINOEXPORT DominoSampler : public DiscreteSampler {
                                      unsigned int max_states =
                                          std::numeric_limits<int>::max()) const;
 
-  //! Fill in assignments for a leaf
+  //! Fill in assignments for a leaf.
   void load_vertex_assignments(unsigned int node_index, AssignmentContainer *ac,
                                unsigned int max_states =
                                    std::numeric_limits<int>::max()) const;
-  //! Fill in assignments for an internal node
+  //! Fill in assignments for an internal node.
   /** The passed assignments, the ordering for the children is that of
       the node indexes for the children.
   */

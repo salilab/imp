@@ -558,7 +558,7 @@ class Decorator:
         return ret
 
 
-def make_header(name, infos, deps):
+def make_header(name, infos, deps, brief):
     path = os.path.join("include", "RMF", "decorator")
     if not os.path.exists(path):
         os.makedirs(path)
@@ -567,7 +567,7 @@ def make_header(name, infos, deps):
     fl = open(path, "w")
     fl.write("""/**
  *  \\file RMF/decorator/%(name)s.h
- *  \\brief Helper functions for manipulating RMF files.
+ *  \\brief %(brief)s
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *
@@ -586,7 +586,7 @@ def make_header(name, infos, deps):
 #include <RMF/internal/paths.h>
 #include <array>
 #include <boost/lexical_cast.hpp>
-""" % {"name": name, "NAME": name.upper()})
+""" % {"name": name, "NAME": name.upper(), "brief": brief})
     for d in deps:
         fl.write('#include "%s.h"\n' % d)
     fl.write("""

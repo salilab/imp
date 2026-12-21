@@ -1,6 +1,6 @@
 /**
- *  \file RMF/Category.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \file hdf5_wrapper.cpp
+ *  \brief Implementation of the C++ wrapper for HDF5.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *

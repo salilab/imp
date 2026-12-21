@@ -1,8 +1,8 @@
 /**
  *  \file IMP/em2d/RelativePositionMover.h
- *  \brief Mover for Rigid Bodies moving respect to each other
+ *  \brief Mover for Rigid Bodies moving respect to each other.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -53,7 +53,7 @@ class IMPEM2DEXPORT RelativePositionMover : public core::RigidBodyMover {
 
   /*!
     \param[in] p Probability of a random move instead of a relative one.
-                 default is 0.
+                 default is 0
   */
   void set_random_move_probability(Float p) { probability_of_random_move_ = p; }
 

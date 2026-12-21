@@ -51,7 +51,7 @@ class IMPATOMEXPORT BerendsenThermostatOptimizerState : public OptimizerState {
 
   void set_tau(double tau) { tau_ = tau; }
 
-  //! Rescale the velocities now
+  //! Rescale the velocities now.
   void rescale_velocities() const;
 
   IMP_OBJECT_METHODS(BerendsenThermostatOptimizerState);

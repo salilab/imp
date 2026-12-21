@@ -1,8 +1,8 @@
 /**
  *  \file IMP/atom/CenterOfMass.h
- *  \brief A decorator for particles with mass
+ *  \brief A decorator for a center of mass particle.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPATOM_CENTER_OF_MASS_H

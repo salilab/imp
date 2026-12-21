@@ -1,7 +1,7 @@
 /**
- *  \file IMP/core/Transform.h     \brief Transform a particle
+ *  \file IMP/core/Transform.h     \brief Transform a particle.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -16,17 +16,17 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Apply a transformation to a passed particle
+//! Apply a transformation to a passed particle.
 /**
    \see algebra::Transformation3D
  */
 class IMPCOREEXPORT Transform : public SingletonModifier {
  public:
-  //! Initialize
+  //! Initialize.
   /**
   \param[in] t a 3d transformation to be applied on a particle
   \param[in] ignore_non_xyz if false then applying the transformation
-                            on a non XYZ particle will result in an exception.
+                            on a non XYZ particle will result in an exception
   */
   Transform(const algebra::Transformation3D &t, bool ignore_non_xyz = false);
 

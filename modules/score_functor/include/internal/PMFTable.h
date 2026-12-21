@@ -1,6 +1,6 @@
 /**
  *  \file PMFTable.h
- *  \brief A table for storing potentials
+ *  \brief A table for storing potentials.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -31,7 +31,7 @@ struct StorageSelector {
 template <>
 struct StorageSelector<true> {
   typedef algebra::SparseGridStorageD<2, RawOpenCubicSpline,
-                                      algebra::UnboundedGridRangeD<2> > Type;
+                                      algebra::UnboundedGridRangeD<2>> Type;
 };
 
 template <bool BIPARTITE, bool INTERPOLATE, bool SPARSE = false>

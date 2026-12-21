@@ -1,8 +1,8 @@
 /**
  *  \file IMP/pmi/TransformMover.h
- *  \brief A mover that transforms a rigid body
+ *  \brief A mover that transforms a rigid body.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -22,7 +22,7 @@
 
 IMPPMI_BEGIN_NAMESPACE
 
-//! Modify the transformation of a rigid body
+//! Modify the transformation of a rigid body.
 /** The transformation of a rigid body is moved in a ball of given
     size. The probability distribution is uniform over the ball.
     \see MonteCarlo

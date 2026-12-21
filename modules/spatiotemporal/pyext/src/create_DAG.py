@@ -43,20 +43,20 @@ def create_DAG(state_dict,
            assumes current working directory.
     @param scorestr: string, trailing characters at the end of the file with
            scores for each stage of the spatiotemporal model
-           (default: '_scores.log').
+           (default: '_scores.log')
     @param output_dir: string, directory where the output will be written.
            Empty string assumes the same directory as the input_dir.
     @param spatio_temporal_rule: Boolean. If true, enforces that all components
            earlier in the assembly process are present later in the process.
-           (default: False)
+           (default: False).
     @param subcomplexstr: string, trailing characters after the subcomplex
            file, which is a list of subcomplexes included in the given
            label/time (default: '.config')
     @param expected_subcomplexes: list of all possible subcomplex strings
            in the model (default: []) Should be a list without duplicates of
-           all components in the subcomplex files.
+           all components in the subcomplex files
     @param score_comp: Boolean to determine whether or not to score models
-           based on the protein composition.
+           based on the protein composition
     @param exp_comp_map: dictionary for determining protein composition score.
            The keys are the proteins. The code checks if the name of these
            proteins are within the subcomplex_components for each node.
@@ -66,7 +66,7 @@ def create_DAG(state_dict,
            with protein copy numbers. Each csv file should have 3 columns:
            1) 'Time' - should correspond to the keys of state_dict,
            2) 'mean' - mean copy number from experimental data, and
-           3) std - standard deviation from experimental data
+           3) std - standard deviation from experimental data.
     @param out_cdf: Boolean to determine whether or not to write out the
            cumulative distribution function (cdf) for the graph
            (default: True). filename: "cdf.txt"
@@ -93,7 +93,7 @@ def create_DAG(state_dict,
     @return graph_scores: list of tuples, where the first object is the
             path (list of graphNode objects for each state along the
             trajectory), and the second object is the score of the path,
-            which can be used to calculate the probability.
+            which can be used to calculate the probability
     """
 
     # Set manual parameters

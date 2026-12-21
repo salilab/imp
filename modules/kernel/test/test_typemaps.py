@@ -242,7 +242,7 @@ class Tests(IMP.test.TestCase):
         print(rc.get_value())
 
     def test_model_objects(self):
-        """Test that model objects can get passed from python"""
+        """Test that model objects can get passed from Python"""
         m = IMP.Model("model objects")
         r = IMP._ConstRestraint(m, [], 1)
         p = IMP.Particle(m)
@@ -319,6 +319,7 @@ class Tests(IMP.test.TestCase):
                 missing.append(m)
         self.assertEqual(len(missing), 0,
                          "The following methods are not found in decorators: " + str(missing))
+
 
 if __name__ == '__main__':
     IMP.test.main()

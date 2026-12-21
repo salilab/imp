@@ -68,10 +68,10 @@ def get_components_placement_scores(assembly, native_assembly, align=False):
                         conformation. Obviously the atoms in assembly and
                         native_assembly must be the same.
         @param align if True, the coordinates are aligned before the score is
-               calculated.
+               calculated
         @return The function returns 2 lists. The first list contains the
                 placement distances of the children. The second list contains
-                the placement angles
+                the placement angles.
     """
     model_coords_per_child = [get_coordinates(c)  # noqa: F821
                               for c in assembly.get_children()]

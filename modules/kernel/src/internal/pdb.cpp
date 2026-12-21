@@ -1,7 +1,8 @@
 /**
- *  \file deprecation.cpp   \brief classes for deprecation.
+ *  \file internal/pdb.cpp
+ *  \brief Minimal PDB reader used for testing.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

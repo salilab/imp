@@ -1,8 +1,8 @@
 /**
  *  \file IMP/em2d/ProjectionFinder.h
- *  \brief Coarse registration of 2D projections from a 3D volume
+ *  \brief Coarse registration of 2D projections from a 3D volume.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
 */
 
 #ifndef IMPEM2D_PROJECTION_FINDER_H
@@ -11,9 +11,10 @@
 #include <IMP/em2d/em2d_config.h>
 #include "IMP/em2d/RegistrationResult.h"
 #include "IMP/em2d/align2D.h"
+#include "IMP/em2d/FFToperations.h"
 #include "IMP/em2d/project.h"
 #include "IMP/em2d/ProjectionMask.h"
-#include "IMP/em2d/opencv_interface.h"
+#include "IMP/em2d/Matrix.h"
 #include "IMP/em2d/Image.h"
 #include "IMP/em2d/scores2D.h"
 #include "IMP/em2d/PolarResamplingParameters.h"
@@ -29,7 +30,7 @@
 
 IMPEM2D_BEGIN_NAMESPACE
 
-//! Methods for registration used by the finder
+//! Methods for registration used by the finder.
 const unsigned int ALIGN2D_NO_PREPROCESSING = 0;
 const unsigned int ALIGN2D_PREPROCESSING = 1;
 const unsigned int ALIGN2D_WITH_CENTERS = 2;
@@ -54,7 +55,7 @@ private:
   }
 
  public:
-  //! Number of model projections to generate when scoring
+  //! Number of model projections to generate when scoring.
   unsigned int n_projections;
   unsigned int coarse_registration_method;
   bool save_match_images;
@@ -82,7 +83,7 @@ private:
 };
 IMP_VALUES(Em2DRestraintParameters, Em2DRestraintParametersList);
 
-//! Class to perform registration of model projections to images
+//! Class to perform registration of model projections to images.
 class IMPEM2DEXPORT ProjectionFinder : public IMP::Object {
  public:
   ProjectionFinder()
@@ -90,7 +91,7 @@ class IMPEM2DEXPORT ProjectionFinder : public IMP::Object {
         parameters_setup_(false),
         registration_done_(false) {};
 
-  //! Initializes the parameters to generate and match projections
+  //! Initializes the parameters to generate and match projections.
   void setup(ScoreFunction *score_function,
              const Em2DRestraintParameters &params) {
 
@@ -106,16 +107,16 @@ class IMPEM2DEXPORT ProjectionFinder : public IMP::Object {
     fine_registration_time_ = 0.0;
   }
 
-  //! Set EM images to use as restraints
+  //! Set EM images to use as restraints.
   void set_subjects(const em2d::Images &subjects);
 
-  //! Set the projections of the model to use for initial coarse correlation
+  //! Set the projections of the model to use for initial coarse correlation.
   void set_projections(const em2d::Images &projections);
 
-  //! Set the projections of the model to use for initial coarse correlation
+  //! Set the projections of the model to use for initial coarse correlation.
   void set_variance_images(const em2d::Images &variances);
 
-  //! Set the particles where the em2D restraint is applied
+  //! Set the particles where the em2D restraint is applied.
   void set_model_particles(const ParticlesTemp &ps);
 
   //! The projections of the model that best match the subject EM images
@@ -156,13 +157,13 @@ class IMPEM2DEXPORT ProjectionFinder : public IMP::Object {
 
   void show(std::ostream &out) const;
 
-  //! Time employed for preprocessing
+  //! Time employed for preprocessing.
   double get_preprocessing_time() const;
 
-  //! Time employed for the coarse registration part
+  //! Time employed for the coarse registration part.
   double get_coarse_registration_time() const;
 
-  //! Time employed for the fine registration part
+  //! Time employed for the fine registration part.
   double get_fine_registration_time() const;
 
   unsigned int get_number_of_subjects() const { return subjects_.size(); }
@@ -178,7 +179,7 @@ class IMPEM2DEXPORT ProjectionFinder : public IMP::Object {
  protected:
   double preprocessing_time_, coarse_registration_time_,
       fine_registration_time_;
-  //! Coarse registration for one subject
+  //! Coarse registration for one subject.
   void get_coarse_registrations_for_subject(unsigned int i,
                                             RegistrationResults &coarse_RRs);
 
@@ -187,10 +188,10 @@ class IMPEM2DEXPORT ProjectionFinder : public IMP::Object {
 
   //! Computes the weighted centroid and the FFT of the polar-resampled
   //!  autocorrelation.
-  void do_preprocess_for_fast_coarse_registration(const cv::Mat &m,
-                                                  algebra::Vector2D &center,
-                                                  cv::Mat &POLAR_AUTOC);
-  //! Main parameters
+  void do_preprocess_for_fast_coarse_registration(
+      const DoubleMatrix &m, algebra::Vector2D &center,
+      FourierTransform2D &POLAR_AUTOC);
+  //! Main parameters.
   em2d::Images subjects_;
   em2d::Images variances_;
   em2d::Images projections_;
@@ -204,10 +205,10 @@ class IMPEM2DEXPORT ProjectionFinder : public IMP::Object {
 
   unsigned int number_of_optimized_projections_;
   // FFT of subjects (storing the FFT of projections is not necessary
-  std::vector<cv::Mat> SUBJECTS_;
+  FourierTransform2Ds SUBJECTS_;
   // FFT of the autocorrelation resampled images
-  std::vector<cv::Mat> SUBJECTS_POLAR_AUTOC_;
-  std::vector<cv::Mat> PROJECTIONS_POLAR_AUTOC_;
+  FourierTransform2Ds SUBJECTS_POLAR_AUTOC_;
+  FourierTransform2Ds PROJECTIONS_POLAR_AUTOC_;
   algebra::Vector2Ds subjects_cog_;
   algebra::Vector2Ds projections_cog_;
   PolarResamplingParameters polar_params_;

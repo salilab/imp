@@ -2,7 +2,7 @@
  *  \file IMP/swig_macros.h
  *  \brief Macros to hide code from SWIG.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -13,7 +13,7 @@
 #if defined(SWIG)
 #define IMP_NO_SWIG(x)
 #else
-//! Hide the line when SWIG is compiled or parses it
+//! Hide the line when SWIG is compiled or parses it.
 /** */
 #define IMP_NO_SWIG(x) x
 #endif

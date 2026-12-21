@@ -2,7 +2,7 @@
  *  \file internal/ContainerRestraint.h
  *  \brief Templated alternative to SingletonsRestraint, etc.
  *
- *  Copyright 2007-2025 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -27,7 +27,7 @@ template <class Score, class Container>
 class ContainerRestraint : public Restraint {
   IMP::PointerMember<Container> pc_;
   IMP::Pointer<Score> ss_;
-  IMP::Pointer<AccumulatorScoreModifier<Score, Container> > acc_;
+  IMP::Pointer<AccumulatorScoreModifier<Score, Container>> acc_;
 
   friend class cereal::access;
 
@@ -44,7 +44,7 @@ class ContainerRestraint : public Restraint {
   ContainerRestraint(Score *ss, Container *pc,
                      std::string name = "GroupnamesRestraint %1%");
 
-  ContainerRestraint() {}
+  ContainerRestraint() { is_custom_reset_ = true; }
 
  public:
   void do_add_score_and_derivatives(IMP::ScoreAccumulator sa) const
@@ -54,19 +54,24 @@ class ContainerRestraint : public Restraint {
                 const ParticleIndexes &moved_pis,
                 const ParticleIndexes &reset_pis) const override;
 
+  void clear_moved_cache() override {
+    Restraint::clear_moved_cache();
+    acc_->clear_moved_cache();
+  }
+
   ModelObjectsTemp do_get_inputs() const override;
   IMP_OBJECT_METHODS(ContainerRestraint);
   ;
 
-  //! Get the container used to store Particles
+  //! Get the container used to store Particles.
   typename Container::ContainedTypes get_arguments() const {
     return pc_->get();
   }
 
-  //! Get the score object used in this restraint
+  //! Get the score object used in this restraint.
   Score *get_score() const { return acc_->get_score_object(); }
 
-  //! Get the container object used in this restraint
+  //! Get the container object used in this restraint.
   Container *get_container() const { return pc_; }
 
   Restraints do_create_decomposition() const override;
@@ -95,7 +100,11 @@ ContainerRestraint<Score, C>::ContainerRestraint(Score *ss, C *pc,
     : Restraint(pc->get_model(), name),
       pc_(pc),
       ss_(ss),
-      acc_(create_accumulator_score_modifier(ss, pc)) {}
+      acc_(create_accumulator_score_modifier(ss, pc)) {
+  // AccumulatorScoreModifier maintains caches of moved particles that must
+  // be properly updated on a reset move
+  is_custom_reset_ = true;
+}
 
 template <class Score, class C>
 double ContainerRestraint<Score, C>::get_last_score() const {

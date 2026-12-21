@@ -12,19 +12,29 @@ from IMP.core._jax_util import _JAXOptimizer
 _deriv_to_acceleration = -4.1868e-4
 
 
-def _propagate_coordinates(jm, indexes, mass, time_step, velocity_cap=None):
-    linvel = jm['linvel'].at[indexes]
-    dcoord = jm["xyz'"][indexes]
+def _dispatch_blocks(apply_func, state, n_blocks):
+    """Yield the state after each of n_blocks applications of apply_func.
+       Since JAX dispatches asynchronously, each block is only queued on the
+       device when the next value is requested."""
+    for _ in range(n_blocks):
+        state = apply_func(state)
+        yield state
+
+
+def _propagate_coordinates(jm, indexes, mass, time_step, space, derivs,
+                           velocity_cap=None):
+    linvel = jm['linvel'].at[..., indexes, :]
+    dcoord = derivs[..., indexes, :]
     v = linvel.get() + time_step * 0.5 * dcoord * _deriv_to_acceleration / mass
     if velocity_cap is not None:
         v = jnp.clip(v, -velocity_cap, velocity_cap)
     jm['linvel'] = linvel.set(v)
-    jm['xyz'] = jm['xyz'].at[indexes].add(v * time_step)
+    jm['xyz'] = space.shift_indexes(jm['xyz'], indexes, v * time_step)
 
 
-def _propagate_velocities(jm, indexes, mass, time_step):
-    linvel = jm['linvel'].at[indexes]
-    dcoord = jm["xyz'"][indexes]
+def _propagate_velocities(jm, indexes, mass, time_step, derivs):
+    linvel = jm['linvel'].at[..., indexes, :]
+    dcoord = derivs[..., indexes, :]
     jm['linvel'] = linvel.add(
         time_step * 0.5 * dcoord * _deriv_to_acceleration / mass)
 
@@ -49,6 +59,8 @@ class _MolecularDynamics:
     degrees_of_freedom: int
     # Time between integrator steps
     time_step: float
+    # First derivatives of Cartesian coordinates
+    derivs: jax.Array
 
     def get_kinetic_energy(self):
         """Return the current kinetic energy of the system, in kcal/mol"""
@@ -57,10 +69,10 @@ class _MolecularDynamics:
         conversion = 1.0 / 4.1868e-4
 
         indexes = self.simulation_indexes
-        velocity = self.jm['linvel'][indexes]
-        mass = self.jm['mass'][indexes]
+        velocity = self.jm['linvel'][..., indexes, :]
+        mass = self.jm['mass'][..., indexes]
         return 0.5 * conversion * jnp.sum(
-            mass * jnp.sum(jnp.square(velocity), axis=1))
+            mass * jnp.sum(jnp.square(velocity), axis=-1), axis=-1)
 
     def get_kinetic_temperature(self, ekinetic):
         """Return the current kinetic temperature of the system"""
@@ -71,11 +83,19 @@ class _MolecularDynamics:
 
 
 class _MDJAXInfo(IMP._jax_util.JAXOptimizerInfo):
-    def __init__(self, md):
-        super().__init__(md)
+    def __init__(self, md, space):
+        super().__init__(md, space)
+        self._keys = frozenset(
+            (IMP._jax_util._DenseKey(IMP.atom.Mass.get_mass_key()),
+             IMP.atom.LinearVelocity.get_velocity_key()))
+        axes = self.get_jax_model(attributes=False).get_vmap_axes()
+
         # score_func returns both score and a modified JAX Model, but
         # deriv_func only wants the first scalar argument (the score)
-        deriv_func = jax.grad(lambda jm: self.score_func(jm)[0])
+        deriv_func = jax.grad(lambda jm: self.score_func(jm)[0],
+                              allow_int=True)
+        if axes is not None:
+            deriv_func = jax.vmap(deriv_func, in_axes=(axes,))
         velocity_cap = md.get_velocity_cap()
         # Would like to use math.isfinite here but it is not guaranteed
         # that a C++ "infinite" value is also considered to be math.inf
@@ -83,15 +103,24 @@ class _MDJAXInfo(IMP._jax_util.JAXOptimizerInfo):
             velocity_cap = jnp.array([velocity_cap] * 3)
         else:
             velocity_cap = None
+        # Get all JAX periodic actions ("optimizer states")
         jax_optstates = self._setup_jax_optimizer_states()
+        # Split into those which run on every step (the default)
+        # and those which only run periodically
+        jax_opt_1_states = []
+        jax_opt_x_states = []
+        for x in jax_optstates:
+            (jax_opt_1_states if x.period == 1 else jax_opt_x_states).append(x)
+
+        space = self._space
 
         def init_func(jm, key):
-            jm["xyz'"] = deriv_func(jm)["xyz"]
             s = _MolecularDynamics(
                 jm=jm, steps=0, optimizer_states=[None] * len(jax_optstates),
                 simulation_indexes=md.get_simulation_particle_indexes(),
                 degrees_of_freedom=md.get_degrees_of_freedom(),
-                rkey=key, time_step=md.get_maximum_time_step())
+                rkey=key, time_step=md.get_maximum_time_step(),
+                derivs=deriv_func(jm)["xyz"])
             for js in jax_optstates:
                 s = js.init_func(s)
             return s
@@ -100,19 +129,20 @@ class _MDJAXInfo(IMP._jax_util.JAXOptimizerInfo):
             jm = ms.jm
             indexes = ms.simulation_indexes
             ms.steps += 1
-            mass = jm['mass'][indexes]
-            # Make mass 2D so propagate functions can broadcast it over
-            # the 2D coordinate/velocity arrays
-            mass = mass.reshape(mass.shape[0], 1)
+            # Make mass at least 2D so propagate functions can broadcast it
+            # over the 2D coordinate/velocity arrays
+            mass = jm['mass'][..., indexes, jnp.newaxis]
             # Get coordinates at t+(delta t) and velocities at t+(delta t/2)
-            _propagate_coordinates(jm, indexes, mass, ms.time_step,
-                                   velocity_cap)
+            _propagate_coordinates(jm, indexes, mass, ms.time_step, space,
+                                   ms.derivs, velocity_cap)
             # Get new derivatives at t+(delta t)
-            jm["xyz'"] = deriv_func(jm)["xyz"]
+            ms.derivs = deriv_func(jm)["xyz"]
             # Get velocities at t+(delta t)
-            _propagate_velocities(jm, indexes, mass, ms.time_step)
+            _propagate_velocities(jm, indexes, mass, ms.time_step, ms.derivs)
             steps = ms.steps
-            for js in jax_optstates:
+            for js in jax_opt_1_states:
+                ms = js.apply_func(ms)
+            for js in jax_opt_x_states:
                 ms = jax.lax.cond(steps % js.period == 0, js.apply_func,
                                   lambda x: x, ms)
             return ms
@@ -123,20 +153,11 @@ class _MDJAXInfo(IMP._jax_util.JAXOptimizerInfo):
         # Force MolecularDynamics to create linvel for all particles
         _ = md.get_simulation_particle_indexes()
 
-    def get_jax_model(self):
-        jm = super().get_jax_model()
-        m = self._opt.get_model()
-        jm['mass'] = m.get_floats_numpy(IMP.atom.Mass.get_mass_key())
-        jm['linvel'] = jax.numpy.array(
-            m.get_vector3ds_numpy(IMP.atom.LinearVelocity.get_velocity_key()))
-        jm['xyz'] = jax.numpy.array(jm['xyz'])
-        return jm
-
 
 class _MDJAXOptimizer(_JAXOptimizer):
     """Do MD sampling with JAX, and update the IMP Model with the result"""
-    def __init__(self, md, max_steps):
-        super().__init__(md, max_steps)
+    def __init__(self, md, max_steps, space):
+        super().__init__(md, max_steps, space)
         ji = self._jax_info
         self.init_func = jax.jit(ji.init_func)
         self.score_func = jax.jit(ji.score_func)
@@ -154,15 +175,175 @@ class _MDJAXOptimizer(_JAXOptimizer):
         xyz = m.get_spheres_numpy()[0]
         dxyz = m.get_sphere_derivatives_numpy()[0]
 
+        # Dispatch each block of steps before copying the results of the
+        # previous block back to IMP, so that the device (e.g. GPU) keeps
+        # working while we wait for the copy and run any IMP OptimizerStates
+        blocks = _dispatch_blocks(self.apply_func, md_state, self.n_loops)
+        pending = next(blocks, md_state)
         for _ in self._loop():
-            md_state = self.apply_func(md_state)
+            md_state = pending
+            pending = next(blocks, md_state)
             # Resync IMP Model arrays with JAX
             jm = md_state.jm
-            linvel[:] = jm['linvel']
-            xyz[:] = jm['xyz']
-            dxyz[:] = jm["xyz'"]
+            linvel[:], xyz[:], dxyz[:] = jax.device_get(
+                (jm['linvel'], jm['xyz'], md_state.derivs))
         score, md_state.jm = self.score_func(md_state.jm)
         return score, md_state
+
+
+@jax.tree_util.register_dataclass
+@dataclass
+class _BrownianDynamics:
+    """Track the state of a BrownianDynamics optimization using JAX"""
+
+    # Current JAX Model
+    jm: dict
+    # Number of steps taken
+    steps: int
+    # JAX random number key
+    rkey: jax.Array
+    # Any persistent state used by OptimizerStates. Each OptimizerState's
+    # _get_jax() method is given a unique index into this list.
+    optimizer_states: list
+    # Indexes of all particles subject to BD
+    simulation_indexes: jax.Array
+    # Time between integrator steps
+    time_step: float
+    # First derivatives of Cartesian coordinates, as calculated at the
+    # start of the most recent step
+    derivs: jax.Array
+
+
+class _BDJAXInfo(IMP._jax_util.JAXOptimizerInfo):
+    def __init__(self, bd, space):
+        super().__init__(bd, space)
+        dkey = IMP.atom.Diffusion.get_diffusion_coefficient_key()
+        self._keys = frozenset((IMP._jax_util._DenseKey(dkey),))
+        m = bd.get_model()
+        simulation_indexes = bd.get_simulation_particle_indexes()
+        if any(IMP.atom.RigidBodyDiffusion.get_is_setup(m, pi)
+               for pi in simulation_indexes):
+            raise NotImplementedError(
+                "JAX BrownianDynamics does not support rigid bodies")
+        axes = self.get_jax_model(attributes=False).get_vmap_axes()
+
+        deriv_func = jax.grad(lambda jm: self.score_func(jm)[0],
+                              allow_int=True)
+        if axes is not None:
+            deriv_func = jax.vmap(deriv_func, in_axes=(axes,))
+        max_step = bd.get_maximum_move()
+        # Would like to use math.isfinite here but it is not guaranteed
+        # that a C++ "infinite" value is also considered to be math.inf
+        if max_step > 1e20:
+            max_step = None
+        srk = bd.get_use_stochastic_runge_kutta()
+        ikt = 1.0 / bd.get_kt()
+        dkey = dkey.get_string()
+        # Get all JAX periodic actions ("optimizer states")
+        jax_optstates = self._setup_jax_optimizer_states()
+        jax_opt_1_states = []
+        jax_opt_x_states = []
+        for x in jax_optstates:
+            (jax_opt_1_states if x.period == 1 else jax_opt_x_states).append(x)
+
+        space = self._space
+
+        def get_force_dx(jm, derivs, indexes, diff, time_step):
+            # Force translation term in the Ermak-McCammon equation
+            return -derivs[..., indexes, :] * diff * time_step * ikt
+
+        def init_func(jm, key):
+            s = _BrownianDynamics(
+                jm=jm, steps=0, optimizer_states=[None] * len(jax_optstates),
+                simulation_indexes=simulation_indexes,
+                rkey=key, time_step=bd.get_maximum_time_step(),
+                derivs=deriv_func(jm)["xyz"])
+            for js in jax_optstates:
+                s = js.init_func(s)
+            return s
+
+        def apply_func(bs):
+            jm = bs.jm
+            indexes = bs.simulation_indexes
+            bs.steps += 1
+            # Make diffusion coefficient at least 2D so it can broadcast
+            # over the 2D coordinate arrays
+            diff = jm[dkey][..., indexes, jnp.newaxis]
+            bs.derivs = deriv_func(jm)["xyz"]
+            force_dx = get_force_dx(jm, bs.derivs, indexes, diff,
+                                    bs.time_step)
+            bs.rkey, subkey = jax.random.split(bs.rkey)
+            # std-dev for random translation in the Ermak-Mccammon equation
+            sigma = jnp.sqrt(2.0 * diff * bs.time_step)
+            random_dx = sigma * jax.random.normal(
+                subkey, shape=force_dx.shape)
+            dx = random_dx + force_dx
+            if max_step is not None and not srk:
+                dx = jnp.clip(dx, -max_step, max_step)
+            jm['xyz'] = space.shift_indexes(jm['xyz'], indexes, dx)
+            if srk:
+                # Stochastic Runge-Kutta correction using forces at the
+                # new position
+                new_force_dx = get_force_dx(jm, deriv_func(jm)["xyz"],
+                                            indexes, diff, bs.time_step)
+                dx = 0.5 * (new_force_dx - force_dx)
+                if max_step is not None:
+                    dx = jnp.clip(dx, -max_step, max_step)
+                jm['xyz'] = space.shift_indexes(jm['xyz'], indexes, dx)
+            steps = bs.steps
+            for js in jax_opt_1_states:
+                bs = js.apply_func(bs)
+            for js in jax_opt_x_states:
+                bs = jax.lax.cond(steps % js.period == 0, js.apply_func,
+                                  lambda x: x, bs)
+            return bs
+
+        self.init_func = init_func
+        self.apply_func = apply_func
+
+
+class _BDJAXOptimizer(_JAXOptimizer):
+    """Do BD sampling with JAX, and update the IMP Model with the result"""
+    def __init__(self, bd, max_steps, space):
+        super().__init__(bd, max_steps, space)
+        ji = self._jax_info
+        self.init_func = jax.jit(ji.init_func)
+        self.score_func = jax.jit(ji.score_func)
+        self.apply_func = jax.jit(
+            lambda jm: jax.lax.fori_loop(0, self.inner_steps,
+                                         lambda i, jm: ji.apply_func(jm), jm))
+
+    def _loop(self):
+        # Keep the Simulator's current time up to date, so that any IMP
+        # OptimizerStates (e.g. RMF writers) see the correct time
+        bd = self.opt
+        time_step = bd.get_maximum_time_step()
+        for i in super()._loop():
+            yield i
+            bd.set_current_time(bd.get_current_time()
+                                + self.inner_steps * time_step)
+
+    def optimize(self, bd_state):
+        """Run max_steps of sampling with JAX and update the IMP Model with
+           the result. Return the final score and the new JAX optimizer
+           object."""
+        m = self.opt.get_model()
+        xyz = m.get_spheres_numpy()[0]
+        dxyz = m.get_sphere_derivatives_numpy()[0]
+
+        # Dispatch each block of steps before copying the results of the
+        # previous block back to IMP, so that the device (e.g. GPU) keeps
+        # working while we wait for the copy and run any IMP OptimizerStates
+        blocks = _dispatch_blocks(self.apply_func, bd_state, self.n_loops)
+        pending = next(blocks, bd_state)
+        for _ in self._loop():
+            bd_state = pending
+            pending = next(blocks, bd_state)
+            # Resync IMP Model arrays with JAX
+            xyz[:], dxyz[:] = jax.device_get((bd_state.jm['xyz'],
+                                              bd_state.derivs))
+        score, bd_state.jm = self.score_func(bd_state.jm)
+        return score, bd_state
 
 
 @jax.tree_util.register_dataclass
@@ -286,17 +467,17 @@ def _get_dihedrals(m, angle_indexes):
                       bonded_indexes=jnp.asarray(bonded))
 
 
-def _get_lennard_jones_score(lj, indexes):
+def _get_lennard_jones_score(lj, indexes, space):
     """Get a suitable JAX scoring function for the given LennardJones score"""
     def score(jm, aij, bij, repulsive_weight, attractive_weight,
               smoothing_function):
-        xyzs = jm['xyz'][indexes]
-        lj_types = jm['lennard_jones_type'][indexes]
+        xyzs = jm['xyz'][..., indexes, :]
+        lj_types = jm['lennard_jones_type'][..., indexes]
         # Get index into aij/bij tables
-        maxij = jnp.max(lj_types, axis=1)
-        minij = jnp.min(lj_types, axis=1)
+        maxij = jnp.max(lj_types, axis=-1)
+        minij = jnp.min(lj_types, axis=-1)
         lj_type_pair = (maxij+1)*maxij // 2 + minij
-        dists = jnp.linalg.norm(xyzs[:, 0] - xyzs[:, 1], axis=1)
+        dists = space.distance(xyzs[..., 0, :] - xyzs[..., 1, :])
         A = aij[lj_type_pair] * repulsive_weight
         B = bij[lj_type_pair] * attractive_weight
         scores = A / dists**12 - B / dists**6

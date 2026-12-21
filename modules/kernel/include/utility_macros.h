@@ -2,7 +2,7 @@
  *  \file IMP/utility_macros.h
  *  \brief Various general useful macros for IMP.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -11,7 +11,7 @@
 #include <IMP/kernel_config.h>
 #include <IMP/deprecation_macros.h>
 
-//! Use a copy_from method to create a copy constructor and operator=
+//! Use a copy_from method to create a copy constructor and operator=.
 /** This macro is there to aid with classes which require a custom
     copy constructor. It simply forwards \c operator= and the copy
     constructor to a method \c copy_from() which should do the copying.

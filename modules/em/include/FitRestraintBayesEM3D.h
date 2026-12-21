@@ -5,7 +5,7 @@
  * em::FitRestraint because it does not use a cross_correlation_coefficient as
  * score but a Bayesian similarity measure.
  *
- *  Copyright 2007-2020 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -29,18 +29,16 @@
 
 IMPEM_BEGIN_NAMESPACE
 
-//! Calculate score based on fit to EM map
+//! Calculate score based on fit to EM map.
 /** The score is a function of the difference between
     the normalize EM map and the map simulated from the particles.
     This restraint is numerically stable and
     incorporate knowledge about the uncertainty in the EM map.
     Note: This is still in development.
-    \ingroup exp_restraint
 */
-
 class IMPEMEXPORT FitRestraintBayesEM3D : public Restraint {
  public:
-  //! Constructor
+  //! Constructor.
   FitRestraintBayesEM3D(ParticlesTemp ps, DensityMap *em_map,
                         FloatKey weight_key = atom::Mass::get_mass_key(),
                         bool use_rigid_bodies = true, double sigma = .1, 

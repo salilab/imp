@@ -1,8 +1,8 @@
 /**
- *  \file IMP/foxs/Gnuplot.h   \brief A class for printing gnuplot scripts
- *   for profile viewing
+ *  \file Gnuplot.cpp   \brief A class for printing gnuplot scripts
+ *   for profile viewing.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

@@ -1,7 +1,7 @@
 /**
- *  \file KMRectangle.h   \brief Orthogonal (axis aligned) rectangle
+ *  \file KMRectangle.h   \brief Orthogonal (axis aligned) rectangle.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -23,7 +23,7 @@ IMPSTATISTICS_BEGIN_INTERNAL_NAMESPACE
 
 #ifndef IMP_DOXYGEN
 
-//! Returns the squared distances betweentwo points
+//! Returns the squared distances between two points.
 /**
    \unstable{KMTerminationCondition}
  */
@@ -34,14 +34,14 @@ IMPSTATISTICSEXPORT double km_distance2(const KMPoint &p, const KMPoint &q);
  */
 bool km_is_equal(const KMPoint &p, const KMPoint &q);
 
-//!  Orthogonal (axis aligned) rectangle
+//!  Orthogonal (axis aligned) rectangle.
 /**
    \unstable{KMTerminationCondition}
  */
 class KMRectangle {
  public:
   KMRectangle() {}
-  //! Constructor
+  //! Constructor.
   /**
   \param[in] dim dimension
    */
@@ -52,7 +52,7 @@ class KMRectangle {
     hi_.insert(hi_.end(), dim, 0);
   }
   KMRectangle(const KMPoint &l, const KMPoint &h) : lo_(l), hi_(h) {}
-  //! Checks if the point is inside the rectangle
+  //! Checks if the point is inside the rectangle.
   /** Returns true if a point lies inside the (closed) rectangle and false
       otherwise.
   */
@@ -70,7 +70,7 @@ class KMRectangle {
     if (i == 0) return &lo_;
     return &hi_;
   }
-  //! sample point inside the rectangle uniformly
+  //! sample point inside the rectangle uniformly.
   KMPoint sample();
   double max_length() const {
     double max_length = hi_[0] - lo_[0];

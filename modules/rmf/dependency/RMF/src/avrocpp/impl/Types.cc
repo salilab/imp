@@ -7,7 +7,7 @@
  * "License"); you may not use this file except in compliance
  * with the License.  You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -16,49 +16,59 @@
  * limitations under the License.
  */
 
+#include "Types.hh"
 #include <iostream>
 #include <string>
-#include "Types.hh"
 
 namespace internal_avro {
-
 namespace strings {
 const std::string typeToString[] = {
-    "string", "bytes", "int",   "long", "float", "double", "boolean", "null",
-    "record", "enum",  "array", "map",  "union", "fixed",  "symbolic"};
+    "string",
+    "bytes",
+    "int",
+    "long",
+    "float",
+    "double",
+    "boolean",
+    "null",
+    "record",
+    "enum",
+    "array",
+    "map",
+    "union",
+    "fixed",
+    "symbolic"};
 
-static_assert((sizeof(typeToString) / sizeof(std::string)) ==
-              (AVRO_NUM_TYPES + 1), "type table size mismatch");
+static_assert((sizeof(typeToString) / sizeof(std::string)) == (AVRO_NUM_TYPES + 1),
+              "Incorrect Avro typeToString");
 
-}  // namespace strings
+} // namespace strings
 
-// this static assert exists because a 32 bit integer is used as a bit-flag for
-// each type,
-// and it would be a problem for this flag if we ever supported more than 32
-// types
-static_assert(AVRO_NUM_TYPES < 32, "flags should fit in 32-bit");
+// this static assert exists because a 32 bit integer is used as a bit-flag for each type,
+// and it would be a problem for this flag if we ever supported more than 32 types
+static_assert(AVRO_NUM_TYPES < 32, "Too many Avro types");
 
-const std::string &toString(Type type) {
-  static std::string undefinedType = "Undefined type";
-  if (isAvroTypeOrPseudoType(type)) {
-    return strings::typeToString[type];
-  } else {
-    return undefinedType;
-  }
+const std::string &toString(Type type) noexcept {
+    static std::string undefinedType = "Undefined type";
+    if (isAvroTypeOrPseudoType(type)) {
+        return strings::typeToString[type];
+    } else {
+        return undefinedType;
+    }
 }
 
 std::ostream &operator<<(std::ostream &os, Type type) {
-  if (isAvroTypeOrPseudoType(type)) {
-    os << strings::typeToString[type];
-  } else {
-    os << static_cast<int>(type);
-  }
-  return os;
+    if (isAvroTypeOrPseudoType(type)) {
+        os << strings::typeToString[type];
+    } else {
+        os << static_cast<int>(type);
+    }
+    return os;
 }
 
 std::ostream &operator<<(std::ostream &os, const Null &) {
-  os << "(null value)";
-  return os;
+    os << "(null value)";
+    return os;
 }
 
-}  // namespace internal_avro
+} // namespace internal_avro

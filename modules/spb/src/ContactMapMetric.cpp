@@ -1,8 +1,8 @@
 /**
  *  \file ContactMapMetric.cpp
- *  \brief Contact Map Metric
+ *  \brief Contact Map Metric.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #include <boost/property_map/property_map.hpp>

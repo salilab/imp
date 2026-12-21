@@ -7,7 +7,8 @@ Library {#library}
 
 The RMF library provides an intermediate level interface to facilitate I/O of
 RMF data into and out of programs. The primary classes of interest are
-RMF::RootHandle representing the root of an RMF hierarchy and RMF::NodeHandle
+RMF::FileHandle representing an RMF file (and the root of its hierarchy, via
+RMF::FileConstHandle::get_root_node()) and RMF::NodeHandle
 representing a node in the hierarchy.
 
 The file is automatically closed when the last handle to it is destroyed.
@@ -29,9 +30,9 @@ It looks like a `std::vector` in `C++` and is a `list` in Python.
 
 The RMF wrapper has the concept of an association between nodes in
 its hierarchy and objects in the program accessing. The methods
-RMF::FileConstHandle::get_node_handle_from_association(),
+RMF::FileConstHandle::get_node_from_association(),
 RMF::NodeConstHandle::set_association() and
-RMF::NodeConstHandle::get_assocation() can be used to take advantage of
+RMF::NodeConstHandle::get_association() can be used to take advantage of
 this. The idea is that one can store pointers to the programmatic
 data structures corresponding to the nodes and so avoid maintaining
 ones own lookup table. Any function used in an association must support
@@ -53,7 +54,7 @@ close and open will be added.
 # Decorators and factories # {#rmfdecorators}
 
 The nicest way to interact with data stored in nodes is through decorators and
-factories (see the RMF::decorator). A factory (eg RMF::decorator::ParticleFactory or RMF::decorator::ParticleConstFactory) is
+factories (see the RMF::decorator). A factory (eg RMF::decorator::ParticleFactory) is
 constructed from a file (RMF::FileHandle or RMF::FileConstHandle). It can be used
 to check if given nodes have the requested data at a given frame (eg if the RMF::NodeConstHandle has
 mass, coordinates and radius and so is an RMF::decorator::Particle) and construct a decorator

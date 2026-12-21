@@ -4,7 +4,7 @@
  *
  *  Restrict max distance between every pair of particle
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -19,14 +19,14 @@
 
 IMPMULTIFIT_BEGIN_NAMESPACE
 
-//! Ensure the radius of gyration of particles fits the predicted one
+//! Ensure the radius of gyration of particles fits the predicted one.
 /**
 \note a harmonic upper bound is applied between
       the predicted radius and the actual radius
  */
 class IMPMULTIFITEXPORT RadiusOfGyrationRestraint : public Restraint {
  public:
-  //! Constructor
+  //! Constructor.
   /**
     \param[in] ps the particles to work on
     \param[in] num_residues the number of residues the particles represent
@@ -39,12 +39,12 @@ class IMPMULTIFITEXPORT RadiusOfGyrationRestraint : public Restraint {
       const override;
   virtual IMP::ModelObjectsTemp do_get_inputs() const override;
   IMP_OBJECT_METHODS(RadiusOfGyrationRestraint);
-  //! Set the predicted radius of gyration used in the restraint
+  //! Set the predicted radius of gyration used in the restraint.
   void set_radius_of_gyration(Float r) {
     predicted_rog_ = r;
     hub_ = new core::HarmonicUpperBound(predicted_rog_ * scale_, 1);
   }
-  //! Get the predicted radius of gyration used in the restraint
+  //! Get the predicted radius of gyration used in the restraint.
   inline Float get_radius_of_gyration() { return predicted_rog_; }
 
 #ifndef SWIG

@@ -1,6 +1,6 @@
 /**
  *  \file RMF/HDF5/handle.h
- *  \brief Handle read/write of Model data from/to files.
+ *  \brief Classes to manage the lifetime of HDF5 handles.
  *
  *  Copyright 2007-2022 IMP Inventors. All rights reserved.
  *
@@ -29,10 +29,10 @@ namespace RMF {
 namespace HDF5 {
 
 #ifndef SWIG
-//! The signature for the HDF5 close functions
+//! The signature for the HDF5 close functions.
 typedef herr_t (*HDF5CloseFunction)(hid_t);
 
-//! Make sure an HDF5 handle is released
+//! Make sure an HDF5 handle is released.
 /** CloseFunction should be an appropriate close function
     for the handle type, e.g. H5Aclose. Handle is not available
     in python.
@@ -83,7 +83,7 @@ class RMFEXPORT Handle : public boost::noncopyable {
   }
 };
 
-//! Share an HDF5 handle
+//! Share an HDF5 handle.
 class RMFEXPORT SharedHandle : public Handle {
  public:
   SharedHandle(hid_t h, HDF5CloseFunction f, std::string operation)

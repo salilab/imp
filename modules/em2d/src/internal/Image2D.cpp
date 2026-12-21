@@ -1,8 +1,8 @@
 /**
  *  \file IMP/em2d/internal/Image2D.cpp
- *  \brief A basic image class
+ *  \brief A basic image class.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 

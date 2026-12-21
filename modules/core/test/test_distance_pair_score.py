@@ -47,13 +47,29 @@ class Tests(IMP.test.TestCase):
     def test_jax(self):
         """Test JAX implementation of DistancePairScore"""
         import jax.numpy as jnp
+        import IMP.jax
         m, p1, p2, s = make_score()
         imp_score = s.evaluate_index(m, (p1, p2), None)
-        ji = s._get_jax(m, jnp.array([[p1.get_index(), p2.get_index()]]))
+        ji = s._get_jax(m, jnp.array([[p1.get_index(), p2.get_index()]]),
+                        space=IMP.jax.FreeSpace)
         jm = ji.get_jax_model()
         f = jax.jit(ji.score_func)
         jax_score = f(jm)
         self.assertAlmostEqual(imp_score, jax_score, delta=1e-3)
+
+    @IMP.test.skipIf(jax is None, "No JAX support")
+    def test_jax_periodic(self):
+        """Test JAX implementation of DistancePairScore with PBC"""
+        import jax.numpy as jnp
+        import IMP.jax
+        space = IMP.jax.PeriodicSpace([4., 4., 4.])
+        m, p1, p2, s = make_score()
+        ji = s._get_jax(m, jnp.array([[p1.get_index(), p2.get_index()]]),
+                        space=space)
+        jm = ji.get_jax_model()
+        f = jax.jit(ji.score_func)
+        jax_score = f(jm)
+        self.assertAlmostEqual(jax_score, 2.449, delta=1e-3)
 
 
 if __name__ == '__main__':

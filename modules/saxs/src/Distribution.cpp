@@ -1,9 +1,9 @@
 /*
- *  \file Distribution.cpp \brief computes
+ *  \file Distribution.cpp \brief computes.
  *
  *  distribution classes implementation
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 #include <IMP/saxs/Distribution.h>

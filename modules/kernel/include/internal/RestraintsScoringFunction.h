@@ -1,6 +1,6 @@
 /**
  *  \file IMP/internal/RestraintsScoringFunction.h
- *  \brief A scoring function on a list of restraints
+ *  \brief A scoring function on a list of restraints.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
@@ -70,6 +70,12 @@ class GenericRestraintsScoringFunction : public ScoringFunction {
                              ss, get_model());
   }
 
+  void clear_moved_cache() override {
+    for (auto it = restraints_.begin(); it != restraints_.end(); ++it) {
+      (*it)->clear_moved_cache();
+    }
+  }
+
   Restraints create_restraints() const override {
     IMP_OBJECT_LOG;
     IMP_NEW(RestraintSet, rs, (get_model(), weight_, get_name() + " wrapper"));
@@ -96,6 +102,14 @@ class GenericRestraintsScoringFunction : public ScoringFunction {
   void clear_restraints() {
     set_has_dependencies(false);
     restraints_.clear();
+  }
+
+  Restraint *get_single_restraint() const override {
+    if (restraints_.size() == 1) {
+      return restraints_[0];
+    } else {
+      return nullptr;
+    }
   }
 
   Restraint *get_restraint(unsigned int i) const {

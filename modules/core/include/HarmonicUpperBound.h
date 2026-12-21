@@ -1,7 +1,7 @@
 /**
  *  \file IMP/core/HarmonicUpperBound.h    \brief Harmonic upper bound function.
  *
- *  Copyright 2007-2023 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPCORE_HARMONIC_UPPER_BOUND_H
@@ -14,7 +14,7 @@
 
 IMPCORE_BEGIN_NAMESPACE
 
-//! Upper bound harmonic function (non-zero when feature > mean)
+//! Upper bound harmonic function (non-zero when feature > mean).
 /** \see Harmonic
     \see HarmonicLowerBound
     \see TruncatedHarmonicUpperBound

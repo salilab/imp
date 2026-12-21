@@ -26,8 +26,11 @@ def _our_abs_file(self, filename):
 if hasattr(coverage.files, 'FileLocator'):
     coverage.files.FileLocator.abs_file = _our_abs_file
 
+# TensorFlow's AutoGraph writes generated Python code to temporary files, which
+# are deleted at exit, so their source is not available to coverage later
 _cov = coverage.coverage(branch=True, data_suffix=True, auto_data=True,
-                         data_file='%s')
+                         data_file='%s',
+                         omit=['*/__autograph_generated_file*'])
 _cov.start()
 
 def _coverage_cleanup(c):

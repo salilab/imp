@@ -1,7 +1,7 @@
 /**
  *  \file IMP/base_types.h    \brief Basic types used by IMP.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -28,39 +28,39 @@ IMPKERNEL_BEGIN_NAMESPACE
     @{
  */
 
-//! The type used to identify float attributes in the Particles
+//! The type used to identify float attributes in the Particles.
 typedef Key<0> FloatKey;
 IMP_VALUES(FloatKey, FloatKeys);
 
-//! The type used to identify int attributes in the Particles
+//! The type used to identify int attributes in the Particles.
 typedef Key<1> IntKey;
 IMP_VALUES(IntKey, IntKeys);
 
-//! The type used to identify string attributes in the Particles
+//! The type used to identify string attributes in the Particles.
 typedef Key<2> StringKey;
 IMP_VALUES(StringKey, StringKeys);
 
-//! The type used to identify a particle attribute in the Particles
+//! The type used to identify a particle attribute in the Particles.
 typedef Key<3> ParticleIndexKey;
 IMP_VALUES(ParticleIndexKey, ParticleIndexKeys);
 
-//! The type used to identify an Object attribute
+//! The type used to identify an Object attribute.
 typedef Key<4> ObjectKey;
 IMP_VALUES(ObjectKey, ObjectKeys);
 
-//! The type used to identify a non-ref counted Object attribute
+//! The type used to identify a non-ref counted Object attribute.
 typedef Key<9> WeakObjectKey;
 IMP_VALUES(WeakObjectKey, WeakObjectKeys);
 
-//! The type used to identify int attributes in the Particles
+//! The type used to identify int attributes in the Particles.
 typedef Key<5> IntsKey;
 IMP_VALUES(IntsKey, IntsKeys);
 
-//! The type used to identify float vector attributes in the Particles
+//! The type used to identify float vector attributes in the Particles.
 typedef Key<10> FloatsKey;
 IMP_VALUES(FloatsKey, FloatsKeys);
 
-//! The type used to identify a particle attribute in the Particles
+//! The type used to identify a particle attribute in the Particles.
 typedef Key<6> ParticleIndexesKey;
 IMP_VALUES(ParticleIndexesKey, ParticleIndexesKeys);
 
@@ -70,7 +70,7 @@ typedef ParticleIndexesKey ParticlesKey;
 typedef ParticleIndexKey ParticleKey;
 #endif
 
-//! The type used to identify a particle attribute in the Particles
+//! The type used to identify a particle attribute in the Particles.
 typedef Key<7> ObjectsKey;
 IMP_VALUES(ObjectsKey, ObjectsKeys);
 
@@ -78,39 +78,39 @@ IMP_VALUES(ObjectsKey, ObjectsKeys);
 typedef Key<8> ModelKey;
 IMP_VALUES(ModelKey, ModelKeys);
 
-//! The type used to identify changed model properties
+//! The type used to identify changed model properties.
 typedef Key<11> TriggerKey;
 IMP_VALUES(TriggerKey, TriggerKeys);
 
-//! The type used to identify sparse string attributes in the Particles
+//! The type used to identify sparse string attributes in the Particles.
 typedef Key<12> SparseStringKey;
 IMP_VALUES(SparseStringKey, SparseStringKeys);
 
-//! The type used to identify sparse int attributes in the Particles
+//! The type used to identify sparse int attributes in the Particles.
 typedef Key<13> SparseIntKey;
 IMP_VALUES(SparseIntKey, SparseIntKeys);
 
-//! The type used to identify sparse float attributes in the Particles
+//! The type used to identify sparse float attributes in the Particles.
 typedef Key<14> SparseFloatKey;
 IMP_VALUES(SparseFloatKey, SparseFloatKeys);
 
-//! The type used to identify sparse particle attributes in the Particles
+//! The type used to identify sparse particle attributes in the Particles.
 typedef Key<15> SparseParticleIndexKey;
 IMP_VALUES(SparseParticleIndexKey, SparseParticleIndexKeys);
 
-//! The type used to identify 3D vector attributes in the Particles
+//! The type used to identify 3D vector attributes in the Particles.
 typedef Key<16> Vector3DKey;
 IMP_VALUES(Vector3DKey, Vector3DKeys);
 
-//! The type used to identify 3D vector attributes&derivatives in the Particles
+//! The type used to identify 3D vector attributes&derivatives in the Particles.
 typedef Key<17> Vector3DDerivKey;
 IMP_VALUES(Vector3DDerivKey, Vector3DDerivKeys);
 
-//! The type used to identify 4D vector attributes in the Particles
+//! The type used to identify 4D vector attributes in the Particles.
 typedef Key<18> Vector4DKey;
 IMP_VALUES(Vector4DKey, Vector4DKeys);
 
-//! The type used to identify 4D vector attributes&derivatives in the Particles
+//! The type used to identify 4D vector attributes&derivatives in the Particles.
 typedef Key<19> Vector4DDerivKey;
 IMP_VALUES(Vector4DDerivKey, Vector4DDerivKeys);
 
@@ -133,8 +133,10 @@ IMP_OBJECTS(ScoringFunction, ScoringFunctions);
 class Container;
 IMP_OBJECTS(Container, Containers);
 class Particle;
-typedef Vector<Pointer<Particle> > Particles;
-typedef Vector<WeakPointer<Particle> > ParticlesTemp;
+//! A list of reference-counted Particle objects.
+/** In most cases it is more efficient to use ParticleIndexes instead. */
+typedef Vector<Pointer<Particle>> Particles;
+typedef Vector<WeakPointer<Particle>> ParticlesTemp;
 typedef Vector<ParticlesTemp> ParticlesTemps;
 class OptimizerState;
 IMP_OBJECTS(OptimizerState, OptimizerStates);
@@ -192,11 +194,15 @@ class ParticleIndexTag {};
     Model::get_particle().
 */
 typedef Index<ParticleIndexTag> ParticleIndex;
+//! A list of particles, each identified by its ParticleIndex.
 typedef Vector<ParticleIndex,
                IMP_VECTOR_ALLOCATOR<ParticleIndex>> ParticleIndexes;
 
+//! An ordered pair of particles, each identified by its ParticleIndex.
 typedef Array<2, ParticleIndex> ParticleIndexPair;
+//! An ordered triplet of particles, each identified by its ParticleIndex.
 typedef Array<3, ParticleIndex> ParticleIndexTriplet;
+//! An ordered quad of particles, each identified by its ParticleIndex.
 typedef Array<4, ParticleIndex> ParticleIndexQuad;
 
 IMP_VALUES_UNIFIED(ParticleIndexPair, ParticleIndexPairs);

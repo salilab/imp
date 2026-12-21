@@ -1,8 +1,8 @@
 /**
  *  \file IMP/em2d/Em2DRestraint.h
-  *  \brief A restraint to score the fitness of a model to a set of EM images
+  *  \brief A restraint to score the fitness of a model to a set of EM images.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -30,13 +30,13 @@ IMPEM2D_BEGIN_NAMESPACE
  * automatically. For other particles the radius has to be provided.
 */
 class IMPEM2DEXPORT Em2DRestraint : public Restraint {
-  //! SingletonContainer to store the particles that are restrained
+  //! SingletonContainer to store the particles that are restrained.
   Pointer<SingletonContainer> particles_container_;
   // mutable because it has to change to get projections while evaluating
   //  mutable ProjectionFinder finder_;
   mutable Pointer<ProjectionFinder> finder_;
 
-  //! Projection Masks to fast model projection
+  //! Projection Masks to fast model projection.
   em2d::Images em_images_;
   em2d::Images em_variances_;
   unsigned int number_of_optimized_projections_;

@@ -1,8 +1,8 @@
 /**
  *  \file IMP/container_macros.h
- *  \brief Macros to define containers of objects
+ *  \brief Macros to define containers of objects.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -78,7 +78,7 @@ doc="List of ##ucnames") \
 #elif defined(IMP_DOXYGEN)
 #define IMP_LIST_PYTHON_IMPL(lcname, lcnames, ucnames, Ucnames)             \
 public:                                                                     \
-  /** \brief A Python list of Ucnames                                       \
+  /** \brief A Python list of Ucnames.                                      \
       @pythononlymember */                                                  \
   list lcnames;
 #else
@@ -103,10 +103,10 @@ public:                                                                     \
      methods can also be used if desired).
 
      \param[in] protection The level of protection for the container
-     (public, private).
-     \param[in] Ucname The name of the type of container in uppercase.
-     \param[in] lcname The name of the type of container in lower case.
-     \param[in] Data The type of the data to store.
+     (public, private)
+     \param[in] Ucname The name of the type of container in uppercase
+     \param[in] lcname The name of the type of container in lower case
+     \param[in] Data The type of the data to store
      \param[in] PluralData The plural of the data name. This should be a
      container type.
 
@@ -155,16 +155,16 @@ public:                                                                     \
     irregular (eg geometry-> geometries) and where actions can be taken
     upon addition and removal:
     \param[in] protection The level of protection for the container
-    (public, private).
-    \param[in] Ucname The name of the type of container in uppercase.
-    \param[in] lcname The name of the type of container in lower case.
-    \param[in] Data The type of the data to store.
+    (public, private)
+    \param[in] Ucname The name of the type of container in uppercase
+    \param[in] lcname The name of the type of container in lower case
+    \param[in] Data The type of the data to store
     \param[in] PluralData The plural of the data name. This should be a
     container type.
     \param[in] OnAdd Code to modify the passed in object. The object is obj
     and its index index.
-    \param[in] OnChanged Code to get executed when the container changes.
-    \param[in] OnRemoved Code to get executed when an object is removed.
+    \param[in] OnChanged Code to get executed when the container changes
+    \param[in] OnRemoved Code to get executed when an object is removed
 */
 #define IMP_LIST_ACTION(protection, Ucname, Ucnames, lcname, lcnames, Data,    \
                         PluralData, OnAdd, OnChanged, OnRemoved)               \
@@ -206,14 +206,14 @@ public:                                                                     \
     }                                                                          \
     return indx;                                                               \
   }                                                                            \
-  /** \brief Remove the ith element in the container */                        \
+  /** \brief Remove the ith element in the container. */                       \
   void erase_##lcname(unsigned int i) {                                        \
     Ucname##Iterator it = lcnames##_begin() + i;                               \
     lcname##_handle_remove(*it);                                               \
     lcname##_vector_.erase(it);                                                \
     lcname##_handle_change();                                                  \
   }                                                                            \
-  /** \brief Remove any occurrences for which f is true */                     \
+  /** \brief Remove any occurrences for which f is true. */                    \
   template <class F>                                                           \
   void remove_##lcnames##_if(const F& f) {                                     \
     IMP_OBJECT_LOG;                                                            \
@@ -259,7 +259,7 @@ public:                                                                     \
                     "Reordered elements don't match.");                        \
     lcname##_vector_.clear();                                                  \
     lcname##_vector_.insert(lcname##_vector_.end(), ps.begin(), ps.end());     \
-  } /** \brief add obj to the container
+  } /** \brief add obj to the container.
         \return index of object within the object
      */                                                                        \
   unsigned int add_##lcname(Data obj) {                                        \
@@ -287,14 +287,14 @@ public:                                                                     \
       IMP_UNUSED(index);                                                       \
     }                                                                          \
     lcname##_handle_change();                                                  \
-  } /** \brief Clear all objects from the container  */                        \
+  } /** \brief Clear all objects from the container. */                        \
   void clear_##lcnames() {                                                     \
     lcname##_vector_.clear();                                                  \
     lcname##_handle_change();                                                  \
   }                                                                            \
   unsigned int get_number_of_##lcnames() const {                               \
     return lcname##_vector_.size();                                            \
-  } /** \brief return true if there are any objects in the container*/         \
+  } /** \brief return true if there are any objects in the container. */       \
   bool get_has_##lcnames() const {                                             \
     return !lcname##_vector_.empty();                                          \
   } /** Get the object referfed to by the index
@@ -344,10 +344,10 @@ public:                                                                     \
 //! This should go in a .cpp file for the respective class.
 /**
    This code should go in a .cpp file. One macro for each IMP_CONTAINER.
-   \param[in] Class The name of the class containing this container.
-   \param[in] Ucname The name of the type of container in uppercase.
-   \param[in] lcname The name of the type of container in lower case.
-   \param[in] Data The type of the data to store.
+   \param[in] Class The name of the class containing this container
+   \param[in] Ucname The name of the type of container in uppercase
+   \param[in] lcname The name of the type of container in lower case
+   \param[in] Data The type of the data to store
    \param[in] PluralData The plural of the data name. This should be a
    container type.
 

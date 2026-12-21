@@ -2,7 +2,7 @@
  *  \file IMP/showable_macros.h
  *  \brief Macros to help with objects that can be printed to a stream.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
  */
 
@@ -40,7 +40,7 @@
 */
 #define IMP_SHOWABLE(Name) void show(std::ostream &out = std::cout) const
 
-//! Declare the methods needed by an object that can be printed
+//! Declare the methods needed by an object that can be printed.
 /** This macro declares the method
     - \c void \c show(std::ostream &out) const
     It also makes it so that the object can be printed
@@ -77,7 +77,5 @@
   IMP_HELPER_MACRO_POP_WARNINGS IMP_REQUIRE_SEMICOLON_CLASS(showable)
 
 #endif
-
-/** @} */
 
 #endif /* IMPKERNEL_SHOWABLE_MACROS_H */

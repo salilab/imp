@@ -27,15 +27,18 @@ class Tests(IMP.test.TestCase):
             v = IMP.algebra.get_random_vector_in(small_box)
             points.append(v)
         bb = IMP.algebra.BoundingBox3D(points)
-        self.assertAlmostEqual(IMP.algebra.get_distance(
-            bb.get_corner(0), IMP.algebra.Vector3D(0, 0, 0)), 0.001, places=1)
-        self.assertAlmostEqual(
+        self.assertLess(
+            IMP.algebra.get_distance(bb.get_corner(0),
+                                     IMP.algebra.Vector3D(0, 0, 0)), 0.001)
+        self.assertLess(
             IMP.algebra.get_distance(bb.get_corner(1),
-                                     IMP.algebra.Vector3D(10,
-                                                          10,
-                                                          10)),
-            0.001,
-            places=1)
+                                     IMP.algebra.Vector3D(10, 10, 10)), 0.001)
+        self.assertLess(
+            IMP.algebra.get_distance(bb.get_corner(0), bb.get_corner_0()),
+            0.001)
+        self.assertLess(
+            IMP.algebra.get_distance(bb.get_corner(1), bb.get_corner_1()),
+            0.001)
 
     def test_bounding_box_union(self):
         """Check the union function"""
@@ -132,7 +135,8 @@ class Tests(IMP.test.TestCase):
             if N == -1:
                 c = IMP.algebra.get_cube_kd(5, 1.0)
                 ub = IMP.algebra.get_unit_bounding_box_kd(5)
-                self.assertNotImplemented(IMP.algebra.get_vertices, b)
+                vertices = IMP.algebra.get_vertices(b)
+                self.assertEqual(len(vertices), 2 ** dim)
             else:
                 c = getattr(IMP.algebra, "get_cube_%sd" % clsdim)(1.0)
                 vertices = IMP.algebra.get_vertices(b)

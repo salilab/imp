@@ -1,8 +1,8 @@
 /**
  *  \file IMP/display/restraint_geometry.h
- *  \brief Represent an XYZR restraint with a sphere
+ *  \brief Geometry for displaying restraints.
  *
- *  Copyright 2007-2022 IMP Inventors. All rights reserved.
+ *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 
 #ifndef IMPDISPLAY_RESTRAINT_GEOMETRY_H
@@ -17,7 +17,7 @@
 
 IMPDISPLAY_BEGIN_NAMESPACE
 
-//! Try to draw some stuff for a generic restraint
+//! Try to draw some stuff for a generic restraint.
 /** Mostly it just breaks the restraint down as much as possible and shows
     the particles involved in the constituent terms if they are XYZ particles.
 
@@ -27,7 +27,7 @@ IMPDISPLAY_BEGIN_NAMESPACE
 class IMPDISPLAYEXPORT RestraintGeometry : public Geometry {
   IMP::PointerMember<Restraint> r_;
   IMP::Pointer<Model> m_;
-  //! Use this if the restraint is not part of the model
+  //! Use this if the restraint is not part of the model.
   RestraintGeometry(Restraint *p, Model *m);
 
  public:
@@ -37,7 +37,7 @@ class IMPDISPLAYEXPORT RestraintGeometry : public Geometry {
   IMP_OBJECT_METHODS(RestraintGeometry);
 };
 
-//! Geometry for a whole set of restraints
+//! Geometry for a whole set of restraints.
 class IMPDISPLAYEXPORT RestraintSetGeometry : public Geometry {
   IMP::Pointer<RestraintSet> r_;
 
@@ -48,7 +48,6 @@ class IMPDISPLAYEXPORT RestraintSetGeometry : public Geometry {
   IMP_OBJECT_METHODS(RestraintSetGeometry);
 };
 
-/** @} */
 IMPDISPLAY_END_NAMESPACE
 
 #endif /* IMPDISPLAY_RESTRAINT_GEOMETRY_H */

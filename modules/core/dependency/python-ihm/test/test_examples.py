@@ -21,8 +21,6 @@ def get_example_path(fname):
 
 class Tests(unittest.TestCase):
 
-    @unittest.skipIf('APPVEYOR' in os.environ,
-                     "AppVeyor environments have old SSL certs")
     @unittest.skipIf('GITHUB_ACTIONS' in os.environ,
                      "Example is slow and fails when PDB-IHM is down")
     def test_validator_example(self):
@@ -41,7 +39,7 @@ class Tests(unittest.TestCase):
             # can read it
             with open(os.path.join(tmpdir, 'output.cif')) as fh:
                 contents = fh.readlines()
-            self.assertEqual(len(contents), 321)
+            self.assertEqual(len(contents), 323)
             with open(os.path.join(tmpdir, 'output.cif')) as fh:
                 s, = ihm.reader.read(fh)
 
@@ -70,7 +68,7 @@ class Tests(unittest.TestCase):
         # can read it
         with open(out) as fh:
             contents = fh.readlines()
-        self.assertEqual(len(contents), 255)
+        self.assertEqual(len(contents), 257)
         with open(out) as fh:
             s, = ihm.reader.read(fh)
         # Make sure that resulting Python objects are picklable

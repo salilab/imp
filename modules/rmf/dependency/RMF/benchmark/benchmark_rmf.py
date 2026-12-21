@@ -1,6 +1,6 @@
 ## \example benchmark/benchmark_rmf.py
 # \brief Benchmark operations on the RMF from python to see how much overhead
-#        that adds
+#        that adds.
 
 import RMF
 import datetime
