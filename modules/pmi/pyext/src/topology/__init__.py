@@ -104,6 +104,12 @@ def _build_ideal_helix(model, residues, coord_finder):
     coord_finder.add_residues(created_hiers)
 
 
+def _get_safe_filename(name):
+    """Return `name` with any characters that are not valid in
+       filenames on all platforms (e.g. ':' on Windows) replaced with '_'"""
+    return re.sub(r'[<>:"/\\|?*]', '_', name)
+
+
 class _SystemBase:
     """The base class for System, State and Molecule
     classes. It contains shared functions in common to these classes
@@ -1409,8 +1415,12 @@ class TopologyReader:
       covered by PDB coordinates. These will be built automatically.
     - `em_residues`: The number of Gaussians used to model the electron
       density of this domain. Set to zero if no EM fitting will be done.
-      The GMM files will be written to <gmm_dir>/<component_name>_<em_res>.txt
-      (and .mrc)
+      The GMM files will be written to
+      <gmm_dir>/<molecule_name>.<copy>.<domain>.txt (and .mrc), where
+      <copy> is the copy given in `molecule_name` (empty if none) and
+      <domain> counts from 0 for each domain of that copy. Any characters
+      in this name that are not valid in filenames on all platforms
+      (such as ':') are replaced with '_'.
     - `rigid_body`: Leave empty if this object is not in a rigid body.
        Otherwise, this is a number corresponding to the rigid body containing
        this object. The number itself is just used for grouping things.
@@ -1647,10 +1657,7 @@ class TopologyReader:
         # EM Residues Per Gaussian
         if self._is_int(emg):
             if int(emg) > 0:
-                c.density_prefix = os.path.join(self.gmm_dir,
-                                                c.get_unique_name())
-                c.gmm_file = c.density_prefix + '.txt'
-                c.mrc_file = c.density_prefix + '.gmm'
+                self._set_gmm_paths(c)
 
                 c.em_residues_per_gaussian = int(emg)
             else:
@@ -1708,11 +1715,28 @@ class TopologyReader:
         """Change the GMM dir."""
         self.gmm_dir = gmm_dir
         for c in self._components:
-            c.gmm_file = os.path.join(self.gmm_dir,
-                                      c.get_unique_name() + ".txt")
-            c.mrc_file = os.path.join(self.gmm_dir,
-                                      c.get_unique_name() + ".mrc")
+            self._set_gmm_paths(c)
             print('new gmm', c.gmm_file)
+
+    def _get_gmm_prefix(self, c):
+        """Get the path, without extension, of the GMM files for
+           component `c`"""
+        name = c.get_unique_name()
+        prefix = os.path.join(self.gmm_dir, _get_safe_filename(name))
+        # Older versions of PMI used the unique name unchanged, which
+        # can contain characters (e.g. ':') that are invalid in Windows
+        # filenames; use files written by those versions if present
+        old_prefix = os.path.join(self.gmm_dir, name)
+        if (old_prefix != prefix and not os.path.exists(prefix + '.txt')
+                and os.path.exists(old_prefix + '.txt')):
+            return old_prefix
+        return prefix
+
+    def _set_gmm_paths(self, c):
+        """Set the paths of the GMM files for component `c`"""
+        c.density_prefix = self._get_gmm_prefix(c)
+        c.gmm_file = c.density_prefix + '.txt'
+        c.mrc_file = c.density_prefix + '.mrc'
 
     def set_pdb_dir(self, pdb_dir):
         """Change the PDB dir."""

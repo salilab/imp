@@ -3,6 +3,7 @@ import IMP.pmi
 import IMP.pmi.topology
 import IMP.pmi.macros
 import os
+import sys
 import string
 import warnings
 import IMP.test
@@ -48,6 +49,48 @@ class Tests(IMP.test.TestCase):
         self.assertEqual(c[2].get_unique_name(),"Prot2..0")
         self.assertEqual(c[3].get_unique_name(),"Prot2..1")
         self.assertEqual(c[5].get_unique_name(),"Prot2.1.1")
+
+    def test_gmm_file_names(self):
+        """Test GMM file names do not contain invalid characters"""
+        topology_file = self.get_input_file_name("1mda/1mda_topology.dat")
+        gmm_dir = self.get_input_file_name("1mda/gmm")
+        t = IMP.pmi.topology.TopologyReader(topology_file, gmm_dir=gmm_dir)
+        c = t.get_components()
+        self.assertEqual(c[0].get_unique_name(), "1MDA:A..0")
+        self.assertEqual(c[0].density_prefix,
+                         os.path.join(gmm_dir, "1MDA_A..0"))
+        self.assertEqual(c[0].gmm_file,
+                         os.path.join(gmm_dir, "1MDA_A..0.txt"))
+        self.assertEqual(c[0].mrc_file,
+                         os.path.join(gmm_dir, "1MDA_A..0.mrc"))
+        self.assertEqual(c[1].gmm_file,
+                         os.path.join(gmm_dir, "1MDA_A.1.0.txt"))
+        for comp in c:
+            self.assertTrue(os.path.exists(comp.gmm_file))
+
+    @IMP.test.skipIf(sys.platform == 'win32',
+                     "':' is not valid in Windows filenames")
+    def test_gmm_file_names_old(self):
+        """Test use of GMM files named by older versions of PMI"""
+        topology_file = self.get_input_file_name("1mda/1mda_topology.dat")
+        with IMP.test.temporary_directory() as tmpdir:
+            old_name = os.path.join(tmpdir, "1MDA:A..0.txt")
+            with open(old_name, 'w') as fh:
+                fh.write("\n")
+            t = IMP.pmi.topology.TopologyReader(topology_file, gmm_dir=tmpdir)
+            c = t.get_components()
+            self.assertEqual(c[0].gmm_file, old_name)
+            self.assertEqual(c[0].density_prefix,
+                             os.path.join(tmpdir, "1MDA:A..0"))
+            # Components without old-style files get new names
+            self.assertEqual(c[1].gmm_file,
+                             os.path.join(tmpdir, "1MDA_A.1.0.txt"))
+            # New-style names take precedence over old-style ones
+            new_name = os.path.join(tmpdir, "1MDA_A..0.txt")
+            with open(new_name, 'w') as fh:
+                fh.write("\n")
+            t.set_gmm_dir(tmpdir)
+            self.assertEqual(t.get_components()[0].gmm_file, new_name)
 
     def test_round_trip(self):
         """Test reading and writing"""
