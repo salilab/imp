@@ -97,36 +97,6 @@ class Tests(IMP.test.TestCase):
                 self.assertEqual(newf.get_imaginary(k, l),
                                  f.get_imaginary(k, l))
 
-    def test_fourier_transform_packed_format(self):
-        """Test native and packed (OpenCV) formats hold the same values"""
-        for rows, cols in ((6, 8), (5, 9), (6, 9), (5, 8)):
-            img = make_random_image(rows, cols)
-            f = IMP.em2d.get_fourier_transform(img.get_data())
-            packed = IMP.em2d.Image()
-            with IMP.allow_deprecated():
-                IMP.em2d.get_fft_using_optimal_size(img.get_data(),
-                                                    packed.get_data())
-            packed.set_size(rows, cols)
-
-            def check(row, col, value):
-                self.assertAlmostEqual(packed(row, col), value, delta=1e-9)
-            # Columns 0 and (if cols is even) cols/2 of the transform are
-            # stored as Re(0), Re(1), Im(1), Re(2), Im(2), ...
-            # and Re(rows/2) last if rows is even
-            for col, l in ((0, 0), (cols - 1, cols // 2)):
-                if l == 0 or cols % 2 == 0:
-                    check(0, col, f.get_real(0, l))
-                    for k in range(1, (rows - 1) // 2 + 1):
-                        check(2 * k - 1, col, f.get_real(k, l))
-                        check(2 * k, col, f.get_imaginary(k, l))
-                    if rows % 2 == 0:
-                        check(rows - 1, col, f.get_real(rows // 2, l))
-            # Other columns hold (Re, Im) pairs for every row
-            for k in range(rows):
-                for l in range(1, (cols - 1) // 2 + 1):
-                    check(k, 2 * l - 1, f.get_real(k, l))
-                    check(k, 2 * l, f.get_imaginary(k, l))
-
     def test_get_correlation2d_fourier_transform(self):
         """Test correlation of two images given their Fourier transforms"""
         images = self.read_test_images()
@@ -160,25 +130,6 @@ class Tests(IMP.test.TestCase):
             sumsq = sum(img(i, j) ** 2 for i in range(rows)
                         for j in range(cols))
             self.assertAlmostEqual(peak[0], sumsq, delta=1e-6)
-
-    def test_get_correlation2d_fourier_transform_packed(self):
-        """Test correlation of native and packed (OpenCV) formats agree"""
-        images = self.read_test_images()
-        packed = [IMP.em2d.Image(), IMP.em2d.Image()]
-        pcorr = IMP.em2d.Image()
-        pcorr.set_size(images[0])
-        with IMP.allow_deprecated():
-            for img, p in zip(images, packed):
-                IMP.em2d.get_fft_using_optimal_size(img.get_data(),
-                                                    p.get_data())
-            IMP.em2d.get_correlation2d_no_preprocessing(
-                packed[0].get_data(), packed[1].get_data(), pcorr.get_data())
-        f = [IMP.em2d.get_fourier_transform(img.get_data())
-             for img in images]
-        fcorr = IMP.em2d.Image()
-        IMP.em2d.get_correlation2d(f[0], f[1], fcorr.get_data())
-        fcorr.set_size(images[0])
-        self.assertImagesAlmostEqual(fcorr, pcorr, delta=1e-6)
 
     def test_get_correlation2d_fourier_transform_size(self):
         """Test correlation of Fourier transforms of different sizes"""

@@ -135,19 +135,6 @@ class Tests(IMP.test.TestCase):
         polar = self._get_polar_autocorrelation(image)
         return IMP.em2d.get_fourier_transform(polar.get_data())
 
-    def _get_packed_fft(self, m):
-        """Get the FFT of a matrix in OpenCV's packed format"""
-        fft = IMP.em2d.Image()
-        with IMP.allow_deprecated():
-            IMP.em2d.get_fft_using_optimal_size(m, fft.get_data())
-        return fft
-
-    def _get_packed_polar_autocorrelation_fft(self, image):
-        """Get the FFT of the polar-resampled autocorrelation of an image,
-           in OpenCV's packed format"""
-        polar = self._get_polar_autocorrelation(image)
-        return self._get_packed_fft(polar.get_data())
-
     def _read_image(self):
         name = self.get_input_file_name("1z5s-projection-2.spi")
         srw = IMP.em2d.SpiderImageReaderWriter()
@@ -202,36 +189,6 @@ class Tests(IMP.test.TestCase):
                     image.get_data(), aligned.get_data()),
                 result[1], delta=1e-6)
 
-    def test_complete_alignment_no_preprocessing_packed(self):
-        """Test complete alignment with native and packed FFT formats"""
-        image = self._read_image()
-        INPUT = IMP.em2d.get_fourier_transform(image.get_data())
-        POLAR1 = self._get_polar_autocorrelation_fft(image)
-        packed_INPUT = self._get_packed_fft(image.get_data())
-        packed_POLAR1 = self._get_packed_polar_autocorrelation_fft(image)
-        for angle in (0.7, 3.9):
-            transformed = self._get_transformed(image, angle, (3., -2.))
-            POLAR2 = self._get_polar_autocorrelation_fft(transformed)
-            packed_POLAR2 = self._get_packed_polar_autocorrelation_fft(
-                transformed)
-            aligned = IMP.em2d.Image()
-            aligned.set_data(transformed.get_data())
-            result = IMP.em2d.get_complete_alignment_no_preprocessing(
-                image.get_data(), INPUT, POLAR1, aligned.get_data(), POLAR2,
-                True)
-            packed_aligned = IMP.em2d.Image()
-            packed_aligned.set_data(transformed.get_data())
-            with IMP.allow_deprecated():
-                packed_result = \
-                    IMP.em2d.get_complete_alignment_no_preprocessing(
-                        image.get_data(), packed_INPUT.get_data(),
-                        packed_POLAR1.get_data(), packed_aligned.get_data(),
-                        packed_POLAR2.get_data(), True)
-            self.assertTransformationsAlmostEqual(result[0],
-                                                  packed_result[0], 1e-6)
-            self.assertAlmostEqual(result[1], packed_result[1], delta=1e-6)
-            self.assertImagesAlmostEqual(aligned, packed_aligned, 1e-6)
-
     def test_translational_alignment_no_preprocessing(self):
         """Test translational alignment with preprocessed data"""
         image = self._read_image()
@@ -248,16 +205,6 @@ class Tests(IMP.test.TestCase):
             image.get_data(), translated.get_data())
         self.assertTransformationsAlmostEqual(result[0], ref_result[0], 1e-6)
         self.assertAlmostEqual(result[1], ref_result[1], delta=1e-6)
-        # Should match the same alignment with OpenCV's packed format
-        P1 = self._get_packed_fft(image.get_data())
-        P2 = self._get_packed_fft(translated.get_data())
-        with IMP.allow_deprecated():
-            packed_result = \
-                IMP.em2d.get_translational_alignment_no_preprocessing(
-                    P1.get_data(), P2.get_data())
-        self.assertTransformationsAlmostEqual(result[0], packed_result[0],
-                                              1e-6)
-        self.assertAlmostEqual(result[1], packed_result[1], delta=1e-6)
 
     def test_translational_alignment_no_preprocessing_padded(self):
         """Test translational alignment of padded Fourier transforms"""
@@ -296,18 +243,6 @@ class Tests(IMP.test.TestCase):
                                delta=0.1)
         self.assertEqual(result[0].get_translation()[0], 0.)
         self.assertEqual(result[0].get_translation()[1], 0.)
-        # Should match the same alignment with OpenCV's packed format
-        P1 = self._get_packed_polar_autocorrelation_fft(image)
-        P2 = self._get_packed_polar_autocorrelation_fft(rotated)
-        with IMP.allow_deprecated():
-            packed_result = \
-                IMP.em2d.get_rotational_alignment_no_preprocessing(
-                    P1.get_data(), P2.get_data())
-        self.assertTransformationsAlmostEqual(result[0], packed_result[0],
-                                              1e-6)
-        # Rotational scores are large (~1e10), so use a relative tolerance
-        self.assertAlmostEqual(result[1], packed_result[1],
-                               delta=1e-9 * abs(packed_result[1]))
 
     def test_complete_alignment_with_centers_no_preprocessing(self):
         """Test alignment with centers and preprocessed data"""
@@ -325,18 +260,6 @@ class Tests(IMP.test.TestCase):
         rot_result = IMP.em2d.get_rotational_alignment_no_preprocessing(
             POLAR1, POLAR2)
         self.assertAlmostEqual(result[1], rot_result[1], delta=1e-6)
-        # Should match the same alignment with OpenCV's packed format
-        P1 = self._get_packed_polar_autocorrelation_fft(image)
-        P2 = self._get_packed_polar_autocorrelation_fft(rotated)
-        with IMP.allow_deprecated():
-            packed_result = \
-                IMP.em2d.get_complete_alignment_with_centers_no_preprocessing(
-                    c1, c2, P1.get_data(), P2.get_data())
-        self.assertTransformationsAlmostEqual(result[0], packed_result[0],
-                                              1e-6)
-        # Rotational scores are large (~1e10), so use a relative tolerance
-        self.assertAlmostEqual(result[1], packed_result[1],
-                               delta=1e-9 * abs(packed_result[1]))
 
 
 if __name__ == '__main__':
