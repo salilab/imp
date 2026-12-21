@@ -23,18 +23,6 @@
 
 IMPEM2D_BEGIN_NAMESPACE
 
-//! \deprecated_at{2.26} This function is not used in IMP, and will be removed.
-template <class T>
-IMPEM2D_DEPRECATED_FUNCTION_DECL(2.26)
-void print_vector(const std::vector<T> &v) {
-  IMPEM2D_DEPRECATED_FUNCTION_DEF(
-      2.26, "This function is not used in IMP, and will be removed.");
-  for (unsigned int i = 0; i < v.size(); ++i) {
-    std::cout << v[i] << " , ";
-  }
-  std::cout << std::endl;
-}
-
 //! A class to store the clusters generated during hierarchical clustering.
 class IMPEM2DEXPORT ClusterSet {
  public:

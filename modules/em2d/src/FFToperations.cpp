@@ -259,19 +259,6 @@ int get_optimal_dft_size(int n) {
   return size;
 }
 
-void get_autocorrelation2d_no_preprocessing(const DoubleMatrix &M,
-                                            DoubleMatrix &corr) {
-  IMPEM2D_DEPRECATED_FUNCTION_DEF(
-      2.26, "This function is not used in IMP, and will be removed.");
-  IMP_LOG_VERBOSE("Computing 2D autocorrelation no preprocessing" << std::endl);
-  IMP_USAGE_CHECK(((M.rows() != 0) && (M.cols() != 0)),
-                  "em2d:get_autocorrelation2d: Output matrix is empty");
-  Workspace &ws = get_workspace();
-  do_unpack_ccs(M, ws.spectrum1);
-  do_square_magnitude(ws.spectrum1);
-  get_inverse_dft(ws.spectrum1, corr, true, ws.real);
-}
-
 void get_autocorrelation2d(const DoubleMatrix &m, DoubleMatrix &corr) {
   IMP_LOG_VERBOSE("Computing 2D autocorrelation " << std::endl);
   Workspace &ws = get_workspace();
@@ -347,40 +334,6 @@ void get_correlation2d(const FourierTransform2D &A,
   do_multiply_by_conjugate(A, B, ws.spectrum1);
   corr.resize(A.get_number_of_rows(), A.get_number_of_columns());
   get_inverse_dft(ws.spectrum1, corr, true, ws.real);
-}
-
-void get_spectrum(const DoubleMatrix &m, DoubleMatrix &real,
-                  DoubleMatrix &imag) {
-  IMPEM2D_DEPRECATED_FUNCTION_DEF(
-      2.26, "This function is not used in IMP, and will be removed.");
-  // Shift to get a centered spectrum
-  DoubleMatrix shifted(m.rows(), m.cols());
-  for (int i = 0; i < m.rows(); ++i) {
-    for (int j = 0; j < m.cols(); ++j) {
-      if ((i + j) % 2 == 1) {  // the sum is an odd number
-        shifted(i, j) = (-1) * m(i, j);
-      } else {
-        shifted(i, j) = m(i, j);
-      }
-    }
-  }
-  int rows = get_optimal_dft_size(m.rows());
-  int cols = get_optimal_dft_size(m.cols());
-  Workspace &ws = get_workspace();
-  HalfSpectrum &H = ws.spectrum1;
-  get_forward_dft(shifted, rows, cols, H, ws.real);
-  // Recover the full spectrum using that it is conjugate-symmetric
-  real.resize(m.rows(), m.cols());
-  imag.resize(m.rows(), m.cols());
-  for (int k = 0; k < m.rows(); ++k) {
-    for (int l = 0; l < m.cols(); ++l) {
-      Complex c = l < H.get_number_of_stored_columns()
-                      ? H(k, l)
-                      : std::conj(H((rows - k) % rows, cols - l));
-      real(k, l) = c.real();
-      imag(k, l) = c.imag();
-    }
-  }
 }
 
 void do_matrix_to_image_flip(DoubleMatrix &m) {

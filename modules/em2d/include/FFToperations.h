@@ -179,17 +179,6 @@ IMPEM2DEXPORT int get_optimal_dft_size(int n);
  */
 IMPEM2DEXPORT void do_matrix_to_image_flip(DoubleMatrix &m);
 
-//! Autocorrelation without preprocessing.
-/**
-  \param[in]  M matrix containing the dft
-   \param[out] corr the matrix to store the autocorrelation. Must have the
-    proper dimensions when passed.
-  \deprecated_at{2.26} This function is not used in IMP, and will be removed.
-*/
-IMPEM2D_DEPRECATED_FUNCTION_DECL(2.26)
-IMPEM2DEXPORT void get_autocorrelation2d_no_preprocessing(const DoubleMatrix &M,
-                                                          DoubleMatrix &corr);
-
 //! Computes the autocorrelation matrix.
 /** @param m The input matrix
     @param corr The result matrix containing the autocorrelation
@@ -260,16 +249,6 @@ IMPEM2DEXPORT void get_fft_using_optimal_size(const DoubleMatrix &m,
     @return The Fourier transform
  */
 IMPEM2DEXPORT FourierTransform2D get_fourier_transform(const DoubleMatrix &m);
-
-//! Computes the fft of a matrix and returns the real and imaginary matrices.
-/** @param m The input matrix
-    @param real The matrix with the real part of the FFT matrix
-    @param imag The imaginary part of the FFT matrix
-  \deprecated_at{2.26} This function is not used in IMP, and will be removed.
- */
-IMPEM2D_DEPRECATED_FUNCTION_DECL(2.26)
-IMPEM2DEXPORT void get_spectrum(const DoubleMatrix &m, DoubleMatrix &real,
-                                DoubleMatrix &imag);
 
 IMPEM2D_END_NAMESPACE
 

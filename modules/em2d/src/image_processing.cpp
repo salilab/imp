@@ -267,131 +267,6 @@ void do_remove_small_objects(IntMatrix &m, double percentage, int background,
   m = aux;
 }
 
-void do_histogram_stretching(DoubleMatrix &m, int boxes, int offset) {
-  IMPEM2D_DEPRECATED_FUNCTION_DEF(
-      2.26, "This function is not used in IMP, and will be removed.");
-
-  // Number of possible values for the histogram and maximum value for
-  // the stretched image
-  double max_val, min_val;
-  internal::get_min_and_max(m, &min_val, &max_val);
-  double maxmin = max_val - min_val;
-  // Histogram of boxes possible values
-  Ints hist(boxes, 0);
-  for (double *it = m.data(); it != m.data() + m.size(); ++it) {
-    double b = static_cast<double>(boxes);
-    int k = algebra::get_rounded((b - 1) * ((*it) - min_val) / (maxmin));
-    hist[k]++;
-  }
-
-  // histogram mode value and index
-  double h_mode_val = *std::max_element(hist.begin(), hist.end());
-  double h_cut = 0.01 * h_mode_val;  // cut value
-  // indexes of the histogram for the cut value
-  int i_min = 0, i_max = 0;
-  for (unsigned i = 0; i < hist.size(); ++i) {
-    if (hist[i] > h_cut) {
-      i_min = i;
-      break;
-    }
-  }
-  // must be int so it can go negative
-  // and, unfortunately, unsigned - unsigned is still unsigned.
-  for (int i = static_cast<int>(hist.size()) - 1; i >= 0; --i) {
-    if (hist[i] > h_cut) {
-      i_max = i;
-      break;
-    }
-  }
-  // Allow for some offset
-  i_min -= offset;
-  if (i_min < 0) {
-    i_min = 0;
-  }
-  i_max += offset;
-  if (i_max > (boxes - 1)) {
-    i_max = boxes - 1;
-  }
-
-  // Min and max values for the new image
-  max_val = min_val + (maxmin / (boxes - 1)) * (double(i_max));
-  min_val = min_val + (maxmin / (boxes - 1)) * (double(i_min));
-  maxmin = max_val - min_val;
-  // Stretch
-  for (double *it = m.data(); it != m.data() + m.size(); ++it) {
-    double val = (*it - min_val) / maxmin;
-    if (val < 0) val = 0;
-    if (val > 1) val = 1;
-    *it = (double(boxes) - 1) * val;
-  }
-}
-
-void do_dilate_and_shrink_warp(DoubleMatrix &m, const DoubleMatrix &greyscale,
-                               DoubleMatrix &kernel) {
-  IMPEM2D_DEPRECATED_FUNCTION_DEF(
-      2.26, "This function is not used in IMP, and will be removed.");
-
-  IMP_USAGE_CHECK((m.rows() == greyscale.rows()) &&
-                      (m.cols() == greyscale.cols()),
-                  "do_dilate_and_shrink_warp: Matrices have different size.");
-  int background = 0;
-  int foreground = 1;
-  DoubleMatrix mask, boundary, temp;
-  temp = m;
-  unsigned int size_in_pixels, new_size_in_pixels;
-
-  do {
-    // pixels above background
-    size_in_pixels = 0;
-    for (double *it = temp.data(); it != temp.data() + temp.size(); ++it) {
-      if (algebra::get_rounded(*it) > background) size_in_pixels++;
-    }
-    do_dilate(temp, mask, kernel);
-
-    // Compute mean of the grayscale inside the mask and its size
-    double mean = 0.0;
-    new_size_in_pixels = 0;
-    for (int i = 0; i < mask.rows(); ++i) {
-      for (int j = 0; j < mask.cols(); ++j) {
-        if (algebra::get_rounded(mask(i, j)) > background) {
-          new_size_in_pixels++;
-          mean += greyscale(i, j);
-        }
-      }
-    }
-    mean /= (double)new_size_in_pixels++;
-    boundary = mask - temp;
-
-    //    xxx.set_data(boundary);
-    //    xxx.write("boundary.spi",srw);
-    // Erode the mask if pixels in the grayscale are below the mean
-    // and are in the boundary
-    for (int i = 0; i < greyscale.rows(); ++i) {
-      for (int j = 0; j < greyscale.cols(); ++j) {
-        internal::Pixel p(i, j);
-        if (algebra::get_rounded(mask(p.row, p.col)) == background) {
-          temp(p.row, p.col) = background;
-        } else if (algebra::get_rounded(boundary(p.row, p.col)) ==
-                       foreground &&
-                   greyscale(p.row, p.col) < mean) {
-          // boundary pixel below the mean, erode
-          temp(p.row, p.col) = background;
-          new_size_in_pixels--;
-        } else {
-          temp(p.row, p.col) = foreground;
-        }
-      }
-    }
-    /*******/
-    //    xxx.set_data(temp);
-    //    xxx.write("temp.spi",srw);
-    /*******/
-  } while (std::abs(static_cast<int>(new_size_in_pixels) -
-                    static_cast<int>(size_in_pixels)) > 1);
-  // Now temp contains the new mask with size new_size_in_pixels
-  m = temp;
-}
-
 void apply_threshold(DoubleMatrix &m, DoubleMatrix &result, double threshold) {
   // Remove everything below threshold
   result = (m > threshold).select(m, 0.);
@@ -490,15 +365,6 @@ void do_fill_holes(const DoubleMatrix &m, DoubleMatrix &result, double h) {
   marker = max_m - m;
   do_morphologic_reconstruction(mask, marker, 8);
   result = max_plus_h - marker;
-}
-
-void get_domes(DoubleMatrix &m, DoubleMatrix &result, double h) {
-  IMPEM2D_DEPRECATED_FUNCTION_DEF(
-      2.26, "This function is not used in IMP, and will be removed.");
-  DoubleMatrix marker;
-  marker = m - h;
-  do_morphologic_reconstruction(m, marker, 8);
-  result = m - marker;
 }
 
 void get_diffusion_filtering_partial_derivative(const DoubleMatrix &m,
@@ -612,15 +478,6 @@ void apply_mask(const DoubleMatrix &m, DoubleMatrix &result,
       result(i, j) = mask(i, j) == 0 ? val : m(i, j);
     }
   }
-}
-
-void apply_circular_mask(const DoubleMatrix &mat, DoubleMatrix &result,
-                         int radius,
-                         double val) {
-  IMPEM2D_DEPRECATED_FUNCTION_DEF(
-      2.26, "This function is not used in IMP, and will be removed.");
-  IntMatrix mask = create_circular_mask(mat.rows(), mat.cols(), radius);
-  apply_mask(mat, result, mask, val);
 }
 
 double get_mean(const DoubleMatrix &mat, const IntMatrix &mask) {
@@ -801,77 +658,6 @@ void do_extend_borders(const DoubleMatrix &orig, DoubleMatrix &dst,
                                         orig.cols() + 2 * pix);
   out.block(pix, pix, orig.rows(), orig.cols()) = orig;
   dst = out;
-}
-
-void do_morphologic_contrast_enhancement(const DoubleMatrix &m,
-                                         DoubleMatrix &result,
-                                         const DoubleMatrix &kernel,
-                                         unsigned int iterations) {
-  IMPEM2D_DEPRECATED_FUNCTION_DEF(
-      2.26, "This function is not used in IMP, and will be removed.");
-  // Bovik, pg 143
-
-  DoubleMatrix dilated, eroded;
-  DoubleMatrix temp = m;
-
-  for (unsigned int i = 0; i < iterations; ++i) {
-    do_dilate(temp, dilated, kernel);
-    do_erode(temp, eroded, kernel);
-    for (int i = 0; i < temp.rows(); ++i) {
-      for (int j = 0; j < temp.cols(); ++j) {
-        double condition = (eroded(i, j) + dilated(i, j)) * 0.5;
-        temp(i, j) = temp(i, j) < condition
-                                   ? eroded(i, j)
-                                   : dilated(i, j);
-      }
-    }
-  }
-  result = temp;
-}
-
-void get_morphologic_gradient(const DoubleMatrix &m, DoubleMatrix &result,
-                              const DoubleMatrix &kernel) {
-  IMPEM2D_DEPRECATED_FUNCTION_DEF(
-      2.26, "This function is not used in IMP, and will be removed.");
-  // Bovik, pg 147
-
-  DoubleMatrix dilated, eroded;
-  DoubleMatrix temp = m;
-  do_dilate(temp, dilated, kernel);
-  do_erode(temp, eroded, kernel);
-  for (int i = 0; i < temp.rows(); ++i) {
-    for (int j = 0; j < temp.cols(); ++j) {
-      temp(i, j) = dilated(i, j) - eroded(i, j);
-    }
-  }
-  result = temp;
-}
-
-double get_overlap_percentage(DoubleMatrix &m1, DoubleMatrix &m2,
-                              const IntPair &center) {
-  IMPEM2D_DEPRECATED_FUNCTION_DEF(
-      2.26, "This function is not used in IMP, and will be removed.");
-
-  internal::CenteredMat M1(m1, center.first, center.second);
-  internal::CenteredMat M2(m2);
-  IMP_USAGE_CHECK(
-      (M2.get_start(0) < M1.get_start(0) || M2.get_start(1) < M1.get_start(1) ||
-       M2.get_end(0) > M1.get_end(0) || M2.get_end(1) > M1.get_end(1)),
-      "em2d::get_overlap_percentage: Second Matrix is not contained in first");
-
-  double pixels_m2 = 0;
-  double pixels_overlap = 0;
-  for (int i = M2.get_start(0); i < M2.get_end(0); ++i) {
-    for (int j = M2.get_start(1); j < M2.get_end(1); ++j) {
-      if (M2(i, j) > 0) {
-        pixels_m2 += 1;
-      } else {
-        continue;
-      }
-      if (M1(i, j) > 0) pixels_overlap += 1;
-    }
-  }
-  return pixels_overlap / pixels_m2;
 }
 
 MatchTemplateResults get_best_template_matches(const DoubleMatrix &m,

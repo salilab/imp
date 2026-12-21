@@ -112,14 +112,6 @@ IMP_VALUES(MatchTemplateResult, MatchTemplateResults);
 IMPEM2DEXPORT void apply_mask(const DoubleMatrix &m, DoubleMatrix &result,
                               const IntMatrix &mask, double val);
 
-//! Applies a circular to a matrix. The center of the mask is the center of the
-//! matrix.
-//! \deprecated_at{2.26} This function is not used in IMP, and will be removed.
-IMPEM2D_DEPRECATED_FUNCTION_DECL(2.26)
-IMPEM2DEXPORT void apply_circular_mask(const DoubleMatrix &mat,
-                                       DoubleMatrix &result,
-                                       int radius, double value = 0.0);
-
 /*! Mean of an matrix inside a mask
   \param[in] mat The matrix
   \param[in] mask If a pixel is not zero, is considered for computing the mean
@@ -147,24 +139,6 @@ IMPEM2DEXPORT IntMatrix create_circular_mask(int rows, int cols, int radius);
 IMPEM2DEXPORT void do_remove_small_objects(IntMatrix &m, double percentage,
                                            int background = 0,
                                            int foreground = 1);
-
-//! \deprecated_at{2.26} This function is not used in IMP, and will be removed.
-IMPEM2D_DEPRECATED_FUNCTION_DECL(2.26)
-IMPEM2DEXPORT void do_histogram_stretching(DoubleMatrix &m, int boxes,
-                                           int offset);
-
-//! (U. Adiga, 2005).
-/*!
-  \param[in] m binary matrix to dilate and shrink
-  \param[in] grayscale grayscale matrix that controls the shrinking
-  \param[in] kernel dilation kernel
-  \note Only tested with binary matrices m with background =0 and foreground = 1
-  \deprecated_at{2.26} This function is not used in IMP, and will be removed.
-*/
-IMPEM2D_DEPRECATED_FUNCTION_DECL(2.26)
-void IMPEM2DEXPORT do_dilate_and_shrink_warp(DoubleMatrix &m,
-                                             const DoubleMatrix &grayscale,
-                                             DoubleMatrix &kernel);
 
 //! morphologic grayscale reconstruction (L Vincent, 1993).
 /*!
@@ -229,17 +203,6 @@ IMPEM2DEXPORT void get_diffusion_filtering_partial_derivative(
 */
 IMPEM2DEXPORT void do_fill_holes(const DoubleMatrix &m, DoubleMatrix &result,
                                  double h);
-
-//! Gets the domes of m with height h.
-/*!
-  \param[in] m the input matrix
-  \param[in] result the result matrix
-  \param[in] h the height
-  \note The function does not work in-place
-  \deprecated_at{2.26} This function is not used in IMP, and will be removed.
-*/
-IMPEM2D_DEPRECATED_FUNCTION_DECL(2.26)
-IMPEM2DEXPORT void get_domes(DoubleMatrix &m, DoubleMatrix &result, double h);
 
 //! Combines the fill holes and thresholding operations together with normalize.
 /*!
@@ -331,46 +294,6 @@ IMPEM2DEXPORT void do_extend_borders(const DoubleMatrix &orig,
 */
 IMPEM2DEXPORT void apply_threshold(DoubleMatrix &m, DoubleMatrix &result,
                                    double threshold = 0.0);
-
-/*! morphologic enhancement of the contrast
-  This function detects areas in the images and enhances the contrast between
-  them
-  \param[in] m Input matrix
-  \param[out] result
-  \param[in] kernel morphologic kernel to use
-  \param[in] iterations Higher number, more contrast
-  \deprecated_at{2.26} This function is not used in IMP, and will be removed.
-*/
-IMPEM2D_DEPRECATED_FUNCTION_DECL(2.26)
-IMPEM2DEXPORT void do_morphologic_contrast_enhancement(
-    const DoubleMatrix &m, DoubleMatrix &result, const DoubleMatrix &kernel,
-    unsigned int iterations);
-/*! Morphologic gradient: dilation-erosion
-  \param[in] m Input matrix
-  \param[out] result
-  \param[in] kernel morphologic kernel
-  \deprecated_at{2.26} This function is not used in IMP, and will be removed.
-*/
-IMPEM2D_DEPRECATED_FUNCTION_DECL(2.26)
-IMPEM2DEXPORT void get_morphologic_gradient(const DoubleMatrix &m,
-                                            DoubleMatrix &result,
-                                            const DoubleMatrix &kernel);
-
-/*! Get the percentage of overlap between two matrices.
-  Two images are overlapping in a pixel if both have values > 0.
-  The overlap is (pixels overlapping) / (pixels > 0 in m2)
-
-  \param[in] m1 First matrix
-  \param[in] m2 Matrix used to check the overlap. This matrix can be of the
-            same size of m1 or smaller.
-  \param[in] center Indicates the position of m1 where to put
-             the center m2. E.g., if center is (32,16) the center
-             of m2 will be in the pixel (32,16) of m1.
-  \deprecated_at{2.26} This function is not used in IMP, and will be removed.
-*/
-IMPEM2D_DEPRECATED_FUNCTION_DECL(2.26)
-IMPEM2DEXPORT double get_overlap_percentage(DoubleMatrix &m1, DoubleMatrix &m2,
-                                            const IntPair &center);
 
 /*! Gets the n first matches between an image and a template
   \param[in] m Matrix
