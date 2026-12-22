@@ -7,6 +7,7 @@
 
 #include "IMP/em2d/internal/rotation_helper.h"
 #include <IMP/constants.h>
+#include <cmath>
 
 IMPEM2D_BEGIN_INTERNAL_NAMESPACE
 
@@ -93,7 +94,9 @@ algebra::Vector3D get_euler_angles_from_rotation(const algebra::Rotation3D &R,
                                                  int a1, int a2) {
   algebra::VectorD<4> q = R.get_quaternion();
   DoubleMatrix M = quaternion_to_matrix(q);
-  double epsilon = 1e-4;
+  // Only treat as degenerate (gimbal lock) if sin(theta) is so small that
+  // phi and psi cannot be separately determined
+  double epsilon = 1e-8;
   double theta, phi, psi, cos_auxiliar_angle, sin_auxiliar_angle;
   bool positive_orientation = true;
   int c = 0;
@@ -111,8 +114,9 @@ algebra::Vector3D get_euler_angles_from_rotation(const algebra::Rotation3D &R,
   a2 -= 1;
   c -= 1;
 
-  theta = acos(M(a1, a1));
-  if (abs(M(a1, a1)) < (1 - epsilon)) {
+  double sin_theta = std::hypot(M(a2, a1), M(c, a1));
+  theta = std::atan2(sin_theta, M(a1, a1));
+  if (sin_theta > epsilon) {
     cos_auxiliar_angle = M(a1, c);
     if (!positive_orientation) {
       cos_auxiliar_angle = -cos_auxiliar_angle;

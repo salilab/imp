@@ -47,6 +47,21 @@ class Tests(IMP.test.TestCase):
                 q1[i], q2[i], delta=0.001,
                 msg="Error in Registration rotation back and forth")
 
+    def test_registration_quaternion_near_pole(self):
+        """Test Rotation round trip in RegistrationResult near theta=0"""
+        for theta in (0., 1e-10, 1e-5, 0.005, 0.01, 0.014):
+            R1 = IMP.algebra.get_rotation_from_fixed_zyz(1.0, theta, 0.5)
+            reg = IMP.em2d.RegistrationResult()
+            reg.set_rotation(R1)
+            R2 = IMP.algebra.get_rotation_from_fixed_zyz(
+                reg.get_phi(), reg.get_theta(), reg.get_psi())
+            q1 = R1.get_quaternion()
+            q2 = R2.get_quaternion()
+            for i in range(4):
+                self.assertAlmostEqual(
+                    q1[i], q2[i], delta=1e-6,
+                    msg="Error in Registration rotation near pole")
+
     def test_even_registration_results(self):
         """ Test the generation of evenly distributed RegistrationResults"""
         Regs1 = IMP.em2d.get_evenly_distributed_registration_results(3)
