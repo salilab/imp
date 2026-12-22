@@ -1,3 +1,5 @@
+\brief Bayesian restraint using uncertain binary binding modes
+
 # ```IMP.bbm``` #
 
 [![](https://img.shields.io/badge/IMP-2.24-blue?labelColor=dimgrey)](https://integrativemodeling.org/download.html)
