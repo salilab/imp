@@ -56,7 +56,7 @@ general recommendations):
    against 'known good' clusters). Each script should simply exit with a
    non-zero exit code (e.g. by raising an exception) if something failed; one
    easy way to do this nicely is to use Python's
-   [unittest](https://docs.python.org/2/library/unittest.html) module. The
+   [unittest](https://docs.python.org/3/library/unittest.html) module. The
    tests should run in a "reasonable" amount of time (no more than 48 hours)
    on a single processor. If this is not enough time to run your entire
    protocol, run only a representative subset

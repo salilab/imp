@@ -140,7 +140,7 @@ used (recommended), a log file is generated (otherwise, the log is output to
 the screen). This logging information comes only from EMageFit itself,
 and is different from the \imp logging system. The granularity of the logging
 can be selected by using the variables from the
-\external{http://docs.python.org/2/library/logging.html,Python logging module},
+\external{https://docs.python.org/3/library/logging.html,Python logging module},
 e.g. DEBUG, INFO, etc.
 
 \subsection montecarlo Obtain models with Simulated annealing Monte Carlo optimization

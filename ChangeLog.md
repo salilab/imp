@@ -598,8 +598,8 @@ ChangeLog {#changelog}
   "IMP.pmi" with "IMP.pmi1"). This module will receive only minor bug fixes,
   and no new features.
 - All IMP Python command line tools now use
-  [argparse](https://docs.python.org/2/library/argparse.html) rather than
-  [optparse](https://docs.python.org/2/library/optparse.html) for handling
+  [argparse](https://docs.python.org/3/library/argparse.html) rather than
+  [optparse](https://docs.python.org/3/library/optparse.html) for handling
   options, as optparse is deprecated in modern Python versions. The
   IMP::OptionParser class, which extends optparse to add standard IMP options,
   is now deprecated. Use the similar IMP::ArgumentParser class instead.
