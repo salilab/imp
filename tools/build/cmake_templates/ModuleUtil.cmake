@@ -13,7 +13,7 @@ foreach (bin ${cppfiles})
     %(modules)s
     %(dependencies)s)
    set_target_properties(IMP.%(name)s-${name} PROPERTIES
-                         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/module_bin/%(name)s"
+                         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/utility/%(name)s"
                          OUTPUT_NAME ${name})
   set_property(TARGET "IMP.%(name)s-${name}" PROPERTY FOLDER "IMP.%(name)s")
    set(executables ${executables} IMP.%(name)s-${name})

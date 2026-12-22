@@ -49,10 +49,7 @@ class FileGenerator:
         return os.path.abspath(reldir)
 
     def get_path(self):
-        modbin = [os.path.abspath(x) for x in tools.get_glob(["module_bin/*"])]
-        if self.args.suffix:
-            modbin += [os.path.join(x, self.args.suffix) for x in modbin]
-        return (modbin + [self.get_abs_binary_path("bin")]
+        return ([self.get_abs_binary_path("bin")]
                 + self.native_paths(self.args.path, True))
 
     def write_file(self):

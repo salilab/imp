@@ -304,15 +304,6 @@ with open(fname) as fh:
         os.chmod(dest_bin, 493)  # 493 = 0755, i.e. executable
 
 
-def link_bin(args, module):
-    path = os.path.join("module_bin", args.name)
-    tools.mkdir(path, clean=False)
-    for old in tools.get_glob([os.path.join(path, "*.py")]):
-        os.unlink(old)
-    tools.link_dir(os.path.join(module.path, "bin"),
-                   path, clean=False, match=["*.py"])
-
-
 def link_benchmark(args, module):
     path = os.path.join("benchmark", args.name)
     tools.mkdir(path, clean=False)
@@ -453,7 +444,7 @@ def main():
     if args.name in disabled:
         print("%s is disabled" % args.name)
         write_no_ok(args.name)
-        tools.rmdir(os.path.join("module_bin", args.name))
+        tools.rmdir(os.path.join("utility", args.name))
         tools.rmdir(os.path.join("benchmark", args.name))
         tools.rmdir(os.path.join("lib", "IMP", args.name))
         sys.exit(1)
@@ -466,12 +457,11 @@ def main():
         make_header(args, module)
         make_doxygen(args, module, modules, mf)
         make_overview(module, args.apps)
-        link_bin(args, module)
         link_py_apps(module)
         link_benchmark(args, module)
         sys.exit(0)
     else:
-        tools.rmdir(os.path.join("module_bin", args.name))
+        tools.rmdir(os.path.join("utility", args.name))
         tools.rmdir(os.path.join("benchmark", args.name))
         tools.rmdir(os.path.join("lib", "IMP", args.name))
         sys.exit(1)

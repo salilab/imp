@@ -6,6 +6,9 @@ ChangeLog {#changelog}
   last release, are now removed.
 - Several IMP::em2d functions, which take or produce FFTs in OpenCV
   format and that were deprecated in the last release, are now removed.
+- When building IMP from source code, utility programs are now placed in the
+  `utility` subdirectory of the build directory, rather than `module_bin`,
+  and are no longer added to the PATH by `setup_environment.sh`.
 
 # 2.26.0 - 2026-12-22 # {#changelog_2_26_0}
 - The new Binary Binding Mode (BBM) module, IMP::bbm, implements a Bayesian
