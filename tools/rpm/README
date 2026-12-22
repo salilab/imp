@@ -11,8 +11,7 @@ extra RPM dependencies may be needed from
 https://integrativemodeling.org/build-extras/ but these libraries will be
 bundled into the final IMP RPM so will not be needed at run time.
 
-IMP-copr.spec.in builds everything except the IMP.cnmultifit module (which
-requires the closed-source libTAU library). It does not bundle any
+IMP-copr.spec.in also builds everything, but it does not bundle any
 dependencies, which will be needed both at build time and run time from Fedora
 COPR at https://copr.fedorainfracloud.org/coprs/salilab/salilab/.
 This spec file is used to build the IMP package itself in COPR.
