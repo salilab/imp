@@ -31,7 +31,7 @@ Requires: python3-protobuf
 
 BuildRequires: cmake >= 3.20
 BuildRequires: boost-devel >= 1.53
-BuildRequires: RMF-devel >= 1.7
+BuildRequires: RMF-devel >= 1.8
 BuildRequires: python3-ihm
 Requires: python3-ihm
 BuildRequires: CGAL-devel >= 4.6
